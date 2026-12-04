@@ -132,7 +132,10 @@ void ssbevx_2stage(
             ib = ilaenv2stage(2, "SSYTRD_SB2ST", jobz, n, kd, -1, -1);
             lhtrd = ilaenv2stage(3, "SSYTRD_SB2ST", jobz, n, kd, ib, -1);
             lwtrd = ilaenv2stage(4, "SSYTRD_SB2ST", jobz, n, kd, ib, -1);
-            lwmin = 2 * n + lhtrd + lwtrd;
+            /* WORK holds D, E and the Householder vectors (2*N+LHTRD),
+             * then the workspace of SSYTRD_SB2ST (LWTRD) or of SSTEBZ
+             * (4*N), which also covers the copy of E for SSTERF. */
+            lwmin = 2 * n + lhtrd + ((4 * n > lwtrd) ? 4 * n : lwtrd);
             work[0] = sroundup_lwork(lwmin);
         }
 
@@ -165,10 +168,13 @@ void ssbevx_2stage(
                 *m = 0;
             }
         }
+        if (wantz)
+            Q[0] = ONE;
         if (*m == 1) {
             W[0] = tmp1;
             if (wantz) {
                 Z[0] = ONE;
+                ifail[0] = -1;
             }
         }
         return;

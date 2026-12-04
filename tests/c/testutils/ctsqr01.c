@@ -34,9 +34,10 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
     const c64 ONE = CMPLXF(1.0f, 0.0f);
     const c64 CZERO = CMPLXF(0.0f, 0.0f);
     const c64 CNEGONE = CMPLXF(-1.0f, 0.0f);
+    const f32 GUARD = -1.0e+37f;
 
-    INT ts, testzeros;
-    INT info, j, k, l, lwork, tsize, mnb;
+    INT overrn, ts, testzeros;
+    INT info, j, k, l, lwork, lwq, tsize, mnb;
     f32 anorm, eps, resid, cnorm, dnorm;
 
     INT iseed[4] = {1988, 1989, 1990, 1991};
@@ -111,7 +112,7 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         if ((INT)crealf(workquery[0]) > lwork) lwork = (INT)crealf(workquery[0]);
 
         T = (c64*)malloc(tsize * sizeof(c64));
-        work = (c64*)malloc(lwork * sizeof(c64));
+        work = (c64*)malloc(2 * lwork * sizeof(c64));
 
         cgeqr(m, n, AF, m, T, tsize, work, lwork, &info);
 
@@ -184,7 +185,18 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         clacpy("F", n, m, D, n, DF, n);
 
         /* Apply Q to D as D*Q */
-        cgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        cgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, workquery, -1, &info);
+        lwq = (INT)crealf(workquery[0]);
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        cgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Compute |D*Q - D*Q| / |D| */
         cblas_cgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, n, m, m,
@@ -195,12 +207,24 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[4] = ZERO;
         }
+        if (overrn) result[4] = 1.0f / eps;
 
         /* Copy D into DF again */
         clacpy("F", n, m, D, n, DF, n);
 
         /* Apply Q to D as D*QT */
-        cgemqr("R", "C", n, m, k, AF, m, T, tsize, DF, n, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        cgemqr("R", "C", n, m, k, AF, m, T, tsize, DF, n, workquery, -1, &info);
+        lwq = (INT)crealf(workquery[0]);
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        cgemqr("R", "C", n, m, k, AF, m, T, tsize, DF, n, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Compute |D*QT - D*QT| / |D| */
         cblas_cgemm(CblasColMajor, CblasNoTrans, CblasConjTrans, n, m, m,
@@ -211,6 +235,7 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[5] = ZERO;
         }
+        if (overrn) result[5] = 1.0f / eps;
 
     } else {
         /* Short and wide */
@@ -229,9 +254,20 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         if ((INT)crealf(workquery[0]) > lwork) lwork = (INT)crealf(workquery[0]);
 
         T = (c64*)malloc(tsize * sizeof(c64));
-        work = (c64*)malloc(lwork * sizeof(c64));
+        work = (c64*)malloc(2 * lwork * sizeof(c64));
 
-        cgelq(m, n, AF, m, T, tsize, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        cgelq(m, n, AF, m, T, tsize, workquery, -1, &info);
+        lwq = (INT)crealf(workquery[0]);
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        cgelq(m, n, AF, m, T, tsize, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Generate the n-by-n matrix Q */
         claset("F", n, n, CZERO, ONE, Q, n);
@@ -251,6 +287,7 @@ void ctsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[0] = ZERO;
         }
+        if (overrn) result[0] = 1.0f / eps;
 
         /* Compute |I - Q'*Q| and store in RESULT(2) */
         claset("F", n, n, CZERO, ONE, LQ, l);

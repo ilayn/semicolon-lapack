@@ -154,8 +154,10 @@ void zheevx_2stage(
                 W[0] = creal(A[0]);
             }
         }
-        if (wantz)
+        if (wantz) {
             Z[0] = CONE;
+            ifail[0] = -1;
+        }
         return;
     }
 

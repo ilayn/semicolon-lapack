@@ -48,14 +48,14 @@
  * @param[out]    work   Complex array, dimension (max(1,lwork)).
  *                       On exit, if info=0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of the array work.
- *                       If n <= 1,               lwork >= 1.
+ *                       If n <= 1,               lwork >= 1+n.
  *                       If jobz = 'N' and n > 1, lwork >= n.
  *                       If jobz = 'V' and n > 1, lwork >= 2*n**2.
  *                       If lwork = -1, then a workspace query is assumed.
  * @param[out]    rwork  Single precision array, dimension (max(1,lrwork)).
  *                       On exit, if info=0, rwork[0] returns the optimal lrwork.
  * @param[in]     lrwork The dimension of array rwork.
- *                       If n <= 1,               lrwork >= 1.
+ *                       If n <= 1,               lrwork >= 1+n.
  *                       If jobz = 'N' and n > 1, lrwork >= n.
  *                       If jobz = 'V' and n > 1, lrwork >= 1 + 5*n + 2*n**2.
  *                       If lrwork = -1, then a workspace query is assumed.

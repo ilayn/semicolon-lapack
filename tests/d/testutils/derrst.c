@@ -634,7 +634,7 @@ void derrst(const char* path, INT* ok, INT* nt)
         dsyevd_2stage("N", "U", 1, a, 1, x, w, 1, iw, 0, &info);
         chkxer("DSYEVD_2STAGE", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         xerbla_infot = 10;
-        dsyevd_2stage("N", "U", 2, a, 2, x, w, 25, iw, 0, &info);
+        dsyevd_2stage("N", "U", 2, a, 2, x, w, 25000, iw, 0, &info);
         chkxer("DSYEVD_2STAGE", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         /* xerbla_infot = 10;
            dsyevd_2stage("V", "U", 2, a, 2, x, w, 27, iw, 11, &info);

@@ -34,9 +34,10 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
     const c128 ONE = CMPLX(1.0, 0.0);
     const c128 CZERO = CMPLX(0.0, 0.0);
     const c128 CNEGONE = CMPLX(-1.0, 0.0);
+    const f64 GUARD = -1.0e+300;
 
-    INT ts, testzeros;
-    INT info, j, k, l, lwork, tsize, mnb;
+    INT overrn, ts, testzeros;
+    INT info, j, k, l, lwork, lwq, tsize, mnb;
     f64 anorm, eps, resid, cnorm, dnorm;
 
     INT iseed[4] = {1988, 1989, 1990, 1991};
@@ -111,7 +112,7 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         if ((INT)creal(workquery[0]) > lwork) lwork = (INT)creal(workquery[0]);
 
         T = (c128*)malloc(tsize * sizeof(c128));
-        work = (c128*)malloc(lwork * sizeof(c128));
+        work = (c128*)malloc(2 * lwork * sizeof(c128));
 
         zgeqr(m, n, AF, m, T, tsize, work, lwork, &info);
 
@@ -184,7 +185,18 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         zlacpy("F", n, m, D, n, DF, n);
 
         /* Apply Q to D as D*Q */
-        zgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        zgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, workquery, -1, &info);
+        lwq = (INT)creal(workquery[0]);
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        zgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Compute |D*Q - D*Q| / |D| */
         cblas_zgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, n, m, m,
@@ -195,12 +207,24 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[4] = ZERO;
         }
+        if (overrn) result[4] = 1.0 / eps;
 
         /* Copy D into DF again */
         zlacpy("F", n, m, D, n, DF, n);
 
         /* Apply Q to D as D*QT */
-        zgemqr("R", "C", n, m, k, AF, m, T, tsize, DF, n, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        zgemqr("R", "C", n, m, k, AF, m, T, tsize, DF, n, workquery, -1, &info);
+        lwq = (INT)creal(workquery[0]);
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        zgemqr("R", "C", n, m, k, AF, m, T, tsize, DF, n, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Compute |D*QT - D*QT| / |D| */
         cblas_zgemm(CblasColMajor, CblasNoTrans, CblasConjTrans, n, m, m,
@@ -211,6 +235,7 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[5] = ZERO;
         }
+        if (overrn) result[5] = 1.0 / eps;
 
     } else {
         /* Short and wide */
@@ -229,9 +254,20 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         if ((INT)creal(workquery[0]) > lwork) lwork = (INT)creal(workquery[0]);
 
         T = (c128*)malloc(tsize * sizeof(c128));
-        work = (c128*)malloc(lwork * sizeof(c128));
+        work = (c128*)malloc(2 * lwork * sizeof(c128));
 
-        zgelq(m, n, AF, m, T, tsize, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        zgelq(m, n, AF, m, T, tsize, workquery, -1, &info);
+        lwq = (INT)creal(workquery[0]);
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        zgelq(m, n, AF, m, T, tsize, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Generate the n-by-n matrix Q */
         zlaset("F", n, n, CZERO, ONE, Q, n);
@@ -251,6 +287,7 @@ void ztsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[0] = ZERO;
         }
+        if (overrn) result[0] = 1.0 / eps;
 
         /* Compute |I - Q'*Q| and store in RESULT(2) */
         zlaset("F", n, n, CZERO, ONE, LQ, l);

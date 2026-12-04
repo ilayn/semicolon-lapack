@@ -69,6 +69,18 @@ LITERAL_OVERRIDES = {
     "test_dstedc_deflate.c": [
         ("(float)result[0], (float)result[1]", "(double)result[0], (double)result[1]"),
     ],
+    "dtsqr01.c": [               # TESTING/LIN/stsqr01.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
+    "dgsvts3.c": [               # TESTING/EIG/sgsvts3.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
+    "test_ddrvsg2stg.c": [       # TESTING/EIG/sdrvsg2stg.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
+    "test_ddrvst2stg.c": [       # TESTING/EIG/sdrvst2stg.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple d -> s prefix)

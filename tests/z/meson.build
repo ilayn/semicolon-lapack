@@ -120,6 +120,7 @@ lapack_tests_z = {
   'zlarft': ['test_zlarft.c', 'qr'],
   'zlauum_cdiag': ['test_zlauum_cdiag.c', 'cholesky'],
   'zgeev_nan': ['test_zgeev_nan.c', 'eigen'],
+  'zquick_return': ['test_zquick_return.c', 'eigen'],
   'zbbcsd_restart': ['test_zbbcsd_restart.c', 'eigen'],
   'zbbcsd_noconv': ['test_zbbcsd_noconv.c', 'eigen'],
   'zcgesv_nrhs0': ['test_zcgesv_nrhs0.c', 'solve'],

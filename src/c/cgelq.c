@@ -38,7 +38,9 @@
  * @param[out]    work   Single complex workspace array, dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] contains optimal (or minimal)
  *                       lwork.
- * @param[in]     lwork  The dimension of the array work. lwork >= 1.
+ * @param[in]     lwork  The dimension of the array work.
+ *                       lwork >= max(1, m), and lwork >= max(1, mb*m) for the
+ *                       blocked code, where mb is the row block size.
  *                       If lwork = -1 or -2, then a workspace query is assumed.
  *                       If lwork = -1, calculates optimal size for work.
  *                       If lwork = -2, calculates minimal size for work.
@@ -91,13 +93,11 @@ void cgelq(const INT m, const INT n,
     }
 
     /* Determine if the workspace size satisfies minimal size */
-    if ((n <= m) || (nb <= m) || (nb >= n)) {
-        lwmin = n > 1 ? n : 1;
-        lwopt = mb * n > 1 ? mb * n : 1;
-    } else {
-        lwmin = m > 1 ? m : 1;
-        lwopt = mb * m > 1 ? mb * m : 1;
-    }
+
+    /* CGELQT and CLASWLQ both use MB*M entries of WORK. */
+
+    lwmin = m > 1 ? m : 1;
+    lwopt = mb * m > 1 ? mb * m : 1;
 
     lminws = 0;
     if ((tsize < (mb * m * nblcks + 5 > 1 ? mb * m * nblcks + 5 : 1) || lwork < lwopt)
@@ -114,11 +114,7 @@ void cgelq(const INT m, const INT n,
         }
     }
 
-    if ((n <= m) || (nb <= m) || (nb >= n)) {
-        lwreq = mb * n > 1 ? mb * n : 1;
-    } else {
-        lwreq = mb * m > 1 ? mb * m : 1;
-    }
+    lwreq = mb * m > 1 ? mb * m : 1;
 
     /* Test the input arguments */
     if (m < 0) {

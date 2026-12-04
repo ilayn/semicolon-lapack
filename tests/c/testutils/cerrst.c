@@ -448,7 +448,7 @@ void cerrst(const char* path, INT* ok, INT* nt)
                       rw, 0, iw, 1, &info);
         chkxer("CHEEVD_2STAGE", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         xerbla_infot = 10;
-        cheevd_2stage("N", "U", 2, a, 2, x, w, 25,
+        cheevd_2stage("N", "U", 2, a, 2, x, w, 25000,
                       rw, 1, iw, 1, &info);
         chkxer("CHEEVD_2STAGE", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         /* xerbla_infot = 10;

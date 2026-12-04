@@ -136,6 +136,7 @@ void chpgvx(
         return;
     }
 
+    *m = 0;
     if (n == 0) {
         return;
     }

@@ -121,8 +121,10 @@ void sstevx(const char* jobz, const char* range, const INT n,
                 W[0] = D[0];
             }
         }
-        if (wantz)
+        if (wantz) {
             Z[0] = ONE;
+            ifail[0] = -1;
+        }
         return;
     }
 

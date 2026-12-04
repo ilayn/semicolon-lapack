@@ -324,7 +324,11 @@ void derrgg(const char* path, INT* ok, INT* nt)
         dggsvd3("N", "N", "Q", 1, 2, 1, &dummyk, &dummyl, a, 1, b,
                 1, r1, r2, u, 1, v, 1, q, 1, w, lwork, idum, &info);
         chkxer("DGGSVD3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
-        *nt = *nt + 11;
+        xerbla_infot = 22;
+        dggsvd3("N", "N", "N", 1, 1, 1, &dummyk, &dummyl, a, 1, b,
+                1, r1, r2, u, 1, v, 1, q, 1, w, 1, idum, &info);
+        chkxer("DGGSVD3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
+        *nt = *nt + 12;
 
         /* DGGSVP3 */
 
@@ -384,7 +388,12 @@ void derrgg(const char* path, INT* ok, INT* nt)
                 &dummyk, &dummyl, u, 1, v, 1, q, 1, iw, tau, w,
                 lwork, &info);
         chkxer("DGGSVP3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
-        *nt = *nt + 11;
+        xerbla_infot = 24;
+        dggsvp3("N", "N", "N", 1, 1, 1, a, 1, b, 1, tola, tolb,
+                &dummyk, &dummyl, u, 1, v, 1, q, 1, iw, tau, w,
+                1, &info);
+        chkxer("DGGSVP3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
+        *nt = *nt + 12;
 
         /* DTGSJA */
 

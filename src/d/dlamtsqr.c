@@ -40,7 +40,7 @@
  * @param[out]    work   Workspace array, dimension (max(1, lwork)).
  * @param[in]     lwork  The dimension of work.
  *                       If SIDE = 'L', lwork >= max(1, n*nb).
- *                       If SIDE = 'R', lwork >= max(1, mb*nb).
+ *                       If SIDE = 'R', lwork >= max(1, m*nb).
  *                       If lwork = -1, workspace query is assumed.
  * @param[out]    info
  *                         - = 0: successful exit
@@ -68,7 +68,7 @@ void dlamtsqr(const char* side, const char* trans,
         lw = n * nb;
         q = m;
     } else {
-        lw = mb * nb;
+        lw = m * nb;
         q = n;
     }
 

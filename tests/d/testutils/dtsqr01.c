@@ -33,9 +33,10 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
 {
     const f64 ZERO = 0.0;
     const f64 ONE = 1.0;
+    const f64 GUARD = -1.0e+300;
 
-    INT ts, testzeros;
-    INT info, j, k, l, lwork, tsize, mnb;
+    INT overrn, ts, testzeros;
+    INT info, j, k, l, lwork, lwq, tsize, mnb;
     f64 anorm, eps, resid, cnorm, dnorm;
 
     INT iseed[4] = {1988, 1989, 1990, 1991};
@@ -110,7 +111,7 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         if ((INT)workquery[0] > lwork) lwork = (INT)workquery[0];
 
         T = (f64*)malloc(tsize * sizeof(f64));
-        work = (f64*)malloc(lwork * sizeof(f64));
+        work = (f64*)malloc(2 * lwork * sizeof(f64));
 
         dgeqr(m, n, AF, m, T, tsize, work, lwork, &info);
 
@@ -183,7 +184,18 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         dlacpy("F", n, m, D, n, DF, n);
 
         /* Apply Q to D as D*Q */
-        dgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        dgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, workquery, -1, &info);
+        lwq = (INT)workquery[0];
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        dgemqr("R", "N", n, m, k, AF, m, T, tsize, DF, n, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Compute |D*Q - D*Q| / |D| */
         cblas_dgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, n, m, m,
@@ -194,12 +206,24 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[4] = ZERO;
         }
+        if (overrn) result[4] = 1.0 / eps;
 
         /* Copy D into DF again */
         dlacpy("F", n, m, D, n, DF, n);
 
         /* Apply Q to D as D*QT */
-        dgemqr("R", "T", n, m, k, AF, m, T, tsize, DF, n, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        dgemqr("R", "T", n, m, k, AF, m, T, tsize, DF, n, workquery, -1, &info);
+        lwq = (INT)workquery[0];
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        dgemqr("R", "T", n, m, k, AF, m, T, tsize, DF, n, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Compute |D*QT - D*QT| / |D| */
         cblas_dgemm(CblasColMajor, CblasNoTrans, CblasTrans, n, m, m,
@@ -210,6 +234,7 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[5] = ZERO;
         }
+        if (overrn) result[5] = 1.0 / eps;
 
     } else {
         /* Short and wide */
@@ -228,9 +253,20 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         if ((INT)workquery[0] > lwork) lwork = (INT)workquery[0];
 
         T = (f64*)malloc(tsize * sizeof(f64));
-        work = (f64*)malloc(lwork * sizeof(f64));
+        work = (f64*)malloc(2 * lwork * sizeof(f64));
 
-        dgelq(m, n, AF, m, T, tsize, work, lwork, &info);
+        /* Pass exactly the workspace that the workspace query asks
+         * for, followed by a guard that the call must leave unchanged. */
+        dgelq(m, n, AF, m, T, tsize, workquery, -1, &info);
+        lwq = (INT)workquery[0];
+        for (j = lwq; j < 2 * lwork; j++) {
+            work[j] = GUARD;
+        }
+        dgelq(m, n, AF, m, T, tsize, work, lwq, &info);
+        overrn = 0;
+        for (j = lwq; j < 2 * lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
 
         /* Generate the n-by-n matrix Q */
         dlaset("F", n, n, ZERO, ONE, Q, n);
@@ -250,6 +286,7 @@ void dtsqr01(const char* tssw, const INT m, const INT n, const INT mb,
         } else {
             result[0] = ZERO;
         }
+        if (overrn) result[0] = 1.0 / eps;
 
         /* Compute |I - Q'*Q| and store in RESULT(2) */
         dlaset("F", n, n, ZERO, ONE, LQ, l);

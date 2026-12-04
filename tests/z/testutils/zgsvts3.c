@@ -42,6 +42,8 @@
  *                        result[3] = norm(I - V'*V) / (p*ulp)
  *                        result[4] = norm(I - Q'*Q) / (n*ulp)
  *                        result[5] = 0 if alpha is in decreasing order, ulpinv otherwise
+ *                        result[0] is also set to ulpinv if ZGGSVD3 rejects the
+ *                        minimum lwork that it documents, or writes past it.
  */
 void zgsvts3(const INT m, const INT p, const INT n,
              const c128* A, c128* AF, const INT lda,
@@ -58,10 +60,12 @@ void zgsvts3(const INT m, const INT p, const INT n,
 {
     const f64 ZERO = 0.0;
     const f64 ONE = 1.0;
+    const f64 GUARD = -1.0e+300;
     const c128 CZERO = CMPLX(0.0, 0.0);
     const c128 CONE = CMPLX(1.0, 0.0);
 
-    INT i, j, k, l, info;
+    INT badwrk;
+    INT i, info, j, job, k, l, lwmin, nguard;
     INT minval;
     f64 anorm, bnorm, resid, temp, ulp, ulpinv, unfl;
 
@@ -69,19 +73,53 @@ void zgsvts3(const INT m, const INT p, const INT n,
     ulpinv = ONE / ulp;
     unfl = dlamch("S");
 
-    zlacpy("F", m, n, A, lda, AF, lda);
-    zlacpy("F", p, n, B, ldb, BF, ldb);
-
     anorm = zlange("1", m, n, A, lda, rwork);
     if (anorm < unfl) anorm = unfl;
     bnorm = zlange("1", p, n, B, ldb, rwork);
     if (bnorm < unfl) bnorm = unfl;
 
-    /* Factorize the matrices A and B in the arrays AF and BF. */
+    /* Factorize the matrices A and B in the arrays AF and BF, twice:
+     * first without U, V and Q, and then with them for the tests
+     * below. Each call gets exactly the minimum workspace that
+     * ZGGSVD3 documents for its jobs (it needs P entries only to
+     * form V), followed by a guard that the call must leave
+     * unchanged. */
 
-    zggsvd3("U", "V", "Q", m, n, p, &k, &l, AF, lda, BF, ldb,
-            alpha, beta, U, ldu, V, ldv, Q, ldq, work, lwork,
-            rwork, iwork, &info);
+    badwrk = 0;
+    for (job = 1; job <= 2; job++) {
+        if (n > 0 && (m > p ? m : p) > 0) {
+            if (job == 1) {
+                lwmin = n + ((m > n + 1) ? m : n + 1);
+            } else {
+                lwmin = (m > p) ? m : p;
+                lwmin = n + ((lwmin > n + 1) ? lwmin : n + 1);
+            }
+        } else {
+            lwmin = (1 > 2 * n) ? 1 : 2 * n;
+        }
+        lwmin = (lwmin < lwork) ? lwmin : lwork;
+        nguard = (m + p + 4 * n + 4 < lwork - lwmin) ? m + p + 4 * n + 4 : lwork - lwmin;
+        for (i = lwmin; i < lwmin + nguard; i++) {
+            work[i] = GUARD;
+        }
+        zlacpy("F", m, n, A, lda, AF, lda);
+        zlacpy("F", p, n, B, ldb, BF, ldb);
+        if (job == 1) {
+            zggsvd3("N", "N", "N", m, n, p, &k, &l, AF, lda, BF,
+                    ldb, alpha, beta, U, ldu, V, ldv, Q, ldq,
+                    work, lwmin, rwork, iwork, &info);
+        } else {
+            zggsvd3("U", "V", "Q", m, n, p, &k, &l, AF, lda, BF,
+                    ldb, alpha, beta, U, ldu, V, ldv, Q, ldq,
+                    work, lwmin, rwork, iwork, &info);
+        }
+        if (info < 0)
+            badwrk = 1;
+        for (i = lwmin; i < lwmin + nguard; i++) {
+            if (work[i] != GUARD)
+                badwrk = 1;
+        }
+    }
 
     /* Copy R */
 
@@ -133,6 +171,8 @@ void zgsvts3(const INT m, const INT p, const INT n,
     } else {
         result[0] = ZERO;
     }
+    if (badwrk)
+        result[0] = ulpinv;
 
     /* Compute B := V'*B*Q - D2*R */
 

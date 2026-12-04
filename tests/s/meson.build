@@ -120,6 +120,7 @@ lapack_tests_s = {
   'slarf_incv': ['test_slarf_incv.c', 'qr'],
   'slarft': ['test_slarft.c', 'qr'],
   'sgeev_nan': ['test_sgeev_nan.c', 'eigen'],
+  'squick_return': ['test_squick_return.c', 'eigen'],
   'sbbcsd_restart': ['test_sbbcsd_restart.c', 'eigen'],
   'sbbcsd_noconv': ['test_sbbcsd_noconv.c', 'eigen'],
   'sdrgsx': ['test_sdrgsx.c', 'eigen'],

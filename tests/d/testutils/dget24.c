@@ -126,7 +126,13 @@ void dget24(const INT comp, const INT jtype, const f64 thresh,
 
     /* Perform tests (1)-(13) */
     g_selopt = 0;
-    liwork = n * n;
+
+    /* Take the length of IWORK from a workspace query of DGEESX for
+     * SENSE = 'B', which asks for the most. */
+    dgeesx("V", "S", dslect, "B", n, H, lda, &sdim, wr, wi, VS,
+           ldvs, &rconde, &rcondv, work, -1, iwork, -1, bwork,
+           &iinfo);
+    liwork = iwork[0];
     for (isort = 0; isort <= 1; isort++) {
         if (isort == 0) {
             rsub = 0;

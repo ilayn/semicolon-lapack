@@ -40,7 +40,11 @@
  * @param[out]    Q       Orthogonal matrix Q (dimension ldq,n).
  * @param[in]     ldq     Leading dimension of Q.
  * @param[out]    work    Workspace of dimension lwork.
- * @param[in]     lwork   Dimension of work. If lwork = -1, workspace query.
+ * @param[in]     lwork   Dimension of work.
+ *                        If n > 0 and max(m,p) > 0, lwork >= n+max(m,p,3*n+1) if
+ *                        jobv = 'V', and lwork >= n+max(m,3*n+1) otherwise.
+ *                        lwork >= max(1,2*n) if n = 0 or max(m,p) = 0.
+ *                        If lwork = -1, workspace query.
  * @param[out]    iwork   Integer workspace of dimension n. Stores sorting info.
  * @param[out]    info
  *                         - = 0: successful exit
@@ -60,7 +64,7 @@ void sggsvd3(const char* jobu, const char* jobv, const char* jobq,
              INT* restrict iwork, INT* info)
 {
     INT wantu, wantv, wantq, lquery;
-    INT i, j, ibnd, isub, ncycle, lwkopt;
+    INT i, j, ibnd, isub, ncycle, lwkopt, lwmin;
     f32 anorm, bnorm, smax, temp, tola = 0.0f, tolb = 0.0f, ulp, unfl;
 
     wantu = (jobu[0] == 'U' || jobu[0] == 'u');
@@ -68,6 +72,19 @@ void sggsvd3(const char* jobu, const char* jobv, const char* jobq,
     wantq = (jobq[0] == 'Q' || jobq[0] == 'q');
     lquery = (lwork == -1);
     lwkopt = 1;
+
+    /* work[0:n-1] holds the TAU of SGGSVP3, which gets work[n:lwork-1]
+     * as its workspace, and STGSJA uses work[0:2*n-1]. */
+    if (n > 0 && (m > p ? m : p) > 0) {
+        if (wantv) {
+            lwmin = (m > p) ? m : p;
+            lwmin = n + ((lwmin > 3 * n + 1) ? lwmin : 3 * n + 1);
+        } else {
+            lwmin = n + ((m > 3 * n + 1) ? m : 3 * n + 1);
+        }
+    } else {
+        lwmin = (1 > 2 * n) ? 1 : 2 * n;
+    }
 
     *info = 0;
     if (!wantu && !(jobu[0] == 'N' || jobu[0] == 'n')) {
@@ -92,7 +109,7 @@ void sggsvd3(const char* jobu, const char* jobv, const char* jobq,
         *info = -18;
     } else if (ldq < 1 || (wantq && ldq < n)) {
         *info = -20;
-    } else if (lwork < 1 && !lquery) {
+    } else if (lwork < lwmin && !lquery) {
         *info = -22;
     }
 
@@ -102,7 +119,7 @@ void sggsvd3(const char* jobu, const char* jobv, const char* jobq,
                 iwork, NULL, work, -1, info);
         lwkopt = n + (INT)work[0];
         if (2 * n > lwkopt) lwkopt = 2 * n;
-        if (lwkopt < 1) lwkopt = 1;
+        lwkopt = (lwmin > lwkopt) ? lwmin : lwkopt;
         work[0] = sroundup_lwork(lwkopt);
     }
 

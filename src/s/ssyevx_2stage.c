@@ -155,6 +155,7 @@ void ssyevx_2stage(
         }
         if (wantz) {
             Z[0] = ONE;
+            ifail[0] = -1;
         }
         return;
     }

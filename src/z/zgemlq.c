@@ -40,7 +40,11 @@
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
  * @param[out]    work   Complex*16 workspace array, dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the minimal lwork.
- * @param[in]     lwork  The dimension of the array work. lwork >= 1.
+ * @param[in]     lwork  The dimension of the array work.
+ *                       If min(m,n,k) = 0, lwork >= 1.
+ *                       If SIDE = 'L', lwork >= max(1, n*mb).
+ *                       If SIDE = 'R', lwork >= max(1, m*mb).
+ *                       mb = (INT)T[1] is the block size stored in T by ZGELQ.
  *                       If lwork = -1, then a workspace query is assumed.
  * @param[out]    info
  *                         - = 0: successful exit

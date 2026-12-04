@@ -277,18 +277,26 @@ static void compute_vl_vu(INT n, INT il, INT iu, const f32* wa1,
 {
     if (n > 0) {
         if (il != 0) {
-            *vl_out = wa1[il] - fmaxf(0.5f * (wa1[il] - wa1[il - 1]),
-                                     fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+            *vl_out = 0.5f * (wa1[il] - wa1[il - 1]);
+            *vl_out = (*vl_out > 10.0f * ulp * temp3) ? *vl_out : 10.0f * ulp * temp3;
+            *vl_out = (*vl_out > 10.0f * rtunfl) ? *vl_out : 10.0f * rtunfl;
+            *vl_out = wa1[il] - *vl_out;
         } else {
-            *vl_out = wa1[0] - fmaxf(0.5f * (wa1[n - 1] - wa1[0]),
-                                    fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+            *vl_out = 0.5f * (wa1[n - 1] - wa1[0]);
+            *vl_out = (*vl_out > 10.0f * ulp * temp3) ? *vl_out : 10.0f * ulp * temp3;
+            *vl_out = (*vl_out > 10.0f * rtunfl) ? *vl_out : 10.0f * rtunfl;
+            *vl_out = wa1[0] - *vl_out;
         }
         if (iu != n - 1) {
-            *vu_out = wa1[iu] + fmaxf(0.5f * (wa1[iu + 1] - wa1[iu]),
-                                     fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+            *vu_out = 0.5f * (wa1[iu + 1] - wa1[iu]);
+            *vu_out = (*vu_out > 10.0f * ulp * temp3) ? *vu_out : 10.0f * ulp * temp3;
+            *vu_out = (*vu_out > 10.0f * rtunfl) ? *vu_out : 10.0f * rtunfl;
+            *vu_out = wa1[iu] + *vu_out;
         } else {
-            *vu_out = wa1[n - 1] + fmaxf(0.5f * (wa1[n - 1] - wa1[0]),
-                                        fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+            *vu_out = 0.5f * (wa1[n - 1] - wa1[0]);
+            *vu_out = (*vu_out > 10.0f * ulp * temp3) ? *vu_out : 10.0f * ulp * temp3;
+            *vu_out = (*vu_out > 10.0f * rtunfl) ? *vu_out : 10.0f * rtunfl;
+            *vu_out = wa1[n - 1] + *vu_out;
         }
     } else {
         *vl_out = 0.0f;
@@ -382,11 +390,12 @@ static void run_ddrvst2stg_single(ddrvst2stg_params_t* params)
     // f64 ovfl = 1.0 / unfl;
     f32 ulpinv = 1.0f / ulp;
     f32 rtunfl = sqrtf(unfl);
+    const f32 GUARD = -1.0e+37f;
 
     INT iinfo;
     f32 temp1, temp2, temp3 = 0.0f;
     INT ntest;
-    INT m, m2, m3;
+    INT lwq, m, m2, m3, nguard;
     f32 vl = 0.0f, vu = 0.0f;
     INT indx;
 
@@ -483,10 +492,12 @@ static void run_ddrvst2stg_single(ddrvst2stg_params_t* params)
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[2] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[2] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                 ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L180:
         ntest = 4;
@@ -508,7 +519,7 @@ L180:
             goto L250;
         }
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
 
@@ -536,10 +547,12 @@ L180:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(WA2[j]), fabsf(EVEIGS[j])));
-            temp2 = fmaxf(temp2, fabsf(WA2[j] - EVEIGS[j]));
+            temp1 = (temp1 > fabsf(WA2[j])) ? temp1 : fabsf(WA2[j]);
+            temp1 = (temp1 > fabsf(EVEIGS[j])) ? temp1 : fabsf(EVEIGS[j]);
+            temp2 = (temp2 > fabsf(WA2[j] - EVEIGS[j])) ? temp2 : fabsf(WA2[j] - EVEIGS[j]);
         }
-        ws->result[5] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[5] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                 ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L250:
         /* SSTEVR('V','A') — tests 7-8 (ddrvst.f line 915) */
@@ -560,7 +573,7 @@ L250:
             goto L320;
         }
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
 
@@ -589,10 +602,12 @@ L250:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(WA2[j]), fabsf(EVEIGS[j])));
-            temp2 = fmaxf(temp2, fabsf(WA2[j] - EVEIGS[j]));
+            temp1 = (temp1 > fabsf(WA2[j])) ? temp1 : fabsf(WA2[j]);
+            temp1 = (temp1 > fabsf(EVEIGS[j])) ? temp1 : fabsf(EVEIGS[j]);
+            temp2 = (temp2 > fabsf(WA2[j] - EVEIGS[j])) ? temp2 : fabsf(WA2[j] - EVEIGS[j]);
         }
-        ws->result[8] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[8] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                 ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L320:
         /* SSTEVX('V','I') — tests 10-11 (ddrvst.f line 990) */
@@ -636,7 +651,7 @@ L320:
         /* Do test 12 */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
-        ws->result[11] = (temp1 + temp2) / fmaxf(unfl, ulp * temp3);
+        ws->result[11] = (temp1 + temp2) / ((unfl > ulp * temp3) ? unfl : ulp * temp3);
 
 L380:
         /* Compute VL, VU for RANGE='V' tests (ddrvst.f lines 1056-1076) */
@@ -690,7 +705,7 @@ L380:
         /* Do test 15 */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
-        ws->result[14] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[14] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L440:
         /* SSTEVD('V') — tests 16-17 (ddrvst.f line 1148) */
@@ -732,10 +747,12 @@ L440:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(EVEIGS[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(EVEIGS[j] - D3[j]));
+            temp1 = (temp1 > fabsf(EVEIGS[j])) ? temp1 : fabsf(EVEIGS[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(EVEIGS[j] - D3[j])) ? temp2 : fabsf(EVEIGS[j] - D3[j]);
         }
-        ws->result[17] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[17] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                  ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L510:
         /* SSTEVR('V','I') — tests 19-20 (ddrvst.f line 1216) */
@@ -781,7 +798,7 @@ L510:
         /* Do test 21 */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
-        ws->result[20] = (temp1 + temp2) / fmaxf(unfl, ulp * temp3);
+        ws->result[20] = (temp1 + temp2) / ((unfl > ulp * temp3) ? unfl : ulp * temp3);
 
 L570:
         /* Recompute VL, VU for SSTEVR RANGE='V' (ddrvst.f lines 1282-1302) */
@@ -837,7 +854,7 @@ L570:
         /* Do test 24 */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
-        ws->result[23] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[23] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L630:
         ;
@@ -889,10 +906,12 @@ L630:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L660:
         slacpy(" ", n, n, V, ldu, A, lda);
@@ -901,20 +920,28 @@ L660:
 
         /* Compute VL, VU, temp3 for SSYEVX (ddrvst.f lines 1455-1475) */
         if (n > 0) {
-            temp3 = fmaxf(fabsf(D1[0]), fabsf(D1[n - 1]));
+            temp3 = (fabsf(D1[0]) > fabsf(D1[n - 1])) ? fabsf(D1[0]) : fabsf(D1[n - 1]);
             if (il != 0) {
-                vl = D1[il] - fmaxf(0.5f * (D1[il] - D1[il - 1]),
-                                   fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vl = 0.5f * (D1[il] - D1[il - 1]);
+                vl = (vl > 10.0f * ulp * temp3) ? vl : 10.0f * ulp * temp3;
+                vl = (vl > 10.0f * rtunfl) ? vl : 10.0f * rtunfl;
+                vl = D1[il] - vl;
             } else {
-                vl = D1[0] - fmaxf(0.5f * (D1[n - 1] - D1[0]),
-                                  fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vl = 0.5f * (D1[n - 1] - D1[0]);
+                vl = (vl > 10.0f * ulp * temp3) ? vl : 10.0f * ulp * temp3;
+                vl = (vl > 10.0f * rtunfl) ? vl : 10.0f * rtunfl;
+                vl = D1[0] - vl;
             }
             if (iu != n - 1) {
-                vu = D1[iu] + fmaxf(0.5f * (D1[iu + 1] - D1[iu]),
-                                   fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vu = 0.5f * (D1[iu + 1] - D1[iu]);
+                vu = (vu > 10.0f * ulp * temp3) ? vu : 10.0f * ulp * temp3;
+                vu = (vu > 10.0f * rtunfl) ? vu : 10.0f * rtunfl;
+                vu = D1[iu] + vu;
             } else {
-                vu = D1[n - 1] + fmaxf(0.5f * (D1[n - 1] - D1[0]),
-                                      fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vu = 0.5f * (D1[n - 1] - D1[0]);
+                vu = (vu > 10.0f * ulp * temp3) ? vu : 10.0f * ulp * temp3;
+                vu = (vu > 10.0f * rtunfl) ? vu : 10.0f * rtunfl;
+                vu = D1[n - 1] + vu;
             }
         } else {
             temp3 = 0.0f;
@@ -954,10 +981,12 @@ L660:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(WA1[j]), fabsf(WA2[j])));
-            temp2 = fmaxf(temp2, fabsf(WA1[j] - WA2[j]));
+            temp1 = (temp1 > fabsf(WA1[j])) ? temp1 : fabsf(WA1[j]);
+            temp1 = (temp1 > fabsf(WA2[j])) ? temp1 : fabsf(WA2[j]);
+            temp2 = (temp2 > fabsf(WA1[j] - WA2[j])) ? temp2 : fabsf(WA1[j] - WA2[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L680:
         /* SSYEVX('V','I', UPLO) — tests 31-32 (ddrvst.f line 1534) */
@@ -994,7 +1023,7 @@ L680:
         /* Do test 33 (or +54) */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, ulp * temp3);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > ulp * temp3) ? unfl : ulp * temp3);
 
 L690:
         /* SSYEVX('V','V', UPLO) — tests 34-35 (ddrvst.f line 1587) */
@@ -1037,10 +1066,10 @@ L690:
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L700:
         /* 5) Call SSPEV and SSPEVX (ddrvst.f line 1649) */
@@ -1080,10 +1109,12 @@ L700:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L800:
         /* Load packed form for SSPEVX */
@@ -1093,20 +1124,28 @@ L800:
 
         /* Compute VL, VU, temp3 for SSPEVX (ddrvst.f lines 1764-1784) */
         if (n > 0) {
-            temp3 = fmaxf(fabsf(D1[0]), fabsf(D1[n - 1]));
+            temp3 = (fabsf(D1[0]) > fabsf(D1[n - 1])) ? fabsf(D1[0]) : fabsf(D1[n - 1]);
             if (il != 0) {
-                vl = D1[il] - fmaxf(0.5f * (D1[il] - D1[il - 1]),
-                                   fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vl = 0.5f * (D1[il] - D1[il - 1]);
+                vl = (vl > 10.0f * ulp * temp3) ? vl : 10.0f * ulp * temp3;
+                vl = (vl > 10.0f * rtunfl) ? vl : 10.0f * rtunfl;
+                vl = D1[il] - vl;
             } else {
-                vl = D1[0] - fmaxf(0.5f * (D1[n - 1] - D1[0]),
-                                  fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vl = 0.5f * (D1[n - 1] - D1[0]);
+                vl = (vl > 10.0f * ulp * temp3) ? vl : 10.0f * ulp * temp3;
+                vl = (vl > 10.0f * rtunfl) ? vl : 10.0f * rtunfl;
+                vl = D1[0] - vl;
             }
             if (iu != n - 1) {
-                vu = D1[iu] + fmaxf(0.5f * (D1[iu + 1] - D1[iu]),
-                                   fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vu = 0.5f * (D1[iu + 1] - D1[iu]);
+                vu = (vu > 10.0f * ulp * temp3) ? vu : 10.0f * ulp * temp3;
+                vu = (vu > 10.0f * rtunfl) ? vu : 10.0f * rtunfl;
+                vu = D1[iu] + vu;
             } else {
-                vu = D1[n - 1] + fmaxf(0.5f * (D1[n - 1] - D1[0]),
-                                      fmaxf(10.0f * ulp * temp3, 10.0f * rtunfl));
+                vu = 0.5f * (D1[n - 1] - D1[0]);
+                vu = (vu > 10.0f * ulp * temp3) ? vu : 10.0f * ulp * temp3;
+                vu = (vu > 10.0f * rtunfl) ? vu : 10.0f * rtunfl;
+                vu = D1[n - 1] + vu;
             }
         } else {
             temp3 = 0.0f;
@@ -1147,10 +1186,12 @@ L800:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(WA1[j]), fabsf(WA2[j])));
-            temp2 = fmaxf(temp2, fabsf(WA1[j] - WA2[j]));
+            temp1 = (temp1 > fabsf(WA1[j])) ? temp1 : fabsf(WA1[j]);
+            temp1 = (temp1 > fabsf(WA2[j])) ? temp1 : fabsf(WA2[j]);
+            temp2 = (temp2 > fabsf(WA1[j] - WA2[j])) ? temp2 : fabsf(WA1[j] - WA2[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L900:
         /* SSPEVX('V','I', UPLO) — tests 43-44 (ddrvst.f line 1878) */
@@ -1193,10 +1234,10 @@ L900:
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L990:
         /* SSPEVX('V','V', UPLO) — tests 46-47 (ddrvst.f line 1975) */
@@ -1239,10 +1280,10 @@ L990:
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L1080:
         /* 6) Call SSBEV and SSBEVX (ddrvst.f line 2052) */
@@ -1290,10 +1331,12 @@ L1080:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L1180:
         /* SSBEVX('V','A', UPLO) — tests 52-53 (ddrvst.f line 2163) */
@@ -1319,22 +1362,43 @@ L1180:
         load_band(n, kd, iuplo, A, lda, V, ldu);
 
         /* SSBEVX_2STAGE('N','A', UPLO) */
+        /* Give SSBEVX_2STAGE exactly the workspace that its
+         * workspace query asks for, followed by a guard that the
+         * call must leave unchanged. */
         ssbevx_2stage("N", "A", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
-               abstol, &m3, WA3, Z, ldu, work, ws->lwork, iwork, iwork + 5 * n, &iinfo);
+               abstol, &m3, WA3, Z, ldu, work, -1, iwork, iwork + 5 * n, &iinfo);
+        lwq = ((INT)work[0] < ws->lwork) ? (INT)work[0] : ws->lwork;
+        nguard = (4 * n < ws->lwork - lwq) ? 4 * n : ws->lwork - lwq;
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            work[j] = GUARD;
+        }
+        ssbevx_2stage("N", "A", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
+               abstol, &m3, WA3, Z, ldu, work, lwq, iwork, iwork + 5 * n, &iinfo);
         if (iinfo != 0) {
             fprintf(stderr, "SSBEVX_2STAGE(N,A,%s) returned info=%d\n", uplo, iinfo);
             ws->result[ntest - 1] = ulpinv;
             goto L1280;
+        }
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            if (work[j] != GUARD) {
+                fprintf(stderr, "SSBEVX_2STAGE(N,A,%s) wrote past the workspace size"
+                                " that its workspace query returned. n=%d jtype=%d\n",
+                        uplo, n, jtype);
+                ws->result[ntest - 1] = ulpinv;
+                goto L1280;
+            }
         }
 
         /* Do test 54 (or +54) */
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(WA2[j]), fabsf(WA3[j])));
-            temp2 = fmaxf(temp2, fabsf(WA2[j] - WA3[j]));
+            temp1 = (temp1 > fabsf(WA2[j])) ? temp1 : fabsf(WA2[j]);
+            temp1 = (temp1 > fabsf(WA3[j])) ? temp1 : fabsf(WA3[j]);
+            temp2 = (temp2 > fabsf(WA2[j] - WA3[j])) ? temp2 : fabsf(WA2[j] - WA3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L1280:
         /* SSBEVX('V','I', UPLO) — tests 55-56 (ddrvst.f line 2245) */
@@ -1360,22 +1424,41 @@ L1280:
         load_band(n, kd, iuplo, A, lda, V, ldu);
 
         /* SSBEVX_2STAGE('N','I', UPLO) */
+        /* Give SSBEVX_2STAGE exactly the workspace that its
+         * workspace query asks for, followed by a guard that the
+         * call must leave unchanged. */
         ssbevx_2stage("N", "I", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
-               abstol, &m3, WA3, Z, ldu, work, ws->lwork, iwork, iwork + 5 * n, &iinfo);
+               abstol, &m3, WA3, Z, ldu, work, -1, iwork, iwork + 5 * n, &iinfo);
+        lwq = ((INT)work[0] < ws->lwork) ? (INT)work[0] : ws->lwork;
+        nguard = (4 * n < ws->lwork - lwq) ? 4 * n : ws->lwork - lwq;
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            work[j] = GUARD;
+        }
+        ssbevx_2stage("N", "I", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
+               abstol, &m3, WA3, Z, ldu, work, lwq, iwork, iwork + 5 * n, &iinfo);
         if (iinfo != 0) {
             fprintf(stderr, "SSBEVX_2STAGE(N,I,%s) returned info=%d\n", uplo, iinfo);
             ws->result[ntest - 1] = ulpinv;
             goto L1370;
+        }
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            if (work[j] != GUARD) {
+                fprintf(stderr, "SSBEVX_2STAGE(N,I,%s) wrote past the workspace size"
+                                " that its workspace query returned. n=%d jtype=%d\n",
+                        uplo, n, jtype);
+                ws->result[ntest - 1] = ulpinv;
+                goto L1370;
+            }
         }
 
         /* Do test 57 (or +54) */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L1370:
         /* SSBEVX('V','V', UPLO) — tests 58-59 (ddrvst.f line 2328) */
@@ -1401,12 +1484,31 @@ L1370:
         load_band(n, kd, iuplo, A, lda, V, ldu);
 
         /* SSBEVX_2STAGE('N','V', UPLO) */
+        /* Give SSBEVX_2STAGE exactly the workspace that its
+         * workspace query asks for, followed by a guard that the
+         * call must leave unchanged. */
         ssbevx_2stage("N", "V", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
-               abstol, &m3, WA3, Z, ldu, work, ws->lwork, iwork, iwork + 5 * n, &iinfo);
+               abstol, &m3, WA3, Z, ldu, work, -1, iwork, iwork + 5 * n, &iinfo);
+        lwq = ((INT)work[0] < ws->lwork) ? (INT)work[0] : ws->lwork;
+        nguard = (4 * n < ws->lwork - lwq) ? 4 * n : ws->lwork - lwq;
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            work[j] = GUARD;
+        }
+        ssbevx_2stage("N", "V", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
+               abstol, &m3, WA3, Z, ldu, work, lwq, iwork, iwork + 5 * n, &iinfo);
         if (iinfo != 0) {
             fprintf(stderr, "SSBEVX_2STAGE(N,V,%s) returned info=%d\n", uplo, iinfo);
             ws->result[ntest - 1] = ulpinv;
             goto L1460;
+        }
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            if (work[j] != GUARD) {
+                fprintf(stderr, "SSBEVX_2STAGE(N,V,%s) wrote past the workspace size"
+                                " that its workspace query returned. n=%d jtype=%d\n",
+                        uplo, n, jtype);
+                ws->result[ntest - 1] = ulpinv;
+                goto L1460;
+            }
         }
 
         if (m3 == 0 && n > 0) {
@@ -1418,10 +1520,10 @@ L1370:
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
 L1460:
         /* 7) Call SSYEVD (ddrvst.f line 2401) */
@@ -1455,10 +1557,12 @@ L1460:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L1480:
         /* 8) Call SSPEVD (ddrvst.f line 2459) */
@@ -1496,10 +1600,12 @@ L1480:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L1580:
         /* 9) Call SSBEVD (ddrvst.f line 2556) */
@@ -1543,10 +1649,12 @@ L1580:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(D1[j]), fabsf(D3[j])));
-            temp2 = fmaxf(temp2, fabsf(D1[j] - D3[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp1 = (temp1 > fabsf(D3[j])) ? temp1 : fabsf(D3[j]);
+            temp2 = (temp2 > fabsf(D1[j] - D3[j])) ? temp2 : fabsf(D1[j] - D3[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L1680:
         /* 10) Call SSYEVR (ddrvst.f line 2650) */
@@ -1585,10 +1693,12 @@ L1680:
         temp1 = 0.0f;
         temp2 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fmaxf(fabsf(WA1[j]), fabsf(WA2[j])));
-            temp2 = fmaxf(temp2, fabsf(WA1[j] - WA2[j]));
+            temp1 = (temp1 > fabsf(WA1[j])) ? temp1 : fabsf(WA1[j]);
+            temp1 = (temp1 > fabsf(WA2[j])) ? temp1 : fabsf(WA2[j]);
+            temp2 = (temp2 > fabsf(WA1[j] - WA2[j])) ? temp2 : fabsf(WA1[j] - WA2[j]);
         }
-        ws->result[ntest - 1] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                         ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 
 L1700:
         /* SSYEVR('V','I', UPLO) — tests 73-74 (ddrvst.f line 2710) */
@@ -1625,7 +1735,7 @@ L1700:
         /* Do test 75 (or +54) */
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, ulp * temp3);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > ulp * temp3) ? unfl : ulp * temp3);
 
 L1710:
         /* SSYEVR('V','V', UPLO) — tests 76-77 (ddrvst.f line 2763) */
@@ -1668,10 +1778,10 @@ L1710:
         temp1 = ssxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
         temp2 = ssxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
         if (n > 0)
-            temp3 = fmaxf(fabsf(WA1[0]), fabsf(WA1[n - 1]));
+            temp3 = (fabsf(WA1[0]) > fabsf(WA1[n - 1])) ? fabsf(WA1[0]) : fabsf(WA1[n - 1]);
         else
             temp3 = 0.0f;
-        ws->result[ntest - 1] = (temp1 + temp2) / fmaxf(unfl, temp3 * ulp);
+        ws->result[ntest - 1] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
         slacpy(" ", n, n, V, ldu, A, lda);
 
