@@ -41,6 +41,7 @@ lapack_tests_s = {
   'schktr': ['test_schktr.c', 'triangular'],
   'schktp': ['test_schktp.c', 'triangular'],
   'schktb': ['test_schktb.c', 'triangular'],
+  'slatrs_growth': ['test_slatrs_growth.c', 'triangular'],
   'schkeq': ['test_schkeq.c', 'condition'],
   'schkrfp': ['test_schkrfp.c', 'rfp'],
   'schkbl': ['test_schkbl.c', 'eigen'],

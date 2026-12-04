@@ -46,6 +46,7 @@ lapack_tests_d = {
   'dchktr': ['test_dchktr.c', 'triangular'], # Triangular matrices
   'dchktp': ['test_dchktp.c', 'triangular'], # Triangular packed matrices
   'dchktb': ['test_dchktb.c', 'triangular'], # Triangular banded matrices
+  'dlatrs_growth': ['test_dlatrs_growth.c', 'triangular'],
   'dchkeq': ['test_dchkeq.c', 'condition'],  # Equilibration routines
   'dchkrfp': ['test_dchkrfp.c', 'rfp'],      # RFP (Rectangular Full Packed) format
   'dchkbl': ['test_dchkbl.c', 'eigen'],      # Balancing (DGEBAL)
