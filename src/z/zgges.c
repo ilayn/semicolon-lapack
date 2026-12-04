@@ -300,9 +300,9 @@ void zgges(const char* jobvsl, const char* jobvsr, const char* sort,
 
         /* Undo scaling on eigenvalues before selecting */
         if (ilascl)
-            zlascl("G", 0, 0, anrm, anrmto, n, 1, alpha, n, &ierr);
+            zlascl("G", 0, 0, anrmto, anrm, n, 1, alpha, n, &ierr);
         if (ilbscl)
-            zlascl("G", 0, 0, bnrm, bnrmto, n, 1, beta, n, &ierr);
+            zlascl("G", 0, 0, bnrmto, bnrm, n, 1, beta, n, &ierr);
 
         /* Select eigenvalues */
         for (i = 0; i < n; i++) {
