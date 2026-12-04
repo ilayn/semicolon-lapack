@@ -13,7 +13,8 @@
  *     min || A*X - B ||
  * using the QL factorization
  *     A = Q*L
- * computed by ZGEQLF.
+ * computed by ZGEQLF. Large right hand sides are scaled before
+ * applying Q, and the solution is returned at the original scale.
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. m >= n >= 0.
@@ -49,6 +50,8 @@ void zgeqls(
     INT* info)
 {
     const c128 CONE = CMPLX(1.0, 0.0);
+    f64 bignum, bnrm, br, bi;
+    INT i, j;
 
     *info = 0;
     if (m < 0) {
@@ -72,8 +75,30 @@ void zgeqls(
     if (n == 0 || nrhs == 0 || m == 0)
         return;
 
+    /*
+     * Scale large right hand sides before applying Q: tau*w can
+     * overflow even when Q' * B and the solution are representable.
+     * Use component magnitudes since ABS of a finite complex entry
+     * can exceed the overflow threshold.
+     */
+    bnrm = 0.0;
+    for (j = 0; j < nrhs; j++) {
+        for (i = 0; i < m; i++) {
+            br = fabs(creal(B[i + j * ldb]));
+            bi = fabs(cimag(B[i + j * ldb]));
+            bnrm = (bnrm > br) ? bnrm : br;
+            bnrm = (bnrm > bi) ? bnrm : bi;
+        }
+    }
+    bignum = dlamch("P") / dlamch("S");
+    if (bnrm > bignum)
+        zlascl("G", 0, 0, bnrm, bignum, m, nrhs, B, ldb, info);
+
     zunmql("L", "C", m, nrhs, n, A, lda, tau, B, ldb, work, lwork, info);
 
     cblas_ztrsm(CblasColMajor, CblasLeft, CblasLower, CblasNoTrans, CblasNonUnit,
                 n, nrhs, &CONE, &A[(m - n) + 0 * lda], lda, &B[m - n], ldb);
+
+    if (bnrm > bignum)
+        zlascl("G", 0, 0, bignum, bnrm, m, nrhs, B, ldb, info);
 }

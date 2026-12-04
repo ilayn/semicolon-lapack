@@ -13,7 +13,8 @@
  *     min || A*X - B ||
  * using the QL factorization
  *     A = Q*L
- * computed by DGEQLF.
+ * computed by DGEQLF. Large right hand sides are scaled before
+ * applying Q, and the solution is returned at the original scale.
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. m >= n >= 0.
@@ -49,6 +50,8 @@ void dgeqls(
     INT* info)
 {
     const f64 ONE = 1.0;
+    f64 bignum, bnrm;
+    f64 rwork[1];
 
     *info = 0;
     if (m < 0) {
@@ -72,8 +75,20 @@ void dgeqls(
     if (n == 0 || nrhs == 0 || m == 0)
         return;
 
+    /*
+     * Scale large right hand sides before applying Q: tau*w can
+     * overflow even when Q' * B and the solution are representable.
+     */
+    bnrm = dlange("M", m, nrhs, B, ldb, rwork);
+    bignum = dlamch("P") / dlamch("S");
+    if (bnrm > bignum)
+        dlascl("G", 0, 0, bnrm, bignum, m, nrhs, B, ldb, info);
+
     dormql("L", "T", m, nrhs, n, A, lda, tau, B, ldb, work, lwork, info);
 
     cblas_dtrsm(CblasColMajor, CblasLeft, CblasLower, CblasNoTrans, CblasNonUnit,
                 n, nrhs, ONE, &A[(m - n) + 0 * lda], lda, &B[m - n], ldb);
+
+    if (bnrm > bignum)
+        dlascl("G", 0, 0, bignum, bnrm, m, nrhs, B, ldb, info);
 }

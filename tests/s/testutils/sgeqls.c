@@ -13,7 +13,8 @@
  *     min || A*X - B ||
  * using the QL factorization
  *     A = Q*L
- * computed by SGEQLF.
+ * computed by SGEQLF. Large right hand sides are scaled before
+ * applying Q, and the solution is returned at the original scale.
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. m >= n >= 0.
@@ -49,6 +50,8 @@ void sgeqls(
     INT* info)
 {
     const f32 ONE = 1.0f;
+    f32 bignum, bnrm;
+    f32 rwork[1];
 
     *info = 0;
     if (m < 0) {
@@ -72,8 +75,20 @@ void sgeqls(
     if (n == 0 || nrhs == 0 || m == 0)
         return;
 
+    /*
+     * Scale large right hand sides before applying Q: tau*w can
+     * overflow even when Q' * B and the solution are representable.
+     */
+    bnrm = slange("M", m, nrhs, B, ldb, rwork);
+    bignum = slamch("P") / slamch("S");
+    if (bnrm > bignum)
+        slascl("G", 0, 0, bnrm, bignum, m, nrhs, B, ldb, info);
+
     sormql("L", "T", m, nrhs, n, A, lda, tau, B, ldb, work, lwork, info);
 
     cblas_strsm(CblasColMajor, CblasLeft, CblasLower, CblasNoTrans, CblasNonUnit,
                 n, nrhs, ONE, &A[(m - n) + 0 * lda], lda, &B[m - n], ldb);
+
+    if (bnrm > bignum)
+        slascl("G", 0, 0, bignum, bnrm, m, nrhs, B, ldb, info);
 }
