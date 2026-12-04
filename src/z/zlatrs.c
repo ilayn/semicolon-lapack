@@ -219,8 +219,14 @@ void zlatrs(
                 if (grow <= smlnum) break;
                 tjjs = A[j + j * lda];
                 tjj = cabs1(tjjs);
-                xbnd = (xbnd < ((ONE < tjj ? ONE : tjj) * grow))
-                     ? xbnd : ((ONE < tjj ? ONE : tjj) * grow);
+                if (tjj >= smlnum) {
+                    // M(j) = G(j-1) / abs(A(j,j))
+                    xbnd = (xbnd < ((ONE < tjj ? ONE : tjj) * grow))
+                         ? xbnd : ((ONE < tjj ? ONE : tjj) * grow);
+                } else {
+                    // M(j) could overflow, set XBND to 0.
+                    xbnd = ZERO;
+                }
                 if (tjj + cnorm[j] >= smlnum) {
                     grow = grow * (tjj / (tjj + cnorm[j]));
                 } else {
@@ -262,8 +268,14 @@ void zlatrs(
                 grow = (grow < xbnd / xj) ? grow : xbnd / xj;
                 tjjs = A[j + j * lda];
                 tjj = cabs1(tjjs);
-                if (xj > tjj) {
-                    xbnd = xbnd * (tjj / xj);
+                if (tjj >= smlnum) {
+                    // M(j) = M(j-1)*( 1 + CNORM(j) ) / abs(A(j,j))
+                    if (xj > tjj) {
+                        xbnd = xbnd * (tjj / xj);
+                    }
+                } else {
+                    // M(j) could overflow, set XBND to 0.
+                    xbnd = ZERO;
                 }
             }
             if (grow > smlnum) {
