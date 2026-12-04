@@ -57,13 +57,21 @@ static const INT PVAL[] = {0,  4,  4,  0, 10,  9, 10, 20, 12, 12, 40};
 static const INT QVAL[] = {0,  0, 10,  4,  4, 15, 12,  8, 20,  8, 20};
 #define NSIZES (sizeof(MVAL) / sizeof(MVAL[0]))
 
+/* (M,P,Q) triplet and matrix types from csd1.in: scalar CS decomposition
+ * on orthogonal inputs; type 2 deliberately perturbs the input */
+static const INT MVAL1 = 1;
+static const INT PVAL1 = 1;
+static const INT QVAL1 = 1;
+static const INT TYPES1[] = {1, 3, 4};
+#define NTYPES1 (sizeof(TYPES1) / sizeof(TYPES1[0]))
+
 /* External function declarations */
 /* ===================================================================== */
 /* Test parameters and workspace                                         */
 /* ===================================================================== */
 
 typedef struct {
-    INT im;       /* index into MVAL/PVAL/QVAL */
+    INT m, p, q;
     INT imat;     /* matrix type 1..4 */
     char name[128];
 } dckcsd_params_t;
@@ -148,6 +156,7 @@ static int group_setup(void** state)
     for (INT i = 0; i < (INT)NSIZES; i++) {
         if (MVAL[i] > g_ws->mmax) g_ws->mmax = MVAL[i];
     }
+    if (MVAL1 > g_ws->mmax) g_ws->mmax = MVAL1;
 
     INT mmax = g_ws->mmax;
     g_ws->ldx = mmax;
@@ -204,9 +213,9 @@ static int group_teardown(void** state)
 
 static void run_dckcsd_single(dckcsd_params_t* params)
 {
-    const INT m = MVAL[params->im];
-    const INT p = PVAL[params->im];
-    const INT q = QVAL[params->im];
+    const INT m = params->m;
+    const INT p = params->p;
+    const INT q = params->q;
     const INT imat = params->imat;
 
     INT ldx   = g_ws->ldx;
@@ -302,8 +311,8 @@ static void test_dckcsd(void** state)
 
 int main(void)
 {
-    static dckcsd_params_t all_params[1 + NSIZES * NTYPES];
-    static struct CMUnitTest all_tests[1 + NSIZES * NTYPES];
+    static dckcsd_params_t all_params[1 + NSIZES * NTYPES + NTYPES1];
+    static struct CMUnitTest all_tests[1 + NSIZES * NTYPES + NTYPES1];
     INT ntests = 0;
 
     all_tests[ntests] = (struct CMUnitTest){
@@ -318,7 +327,9 @@ int main(void)
     for (INT im = 0; im < (INT)NSIZES; im++) {
         for (INT imat = 1; imat <= NTYPES; imat++) {
             dckcsd_params_t* p = &all_params[ntests];
-            p->im = im;
+            p->m = MVAL[im];
+            p->p = PVAL[im];
+            p->q = QVAL[im];
             p->imat = imat;
             snprintf(p->name, sizeof(p->name),
                      "dckcsd_m%d_p%d_q%d_type%d",
@@ -333,6 +344,26 @@ int main(void)
             };
             ntests++;
         }
+    }
+
+    for (INT it = 0; it < (INT)NTYPES1; it++) {
+        dckcsd_params_t* p = &all_params[ntests];
+        p->m = MVAL1;
+        p->p = PVAL1;
+        p->q = QVAL1;
+        p->imat = TYPES1[it];
+        snprintf(p->name, sizeof(p->name),
+                 "dckcsd_m%d_p%d_q%d_type%d",
+                 MVAL1, PVAL1, QVAL1, TYPES1[it]);
+
+        all_tests[ntests] = (struct CMUnitTest){
+            .name = p->name,
+            .test_func = test_dckcsd,
+            .initial_state = p,
+            .setup_func = NULL,
+            .teardown_func = NULL,
+        };
+        ntests++;
     }
 
     /* Block size as DCHKEE sets it for the CSD path */
