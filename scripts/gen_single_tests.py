@@ -78,6 +78,9 @@ LITERAL_OVERRIDES = {
     "test_ddrvsg2stg.c": [       # TESTING/EIG/sdrvsg2stg.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],
+    "test_ddrvst2stg.c": [       # TESTING/EIG/sdrvst2stg.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple d -> s prefix)

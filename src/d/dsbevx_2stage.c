@@ -132,7 +132,10 @@ void dsbevx_2stage(
             ib = ilaenv2stage(2, "DSYTRD_SB2ST", jobz, n, kd, -1, -1);
             lhtrd = ilaenv2stage(3, "DSYTRD_SB2ST", jobz, n, kd, ib, -1);
             lwtrd = ilaenv2stage(4, "DSYTRD_SB2ST", jobz, n, kd, ib, -1);
-            lwmin = 2 * n + lhtrd + lwtrd;
+            /* WORK holds D, E and the Householder vectors (2*N+LHTRD),
+             * then the workspace of DSYTRD_SB2ST (LWTRD) or of DSTEBZ
+             * (4*N), which also covers the copy of E for DSTERF. */
+            lwmin = 2 * n + lhtrd + ((4 * n > lwtrd) ? 4 * n : lwtrd);
             work[0] = (f64)lwmin;
         }
 

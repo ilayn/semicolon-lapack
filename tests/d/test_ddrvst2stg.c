@@ -382,11 +382,12 @@ static void run_ddrvst2stg_single(ddrvst2stg_params_t* params)
     // f64 ovfl = 1.0 / unfl;
     f64 ulpinv = 1.0 / ulp;
     f64 rtunfl = sqrt(unfl);
+    const f64 GUARD = -1.0e+300;
 
     INT iinfo;
     f64 temp1, temp2, temp3 = 0.0;
     INT ntest;
-    INT m, m2, m3;
+    INT lwq, m, m2, m3, nguard;
     f64 vl = 0.0, vu = 0.0;
     INT indx;
 
@@ -1319,12 +1320,31 @@ L1180:
         load_band(n, kd, iuplo, A, lda, V, ldu);
 
         /* DSBEVX_2STAGE('N','A', UPLO) */
+        /* Give DSBEVX_2STAGE exactly the workspace that its
+         * workspace query asks for, followed by a guard that the
+         * call must leave unchanged. */
         dsbevx_2stage("N", "A", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
-               abstol, &m3, WA3, Z, ldu, work, ws->lwork, iwork, iwork + 5 * n, &iinfo);
+               abstol, &m3, WA3, Z, ldu, work, -1, iwork, iwork + 5 * n, &iinfo);
+        lwq = ((INT)work[0] < ws->lwork) ? (INT)work[0] : ws->lwork;
+        nguard = (4 * n < ws->lwork - lwq) ? 4 * n : ws->lwork - lwq;
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            work[j] = GUARD;
+        }
+        dsbevx_2stage("N", "A", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
+               abstol, &m3, WA3, Z, ldu, work, lwq, iwork, iwork + 5 * n, &iinfo);
         if (iinfo != 0) {
             fprintf(stderr, "DSBEVX_2STAGE(N,A,%s) returned info=%d\n", uplo, iinfo);
             ws->result[ntest - 1] = ulpinv;
             goto L1280;
+        }
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            if (work[j] != GUARD) {
+                fprintf(stderr, "DSBEVX_2STAGE(N,A,%s) wrote past the workspace size"
+                                " that its workspace query returned. n=%d jtype=%d\n",
+                        uplo, n, jtype);
+                ws->result[ntest - 1] = ulpinv;
+                goto L1280;
+            }
         }
 
         /* Do test 54 (or +54) */
@@ -1360,12 +1380,31 @@ L1280:
         load_band(n, kd, iuplo, A, lda, V, ldu);
 
         /* DSBEVX_2STAGE('N','I', UPLO) */
+        /* Give DSBEVX_2STAGE exactly the workspace that its
+         * workspace query asks for, followed by a guard that the
+         * call must leave unchanged. */
         dsbevx_2stage("N", "I", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
-               abstol, &m3, WA3, Z, ldu, work, ws->lwork, iwork, iwork + 5 * n, &iinfo);
+               abstol, &m3, WA3, Z, ldu, work, -1, iwork, iwork + 5 * n, &iinfo);
+        lwq = ((INT)work[0] < ws->lwork) ? (INT)work[0] : ws->lwork;
+        nguard = (4 * n < ws->lwork - lwq) ? 4 * n : ws->lwork - lwq;
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            work[j] = GUARD;
+        }
+        dsbevx_2stage("N", "I", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
+               abstol, &m3, WA3, Z, ldu, work, lwq, iwork, iwork + 5 * n, &iinfo);
         if (iinfo != 0) {
             fprintf(stderr, "DSBEVX_2STAGE(N,I,%s) returned info=%d\n", uplo, iinfo);
             ws->result[ntest - 1] = ulpinv;
             goto L1370;
+        }
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            if (work[j] != GUARD) {
+                fprintf(stderr, "DSBEVX_2STAGE(N,I,%s) wrote past the workspace size"
+                                " that its workspace query returned. n=%d jtype=%d\n",
+                        uplo, n, jtype);
+                ws->result[ntest - 1] = ulpinv;
+                goto L1370;
+            }
         }
 
         /* Do test 57 (or +54) */
@@ -1401,12 +1440,31 @@ L1370:
         load_band(n, kd, iuplo, A, lda, V, ldu);
 
         /* DSBEVX_2STAGE('N','V', UPLO) */
+        /* Give DSBEVX_2STAGE exactly the workspace that its
+         * workspace query asks for, followed by a guard that the
+         * call must leave unchanged. */
         dsbevx_2stage("N", "V", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
-               abstol, &m3, WA3, Z, ldu, work, ws->lwork, iwork, iwork + 5 * n, &iinfo);
+               abstol, &m3, WA3, Z, ldu, work, -1, iwork, iwork + 5 * n, &iinfo);
+        lwq = ((INT)work[0] < ws->lwork) ? (INT)work[0] : ws->lwork;
+        nguard = (4 * n < ws->lwork - lwq) ? 4 * n : ws->lwork - lwq;
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            work[j] = GUARD;
+        }
+        dsbevx_2stage("N", "V", uplo, n, kd, V, ldu, U, ldu, vl, vu, il, iu,
+               abstol, &m3, WA3, Z, ldu, work, lwq, iwork, iwork + 5 * n, &iinfo);
         if (iinfo != 0) {
             fprintf(stderr, "DSBEVX_2STAGE(N,V,%s) returned info=%d\n", uplo, iinfo);
             ws->result[ntest - 1] = ulpinv;
             goto L1460;
+        }
+        for (INT j = lwq; j < lwq + nguard; j++) {
+            if (work[j] != GUARD) {
+                fprintf(stderr, "DSBEVX_2STAGE(N,V,%s) wrote past the workspace size"
+                                " that its workspace query returned. n=%d jtype=%d\n",
+                        uplo, n, jtype);
+                ws->result[ntest - 1] = ulpinv;
+                goto L1460;
+            }
         }
 
         if (m3 == 0 && n > 0) {
