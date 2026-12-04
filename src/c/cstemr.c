@@ -38,7 +38,14 @@
  * @param[out]    iwork   Integer workspace, dimension (liwork).
  * @param[in]     liwork  Dimension of iwork. -1 for query.
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: internal error.
+ *                         - = 0: successful exit
+ *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                         - > 0: if info = 1X, internal error in SLARRE,
+ *                           if info = 2X, internal error in CLARRV,
+ *                           if info = 3X, internal error in SLARRJ.
+ *                           Here, the digit X = ABS( IINFO ) < 10, where IINFO is
+ *                           the nonzero error code returned by SLARRE, CLARRV
+ *                           or SLARRJ, respectively.
  */
 void cstemr(const char* jobz, const char* range, const INT n,
             f32* D, f32* E, const f32 vl, const f32 vu,
