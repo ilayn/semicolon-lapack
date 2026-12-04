@@ -286,7 +286,12 @@ void zerrgg(const char* path, INT* ok, INT* nt)
                 2, r1, r2, u, 2, v, 2, q, 1, w, lwork, rw, idum,
                 &info);
         chkxer("ZGGSVD3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
-        *nt = *nt + 11;
+        xerbla_infot = 22;
+        zggsvd3("N", "N", "N", 1, 1, 1, &dummyk, &dummyl, a, 1, b,
+                1, r1, r2, u, 1, v, 1, q, 1, w, 1, rw, idum,
+                &info);
+        chkxer("ZGGSVD3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
+        *nt = *nt + 12;
 
         /* ZGGSVP3 */
 
@@ -346,7 +351,12 @@ void zerrgg(const char* path, INT* ok, INT* nt)
                 &dummyk, &dummyl, u, 2, v, 2, q, 1, iw, rw, tau, w,
                 lwork, &info);
         chkxer("ZGGSVP3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
-        *nt = *nt + 11;
+        xerbla_infot = 25;
+        zggsvp3("N", "N", "N", 1, 1, 1, a, 1, b, 1, tola, tolb,
+                &dummyk, &dummyl, u, 1, v, 1, q, 1, iw, rw, tau, w,
+                1, &info);
+        chkxer("ZGGSVP3", xerbla_infot, &xerbla_lerr, &xerbla_ok);
+        *nt = *nt + 12;
 
         /* ZTGSJA */
 

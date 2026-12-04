@@ -56,7 +56,11 @@
  * @param[out]    rwork   Single precision workspace of dimension 2*n.
  * @param[out]    tau     Complex workspace of dimension n.
  * @param[out]    work    Complex workspace of dimension lwork.
- * @param[in]     lwork   Dimension of work. If lwork = -1, workspace query.
+ * @param[in]     lwork   Dimension of work.
+ *                        If n > 0 and max(m,p) > 0, lwork >= max(m,p,n+1) if
+ *                        jobv = 'V', and lwork >= max(m,n+1) otherwise.
+ *                        lwork >= 1 if n = 0 or max(m,p) = 0.
+ *                        If lwork = -1, workspace query.
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value.
@@ -81,7 +85,7 @@ void cggsvp3(const char* jobu, const char* jobv, const char* jobq,
 
     INT wantu, wantv, wantq, lquery;
     INT forwrd = 1;
-    INT i, j, lwkopt;
+    INT i, j, lwkopt, lwmin;
     INT minval, ierr;
 
     wantu = (jobu[0] == 'U' || jobu[0] == 'u');
@@ -89,6 +93,20 @@ void cggsvp3(const char* jobu, const char* jobv, const char* jobq,
     wantq = (jobq[0] == 'Q' || jobq[0] == 'q');
     lquery = (lwork == -1);
     lwkopt = 1;
+
+    /* CGEQP3 needs N+1, the unblocked QR, RQ and
+     * unitary-transformation routines need M or N, and
+     * CUNG2R needs P to form V. */
+    if (n > 0 && (m > p ? m : p) > 0) {
+        if (wantv) {
+            lwmin = (m > p) ? m : p;
+            lwmin = (lwmin > n + 1) ? lwmin : n + 1;
+        } else {
+            lwmin = (m > n + 1) ? m : n + 1;
+        }
+    } else {
+        lwmin = 1;
+    }
 
     *info = 0;
     if (!wantu && !(jobu[0] == 'N' || jobu[0] == 'n')) {
@@ -113,7 +131,7 @@ void cggsvp3(const char* jobu, const char* jobv, const char* jobq,
         *info = -18;
     } else if (ldq < 1 || (wantq && ldq < n)) {
         *info = -20;
-    } else if (lwork < 1 && !lquery) {
+    } else if (lwork < lwmin && !lquery) {
         *info = -25;
     }
 
@@ -131,7 +149,7 @@ void cggsvp3(const char* jobu, const char* jobv, const char* jobq,
         }
         cgeqp3(m, n, A, lda, iwork, tau, work, -1, rwork, &ierr);
         lwkopt = (lwkopt > (INT)crealf(work[0])) ? lwkopt : (INT)crealf(work[0]);
-        if (lwkopt < 1) lwkopt = 1;
+        lwkopt = (lwmin > lwkopt) ? lwmin : lwkopt;
         work[0] = CMPLXF((f32)lwkopt, 0.0f);
     }
 

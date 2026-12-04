@@ -60,6 +60,9 @@ LITERAL_OVERRIDES = {
     "ztsqr01.c": [        # TESTING/LIN/ctsqr01.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],
+    "zgsvts3.c": [        # TESTING/EIG/cgsvts3.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple z -> c prefix)

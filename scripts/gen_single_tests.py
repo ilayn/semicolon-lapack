@@ -72,6 +72,9 @@ LITERAL_OVERRIDES = {
     "dtsqr01.c": [               # TESTING/LIN/stsqr01.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],
+    "dgsvts3.c": [               # TESTING/EIG/sgsvts3.f GUARD
+        ("-1.0e+300f", "-1.0e+37f"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple d -> s prefix)

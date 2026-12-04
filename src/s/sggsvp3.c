@@ -54,7 +54,11 @@
  * @param[out]    iwork   Integer workspace of dimension n.
  * @param[out]    tau     Workspace of dimension n.
  * @param[out]    work    Workspace of dimension lwork.
- * @param[in]     lwork   Dimension of work. If lwork = -1, workspace query.
+ * @param[in]     lwork   Dimension of work.
+ *                        If n > 0 and max(m,p) > 0, lwork >= max(m,p,3*n+1) if
+ *                        jobv = 'V', and lwork >= max(m,3*n+1) otherwise.
+ *                        lwork >= 1 if n = 0 or max(m,p) = 0.
+ *                        If lwork = -1, workspace query.
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value.
@@ -78,7 +82,7 @@ void sggsvp3(const char* jobu, const char* jobv, const char* jobq,
 
     INT wantu, wantv, wantq, lquery;
     INT forwrd = 1;
-    INT i, j, lwkopt;
+    INT i, j, lwkopt, lwmin;
     INT minval, ierr;
 
     wantu = (jobu[0] == 'U' || jobu[0] == 'u');
@@ -86,6 +90,20 @@ void sggsvp3(const char* jobu, const char* jobv, const char* jobq,
     wantq = (jobq[0] == 'Q' || jobq[0] == 'q');
     lquery = (lwork == -1);
     lwkopt = 1;
+
+    /* SGEQP3 needs 3*N+1, the unblocked QR, RQ and
+     * orthogonal-transformation routines need M or N, and
+     * SORG2R needs P to form V. */
+    if (n > 0 && (m > p ? m : p) > 0) {
+        if (wantv) {
+            lwmin = (m > p) ? m : p;
+            lwmin = (lwmin > 3 * n + 1) ? lwmin : 3 * n + 1;
+        } else {
+            lwmin = (m > 3 * n + 1) ? m : 3 * n + 1;
+        }
+    } else {
+        lwmin = 1;
+    }
 
     *info = 0;
     if (!wantu && !(jobu[0] == 'N' || jobu[0] == 'n')) {
@@ -110,7 +128,7 @@ void sggsvp3(const char* jobu, const char* jobv, const char* jobq,
         *info = -18;
     } else if (ldq < 1 || (wantq && ldq < n)) {
         *info = -20;
-    } else if (lwork < 1 && !lquery) {
+    } else if (lwork < lwmin && !lquery) {
         *info = -24;
     }
 
@@ -128,7 +146,7 @@ void sggsvp3(const char* jobu, const char* jobv, const char* jobq,
         }
         sgeqp3(m, n, A, lda, iwork, tau, work, -1, &ierr);
         lwkopt = (lwkopt > (INT)work[0]) ? lwkopt : (INT)work[0];
-        if (lwkopt < 1) lwkopt = 1;
+        lwkopt = (lwmin > lwkopt) ? lwmin : lwkopt;
         work[0] = sroundup_lwork(lwkopt);
     }
 
