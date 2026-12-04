@@ -34,7 +34,7 @@ static const char* PACKS[] = {"C", "R"};  /* Column packed for U, Row packed for
 #define NN      (sizeof(NVAL) / sizeof(NVAL[0]))
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
 #define NUPLO   (sizeof(UPLOS) / sizeof(UPLOS[0]))
-#define NTYPES  9
+#define NTYPES  10
 #define NTESTS  8
 #define THRESH  30.0
 #define NMAX    50  /* Maximum matrix dimension */
@@ -215,6 +215,17 @@ static void run_dchkpp_single(INT n, INT iuplo, INT imat)
         izero = 0;
     }
 
+    /*
+     * Type 10:  put a NaN on the last diagonal entry, which is
+     * the last entry of the packed array for both values of
+     * UPLO.  The factorization must report it like a
+     * nonpositive pivot.
+     */
+    if (imat == 10) {
+        izero = n;
+        ws->A[n * (n + 1) / 2 - 1] = (f64)NAN;
+    }
+
     /* Copy A to AFAC for factorization */
     cblas_dcopy(npp, ws->A, 1, ws->AFAC, 1);
 
@@ -333,7 +344,7 @@ static void test_dchkpp_case(void** state)
 /*
  * Generate all parameter combinations.
  * No block size loop since packed routines are unblocked.
- * Total: NN * NUPLO * NTYPES = 7 * 2 * 9 = 126 tests
+ * Total: NN * NUPLO * NTYPES = 7 * 2 * 10 = 140 tests
  * (minus skipped cases for small n and singular types)
  */
 

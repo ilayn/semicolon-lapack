@@ -19,7 +19,7 @@
  * Parameters from dtest.in:
  *   N values: 0, 1, 2, 3, 5, 10, 50
  *   NRHS values: 1, 2, 15
- *   Matrix types: 1-12
+ *   Matrix types: 1-13
  *   THRESH: 30.0
  */
 
@@ -36,7 +36,7 @@ static const INT NSVAL[] = {1, 2, 15};  /* NRHS values */
 
 #define NN      (sizeof(NVAL) / sizeof(NVAL[0]))
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
-#define NTYPES  12
+#define NTYPES  13
 #define NTESTS  7
 #define THRESH  30.0
 #define NMAX    50  /* Maximum matrix dimension */
@@ -276,6 +276,15 @@ static void generate_pt_matrix(INT n, INT imat, f64* D, f64* E,
             Z[1] = D[*izero - 1];
             D[*izero - 1] = ZERO;
         }
+
+        /*
+         * Type 13:  put a NaN on the last diagonal entry.  The
+         * factorization must report it like a nonpositive pivot.
+         */
+        if (imat == 13) {
+            *izero = n;
+            D[n - 1] = (f64)NAN;
+        }
     }
 }
 
@@ -326,12 +335,7 @@ static void run_dchkpt_single(INT n, INT imat)
     dpttrf(n, ws->DF, ws->EF, &info);
 
     /* Check error code from DPTTRF. */
-    if (info != izero) {
-        /* Unexpected error */
-        if (izero == 0) {
-            assert_int_equal(info, 0);
-        }
-    }
+    assert_int_equal(info, izero);
 
     if (info > 0) {
         rcondc = ZERO;
@@ -454,7 +458,7 @@ static void test_dchkpt_case(void** state)
 
 /*
  * Generate all parameter combinations.
- * Total: NN * NTYPES = 7 * 12 = 84 tests
+ * Total: NN * NTYPES = 7 * 13 = 91 tests
  * (minus skipped cases for small n)
  */
 

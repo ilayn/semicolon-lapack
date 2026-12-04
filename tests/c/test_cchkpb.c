@@ -15,7 +15,7 @@
  * Parameters from ztest.in:
  *   N values: 0, 1, 2, 3, 5, 10, 50
  *   NRHS values: 1, 2, 15
- *   Matrix types: 1-8
+ *   Matrix types: 1-9
  *   THRESH: 30.0
  */
 
@@ -34,7 +34,7 @@ static const char UPLOS[] = {'U', 'L'};
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
 #define NNB     (sizeof(NBVAL) / sizeof(NBVAL[0]))
 #define NUPLO   (sizeof(UPLOS) / sizeof(UPLOS[0]))
-#define NTYPES  8
+#define NTYPES  9
 #define NTESTS  7
 #define THRESH  30.0f
 #define NMAX    50  /* Maximum matrix dimension */
@@ -248,6 +248,22 @@ static void run_zchkpb_single(INT n, INT kd, INT iuplo, INT imat, INT inb)
         claipd(n, ws->A, ldab, 0);
     }
 
+    /*
+     * Type 9:  put a NaN on the last diagonal entry.  The
+     * factorization must report it like a nonpositive
+     * pivot.
+     */
+    if (imat == 9) {
+        izero = n - 1;
+        INT ioff;
+        if (iuplo == 0) {
+            ioff = (n - 1) * ldab + kd;
+        } else {
+            ioff = (n - 1) * ldab;
+        }
+        ws->A[ioff] = CMPLXF((f32)NAN, 0.0f);
+    }
+
     /* Copy A to AFAC for factorization */
     clacpy("F", kd + 1, n, ws->A, ldab, ws->AFAC, ldab);
 
@@ -255,10 +271,8 @@ static void run_zchkpb_single(INT n, INT kd, INT iuplo, INT imat, INT inb)
     cpbtrf(uplo_str, n, kd, ws->AFAC, ldab, &info);
 
     /* Check error code */
-    if (zerot) {
-        if (info != izero + 1) {  /* +1 because LAPACK returns 1-based */
-            return;
-        }
+    if (zerot || imat == 9) {
+        assert_int_equal(info, izero + 1);
     } else {
         assert_int_equal(info, 0);
     }
