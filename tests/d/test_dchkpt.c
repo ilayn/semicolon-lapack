@@ -59,6 +59,7 @@ typedef struct {
  * Workspace for test execution - shared across all tests via group setup.
  */
 typedef struct {
+    f64* A;      /* Band storage for dlatms output (2 x NMAX) */
     f64* D;      /* Original diagonal (NMAX) */
     f64* E;      /* Original subdiagonal (NMAX-1) */
     f64* DF;     /* Factored diagonal (NMAX) */
@@ -84,6 +85,7 @@ static int group_setup(void** state)
     g_workspace = malloc(sizeof(dchkpt_workspace_t));
     if (!g_workspace) return -1;
 
+    g_workspace->A = malloc(2 * NMAX * sizeof(f64));
     g_workspace->D = malloc(2 * NMAX * sizeof(f64));
     g_workspace->E = malloc(2 * NMAX * sizeof(f64));
     g_workspace->DF = g_workspace->D + NMAX;
@@ -99,7 +101,7 @@ static int group_setup(void** state)
     g_workspace->BERR = malloc(NSMAX * sizeof(f64));
     g_workspace->Z = malloc(3 * sizeof(f64));
 
-    if (!g_workspace->D || !g_workspace->E ||
+    if (!g_workspace->A || !g_workspace->D || !g_workspace->E ||
         !g_workspace->B || !g_workspace->X ||
         !g_workspace->XACT || !g_workspace->WORK || !g_workspace->RWORK ||
         !g_workspace->FERR || !g_workspace->BERR || !g_workspace->Z) {
@@ -116,6 +118,7 @@ static int group_teardown(void** state)
 {
     (void)state;
     if (g_workspace) {
+        free(g_workspace->A);
         free(g_workspace->D);
         free(g_workspace->E);
         free(g_workspace->B);
@@ -139,13 +142,14 @@ static int group_teardown(void** state)
  * For types 7-12: Generate diagonally dominant tridiagonal directly.
  */
 static void generate_pt_matrix(INT n, INT imat, f64* D, f64* E,
+                                f64* A, f64* WORK, f64* RWORK,
                                 uint64_t state[static 4], INT* izero, f64* Z)
 {
     char type, dist;
     INT kl, ku, mode;
     f64 anorm, cndnum;
+    INT info;
     const f64 ZERO = 0.0;
-    (void)ZERO;  /* Used in assignments below */
 
     if (n <= 0) {
         *izero = 0;
@@ -157,43 +161,23 @@ static void generate_pt_matrix(INT n, INT imat, f64* D, f64* E,
     INT zerot = (imat >= 8 && imat <= 10);
 
     if (imat >= 1 && imat <= 6) {
+
+        /* Type 1-6:  generate a symmetric tridiagonal matrix of
+           known condition number in lower triangular band storage. */
+        dlatms(n, n, &dist, &type, RWORK, mode, cndnum, anorm,
+               kl, ku, "B", A, 2, WORK, &info, state);
+
+        /* Check the error code from DLATMS. */
+        assert_int_equal(info, 0);
         *izero = 0;
 
-        /* Types 1-6: Generate positive definite tridiagonal with controlled condition.
-           Generate diagonally dominant matrix directly since this is simpler
-           and still tests the PT routines correctly. */
-        for (INT i = 0; i < n; i++) {
-            D[i] = rng_uniform_symmetric(state);
-        }
+        /* Copy the matrix to D and E. */
         for (INT i = 0; i < n - 1; i++) {
-            E[i] = rng_uniform_symmetric(state);
+            D[i] = A[i * 2];
+            E[i] = A[i * 2 + 1];
         }
-
-        /* Make the tridiagonal matrix diagonally dominant (positive definite). */
-        if (n == 1) {
-            D[0] = fabs(D[0]) + 1.0;
-        } else {
-            D[0] = fabs(D[0]) + fabs(E[0]) + 1.0;
-            D[n - 1] = fabs(D[n - 1]) + fabs(E[n - 2]) + 1.0;
-            for (INT i = 1; i < n - 1; i++) {
-                D[i] = fabs(D[i]) + fabs(E[i]) + fabs(E[i - 1]) + 1.0;
-            }
-        }
-
-        /* Scale so maximum diagonal is anorm */
-        INT ix = cblas_idamax(n, D, 1);
-        f64 dmax = D[ix];
-        cblas_dscal(n, anorm / dmax, D, 1);
-        if (n > 1) {
-            cblas_dscal(n - 1, anorm / dmax, E, 1);
-        }
-
-        /* Apply condition number scaling for types 3-4 */
-        if (imat == 3 || imat == 4) {
-            /* Scale to increase condition number */
-            for (INT i = 0; i < n / 2; i++) {
-                D[i] *= cndnum;
-            }
+        if (n > 0) {
+            D[n - 1] = A[(n - 1) * 2];
         }
 
     } else {
@@ -318,7 +302,8 @@ static void run_dchkpt_single(INT n, INT imat)
     izero = 0;
 
     /* Generate test matrix */
-    generate_pt_matrix(n, imat, ws->D, ws->E, rng_state, &izero, ws->Z);
+    generate_pt_matrix(n, imat, ws->D, ws->E, ws->A, ws->WORK,
+                       ws->RWORK, rng_state, &izero, ws->Z);
 
     /* Copy to factored arrays: D(N+1:2N), E(N+1:2N-1) in Fortran terms */
     cblas_dcopy(n, ws->D, 1, ws->DF, 1);

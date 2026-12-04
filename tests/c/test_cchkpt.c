@@ -155,9 +155,7 @@ static void generate_pt_matrix(INT n, INT imat, f32* D, c64* E,
         clatms(n, n, &dist, &type, RWORK, mode, cndnum, anorm,
                kl, ku, "B", A, 2, WORK, &info, state);
 
-        if (info != 0) {
-            return;
-        }
+        assert_int_equal(info, 0);
 
         for (INT i = 0; i < n - 1; i++) {
             D[i] = crealf(A[i * 2]);
