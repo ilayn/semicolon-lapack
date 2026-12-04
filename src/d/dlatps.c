@@ -156,9 +156,10 @@ void dlatps(
                 if (grow <= smlnum) {
                     goto L50;
                 }
+                // M(j) = G(j-1) / abs(A(j,j))
                 tjj = fabs(AP[ip]);
-                xbnd = (xbnd < ONE ? xbnd : ONE);
-                xbnd = (xbnd < tjj ? xbnd : tjj) * grow;
+                xbnd = (xbnd < ((ONE < tjj ? ONE : tjj) * grow))
+                     ? xbnd : ((ONE < tjj ? ONE : tjj) * grow);
                 if (tjj + cnorm[j] >= smlnum) {
                     grow = grow * (tjj / (tjj + cnorm[j]));
                 } else {

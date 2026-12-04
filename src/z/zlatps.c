@@ -154,8 +154,8 @@ void zlatps(
                 tjj = cabs1(AP[ip]);
                 if (tjj >= smlnum) {
                     /* M(j) = G(j-1) / abs(A(j,j)) */
-                    xbnd = (xbnd < ONE ? xbnd : ONE);
-                    xbnd = (xbnd < tjj ? xbnd : tjj) * grow;
+                    xbnd = (xbnd < ((ONE < tjj ? ONE : tjj) * grow))
+                         ? xbnd : ((ONE < tjj ? ONE : tjj) * grow);
                 } else {
                     /* M(j) could overflow, set XBND to 0. */
                     xbnd = ZERO;
