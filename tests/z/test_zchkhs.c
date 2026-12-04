@@ -45,8 +45,12 @@
  *   (11) | ( W3 - W1 ) s | / ( max(|W1|,|W3|) ulp )
  *
  *   (12) | HX - XW | / ( |H| |X| ulp )     (from inverse iteration)
+ *        For the types 9 to 11, the result also covers H and
+ *        W scaled to the norm 0.01*UNFL/(N*ULP).
  *
  *   (13) | Y*H - W*Y | / ( |H| |Y| ulp )   (from inverse iteration)
+ *        For the types 9 to 11, the result also covers H and
+ *        W scaled to the norm 0.01*UNFL/(N*ULP).
  *
  *   (14) | AX - XW | / ( |A| |X| ulp )      (ZUNMHR on inverse iteration)
  *
@@ -713,6 +717,78 @@ static void run_zchkhs_single(zchkhs_params_t* params)
                work, rwork, &dumma[2]);
         if (dumma[2] < ulpinv)
             result[12] = dumma[2] * aninv;
+    }
+
+    /* For the types 9 to 11, whose entries are not much smaller
+     * than the norm, repeat tests 12 and 13 with H and its
+     * eigenvalues scaled down so that N*ULP*norm(H) is a small
+     * fraction of the underflow threshold, but all entries are
+     * still normal.  The growth threshold of the inverse
+     * iteration must not overflow there.  The scaled matrix is
+     * kept in Z and the scaled eigenvalues in WORK( IWR ), which
+     * are not needed any more.  The EPS3 of xHSEIN is about
+     * 0.01*UNFL/N, a subnormal number: where subnormal numbers
+     * are flushed to zero it is zero, the inverse iteration
+     * rightly fails, and the check is skipped. */
+    {
+        f64 hnorm = zlanhs("I", n, H, lda, rwork);
+        f64 temp1 = (unfl * ulpinv * 1.0e-2) * aninv;
+        if (jtype >= 9 && jtype <= 11 &&
+            hnorm > temp1 && temp1 * ulp > 0.0) {
+            INT iwr = n * n;
+            zlacpy(" ", n, n, H, lda, Z, ldu);
+            zlascl("G", 0, 0, hnorm, temp1, n, n, Z, ldu, &iinfo);
+            cblas_zcopy(n, W3, 1, &work[iwr], 1);
+            zlascl("G", 0, 0, hnorm, temp1, n, 1, &work[iwr], n, &iinfo);
+            for (INT j = 0; j < n; j++)
+                selectarr[j] = 1;
+
+            zhsein("R", "Q", "N", selectarr, n, Z, ldu,
+                   &work[iwr], cdumma, ldu, evectr, ldu, n1, &in,
+                   work, rwork, iwork, iwork + lda, &iinfo);
+            if (iinfo != 0) {
+                snprintf(ctx, sizeof(ctx),
+                         "zchkhs n=%d type=%d: ZHSEIN(R,S) info=%d", n, jtype, iinfo);
+                set_test_context(ctx);
+                if (iinfo < 0) {
+                    assert_info_success(iinfo);
+                    return;
+                }
+                result[11] = ulpinv;
+            } else {
+                zget22("N", "N", "N", n, Z, ldu, evectr, ldu,
+                       &work[iwr], work, rwork, dumma);
+                if (dumma[0] < ulpinv) {
+                    result[11] = (result[11] > dumma[0] * aninv)
+                               ? result[11] : dumma[0] * aninv;
+                } else {
+                    result[11] = ulpinv;
+                }
+            }
+
+            zhsein("L", "Q", "N", selectarr, n, Z, ldu,
+                   &work[iwr], evectl, ldu, cdumma, ldu, n1, &in,
+                   work, rwork, iwork, iwork + lda, &iinfo);
+            if (iinfo != 0) {
+                snprintf(ctx, sizeof(ctx),
+                         "zchkhs n=%d type=%d: ZHSEIN(L,S) info=%d", n, jtype, iinfo);
+                set_test_context(ctx);
+                if (iinfo < 0) {
+                    assert_info_success(iinfo);
+                    return;
+                }
+                result[12] = ulpinv;
+            } else {
+                zget22("C", "N", "C", n, Z, ldu, evectl, ldu,
+                       &work[iwr], work, rwork, &dumma[2]);
+                if (dumma[2] < ulpinv) {
+                    result[12] = (result[12] > dumma[2] * aninv)
+                               ? result[12] : dumma[2] * aninv;
+                } else {
+                    result[12] = ulpinv;
+                }
+            }
+        }
     }
 
     /* ================================================================ */

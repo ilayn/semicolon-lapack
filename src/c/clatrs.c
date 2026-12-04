@@ -216,29 +216,34 @@ void clatrs(
             grow = HALF / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L60;
                 tjjs = A[j + j * lda];
                 tjj = cabs1f(tjjs);
-                xbnd = (xbnd < ((ONE < tjj ? ONE : tjj) * grow))
-                     ? xbnd : ((ONE < tjj ? ONE : tjj) * grow);
+                if (tjj >= smlnum) {
+                    // M(j) = G(j-1) / abs(A(j,j))
+                    xbnd = (xbnd < ((ONE < tjj ? ONE : tjj) * grow))
+                         ? xbnd : ((ONE < tjj ? ONE : tjj) * grow);
+                } else {
+                    // M(j) could overflow, set XBND to 0.
+                    xbnd = ZERO;
+                }
                 if (tjj + cnorm[j] >= smlnum) {
                     grow = grow * (tjj / (tjj + cnorm[j]));
                 } else {
                     grow = ZERO;
                 }
             }
-            if (grow > smlnum) {
-                grow = xbnd;
-            }
+            grow = xbnd;
         } else {
             // A is unit triangular
             grow = (ONE < HALF / (xbnd > smlnum ? xbnd : smlnum))
                  ? ONE : HALF / (xbnd > smlnum ? xbnd : smlnum);
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L60;
                 grow = grow * (ONE / (ONE + cnorm[j]));
             }
         }
+L60:;
     } else {
         // Compute the growth in A**T * x = b or A**H * x = b
         if (upper) {
@@ -257,27 +262,32 @@ void clatrs(
             grow = HALF / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L90;
                 xj = ONE + cnorm[j];
                 grow = (grow < xbnd / xj) ? grow : xbnd / xj;
                 tjjs = A[j + j * lda];
                 tjj = cabs1f(tjjs);
-                if (xj > tjj) {
-                    xbnd = xbnd * (tjj / xj);
+                if (tjj >= smlnum) {
+                    // M(j) = M(j-1)*( 1 + CNORM(j) ) / abs(A(j,j))
+                    if (xj > tjj) {
+                        xbnd = xbnd * (tjj / xj);
+                    }
+                } else {
+                    // M(j) could overflow, set XBND to 0.
+                    xbnd = ZERO;
                 }
             }
-            if (grow > smlnum) {
-                grow = (grow < xbnd) ? grow : xbnd;
-            }
+            grow = (grow < xbnd) ? grow : xbnd;
         } else {
             grow = (ONE < HALF / (xbnd > smlnum ? xbnd : smlnum))
                  ? ONE : HALF / (xbnd > smlnum ? xbnd : smlnum);
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L90;
                 xj = ONE + cnorm[j];
                 grow = grow / xj;
             }
         }
+L90:;
     }
 
     if ((grow * tscal) > smlnum) {
