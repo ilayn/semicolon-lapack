@@ -82,7 +82,7 @@
  *                           problem.
  *                         - = -1: Problem in DLARRD.
  *                         - = 2: No base representation could be found in MAXTRY
- *                           iterations.
+ *                           iterations, or the matrix has an infinite entry.
  *                         - = -3: Problem in DLARRB when computing the refined root
  *                           representation for DLASQ2.
  *                         - = -4: Problem in DLARRB when performing bisection on the
@@ -200,6 +200,11 @@ void dlarre(const char* range, const INT n, f64* vl, f64* vu,
     /* Compute spectral diameter. The Gerschgorin bounds give an */
     /* estimate that is wrong by at most a factor of SQRT(2) */
     spdiam = gu - gl;
+    /* An infinite matrix has no base representation. */
+    if (dlanst("M", n, D, E) > dlamch("O")) {
+        *info = 2;
+        return;
+    }
 
     /* Compute splitting points */
     dlarra(n, D, E, E2, spltol, spdiam, nsplit, isplit, &iinfo);

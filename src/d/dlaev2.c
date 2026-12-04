@@ -53,9 +53,13 @@ void dlaev2(const f64 a, const f64 b, const f64 c,
         rt = adf * sqrt(1.0 + (ab / adf) * (ab / adf));
     } else if (adf < ab) {
         rt = ab * sqrt(1.0 + (adf / ab) * (adf / ab));
-    } else {
+    } else if (adf == ab) {
         /* Includes case AB=ADF=0 */
         rt = ab * sqrt(2.0);
+    } else {
+        /* ADF or AB is a NaN; propagate it instead of returning
+         * finite eigenvalues for a matrix that contains a NaN. */
+        rt = adf + ab;
     }
 
     if (sm < 0.0) {

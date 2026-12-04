@@ -24,7 +24,7 @@
  *   Tests 22-26: Divide-and-conquer (ZSTEDC)
  *   Tests 27-37: MRRR (ZSTEMR, IEEE compliant only)
  *
- * 22 matrix types (extends zdrvst's 18 by adding positive-definite types).
+ * 23 matrix types (extends zdrvst's 18 by adding positive-definite types).
  */
 
 #include "test_harness.h"
@@ -36,7 +36,7 @@
 #include <complex.h>
 
 #define THRESH 60.0
-#define MAXTYP 22
+#define MAXTYP 23
 #define NTEST  37
 
 static const INT NVAL[] = {0, 1, 2, 3, 5, 10, 20};
@@ -49,9 +49,9 @@ static const INT NXVAL[] = {1, 0, 5, 9, 1};
 #define NPARMS (sizeof(NBVAL) / sizeof(NBVAL[0]))
 
 /* Matrix type parameters (from zchkst.f DATA statements lines 674-680) */
-static const INT KTYPE[MAXTYP] = {1,2,4,4,4,4,4,5,5,5,5,5,8,8,8,9,9,9,9,9,10,11};
-static const INT KMAGN[MAXTYP] = {1,1,1,1,1,2,3,1,1,1,2,3,1,2,3,1,1,1,2,3, 1, 4};
-static const INT KMODE[MAXTYP] = {0,0,4,3,1,4,4,4,3,1,4,4,0,0,0,4,3,1,4,4, 3, 0};
+static const INT KTYPE[MAXTYP] = {1,2,4,4,4,4,4,5,5,5,5,5,8,8,8,9,9,9,9,9,10,11,1};
+static const INT KMAGN[MAXTYP] = {1,1,1,1,1,2,3,1,1,1,2,3,1,2,3,1,1,1,2,3, 1, 4, 1};
+static const INT KMODE[MAXTYP] = {0,0,4,3,1,4,4,4,3,1,4,4,0,0,0,4,3,1,4,4, 3, 0, 0};
 
 /* SREL and SRANGE flags (from zchkst.f lines 638-641) */
 #define SRANGE 0
@@ -448,6 +448,43 @@ static void test_zchkst_case(void** state)
                       n, jtype, iinfo);
         assert_info_success(iinfo);
         return;
+    }
+
+    /* Type 23 has an infinite diagonal entry, which ZSTEMR
+     * must report instead of returning NaN eigenvalues.  It is
+     * given to ZSTEMR alone: tests 35 and 37 (JOBZ = 'V' and
+     * 'N', RANGE = 'A') are 1/ULP if it returns INFO = 0.
+     * ZSTEMR solves N < 3 in closed form, so those sizes are
+     * skipped.  The matrix is not random: KTYPE( 23 ) = 1 leaves
+     * A zero, and it is built here. */
+    if (jtype == 23) {
+        ntest = 0;
+        if (n < 3)
+            goto L280;
+        f64 rzero = 0.0;
+        SD[0] = 1.0 / rzero;
+        for (INT j = 0; j < n - 1; j++) {
+            SD[j + 1] = (f64)(j + 2);
+            SE[j] = 1.0 / (f64)(j + 2);
+        }
+        for (INT jr = 0; jr < 37; jr++) {
+            ws->result[jr] = 0.0;
+        }
+        ntest = 37;
+        for (INT jr = 35; jr <= 37; jr += 2) {
+            const char* jobz = "V";
+            if (jr == 37)
+                jobz = "N";
+            cblas_dcopy(n, SD, 1, D5, 1);
+            cblas_dcopy(n - 1, SE, 1, rwork, 1);
+            INT tryrac = 1;
+            zstemr(jobz, "A", n, D5, rwork, 0.0, 0.0, 0, 0, &m, D1, Z, ldu, n,
+                   ws->ISUPPZ, &tryrac, rwork + n, lrwork - n,
+                   iwork, ws->liwork, &iinfo);
+            if (iinfo == 0)
+                ws->result[jr - 1] = ulpinv;
+        }
+        goto L280;
     }
 
     /* ================================================================
@@ -1129,6 +1166,186 @@ static void test_zerrst(void** state)
     assert_true(ok);
 }
 
+/* A 2 by 2 matrix with a NaN on its diagonal must not get finite
+ * eigenvalues: DLAE2 and DLAEV2 fell through the comparisons of
+ * |a-c| with |2b| and of a+c with zero, which are all false for a
+ * NaN, and returned +/- |b| sqrt(2).  Eigenvalue-only calls test
+ * xLAE2; eigenvector-producing calls also test xLAEV2. */
+static void test_lae2_nan(void** state)
+{
+    (void)state;
+    zchkst_ws_t* ws = g_ws;
+    INT ldu = ws->nmax;
+    INT n, m, iinfo, tryrac;
+    INT nerrs = 0;
+    char rname[10];
+
+    if (!(ws->nmax >= 2 && ws->lrwork >= 36 && ws->liwork >= 24)) {
+        skip();
+    }
+    n = 2;
+    for (INT jnan = 0; jnan < 2; jnan++) {
+        for (INT jrout = 1; jrout <= 5; jrout++) {
+            ws->SD[0] = 1.0;
+            ws->SD[1] = 2.0;
+            ws->SE[0] = 1.0;
+            ws->SE[1] = 0.0;
+            ws->SD[jnan] = (f64)NAN;
+            const char* opt = "N";
+            if (jrout == 4) opt = "I";
+            if (jrout == 5) opt = "V";
+            if (jrout == 1 || jrout == 4) {
+                snprintf(rname, sizeof(rname), "ZSTEQR(%s)", opt);
+                zsteqr(opt, n, ws->SD, ws->SE, ws->Z, ldu, ws->rwork, &iinfo);
+            } else if (jrout == 2) {
+                snprintf(rname, sizeof(rname), "DSTERF");
+                dsterf(n, ws->SD, ws->SE, &iinfo);
+            } else {
+                snprintf(rname, sizeof(rname), "ZSTEMR(%s)", opt);
+                tryrac = 1;
+                zstemr(opt, "A", n, ws->SD, ws->SE, 0.0, 0.0, 0, 0, &m, ws->WR,
+                       ws->Z, ldu, n, &ws->iwork[0], &tryrac, ws->rwork, ws->lrwork,
+                       &ws->iwork[2 * n], ws->liwork - 2 * n, &iinfo);
+                if (iinfo == 0 && m == n)
+                    cblas_dcopy(n, ws->WR, 1, ws->SD, 1);
+            }
+            if (iinfo == 0 && !(disnan(ws->SD[0]) && disnan(ws->SD[1]))) {
+                fprintf(stderr, " ZCHKST: %s returned a finite eigenvalue for a"
+                        " 2 by 2 matrix with a NaN at D(%d)\n",
+                        rname, (int)(jnan + 1));
+                nerrs++;
+            }
+        }
+    }
+    assert_int_equal(nerrs, 0);
+}
+
+/* ZSTEDC must report a NaN in the matrix through INFO.  A NaN
+ * off-diagonal entry used to split the matrix and was dropped, and
+ * a NaN diagonal entry was isolated as a 1 by 1 block, both with
+ * INFO = 0, whenever the block left over was large enough for the
+ * divide and conquer recursion, which the sizes in the input file
+ * do not reach.  Use local arrays because LDU is a row stride,
+ * not the capacity of the caller's eigenvalue arrays or Z columns.
+ * The group workspace is sized for NVAL, so WORK, RWORK and IWORK
+ * are also allocated here from the workspace query. */
+static void test_stedc_nan(void** state)
+{
+    (void)state;
+    const INT nsmlsz = LAPACK_SMLSIZ;
+    const INT n = (2 > nsmlsz + 1) ? 2 : nsmlsz + 1;
+    const c128 CZERO = CMPLX(0.0, 0.0);
+    const c128 CONE = CMPLX(1.0, 0.0);
+    c128 wq;
+    f64 rq;
+    INT iq, iinfo;
+    INT nerrs = 0;
+
+    f64* dreg = malloc(n * sizeof(f64));
+    f64* ereg = malloc(n * sizeof(f64));
+    c128* zreg = malloc(n * n * sizeof(c128));
+    assert_non_null(dreg); assert_non_null(ereg); assert_non_null(zreg);
+
+    zstedc("V", n, dreg, ereg, zreg, n, &wq, -1, &rq, -1, &iq, -1, &iinfo);
+    assert_info_success(iinfo);
+    INT lwork = (INT)creal(wq);
+    INT lrwork = (INT)rq;
+    INT liwork = iq;
+    c128* work = malloc(lwork * sizeof(c128));
+    f64* rwork = malloc(lrwork * sizeof(f64));
+    INT* iwork = malloc(liwork * sizeof(INT));
+    assert_non_null(work); assert_non_null(rwork); assert_non_null(iwork);
+
+    for (INT jnan = 1; jnan <= 2; jnan++) {
+        for (INT jcompz = 1; jcompz <= 2; jcompz++) {
+            const char* compz = (jcompz == 1) ? "I" : "V";
+            for (INT j = 0; j < n; j++) {
+                dreg[j] = (f64)(j + 1);
+                ereg[j] = 1.0 / (f64)(j + 2);
+            }
+            if (jnan == 1) {
+                ereg[n / 2 - 1] = (f64)NAN;
+            } else {
+                dreg[n - 1] = (f64)NAN;
+            }
+            zlaset("Full", n, n, CZERO, CONE, zreg, n);
+            zstedc(compz, n, dreg, ereg, zreg, n,
+                   work, lwork, rwork, lrwork, iwork, liwork, &iinfo);
+            if (iinfo == 0) {
+                fprintf(stderr, " ZCHKST: ZSTEDC( %s ) returned INFO=0 for a"
+                        " matrix with a NaN, case %d\n", compz, (int)jnan);
+                nerrs++;
+            }
+        }
+    }
+
+    free(dreg); free(ereg); free(zreg);
+    free(work); free(rwork); free(iwork);
+    assert_int_equal(nerrs, 0);
+}
+
+/* A failure on a block of at most SMLSIZ rows is reported as
+ * INFO = START*(N+1) + FINISH with the 1-based block bounds.
+ * E(20) = 0 splits the matrix into rows 1 to 20 and 21 to 40, and
+ * the NaN in D(31) makes the solver fail on the second block, so
+ * INFO = 21*41 + 40 = 901, as in the reference. */
+static void test_stedc_info(void** state)
+{
+    (void)state;
+    const INT n = 40;
+    const INT infoex = 21 * (n + 1) + 40;
+    const c128 CZERO = CMPLX(0.0, 0.0);
+    const c128 CONE = CMPLX(1.0, 0.0);
+    c128 wq;
+    f64 rq;
+    INT iq, iinfo;
+    INT nerrs = 0;
+
+    f64* dreg = malloc(n * sizeof(f64));
+    f64* ereg = malloc(n * sizeof(f64));
+    c128* zreg = malloc(n * n * sizeof(c128));
+    assert_non_null(dreg); assert_non_null(ereg); assert_non_null(zreg);
+
+    zstedc("V", n, dreg, ereg, zreg, n, &wq, -1, &rq, -1, &iq, -1, &iinfo);
+    assert_info_success(iinfo);
+    INT lwork = (INT)creal(wq);
+    INT lrwork = (INT)rq;
+    INT liwork = iq;
+    c128* work = malloc(lwork * sizeof(c128));
+    f64* rwork = malloc(lrwork * sizeof(f64));
+    INT* iwork = malloc(liwork * sizeof(INT));
+    assert_non_null(work); assert_non_null(rwork); assert_non_null(iwork);
+
+    for (INT jnan = 1; jnan <= 2; jnan++) {
+        for (INT jcompz = 1; jcompz <= 2; jcompz++) {
+            const char* compz = (jcompz == 1) ? "I" : "V";
+            for (INT j = 0; j < n; j++) {
+                dreg[j] = (f64)(j + 1);
+                ereg[j] = 1.0 / (f64)(j + 2);
+            }
+            ereg[19] = 0.0;
+            if (jnan == 1) {
+                dreg[30] = (f64)NAN;
+            } else {
+                ereg[29] = (f64)NAN;
+            }
+            zlaset("Full", n, n, CZERO, CONE, zreg, n);
+            zstedc(compz, n, dreg, ereg, zreg, n,
+                   work, lwork, rwork, lrwork, iwork, liwork, &iinfo);
+            if (iinfo != infoex) {
+                print_message("ZSTEDC( %s ) returned INFO=%d, expected %d,"
+                              " case %d\n", compz, (int)iinfo, (int)infoex,
+                              (int)jnan);
+                nerrs++;
+            }
+        }
+    }
+
+    free(dreg); free(ereg); free(zreg);
+    free(work); free(rwork); free(iwork);
+    assert_int_equal(nerrs, 0);
+}
+
 /* ZSTEMR must return for a tridiagonal matrix that contains a NaN
  * instead of widening a bracket forever.  A NaN pivot is never
  * counted, so the Sturm count of such a matrix never reaches the
@@ -1243,7 +1460,7 @@ static void test_stedc_ldz(void** state)
 
 /* ===== Test array construction ===== */
 
-#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 2)
+#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 5)
 
 static zchkst_params_t g_params[MAX_TESTS];
 static struct CMUnitTest g_tests[MAX_TESTS];
@@ -1284,6 +1501,27 @@ static void build_test_array(void)
             }
         }
     }
+
+    g_tests[g_num_tests].name = "lae2_nan";
+    g_tests[g_num_tests].test_func = test_lae2_nan;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
+
+    g_tests[g_num_tests].name = "stedc_nan";
+    g_tests[g_num_tests].test_func = test_stedc_nan;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
+
+    g_tests[g_num_tests].name = "stedc_info";
+    g_tests[g_num_tests].test_func = test_stedc_info;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
 
     g_tests[g_num_tests].name = "stemr_nan";
     g_tests[g_num_tests].test_func = test_stemr_nan;

@@ -37,7 +37,14 @@
  * @param[out]    iwork   Integer workspace, dimension (liwork).
  * @param[in]     liwork  Dimension of iwork. -1 for query.
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: internal error.
+ *                         - = 0: successful exit
+ *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                         - > 0: if info = 1X, internal error in DLARRE,
+ *                           if info = 2X, internal error in DLARRV,
+ *                           if info = 3X, internal error in DLARRJ.
+ *                           Here, the digit X = ABS( IINFO ) < 10, where IINFO is
+ *                           the nonzero error code returned by DLARRE, DLARRV
+ *                           or DLARRJ, respectively.
  */
 void dstemr(const char* jobz, const char* range, const INT n,
             f64* D, f64* E, const f64 vl, const f64 vu,
@@ -266,6 +273,9 @@ void dstemr(const char* jobz, const char* range, const INT n,
             scale = rmin / tnrm;
         } else if (tnrm > rmax) {
             scale = rmax / tnrm;
+            /* An infinite matrix would be scaled to zero; leave it
+               unscaled so that DLARRE reports it. */
+            if (scale == ZERO) scale = ONE;
         }
         if (scale != ONE) {
             cblas_dscal(n, scale, D, 1);

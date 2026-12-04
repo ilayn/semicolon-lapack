@@ -37,7 +37,14 @@
  * @param[out]    iwork   Integer workspace, dimension (liwork).
  * @param[in]     liwork  Dimension of iwork. -1 for query.
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: internal error.
+ *                         - = 0: successful exit
+ *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                         - > 0: if info = 1X, internal error in SLARRE,
+ *                           if info = 2X, internal error in SLARRV,
+ *                           if info = 3X, internal error in SLARRJ.
+ *                           Here, the digit X = ABS( IINFO ) < 10, where IINFO is
+ *                           the nonzero error code returned by SLARRE, SLARRV
+ *                           or SLARRJ, respectively.
  */
 void sstemr(const char* jobz, const char* range, const INT n,
             f32* D, f32* E, const f32 vl, const f32 vu,
@@ -266,6 +273,9 @@ void sstemr(const char* jobz, const char* range, const INT n,
             scale = rmin / tnrm;
         } else if (tnrm > rmax) {
             scale = rmax / tnrm;
+            /* An infinite matrix would be scaled to zero; leave it
+               unscaled so that SLARRE reports it. */
+            if (scale == ZERO) scale = ONE;
         }
         if (scale != ONE) {
             cblas_sscal(n, scale, D, 1);

@@ -246,7 +246,12 @@ void zstedc(const char* compz, const INT n,
             if (finish < n - 1) {
                 tiny = eps * sqrt(fabs(D[finish])) *
                            sqrt(fabs(D[finish + 1]));
-                if (fabs(E[finish]) > tiny) {
+                /*
+                 * A NaN in D or E must not split the matrix: keep it in the
+                 * block so that it is reported below instead of being
+                 * dropped or isolated.
+                 */
+                if (!(fabs(E[finish]) <= tiny)) {
                     finish = finish + 1;
                     goto L40;
                 }
@@ -262,6 +267,10 @@ void zstedc(const char* compz, const INT n,
                  * Scale.
                  */
                 orgnrm = dlanst("M", m, &D[start], &E[start]);
+                if (disnan(orgnrm)) {
+                    *info = (start + 1) * (n + 1) + finish + 1;
+                    goto L70;
+                }
                 dlascl("G", 0, 0, orgnrm, ONE, m, 1, &D[start],
                         m, info);
                 dlascl("G", 0, 0, orgnrm, ONE, m - 1, 1,
@@ -288,7 +297,7 @@ void zstedc(const char* compz, const INT n,
                         n, &rwork[m * m]);
                 zlacpy("A", n, m, work, n, &Z[start * ldz], ldz);
                 if (*info > 0) {
-                    *info = start * (n + 1) + finish;
+                    *info = (start + 1) * (n + 1) + finish + 1;
                     goto L70;
                 }
             }
