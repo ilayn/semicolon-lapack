@@ -120,7 +120,7 @@ void spbtf2(
         for (j = 0; j < n; j++) {
             // Compute U(j,j) and test for non-positive-definiteness
             ajj = AB[kd + j * ldab];
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 *info = j + 1;
                 return;
             }
@@ -141,7 +141,7 @@ void spbtf2(
         for (j = 0; j < n; j++) {
             // Compute L(j,j) and test for non-positive-definiteness
             ajj = AB[0 + j * ldab];
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 *info = j + 1;
                 return;
             }

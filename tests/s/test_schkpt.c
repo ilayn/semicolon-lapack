@@ -19,7 +19,7 @@
  * Parameters from dtest.in:
  *   N values: 0, 1, 2, 3, 5, 10, 50
  *   NRHS values: 1, 2, 15
- *   Matrix types: 1-12
+ *   Matrix types: 1-13
  *   THRESH: 30.0
  */
 
@@ -36,7 +36,7 @@ static const INT NSVAL[] = {1, 2, 15};  /* NRHS values */
 
 #define NN      (sizeof(NVAL) / sizeof(NVAL[0]))
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
-#define NTYPES  12
+#define NTYPES  13
 #define NTESTS  7
 #define THRESH  30.0f
 #define NMAX    50  /* Maximum matrix dimension */
@@ -59,6 +59,7 @@ typedef struct {
  * Workspace for test execution - shared across all tests via group setup.
  */
 typedef struct {
+    f32* A;      /* Band storage for slatms output (2 x NMAX) */
     f32* D;      /* Original diagonal (NMAX) */
     f32* E;      /* Original subdiagonal (NMAX-1) */
     f32* DF;     /* Factored diagonal (NMAX) */
@@ -84,6 +85,7 @@ static int group_setup(void** state)
     g_workspace = malloc(sizeof(dchkpt_workspace_t));
     if (!g_workspace) return -1;
 
+    g_workspace->A = malloc(2 * NMAX * sizeof(f32));
     g_workspace->D = malloc(2 * NMAX * sizeof(f32));
     g_workspace->E = malloc(2 * NMAX * sizeof(f32));
     g_workspace->DF = g_workspace->D + NMAX;
@@ -99,7 +101,7 @@ static int group_setup(void** state)
     g_workspace->BERR = malloc(NSMAX * sizeof(f32));
     g_workspace->Z = malloc(3 * sizeof(f32));
 
-    if (!g_workspace->D || !g_workspace->E ||
+    if (!g_workspace->A || !g_workspace->D || !g_workspace->E ||
         !g_workspace->B || !g_workspace->X ||
         !g_workspace->XACT || !g_workspace->WORK || !g_workspace->RWORK ||
         !g_workspace->FERR || !g_workspace->BERR || !g_workspace->Z) {
@@ -116,6 +118,7 @@ static int group_teardown(void** state)
 {
     (void)state;
     if (g_workspace) {
+        free(g_workspace->A);
         free(g_workspace->D);
         free(g_workspace->E);
         free(g_workspace->B);
@@ -139,61 +142,43 @@ static int group_teardown(void** state)
  * For types 7-12: Generate diagonally dominant tridiagonal directly.
  */
 static void generate_pt_matrix(INT n, INT imat, f32* D, f32* E,
-                                uint64_t state[static 4], INT* izero, f32* Z)
+                                f32* A, f32* WORK, f32* RWORK,
+                                uint64_t state[static 4], INT* izero, f32* Z,
+                                f32* anorm)
 {
     char type, dist;
     INT kl, ku, mode;
-    f32 anorm, cndnum;
+    f32 cndnum;
+    INT info;
     const f32 ZERO = 0.0f;
-    (void)ZERO;  /* Used in assignments below */
+
+    slatb4("SPT", imat, n, n, &type, &kl, &ku, anorm, &mode, &cndnum, &dist);
 
     if (n <= 0) {
         *izero = 0;
         return;
     }
 
-    slatb4("SPT", imat, n, n, &type, &kl, &ku, &anorm, &mode, &cndnum, &dist);
-
     INT zerot = (imat >= 8 && imat <= 10);
 
     if (imat >= 1 && imat <= 6) {
+
+        /* Type 1-6:  generate a symmetric tridiagonal matrix of
+           known condition number in lower triangular band storage. */
+        slatms(n, n, &dist, &type, RWORK, mode, cndnum, *anorm,
+               kl, ku, "B", A, 2, WORK, &info, state);
+
+        /* Check the error code from SLATMS. */
+        assert_int_equal(info, 0);
         *izero = 0;
 
-        /* Types 1-6: Generate positive definite tridiagonal with controlled condition.
-           Generate diagonally dominant matrix directly since this is simpler
-           and still tests the PT routines correctly. */
-        for (INT i = 0; i < n; i++) {
-            D[i] = rng_uniform_symmetric_f32(state);
-        }
+        /* Copy the matrix to D and E. */
         for (INT i = 0; i < n - 1; i++) {
-            E[i] = rng_uniform_symmetric_f32(state);
+            D[i] = A[i * 2];
+            E[i] = A[i * 2 + 1];
         }
-
-        /* Make the tridiagonal matrix diagonally dominant (positive definite). */
-        if (n == 1) {
-            D[0] = fabsf(D[0]) + 1.0f;
-        } else {
-            D[0] = fabsf(D[0]) + fabsf(E[0]) + 1.0f;
-            D[n - 1] = fabsf(D[n - 1]) + fabsf(E[n - 2]) + 1.0f;
-            for (INT i = 1; i < n - 1; i++) {
-                D[i] = fabsf(D[i]) + fabsf(E[i]) + fabsf(E[i - 1]) + 1.0f;
-            }
-        }
-
-        /* Scale so maximum diagonal is anorm */
-        INT ix = cblas_isamax(n, D, 1);
-        f32 dmax = D[ix];
-        cblas_sscal(n, anorm / dmax, D, 1);
-        if (n > 1) {
-            cblas_sscal(n - 1, anorm / dmax, E, 1);
-        }
-
-        /* Apply condition number scaling for types 3-4 */
-        if (imat == 3 || imat == 4) {
-            /* Scale to increase condition number */
-            for (INT i = 0; i < n / 2; i++) {
-                D[i] *= cndnum;
-            }
+        if (n > 0) {
+            D[n - 1] = A[(n - 1) * 2];
         }
 
     } else {
@@ -223,9 +208,9 @@ static void generate_pt_matrix(INT n, INT imat, f32* D, f32* E,
             /* Scale D and E so the maximum element is ANORM. */
             INT ix = cblas_isamax(n, D, 1);
             f32 dmax = D[ix];
-            cblas_sscal(n, anorm / dmax, D, 1);
+            cblas_sscal(n, *anorm / dmax, D, 1);
             if (n > 1) {
-                cblas_sscal(n - 1, anorm / dmax, E, 1);
+                cblas_sscal(n - 1, *anorm / dmax, E, 1);
             }
 
         } else if (*izero > 0) {
@@ -276,6 +261,15 @@ static void generate_pt_matrix(INT n, INT imat, f32* D, f32* E,
             Z[1] = D[*izero - 1];
             D[*izero - 1] = ZERO;
         }
+
+        /*
+         * Type 13:  put a NaN on the last diagonal entry.  The
+         * factorization must report it like a nonpositive pivot.
+         */
+        if (imat == 13) {
+            *izero = n;
+            D[n - 1] = (f32)NAN;
+        }
     }
 }
 
@@ -291,7 +285,7 @@ static void run_dchkpt_single(INT n, INT imat)
 
     INT info, izero;
     INT lda = (n > 1) ? n : 1;
-    f32 anorm = ZERO, rcond, rcondc, ainvnm;
+    f32 anorm, rcond, rcondc, ainvnm;
     f32 result[NTESTS];
     f32 reslts[2];
     char ctx[128];
@@ -309,7 +303,8 @@ static void run_dchkpt_single(INT n, INT imat)
     izero = 0;
 
     /* Generate test matrix */
-    generate_pt_matrix(n, imat, ws->D, ws->E, rng_state, &izero, ws->Z);
+    generate_pt_matrix(n, imat, ws->D, ws->E, ws->A, ws->WORK,
+                       ws->RWORK, rng_state, &izero, ws->Z, &anorm);
 
     /* Copy to factored arrays: D(N+1:2N), E(N+1:2N-1) in Fortran terms */
     cblas_scopy(n, ws->D, 1, ws->DF, 1);
@@ -326,12 +321,7 @@ static void run_dchkpt_single(INT n, INT imat)
     spttrf(n, ws->DF, ws->EF, &info);
 
     /* Check error code from SPTTRF. */
-    if (info != izero) {
-        /* Unexpected error */
-        if (izero == 0) {
-            assert_int_equal(info, 0);
-        }
-    }
+    assert_int_equal(info, izero);
 
     if (info > 0) {
         rcondc = ZERO;
@@ -359,9 +349,10 @@ static void run_dchkpt_single(INT n, INT imat)
         }
         ws->X[i] = ONE;
         spttrs(n, 1, ws->DF, ws->EF, ws->X, lda, &info);
-        ainvnm = fmaxf(ainvnm, cblas_sasum(n, ws->X, 1));
+        f32 xnorm = cblas_sasum(n, ws->X, 1);
+        ainvnm = (ainvnm > xnorm) ? ainvnm : xnorm;
     }
-    rcondc = ONE / fmaxf(ONE, anorm * ainvnm);
+    rcondc = ONE / ((ONE > anorm * ainvnm) ? ONE : anorm * ainvnm);
 
     for (INT irhs = 0; irhs < (INT)NNS; irhs++) {
         INT nrhs = NSVAL[irhs];
@@ -454,7 +445,7 @@ static void test_dchkpt_case(void** state)
 
 /*
  * Generate all parameter combinations.
- * Total: NN * NTYPES = 7 * 12 = 84 tests
+ * Total: NN * NTYPES = 7 * 13 = 91 tests
  * (minus skipped cases for small n)
  */
 

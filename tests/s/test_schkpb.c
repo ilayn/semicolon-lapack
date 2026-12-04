@@ -15,7 +15,7 @@
  * Parameters from dtest.in:
  *   N values: 0, 1, 2, 3, 5, 10, 50
  *   NRHS values: 1, 2, 15
- *   Matrix types: 1-8
+ *   Matrix types: 1-9
  *   THRESH: 30.0
  */
 
@@ -34,7 +34,7 @@ static const char UPLOS[] = {'U', 'L'};
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
 #define NNB     (sizeof(NBVAL) / sizeof(NBVAL[0]))
 #define NUPLO   (sizeof(UPLOS) / sizeof(UPLOS[0]))
-#define NTYPES  8
+#define NTYPES  9
 #define NTESTS  7
 #define THRESH  30.0f
 #define NMAX    50  /* Maximum matrix dimension */
@@ -63,7 +63,7 @@ typedef struct {
 typedef struct {
     f32* A;      /* Original band matrix ((NMAX+1) * NMAX) */
     f32* AFAC;   /* Factored band matrix ((NMAX+1) * NMAX) */
-    f32* AINV;   /* Full inverse matrix (NMAX * NMAX) */
+    f32* AINV;   /* Band copy of AFAC, then the inverse (max_ldab * NMAX) */
     f32* B;      /* Right-hand side (NMAX * NSMAX) */
     f32* X;      /* Solution (NMAX * NSMAX) */
     f32* XACT;   /* Exact solution (NMAX * NSMAX) */
@@ -89,9 +89,10 @@ static int group_setup(void** state)
     /* Band storage: (KD+1) rows × N columns, with KD up to NMAX + (NMAX+1)/4 */
     /* Max ldab = NMAX + (NMAX+1)/4 + 1 = 50 + 12 + 1 = 63 for NMAX=50 */
     INT max_ldab = NMAX + (NMAX + 1) / 4 + 1;
-    g_workspace->A = malloc(max_ldab * NMAX * sizeof(f32));
+    /* slatms clears LDAB*N entries from A(KOFF), with KOFF up to (NMAX+1)/4 + 1 */
+    g_workspace->A = malloc((max_ldab * NMAX + (NMAX + 1) / 4 + 1) * sizeof(f32));
     g_workspace->AFAC = malloc(max_ldab * NMAX * sizeof(f32));
-    g_workspace->AINV = malloc(NMAX * NMAX * sizeof(f32));
+    g_workspace->AINV = malloc(max_ldab * NMAX * sizeof(f32));
     g_workspace->B = malloc(NMAX * NSMAX * sizeof(f32));
     g_workspace->X = malloc(NMAX * NSMAX * sizeof(f32));
     g_workspace->XACT = malloc(NMAX * NSMAX * sizeof(f32));
@@ -206,17 +207,13 @@ static void run_dchkpb_single(INT n, INT kd, INT iuplo, INT imat, INT inb)
         /* Generate symmetric positive definite band test matrix */
         slatms(n, n, &dist, &type, ws->D, mode, cndnum, anorm_param,
                kd, kd, &packit, &ws->A[koff], ldab, ws->WORK, &info, rng_state);
-        if (info != 0) {
-            return;
-        }
+        assert_int_equal(info, 0);
     } else {
         /* For singular types, we reuse the matrix from type 1 and zero a row/column */
         /* First generate a normal matrix */
         slatms(n, n, &dist, &type, ws->D, mode, cndnum, anorm_param,
                kd, kd, &packit, &ws->A[koff], ldab, ws->WORK, &info, rng_state);
-        if (info != 0) {
-            return;
-        }
+        assert_int_equal(info, 0);
 
         /* Determine which row/column to zero */
         if (imat == 2) {
@@ -252,6 +249,22 @@ static void run_dchkpb_single(INT n, INT kd, INT iuplo, INT imat, INT inb)
         }
     }
 
+    /*
+     * Type 9:  put a NaN on the last diagonal entry.  The
+     * factorization must report it like a nonpositive
+     * pivot.
+     */
+    if (imat == 9) {
+        izero = n - 1;
+        INT ioff;
+        if (iuplo == 0) {
+            ioff = (n - 1) * ldab + kd;
+        } else {
+            ioff = (n - 1) * ldab;
+        }
+        ws->A[ioff] = (f32)NAN;
+    }
+
     /* Copy A to AFAC for factorization */
     slacpy("F", kd + 1, n, ws->A, ldab, ws->AFAC, ldab);
 
@@ -259,12 +272,8 @@ static void run_dchkpb_single(INT n, INT kd, INT iuplo, INT imat, INT inb)
     spbtrf(uplo_str, n, kd, ws->AFAC, ldab, &info);
 
     /* Check error code */
-    if (zerot) {
-        /* For singular matrices, info should be > 0 */
-        if (info != izero + 1) {  /* +1 because LAPACK returns 1-based */
-            /* Expected singularity at izero but got different result */
-            return;
-        }
+    if (zerot || imat == 9) {
+        assert_int_equal(info, izero + 1);
     } else {
         assert_int_equal(info, 0);
     }
@@ -422,10 +431,6 @@ static void build_test_array(void)
 
         for (INT ikd = 0; ikd < nkd; ikd++) {
             INT kd = kdval[ikd];
-            /* Limit kd to n-1 to avoid edge cases with oversized bandwidth */
-            if (n > 0 && kd > n - 1) {
-                kd = n - 1;
-            }
 
             for (INT iuplo = 0; iuplo < (INT)NUPLO; iuplo++) {
                 for (INT imat = 1; imat <= nimat; imat++) {

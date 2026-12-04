@@ -110,7 +110,7 @@ void zpptrf(
                 cblas_zdotc_sub(j, &AP[jc], 1, &AP[jc], 1, &dotc);
                 ajj -= creal(dotc);
             }
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || disnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;
@@ -124,7 +124,7 @@ void zpptrf(
 
             // Compute L(J,J) and test for non-positive-definiteness.
             f64 ajj = creal(AP[jj]);
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || disnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;

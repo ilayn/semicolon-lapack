@@ -121,7 +121,7 @@ void zpbtf2(
         for (j = 0; j < n; j++) {
             // Compute U(j,j) and test for non-positive-definiteness
             ajj = creal(AB[kd + j * ldab]);
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || disnan(ajj)) {
                 AB[kd + j * ldab] = CMPLX(ajj, 0.0);
                 *info = j + 1;
                 return;
@@ -145,7 +145,7 @@ void zpbtf2(
         for (j = 0; j < n; j++) {
             // Compute L(j,j) and test for non-positive-definiteness
             ajj = creal(AB[0 + j * ldab]);
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || disnan(ajj)) {
                 AB[0 + j * ldab] = CMPLX(ajj, 0.0);
                 *info = j + 1;
                 return;

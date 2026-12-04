@@ -56,7 +56,7 @@ void zpttrf(
     i4 = (n - 1) % 4;
 
     for (i = 0; i < i4; i++) {
-        if (D[i] <= ZERO) {
+        if (D[i] <= ZERO || disnan(D[i])) {
             *info = i + 1;
             return;
         }
@@ -70,7 +70,7 @@ void zpttrf(
 
     for (i = i4; i < n - 4; i += 4) {
 
-        if (D[i] <= ZERO) {
+        if (D[i] <= ZERO || disnan(D[i])) {
             *info = i + 1;
             return;
         }
@@ -82,7 +82,7 @@ void zpttrf(
         E[i] = CMPLX(f, g);
         D[i + 1] = D[i + 1] - f * eir - g * eii;
 
-        if (D[i + 1] <= ZERO) {
+        if (D[i + 1] <= ZERO || disnan(D[i + 1])) {
             *info = i + 2;
             return;
         }
@@ -94,7 +94,7 @@ void zpttrf(
         E[i + 1] = CMPLX(f, g);
         D[i + 2] = D[i + 2] - f * eir - g * eii;
 
-        if (D[i + 2] <= ZERO) {
+        if (D[i + 2] <= ZERO || disnan(D[i + 2])) {
             *info = i + 3;
             return;
         }
@@ -106,7 +106,7 @@ void zpttrf(
         E[i + 2] = CMPLX(f, g);
         D[i + 3] = D[i + 3] - f * eir - g * eii;
 
-        if (D[i + 3] <= ZERO) {
+        if (D[i + 3] <= ZERO || disnan(D[i + 3])) {
             *info = i + 4;
             return;
         }
@@ -119,7 +119,7 @@ void zpttrf(
         D[i + 4] = D[i + 4] - f * eir - g * eii;
     }
 
-    if (D[n - 1] <= ZERO) {
+    if (D[n - 1] <= ZERO || disnan(D[n - 1])) {
         *info = n;
     }
 }

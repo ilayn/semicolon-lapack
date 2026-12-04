@@ -109,7 +109,7 @@ void spptrf(
             if (j > 0) {
                 ajj -= cblas_sdot(j, &AP[jc], 1, &AP[jc], 1);
             }
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;
@@ -123,7 +123,7 @@ void spptrf(
 
             // Compute L(j,j) and test for non-positive-definiteness.
             f32 ajj = AP[jj];
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;
