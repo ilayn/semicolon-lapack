@@ -22,7 +22,7 @@ INT clctes(const c64* z, const c64* d)
             return (copysignf(ONE, crealf(*z)) !=
                     copysignf(ONE, crealf(*d)));
         } else {
-            f32 zmax = fmaxf(fabsf(crealf(*z)), fabsf(cimagf(*z)));
+            f32 zmax = (fabsf(crealf(*z)) > fabsf(cimagf(*z))) ? fabsf(crealf(*z)) : fabsf(cimagf(*z));
             return ((crealf(*z) / zmax) * crealf(*d) +
                     (cimagf(*z) / zmax) * cimagf(*d) < ZERO);
         }

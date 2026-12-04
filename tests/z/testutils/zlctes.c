@@ -22,7 +22,7 @@ INT zlctes(const c128* z, const c128* d)
             return (copysign(ONE, creal(*z)) !=
                     copysign(ONE, creal(*d)));
         } else {
-            f64 zmax = fmax(fabs(creal(*z)), fabs(cimag(*z)));
+            f64 zmax = (fabs(creal(*z)) > fabs(cimag(*z))) ? fabs(creal(*z)) : fabs(cimag(*z));
             return ((creal(*z) / zmax) * creal(*d) +
                     (cimag(*z) / zmax) * cimag(*d) < ZERO);
         }
