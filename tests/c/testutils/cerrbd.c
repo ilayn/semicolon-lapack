@@ -20,7 +20,7 @@ void cerrbd(const char* path, INT* ok, INT* nt)
 
     char c2[2];
     INT i, j, info;
-    f32 rnan, rone;
+    f32 rnan, rone, rzero;
 
     f32 d[NMAX], e[NMAX], rw[4 * NMAX];
     c64 a[NMAX * NMAX], tp[NMAX], tq[NMAX], u[NMAX * NMAX], v[NMAX * NMAX], w[LW];
@@ -196,6 +196,33 @@ void cerrbd(const char* path, INT* ok, INT* nt)
         xerbla_infot = 0;
         xerbla_lerr = 0;
         cbdsqr("U", NMAX, 0, 0, 0, d, e, v, 1, u, 1, a, 1, rw, &info);
+        if (xerbla_lerr) {
+            xerbla_ok = 0;
+        }
+        *nt = *nt + 1;
+
+        /* CBDSQR with singular vectors must return when D contains an
+         * infinity, which makes its convergence threshold a NaN,
+         * instead of iterating forever. */
+
+        rzero = ZERO;
+        for (j = 0; j < NMAX; j++) {
+            d[j] = (f32)(j + 1);
+            e[j] = ONE / (f32)(j + 2);
+            for (i = 0; i < NMAX; i++) {
+                u[i + j * NMAX] = ZERO;
+                v[i + j * NMAX] = ZERO;
+            }
+            u[j + j * NMAX] = ONE;
+            v[j + j * NMAX] = ONE;
+        }
+        d[0] = ONE / rzero;
+        e[NMAX - 1] = ZERO;
+        strcpy(xerbla_srnamt, "CBDSQR");
+        xerbla_infot = 0;
+        xerbla_lerr = 0;
+        cbdsqr("U", NMAX, NMAX, NMAX, 0, d, e, v, NMAX, u, NMAX, a, NMAX, rw,
+               &info);
         if (xerbla_lerr) {
             xerbla_ok = 0;
         }

@@ -108,12 +108,14 @@ lapack_tests_d = {
   'dtrsyl3_swork': ['test_dtrsyl3_swork.c', 'eigen'],
   'dgesvj_emptsw': ['test_dgesvj_emptsw.c', 'eigen'],
   'dbdsvdx_split': ['test_dbdsvdx_split.c', 'svd'],
+  'dsvd_range_boundaries': ['test_dsvd_range_boundaries.c', 'svd'],  # RANGE='V' endpoints (upstream issue 1492)
   'dbdsdc_compact': ['test_dbdsdc_compact.c', 'svd'],
   'dgejsv_l2pert': ['test_dgejsv_l2pert.c', 'svd'],
   'dgsvj0_sweeps': ['test_dgsvj0_sweeps.c', 'svd'],
   'dgesvdq_query': ['test_dgesvdq_query.c', 'svd'],
   'dgesvd_lwork': ['test_dgesvd_lwork.c', 'svd'],
   'dgelsy_nan': ['test_dgelsy_nan.c', 'ls'],
+  'dls_nan': ['test_dls_nan.c', 'ls'],  # NaN/Inf in xGELSD, xLALSD and B (upstream PR 1382)
   'dstevx_scaling': ['test_dstevx_scaling.c', 'eigen'],
   'dstein_unconverged': ['test_dstein_unconverged.c', 'eigen'],
   'dstedc_deflate': ['test_dstedc_deflate.c', 'eigen'],

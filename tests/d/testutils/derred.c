@@ -7,6 +7,7 @@
  * DGEJSV, DGESVDX, DGESVDQ
  */
 
+#include <math.h>
 #include <string.h>
 #include "semicolon_lapack_double.h"
 #include "verify.h"
@@ -25,7 +26,7 @@ void derred(const char* path, INT* ok, INT* nt)
 
     char c2[2];
     INT i, ihi, ilo, info, j, ns, sdim;
-    f64 abnrm;
+    f64 abnrm, rnan, rone, rzero;
 
     INT b[NMAX];
     INT iw[2 * NMAX];
@@ -75,6 +76,27 @@ void derred(const char* path, INT* ok, INT* nt)
         dgeev("V", "V", 1, a, 1, wr, wi, vl, 1, vr, 1, w, 3, &info);
         chkxer("DGEEV ", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         *nt = *nt + 7;
+
+        /* DGEEV must return INFO = -4, without calling XERBLA, when A
+         * contains a NaN or an infinity. */
+
+        rone = ONE;
+        rzero = ZERO;
+        rnan = sqrt(-rone);
+        for (j = 0; j < 2; j++) {
+            a[0] = ONE;
+            a[1] = rnan;
+            if (j == 1)
+                a[1] = rone / rzero;
+            xerbla_infot = 0;
+            xerbla_lerr = 0;
+            dgeev("N", "N", 2, a, NMAX, wr, wi, vl, 1, vr, 1, w, 10 * NMAX,
+                  &info);
+            if (xerbla_lerr || info != -4) {
+                xerbla_ok = 0;
+            }
+        }
+        *nt = *nt + 2;
 
     } else if ((c2[0] == 'E' || c2[0] == 'e') &&
                (c2[1] == 'S' || c2[1] == 's')) {
@@ -252,6 +274,27 @@ void derred(const char* path, INT* ok, INT* nt)
         dgesdd("A", 1, 2, a, 1, s, u, 1, vt, 1, w, 5, iw, &info);
         chkxer("DGESDD", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         *nt = 6;
+
+        /* DGESDD must return INFO = -4, without calling XERBLA, when A
+         * contains a NaN or an infinity. */
+
+        rone = ONE;
+        rzero = ZERO;
+        rnan = sqrt(-rone);
+        for (j = 0; j < 2; j++) {
+            a[0] = ONE;
+            a[1] = rnan;
+            if (j == 1)
+                a[1] = rone / rzero;
+            xerbla_infot = 0;
+            xerbla_lerr = 0;
+            dgesdd("N", 2, 1, a, NMAX, s, u, NMAX, vt, NMAX, w, 10 * NMAX, iw,
+                   &info);
+            if (xerbla_lerr || info != -4) {
+                xerbla_ok = 0;
+            }
+        }
+        *nt = *nt + 2;
 
         /* Test DGEJSV */
 

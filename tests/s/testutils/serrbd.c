@@ -20,7 +20,7 @@ void serrbd(const char* path, INT* ok, INT* nt)
 
     char c2[2];
     INT i, j, info, ns;
-    f32 rnan, rone;
+    f32 rnan, rone, rzero;
 
     INT iq[NMAX * NMAX], iw[NMAX];
     f32 a[NMAX * NMAX], d[NMAX], e[NMAX], q[NMAX * NMAX], s[NMAX], tp[NMAX];
@@ -202,6 +202,33 @@ void serrbd(const char* path, INT* ok, INT* nt)
         }
         *nt = *nt + 1;
 
+        /* SBDSQR with singular vectors must return when D contains an
+         * infinity, which makes its convergence threshold a NaN,
+         * instead of iterating forever. */
+
+        rzero = ZERO;
+        for (j = 0; j < NMAX; j++) {
+            d[j] = (f32)(j + 1);
+            e[j] = ONE / (f32)(j + 2);
+            for (i = 0; i < NMAX; i++) {
+                u[i + j * NMAX] = ZERO;
+                v[i + j * NMAX] = ZERO;
+            }
+            u[j + j * NMAX] = ONE;
+            v[j + j * NMAX] = ONE;
+        }
+        d[0] = ONE / rzero;
+        e[NMAX - 1] = ZERO;
+        strcpy(xerbla_srnamt, "SBDSQR");
+        xerbla_infot = 0;
+        xerbla_lerr = 0;
+        sbdsqr("U", NMAX, NMAX, NMAX, 0, d, e, v, NMAX, u, NMAX, a, NMAX, w,
+               &info);
+        if (xerbla_lerr) {
+            xerbla_ok = 0;
+        }
+        *nt = *nt + 1;
+
         /* SBDSDC */
 
         strcpy(xerbla_srnamt, "SBDSDC");
@@ -221,6 +248,31 @@ void serrbd(const char* path, INT* ok, INT* nt)
         sbdsdc("U", "I", 2, d, e, u, 2, v, 1, q, iq, w, iw, &info);
         chkxer("SBDSDC", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         *nt = *nt + 5;
+
+        /* SBDSDC must return INFO = -4 or -5, without calling XERBLA,
+         * when D or E contains a NaN or an infinity. */
+
+        rone = ONE;
+        rzero = ZERO;
+        rnan = sqrtf(-rone);
+        for (j = 0; j < 2; j++) {
+            d[0] = ONE;
+            d[1] = ONE;
+            e[0] = ONE;
+            if (j == 0) {
+                d[1] = rone / rzero;
+            } else {
+                e[0] = rnan;
+            }
+            strcpy(xerbla_srnamt, "SBDSDC");
+            xerbla_infot = 0;
+            xerbla_lerr = 0;
+            sbdsdc("U", "N", 2, d, e, u, 1, v, 1, q, iq, w, iw, &info);
+            if (xerbla_lerr || info != -4 - j) {
+                xerbla_ok = 0;
+            }
+        }
+        *nt = *nt + 2;
 
         /* SBDSVDX */
 

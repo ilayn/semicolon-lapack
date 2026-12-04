@@ -93,6 +93,8 @@ static const INT SMLSIZ = LAPACK_SMLSIZ;
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                                info = -4 or -5 if D or E contains a NaN or an
+ *                                infinity; XERBLA is not called in that case.
  *                         - > 0: The algorithm failed to compute a singular value.
  *                                The update process of divide and conquer failed.
  */
@@ -147,6 +149,19 @@ void dbdsdc(const char* uplo, const char* compq, const INT n,
 
     /* Quick return if possible */
     if (n == 0) {
+        return;
+    }
+
+    /* Return INFO = -4 or -5, without calling XERBLA, if D or E
+     * contains a NaN or an infinity. */
+    orgnrm = dlange("M", n, 1, D, n, work);
+    if (disnan(orgnrm) || orgnrm > dlamch("O")) {
+        *info = -4;
+        return;
+    }
+    orgnrm = dlange("M", n - 1, 1, E, (1 > n - 1) ? 1 : n - 1, work);
+    if (disnan(orgnrm) || orgnrm > dlamch("O")) {
+        *info = -5;
         return;
     }
 

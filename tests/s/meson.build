@@ -101,12 +101,14 @@ lapack_tests_s = {
   'strsyl3_swork': ['test_strsyl3_swork.c', 'eigen'],
   'ssytrf_bounds': ['test_ssytrf_bounds.c', 'symmetric'],
   'sbdsvdx_split': ['test_sbdsvdx_split.c', 'svd'],
+  'ssvd_range_boundaries': ['test_ssvd_range_boundaries.c', 'svd'],  # RANGE='V' endpoints (upstream issue 1492)
   'sbdsdc_compact': ['test_sbdsdc_compact.c', 'svd'],
   'sgejsv_l2pert': ['test_sgejsv_l2pert.c', 'svd'],
   'sgsvj0_sweeps': ['test_sgsvj0_sweeps.c', 'svd'],
   'sgesvdq_query': ['test_sgesvdq_query.c', 'svd'],
   'sgesvd_lwork': ['test_sgesvd_lwork.c', 'svd'],
   'sgelsy_nan': ['test_sgelsy_nan.c', 'ls'],
+  'sls_nan': ['test_sls_nan.c', 'ls'],  # NaN/Inf in xGELSD, xLALSD and B (upstream PR 1382)
   'sgeqrf_work': ['test_sgeqrf_work.c', 'qr'],
   'sgeqp3rk_lwork': ['test_sgeqp3rk_lwork.c', 'qr'],
   'sgesvj_emptsw': ['test_sgesvj_emptsw.c', 'eigen'],

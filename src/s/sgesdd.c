@@ -51,7 +51,10 @@ static const f32 ONE = 1.0f;
  * @param[in]     lwork   Dimension of work. If lwork=-1, workspace query.
  * @param[out]    IWORK   Integer array of dimension 8*min(m,n).
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: DC did not converge.
+ *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                         - = -4: if A had a NaN or an infinite entry.
+ *                         - > 0: SBDSDC did not converge, updating process failed.
+ *                         - = 0: successful exit.
  */
 void sgesdd(const char* jobz, const INT m, const INT n,
             f32* restrict A, const INT lda,
@@ -338,7 +341,7 @@ void sgesdd(const char* jobz, const INT m, const INT n,
 
     /* Scale A if max element outside range [SMLNUM, BIGNUM] */
     anrm = slange("M", m, n, A, lda, dum);
-    if (sisnan(anrm)) {
+    if (sisnan(anrm) || anrm > slamch("O")) {
         *info = -4;
         return;
     }

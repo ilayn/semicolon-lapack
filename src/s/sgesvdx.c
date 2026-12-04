@@ -37,7 +37,8 @@ static const f32 ONE = 1.0f;
  * @param[in]     jobvt   = 'V': Compute right singular vectors (V**T).
  *                         = 'N': Do not compute right singular vectors.
  * @param[in]     range   = 'A': all singular values will be found.
- *                         = 'V': all singular values in (VL,VU] will be found.
+ *                         = 'V': all singular values in the half-open interval
+ *                                [VL,VU) will be found.
  *                         = 'I': the IL-th through IU-th singular values.
  * @param[in]     m       Number of rows of A. m >= 0.
  * @param[in]     n       Number of columns of A. n >= 0.

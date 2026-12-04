@@ -132,7 +132,7 @@ void dbdsvdx(const char* uplo, const char* jobz, const char* range, const INT n,
             *ns = 1;
             S[0] = fabs(D[0]);
         } else {
-            if (vl < fabs(D[0]) && vu >= fabs(D[0])) {
+            if (vl <= fabs(D[0]) && vu > fabs(D[0])) {
                 *ns = 1;
                 S[0] = fabs(D[0]);
             }
@@ -230,8 +230,11 @@ void dbdsvdx(const char* uplo, const char* jobz, const char* range, const INT n,
             *ns = 0;
             return;
         } else {
+            /* NS counts each zero singular value twice (+0 and -0 of
+             * the TGK matrix), but at most N columns of Z are used. */
             if (wantz) {
-                dlaset("F", 2 * n, ns_local, ZERO, ZERO, Z, ldz);
+                dlaset("F", 2 * n, (ns_local < n) ? ns_local : n, ZERO, ZERO,
+                       Z, ldz);
             }
         }
     } else if (indsv) {
