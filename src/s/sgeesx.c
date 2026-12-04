@@ -154,7 +154,7 @@ void sgeesx(const char* jobvs, const char* sort, sselect2_t select,
             if (!wantsn)
                 lwrk = lwrk > (n + (n * n) / 2) ? lwrk : (n + (n * n) / 2);
             if (wantsv || wantsb)
-                liwrk = (n * n) / 4;
+                liwrk = (1 > (n * n) / 4) ? 1 : (n * n) / 4;
         }
         iwork[0] = liwrk;
         work[0] = sroundup_lwork(lwrk);
