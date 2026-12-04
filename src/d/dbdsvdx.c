@@ -132,7 +132,7 @@ void dbdsvdx(const char* uplo, const char* jobz, const char* range, const INT n,
             *ns = 1;
             S[0] = fabs(D[0]);
         } else {
-            if (vl < fabs(D[0]) && vu >= fabs(D[0])) {
+            if (vl <= fabs(D[0]) && vu > fabs(D[0])) {
                 *ns = 1;
                 S[0] = fabs(D[0]);
             }

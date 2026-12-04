@@ -81,6 +81,13 @@ LITERAL_OVERRIDES = {
     "test_ddrvst2stg.c": [       # TESTING/EIG/sdrvst2stg.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],
+    "test_dsvd_range_boundaries.c": [
+        ("test_dsvd_range_boundaries.f90", "test_ssvd_range_boundaries.f90"),
+        ("DBDSVDMR3/DGESVDMR3", "SBDSVDMR3/SGESVDMR3"),
+        ("(float)s[0], (float)expected_s", "(double)s[0], (double)expected_s"),
+        ("S(1)=%g\", (float)s[0]", "S(1)=%g\", (double)s[0]"),
+        ("(float)(z[0] * z[1])", "(double)(z[0] * z[1])"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple d -> s prefix)

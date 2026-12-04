@@ -132,7 +132,7 @@ void sbdsvdx(const char* uplo, const char* jobz, const char* range, const INT n,
             *ns = 1;
             S[0] = fabsf(D[0]);
         } else {
-            if (vl < fabsf(D[0]) && vu >= fabsf(D[0])) {
+            if (vl <= fabsf(D[0]) && vu > fabsf(D[0])) {
                 *ns = 1;
                 S[0] = fabsf(D[0]);
             }

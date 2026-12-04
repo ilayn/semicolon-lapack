@@ -101,6 +101,7 @@ lapack_tests_s = {
   'strsyl3_swork': ['test_strsyl3_swork.c', 'eigen'],
   'ssytrf_bounds': ['test_ssytrf_bounds.c', 'symmetric'],
   'sbdsvdx_split': ['test_sbdsvdx_split.c', 'svd'],
+  'ssvd_range_boundaries': ['test_ssvd_range_boundaries.c', 'svd'],  # RANGE='V' endpoints (upstream issue 1492)
   'sbdsdc_compact': ['test_sbdsdc_compact.c', 'svd'],
   'sgejsv_l2pert': ['test_sgejsv_l2pert.c', 'svd'],
   'sgsvj0_sweeps': ['test_sgsvj0_sweeps.c', 'svd'],

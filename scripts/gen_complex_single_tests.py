@@ -72,6 +72,11 @@ LITERAL_OVERRIDES = {
     "test_zdrges3.c": [   # TESTING/EIG/cdrges3.f doc and FORMAT 9990
         ("ZDRGES3", "CDRGES3"),
     ],
+    "test_zsvd_range_boundaries.c": [
+        ("test_zsvd_range_boundaries.f90", "test_csvd_range_boundaries.f90"),
+        ("ZGESVDMR3", "CGESVDMR3"),
+        ("for the complex*16 dense SVDs", "for the complex dense SVDs"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple z -> c prefix)

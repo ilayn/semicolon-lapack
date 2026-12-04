@@ -110,6 +110,7 @@ lapack_tests_z = {
   'zgesvj_emptsw': ['test_zgesvj_emptsw.c', 'eigen'],
   'zgsvj0_sweeps': ['test_zgsvj0_sweeps.c', 'svd'],
   'zgesvdq_zero': ['test_zgesvdq_zero.c', 'svd'],
+  'zsvd_range_boundaries': ['test_zsvd_range_boundaries.c', 'svd'],  # RANGE='V' endpoints (upstream issue 1492)
   'zgelsy_nan': ['test_zgelsy_nan.c', 'ls'],
   'zstein_unconverged': ['test_zstein_unconverged.c', 'eigen'],
   'zstedc_deflate': ['test_zstedc_deflate.c', 'eigen'],
