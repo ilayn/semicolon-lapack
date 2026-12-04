@@ -60,7 +60,7 @@ void cerred(const char* path, INT* ok, INT* nt)
     const f32 ONE = 1.0f;
 
     INT i, ihi, ilo, info, j, ns, sdim;
-    f32 abnrm;
+    f32 abnrm, rnan, rone, rzero;
 
     INT b[NMAX];
     INT iw[4 * NMAX];
@@ -111,6 +111,27 @@ void cerred(const char* path, INT* ok, INT* nt)
         cgeev("V", "V", 1, a, 1, x, vl, 1, vr, 1, w, 1, rw, &info);
         chkxer("CGEEV ", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         *nt = *nt + 7;
+
+        /* CGEEV must return INFO = -4, without calling XERBLA, when A
+         * contains a NaN or an infinity. */
+
+        rone = ONE;
+        rzero = ZERO;
+        rnan = sqrtf(-rone);
+        for (j = 0; j < 2; j++) {
+            a[0] = ONE;
+            a[1] = rnan;
+            if (j == 1)
+                a[1] = rone / rzero;
+            xerbla_infot = 0;
+            xerbla_lerr = 0;
+            cgeev("N", "N", 2, a, NMAX, x, vl, 1, vr, 1, w, 10 * NMAX, rw,
+                  &info);
+            if (xerbla_lerr || info != -4) {
+                xerbla_ok = 0;
+            }
+        }
+        *nt = *nt + 2;
 
     } else if ((c2[0] == 'E' || c2[0] == 'e') &&
                (c2[1] == 'S' || c2[1] == 's')) {
@@ -282,6 +303,27 @@ void cerred(const char* path, INT* ok, INT* nt)
         cgesdd("A", 1, 2, a, 1, s, u, 1, vt, 1, w, 5, rw, iw, &info);
         chkxer("CGESDD", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         *nt = *nt - 2;
+
+        /* CGESDD must return INFO = -4, without calling XERBLA, when A
+         * contains a NaN or an infinity. */
+
+        rone = ONE;
+        rzero = ZERO;
+        rnan = sqrtf(-rone);
+        for (j = 0; j < 2; j++) {
+            a[0] = ONE;
+            a[1] = rnan;
+            if (j == 1)
+                a[1] = rone / rzero;
+            xerbla_infot = 0;
+            xerbla_lerr = 0;
+            cgesdd("N", 2, 1, a, NMAX, s, u, NMAX, vt, NMAX, w, 10 * NMAX, rw,
+                   iw, &info);
+            if (xerbla_lerr || info != -4) {
+                xerbla_ok = 0;
+            }
+        }
+        *nt = *nt + 2;
 
         /* Test CGEJSV */
 

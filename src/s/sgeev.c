@@ -52,7 +52,9 @@
  *                   If lwork = -1, a workspace query is assumed.
  * @param[out] info
  *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                           info = -4 if A contains a NaN or an infinity;
+ *                           XERBLA is not called in that case.
  *                         - > 0: if info = i, the QR algorithm failed to compute all
  *                           eigenvalues, and no eigenvectors have been computed;
  *                           elements i:n-1 of wr and wi contain eigenvalues which
@@ -171,6 +173,13 @@ void sgeev(const char* jobvl, const char* jobvr, const INT n,
 
     /* Scale A if max element outside range [SMLNUM, BIGNUM] */
     anrm = slange("M", n, n, A, lda, dum);
+
+    /* Return INFO = -4, without calling XERBLA, if A contains a NaN
+     * or an infinity. */
+    if (isnan(anrm) || anrm > slamch("O")) {
+        *info = -4;
+        return;
+    }
     scalea = 0;
     if (anrm > ZERO && anrm < smlnum) {
         scalea = 1;
@@ -178,10 +187,6 @@ void sgeev(const char* jobvl, const char* jobvr, const INT n,
     } else if (anrm > bignum) {
         scalea = 1;
         cscale = bignum;
-    } else if (isnan(anrm)) {
-        *info = -4;
-        xerbla("SGEEV ", -(*info));
-        return;
     }
     if (scalea)
         slascl("G", 0, 0, anrm, cscale, n, n, A, lda, &ierr);

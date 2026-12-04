@@ -108,6 +108,7 @@ lapack_tests_s = {
   'sgesvdq_query': ['test_sgesvdq_query.c', 'svd'],
   'sgesvd_lwork': ['test_sgesvd_lwork.c', 'svd'],
   'sgelsy_nan': ['test_sgelsy_nan.c', 'ls'],
+  'sls_nan': ['test_sls_nan.c', 'ls'],  # NaN/Inf in xGELSD, xLALSD and B (upstream PR 1382)
   'sgeqrf_work': ['test_sgeqrf_work.c', 'qr'],
   'sgeqp3rk_lwork': ['test_sgeqp3rk_lwork.c', 'qr'],
   'sgesvj_emptsw': ['test_sgesvj_emptsw.c', 'eigen'],

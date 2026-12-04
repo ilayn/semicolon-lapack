@@ -51,7 +51,12 @@ static const c64 CONE = CMPLXF(1.0f, 0.0f);
  * @param[in]     lwork   Dimension of work. If lwork=-1, workspace query.
  * @param[out]    rwork   Real array.
  * @param[out]    iwork   Integer array of dimension 8*min(m,n).
- * @param[out]    info    = 0: success. < 0: illegal argument. > 0: DC did not converge.
+ * @param[out]    info
+ *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                         - = -4: if A had a NaN or an infinite entry, or an entry
+ *                           whose absolute value overflows.
+ *                         - > 0: The updating process of SBDSDC did not converge.
+ *                         - = 0: successful exit.
  */
 void cgesdd(const char* jobz, const INT m, const INT n,
             c64* restrict A, const INT lda,
@@ -373,7 +378,7 @@ void cgesdd(const char* jobz, const INT m, const INT n,
 
     /* Scale A if max element outside range [SMLNUM,BIGNUM] */
     anrm = clange("M", m, n, A, lda, dum);
-    if (isnan(anrm)) {
+    if (isnan(anrm) || anrm > slamch("O")) {
         *info = -4;
         return;
     }

@@ -80,7 +80,9 @@
  *                       On exit, if INFO = 0, IWORK(1) returns the minimum LIWORK.
  * @param[out]    info
  *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                           info = -4 if A contains a NaN or an infinity;
+ *                           XERBLA is not called in that case.
  *                         - > 0: the algorithm for computing the SVD failed to converge;
  *                           if info = i, i off-diagonal elements of an intermediate
  *                           bidiagonal form did not converge to zero.
@@ -231,6 +233,10 @@ void dgelsd(const INT m, const INT n, const INT nrhs,
 
     /* Scale A if max entry outside range [SMLNUM, BIGNUM] */
     anrm = dlange("M", m, n, A, lda, work);
+    if (disnan(anrm) || anrm > dlamch("O")) {
+        *info = -4;
+        return;
+    }
     iascl = 0;
     if (anrm > ZERO && anrm < smlnum) {
         /* Scale matrix norm up to SMLNUM */

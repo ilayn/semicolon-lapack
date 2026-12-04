@@ -108,6 +108,7 @@ lapack_tests_c = {
   'cgesvdq_zero': ['test_cgesvdq_zero.c', 'svd'],
   'csvd_range_boundaries': ['test_csvd_range_boundaries.c', 'svd'],  # RANGE='V' endpoints (upstream issue 1492)
   'cgelsy_nan': ['test_cgelsy_nan.c', 'ls'],
+  'cls_nan': ['test_cls_nan.c', 'ls'],  # NaN/Inf in xGELSD, xLALSD and B (upstream PR 1382)
   'cgeqrf_work': ['test_cgeqrf_work.c', 'qr'],
   'cgeqp3rk_lwork': ['test_cgeqp3rk_lwork.c', 'qr'],
   'ctrsyl3_swork': ['test_ctrsyl3_swork.c', 'eigen'],

@@ -45,6 +45,8 @@ static const f64 TWO = 2.0;
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had illegal value.
+ *                           info = -5 or -6 if D or E contains a NaN or an
+ *                           infinity; XERBLA is not called in that case.
  *                         - > 0: The algorithm failed to compute a singular value.
  */
 void dlalsd(const char* uplo, const INT smlsiz, const INT n, const INT nrhs,
@@ -85,9 +87,23 @@ void dlalsd(const char* uplo, const INT smlsiz, const INT n, const INT nrhs,
     *rank = 0;
 
     /* Quick return if possible. */
-    if (n == 0) {
+    if (n == 0)
         return;
-    } else if (n == 1) {
+
+    /* Return INFO = -5 or -6, without calling XERBLA, if D or E
+     * contains a NaN or an infinity. */
+    orgnrm = dlange("M", n, 1, D, n, work);
+    if (disnan(orgnrm) || orgnrm > dlamch("O")) {
+        *info = -5;
+        return;
+    }
+    orgnrm = dlange("M", n - 1, 1, E, (1 > n - 1) ? 1 : n - 1, work);
+    if (disnan(orgnrm) || orgnrm > dlamch("O")) {
+        *info = -6;
+        return;
+    }
+
+    if (n == 1) {
         if (D[0] == ZERO) {
             dlaset("A", 1, nrhs, ZERO, ZERO, B, ldb);
         } else {

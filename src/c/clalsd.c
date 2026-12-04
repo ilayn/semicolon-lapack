@@ -56,6 +56,8 @@
  * @param[out]    iwork   Integer array, dimension at least (3*N*NLVL + 11*N).
  * @param[out]    info    = 0: successful exit.
  *                        < 0: if info = -i, the i-th argument had an illegal value.
+ *                             info = -5 or -6 if D or E contains a NaN or an
+ *                             infinity; XERBLA is not called in that case.
  *                        > 0: The algorithm failed to compute a singular value while
  *                             working on the submatrix lying in rows and columns
  *                             INFO/(N+1) through MOD(INFO,N+1).
@@ -99,9 +101,23 @@ void clalsd(const char* uplo, const INT smlsiz, const INT n, const INT nrhs,
 
     *rank = 0;
 
-    if (n == 0) {
+    if (n == 0)
         return;
-    } else if (n == 1) {
+
+    /* Return INFO = -5 or -6, without calling XERBLA, if D or E
+     * contains a NaN or an infinity. */
+    orgnrm = slange("M", n, 1, D, n, rwork);
+    if (sisnan(orgnrm) || orgnrm > slamch("O")) {
+        *info = -5;
+        return;
+    }
+    orgnrm = slange("M", n - 1, 1, E, (1 > n - 1) ? 1 : n - 1, rwork);
+    if (sisnan(orgnrm) || orgnrm > slamch("O")) {
+        *info = -6;
+        return;
+    }
+
+    if (n == 1) {
         if (D[0] == 0.0f) {
             claset("A", 1, nrhs, CZERO, CZERO, B, ldb);
         } else {

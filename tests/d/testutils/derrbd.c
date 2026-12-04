@@ -249,6 +249,31 @@ void derrbd(const char* path, INT* ok, INT* nt)
         chkxer("DBDSDC", xerbla_infot, &xerbla_lerr, &xerbla_ok);
         *nt = *nt + 5;
 
+        /* DBDSDC must return INFO = -4 or -5, without calling XERBLA,
+         * when D or E contains a NaN or an infinity. */
+
+        rone = ONE;
+        rzero = ZERO;
+        rnan = sqrt(-rone);
+        for (j = 0; j < 2; j++) {
+            d[0] = ONE;
+            d[1] = ONE;
+            e[0] = ONE;
+            if (j == 0) {
+                d[1] = rone / rzero;
+            } else {
+                e[0] = rnan;
+            }
+            strcpy(xerbla_srnamt, "DBDSDC");
+            xerbla_infot = 0;
+            xerbla_lerr = 0;
+            dbdsdc("U", "N", 2, d, e, u, 1, v, 1, q, iq, w, iw, &info);
+            if (xerbla_lerr || info != -4 - j) {
+                xerbla_ok = 0;
+            }
+        }
+        *nt = *nt + 2;
+
         /* DBDSVDX */
 
         strcpy(xerbla_srnamt, "DBDSVDX");

@@ -112,6 +112,7 @@ lapack_tests_z = {
   'zgesvdq_zero': ['test_zgesvdq_zero.c', 'svd'],
   'zsvd_range_boundaries': ['test_zsvd_range_boundaries.c', 'svd'],  # RANGE='V' endpoints (upstream issue 1492)
   'zgelsy_nan': ['test_zgelsy_nan.c', 'ls'],
+  'zls_nan': ['test_zls_nan.c', 'ls'],  # NaN/Inf in xGELSD, xLALSD and B (upstream PR 1382)
   'zstein_unconverged': ['test_zstein_unconverged.c', 'eigen'],
   'zstedc_deflate': ['test_zstedc_deflate.c', 'eigen'],
   'zgeqp3_fixed': ['test_zgeqp3_fixed.c', 'qr'],
