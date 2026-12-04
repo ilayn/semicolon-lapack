@@ -44,9 +44,13 @@ void slae2(const f32 a, const f32 b, const f32 c,
         rt = adf * sqrtf(1.0f + (ab / adf) * (ab / adf));
     } else if (adf < ab) {
         rt = ab * sqrtf(1.0f + (adf / ab) * (adf / ab));
-    } else {
+    } else if (adf == ab) {
         /* Includes case AB=ADF=0 */
         rt = ab * sqrtf(2.0f);
+    } else {
+        /* ADF or AB is a NaN; propagate it instead of returning
+         * finite eigenvalues for a matrix that contains a NaN. */
+        rt = adf + ab;
     }
 
     if (sm < 0.0f) {

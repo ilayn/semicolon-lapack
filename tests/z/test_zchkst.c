@@ -1129,6 +1129,60 @@ static void test_zerrst(void** state)
     assert_true(ok);
 }
 
+/* A 2 by 2 matrix with a NaN on its diagonal must not get finite
+ * eigenvalues: DLAE2 and DLAEV2 fell through the comparisons of
+ * |a-c| with |2b| and of a+c with zero, which are all false for a
+ * NaN, and returned +/- |b| sqrt(2).  Eigenvalue-only calls test
+ * xLAE2; eigenvector-producing calls also test xLAEV2. */
+static void test_lae2_nan(void** state)
+{
+    (void)state;
+    zchkst_ws_t* ws = g_ws;
+    INT ldu = ws->nmax;
+    INT n, m, iinfo, tryrac;
+    INT nerrs = 0;
+    char rname[10];
+
+    if (!(ws->nmax >= 2 && ws->lrwork >= 36 && ws->liwork >= 24)) {
+        skip();
+    }
+    n = 2;
+    for (INT jnan = 0; jnan < 2; jnan++) {
+        for (INT jrout = 1; jrout <= 5; jrout++) {
+            ws->SD[0] = 1.0;
+            ws->SD[1] = 2.0;
+            ws->SE[0] = 1.0;
+            ws->SE[1] = 0.0;
+            ws->SD[jnan] = (f64)NAN;
+            const char* opt = "N";
+            if (jrout == 4) opt = "I";
+            if (jrout == 5) opt = "V";
+            if (jrout == 1 || jrout == 4) {
+                snprintf(rname, sizeof(rname), "ZSTEQR(%s)", opt);
+                zsteqr(opt, n, ws->SD, ws->SE, ws->Z, ldu, ws->rwork, &iinfo);
+            } else if (jrout == 2) {
+                snprintf(rname, sizeof(rname), "DSTERF");
+                dsterf(n, ws->SD, ws->SE, &iinfo);
+            } else {
+                snprintf(rname, sizeof(rname), "ZSTEMR(%s)", opt);
+                tryrac = 1;
+                zstemr(opt, "A", n, ws->SD, ws->SE, 0.0, 0.0, 0, 0, &m, ws->WR,
+                       ws->Z, ldu, n, &ws->iwork[0], &tryrac, ws->rwork, ws->lrwork,
+                       &ws->iwork[2 * n], ws->liwork - 2 * n, &iinfo);
+                if (iinfo == 0 && m == n)
+                    cblas_dcopy(n, ws->WR, 1, ws->SD, 1);
+            }
+            if (iinfo == 0 && !(disnan(ws->SD[0]) && disnan(ws->SD[1]))) {
+                fprintf(stderr, " ZCHKST: %s returned a finite eigenvalue for a"
+                        " 2 by 2 matrix with a NaN at D(%d)\n",
+                        rname, (int)(jnan + 1));
+                nerrs++;
+            }
+        }
+    }
+    assert_int_equal(nerrs, 0);
+}
+
 /* ZSTEMR must return for a tridiagonal matrix that contains a NaN
  * instead of widening a bracket forever.  A NaN pivot is never
  * counted, so the Sturm count of such a matrix never reaches the
@@ -1243,7 +1297,7 @@ static void test_stedc_ldz(void** state)
 
 /* ===== Test array construction ===== */
 
-#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 2)
+#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 3)
 
 static zchkst_params_t g_params[MAX_TESTS];
 static struct CMUnitTest g_tests[MAX_TESTS];
@@ -1284,6 +1338,13 @@ static void build_test_array(void)
             }
         }
     }
+
+    g_tests[g_num_tests].name = "lae2_nan";
+    g_tests[g_num_tests].test_func = test_lae2_nan;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
 
     g_tests[g_num_tests].name = "stemr_nan";
     g_tests[g_num_tests].test_func = test_stemr_nan;
