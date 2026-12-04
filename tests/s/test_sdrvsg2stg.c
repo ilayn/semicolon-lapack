@@ -323,6 +323,7 @@ static void run_ddrvsg2stg_single(ddrvsg2stg_params_t* params)
     INT nwork = ws->nwork;
     INT liwork = ws->liwork;
 
+    const f32 GUARD = -1.0e+37f;
     f32 ulp = slamch("P");
     f32 unfl = slamch("S");
     f32 ovfl = 1.0f / unfl;
@@ -702,8 +703,18 @@ L310:
                 dense_to_band(n, ka, uplo, A, lda, AB, lda);
                 dense_to_band(n, kb, uplo, B, lda, BB, lda);
 
+                /* Give SSBGVD exactly the workspace that its
+                 * workspace query asks for, followed by a guard
+                 * that the call must leave unchanged. */
                 ssbgvd("V", uplo, n, ka, kb, AB, lda, BB, lda,
-                       D, Z, lda, work, nwork, iwork, liwork, &iinfo);
+                       D, Z, lda, work, -1, iwork, liwork, &iinfo);
+                INT lwq = (INT)work[0];
+                INT nguard = (4 * n + 4 < nwork - lwq) ? 4 * n + 4 : nwork - lwq;
+                for (INT j = lwq; j < lwq + nguard; j++) {
+                    work[j] = GUARD;
+                }
+                ssbgvd("V", uplo, n, ka, kb, AB, lda, BB, lda,
+                       D, Z, lda, work, lwq, iwork, liwork, &iinfo);
                 if (iinfo != 0) {
                     fprintf(stderr, "  SSBGVD(V,%s) info=%d n=%d jtype=%d\n",
                                   uplo, iinfo, n, jtype);
@@ -713,6 +724,15 @@ L310:
                     }
                     ws->result[ntest - 1] = ulpinv;
                     goto L620;
+                }
+                for (INT j = lwq; j < lwq + nguard; j++) {
+                    if (work[j] != GUARD) {
+                        fprintf(stderr, "  SSBGVD(V,%s) wrote past the workspace size that"
+                                        " its workspace query returned. n=%d jtype=%d\n",
+                                      uplo, n, jtype);
+                        ws->result[ntest - 1] = ulpinv;
+                        goto L620;
+                    }
                 }
 
                 ssgt01(ibtype, uplo, n, n, A, lda, B, lda, Z, lda,

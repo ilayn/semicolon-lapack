@@ -34,9 +34,10 @@
  *                       ldz >= 1, and if jobz='V', ldz >= max(1,n).
  * @param[out]    work   Workspace array of dimension (max(1,lwork)).
  * @param[in]     lwork  The dimension of work.
- *                       If n <= 1, lwork >= 1.
- *                       If jobz='N' and n > 1, lwork >= 2*n.
- *                       If jobz='V' and n > 1, lwork >= 1 + 5*n + 2*n**2.
+ *                       If jobz='N' and n <= 1, lwork >= 1.
+ *                       If jobz='V' and n <= 1, lwork >= 1+2*n.
+ *                       If jobz='N' and n > 1,  lwork >= 2*n.
+ *                       If jobz='V' and n > 1,  lwork >= 1 + 5*n + 2*n**2.
  *                       If lwork = -1, workspace query mode.
  * @param[out]    iwork  Integer workspace array of dimension (max(1,liwork)).
  * @param[in]     liwork The dimension of iwork.
@@ -82,7 +83,11 @@ void ssbgvd(
     *info = 0;
     if (n <= 1) {
         liwmin = 1;
-        lwmin = 1;
+        if (wantz) {
+            lwmin = 1 + 2 * n;
+        } else {
+            lwmin = 1;
+        }
     } else if (wantz) {
         liwmin = 3 + 5 * n;
         lwmin = 1 + 5 * n + 2 * n * n;
