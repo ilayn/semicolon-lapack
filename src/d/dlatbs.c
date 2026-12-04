@@ -167,7 +167,7 @@ void dlatbs(
             grow = ONE / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L50;
                 tjj = fabs(AB[maind + j * ldab]);
                 xbnd = (xbnd < (ONE < tjj ? ONE : tjj) * grow) ? xbnd : (ONE < tjj ? ONE : tjj) * grow;
                 if (tjj + cnorm[j] >= smlnum) {
@@ -182,10 +182,11 @@ void dlatbs(
             f64 denom = (xbnd > smlnum) ? xbnd : smlnum;
             grow = (ONE < ONE / denom) ? ONE : ONE / denom;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L50;
                 grow = grow * (ONE / (ONE + cnorm[j]));
             }
         }
+L50:;
     } else {
         /* Compute the growth in A**T * x = b */
         if (upper) {
@@ -206,7 +207,7 @@ void dlatbs(
             grow = ONE / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L80;
                 xj = ONE + cnorm[j];
                 grow = (grow < xbnd / xj) ? grow : xbnd / xj;
                 tjj = fabs(AB[maind + j * ldab]);
@@ -219,11 +220,12 @@ void dlatbs(
             f64 denom = (xbnd > smlnum) ? xbnd : smlnum;
             grow = (ONE < ONE / denom) ? ONE : ONE / denom;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L80;
                 xj = ONE + cnorm[j];
                 grow = grow / xj;
             }
         }
+L80:;
     }
 
     if ((grow * tscal) > smlnum) {

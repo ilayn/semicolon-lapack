@@ -160,7 +160,7 @@ void clatbs(
             grow = HALF / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L60;
                 tjjs = AB[maind + j * ldab];
                 tjj = cabs1f(tjjs);
                 if (tjj >= smlnum) {
@@ -178,10 +178,11 @@ void clatbs(
         } else {
             grow = (ONE < HALF / (xbnd > smlnum ? xbnd : smlnum)) ? ONE : HALF / (xbnd > smlnum ? xbnd : smlnum);
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L60;
                 grow = grow * (ONE / (ONE + cnorm[j]));
             }
         }
+L60:;
 
     } else {
 
@@ -203,7 +204,7 @@ void clatbs(
             grow = HALF / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L90;
                 xj = ONE + cnorm[j];
                 grow = (grow < xbnd / xj) ? grow : xbnd / xj;
                 tjjs = AB[maind + j * ldab];
@@ -219,11 +220,12 @@ void clatbs(
         } else {
             grow = (ONE < HALF / (xbnd > smlnum ? xbnd : smlnum)) ? ONE : HALF / (xbnd > smlnum ? xbnd : smlnum);
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L90;
                 xj = ONE + cnorm[j];
                 grow = grow / xj;
             }
         }
+L90:;
     }
 
     if ((grow * tscal) > smlnum) {
