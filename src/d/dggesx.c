@@ -200,6 +200,14 @@ void dggesx(const char* jobvsl, const char* jobvsr, const char* sort,
 
     if (n == 0) {
         *sdim = 0;
+        if (wantse || wantsb) {
+            rconde[0] = ONE;
+            rconde[1] = ONE;
+        }
+        if (wantsv || wantsb) {
+            rcondv[0] = ZERO;
+            rcondv[1] = ZERO;
+        }
         return;
     }
 

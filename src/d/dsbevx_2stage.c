@@ -168,10 +168,13 @@ void dsbevx_2stage(
                 *m = 0;
             }
         }
+        if (wantz)
+            Q[0] = ONE;
         if (*m == 1) {
             W[0] = tmp1;
             if (wantz) {
                 Z[0] = ONE;
+                ifail[0] = -1;
             }
         }
         return;

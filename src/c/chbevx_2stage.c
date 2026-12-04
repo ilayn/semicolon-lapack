@@ -167,10 +167,14 @@ void chbevx_2stage(
             if (!(vl < tmp1 && vu >= tmp1))
                 *m = 0;
         }
+        if (wantz)
+            Q[0] = CONE;
         if (*m == 1) {
             W[0] = crealf(ctmp1);
-            if (wantz)
+            if (wantz) {
                 Z[0] = CONE;
+                ifail[0] = -1;
+            }
         }
         return;
     }

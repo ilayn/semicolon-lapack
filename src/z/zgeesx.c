@@ -174,6 +174,8 @@ void zgeesx(const char* jobvs, const char* sort, zselect1_t select,
     /* Quick return if possible */
     if (n == 0) {
         *sdim = 0;
+        if (wantse || wantsb) *rconde = ONE;
+        if (wantsv || wantsb) *rcondv = ZERO;
         return;
     }
 

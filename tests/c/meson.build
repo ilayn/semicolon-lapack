@@ -120,6 +120,7 @@ lapack_tests_c = {
   'clarft': ['test_clarft.c', 'qr'],
   'clauum_cdiag': ['test_clauum_cdiag.c', 'cholesky'],
   'cgeev_nan': ['test_cgeev_nan.c', 'eigen'],
+  'cquick_return': ['test_cquick_return.c', 'eigen'],
   'cbbcsd_restart': ['test_cbbcsd_restart.c', 'eigen'],
   'cbbcsd_noconv': ['test_cbbcsd_noconv.c', 'eigen'],
   'cdrgev': ['test_cdrgev.c', 'eigen'],

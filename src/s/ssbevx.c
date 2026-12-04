@@ -138,10 +138,14 @@ void ssbevx(
             if (!(vl < tmp1 && vu >= tmp1))
                 *m = 0;
         }
+        if (wantz)
+            Q[0] = ONE;
         if (*m == 1) {
             W[0] = tmp1;
-            if (wantz)
-                Z[0 + 0 * ldz] = ONE;
+            if (wantz) {
+                Z[0] = ONE;
+                ifail[0] = -1;
+            }
         }
         return;
     }

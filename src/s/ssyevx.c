@@ -153,6 +153,7 @@ void ssyevx(const char* jobz, const char* range, const char* uplo,
         }
         if (wantz) {
             Z[0] = ONE;
+            ifail[0] = -1;
         }
         return;
     }

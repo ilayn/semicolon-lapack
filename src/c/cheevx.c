@@ -178,6 +178,7 @@ void cheevx(const char* jobz, const char* range, const char* uplo,
         }
         if (wantz) {
             Z[0] = CONE;
+            ifail[0] = -1;
         }
         return;
     }
