@@ -17,7 +17,7 @@
  * Parameters from dtest.in:
  *   M values: 0, 1, 2, 3, 5, 10, 50
  *   N values: 0, 1, 2, 3, 5, 10, 50
- *   Matrix types: 1-8
+ *   Matrix types: 1-9
  *   K values: MINMN, 0, 1, MINMN/2
  *   THRESH: 30.0
  */
@@ -38,7 +38,7 @@ static const INT NXVAL[] = {1, 0, 5, 9, 1};   /* Crossover points from dtest.in 
 #define NN      (sizeof(NVAL) / sizeof(NVAL[0]))
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
 #define NNB     (sizeof(NBVAL) / sizeof(NBVAL[0]))
-#define NTYPES  8
+#define NTYPES  9
 #define NTESTS  9   /* Tests 1-2 (dqrt01), 3-6 (dqrt03), 7 (dgels), 8-9 (dqrt01p) */
 #define THRESH  30.0
 #define NMAX    50  /* Maximum matrix dimension */
@@ -155,6 +155,8 @@ static int group_teardown(void** state)
 static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
 {
     const f64 ZERO = 0.0;
+    const f64 ONE = 1.0;
+    const f64 QUARTER = 0.25;
     dchkqr_workspace_t* ws = g_workspace;
 
     char type, dist;
@@ -190,6 +192,16 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
            kl, ku, "N", ws->A, lda, ws->WORK, &info, rng_state);
     assert_int_equal(info, 0);
 
+    /*
+     * Type 9:  make the entry the first reflector works on
+     * large enough that its sum with the norm of the column
+     * overflows.  The generator cannot produce such a matrix,
+     * because it scales the matrix by its norm.
+     */
+    if (imat == 9 && minmn > 0) {
+        ws->A[0] = (ONE - QUARTER) * dlamch("O");
+    }
+
     /* Set K values to test: MINMN, 0, 1, MINMN/2 */
     INT kval[4];
     kval[0] = minmn;
@@ -223,9 +235,11 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
             dqrt01(m, n, ws->A, ws->AF, ws->Q, ws->R, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, result);
 
+            assert_false(isnan(result[0]));
             assert_residual_below(result[0], THRESH);
             snprintf(ctx, sizeof(ctx), "m=%d n=%d imat=%d k=%d TEST 2 (QR factorization Q)", m, n, imat, k);
             set_test_context(ctx);
+            assert_false(isnan(result[1]));
             assert_residual_below(result[1], THRESH);
 
             /*
@@ -239,9 +253,11 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
             dqrt01p(m, n, ws->A, ws->AF, ws->Q, ws->R, lda, ws->TAU,
                     ws->WORK, lwork, ws->RWORK, &result[7]);
 
+            assert_false(isnan(result[7]));
             assert_residual_below(result[7], THRESH);
             snprintf(ctx, sizeof(ctx), "m=%d n=%d imat=%d k=%d TEST 8b (DGEQRFP orthogonality)", m, n, imat, k);
             set_test_context(ctx);
+            assert_false(isnan(result[8]));
             assert_residual_below(result[8], THRESH);
 
             /* Test 9: Check that AF has non-negative diagonal */
@@ -250,6 +266,7 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
             if (!dgennd(m, n, ws->AF, lda)) {
                 result[8] = 2 * THRESH;  /* Fail the test */
             }
+            assert_false(isnan(result[8]));
             assert_residual_below(result[8], THRESH);
         } else if (m >= n) {
             /*
@@ -261,7 +278,9 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
             dqrt02(m, n, k, ws->A, ws->AF, ws->Q, ws->R, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, result);
 
+            assert_false(isnan(result[0]));
             assert_residual_below(result[0], THRESH);
+            assert_false(isnan(result[1]));
             assert_residual_below(result[1], THRESH);
         }
 
@@ -275,9 +294,13 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
             dqrt03(m, n, k, ws->AF, ws->C, ws->CC, ws->Q, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, &result[2]);
 
+            assert_false(isnan(result[2]));
             assert_residual_below(result[2], THRESH);
+            assert_false(isnan(result[3]));
             assert_residual_below(result[3], THRESH);
+            assert_false(isnan(result[4]));
             assert_residual_below(result[4], THRESH);
+            assert_false(isnan(result[5]));
             assert_residual_below(result[5], THRESH);
 
             /*
@@ -308,6 +331,7 @@ static void run_dchkqr_single(INT m, INT n, INT imat, INT inb_idx)
                 dget02("N", m, n, nrhs, ws->A, lda, ws->X, lda,
                        ws->WORK, lda, ws->RWORK, &result[6]);
 
+                assert_false(isnan(result[6]));
                 assert_residual_below(result[6], THRESH);
             }
         }
@@ -327,7 +351,7 @@ static void test_dchkqr_case(void** state)
 
 /*
  * Generate all parameter combinations.
- * Total: NM * NN * NTYPES * NNB = 7 * 7 * 8 * 5 = 1960 tests
+ * Total: NM * NN * NTYPES * NNB = 7 * 7 * 9 * 5 = 2205 tests
  */
 
 /* Maximum number of test cases */

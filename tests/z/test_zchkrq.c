@@ -16,7 +16,7 @@
  * Parameters from ztest.in:
  *   M values: 0, 1, 2, 3, 5, 10, 50
  *   N values: 0, 1, 2, 3, 5, 10, 50
- *   Matrix types: 1-8
+ *   Matrix types: 1-9
  *   K values: MINMN, 0, 1, MINMN/2
  *   THRESH: 30.0
  */
@@ -37,7 +37,7 @@ static const INT NXVAL[] = {1, 0, 5, 9, 1};
 #define NN      (sizeof(NVAL) / sizeof(NVAL[0]))
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
 #define NNB     (sizeof(NBVAL) / sizeof(NBVAL[0]))
-#define NTYPES  8
+#define NTYPES  9
 #define NTESTS  7
 #define THRESH  30.0
 #define NMAX    50
@@ -131,6 +131,8 @@ static int group_teardown(void** state)
 static void run_zchkrq_single(INT m, INT n, INT imat, INT inb_idx)
 {
     const f64 ZERO = 0.0;
+    const f64 ONE = 1.0;
+    const f64 QUARTER = 0.25;
     zchkrq_workspace_t* ws = g_workspace;
 
     char type, dist;
@@ -161,6 +163,16 @@ static void run_zchkrq_single(INT m, INT n, INT imat, INT inb_idx)
            kl, ku, "N", ws->A, lda, ws->WORK, &info, rng_state);
     assert_int_equal(info, 0);
 
+    /*
+     * Type 9:  make the entry the first reflector works on
+     * large enough that its sum with the norm of the column
+     * overflows.  The generator cannot produce such a matrix,
+     * because it scales the matrix by its norm.
+     */
+    if (imat == 9 && minmn > 0) {
+        ws->A[(n - 1) * lda + m - 1] = CMPLX((ONE - QUARTER) * dlamch("O"), 0.0);
+    }
+
     INT kval[4];
     kval[0] = minmn;
     kval[1] = 0;
@@ -187,7 +199,9 @@ static void run_zchkrq_single(INT m, INT n, INT imat, INT inb_idx)
             zrqt01(m, n, ws->A, ws->AF, ws->Q, ws->R, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, result);
 
+            assert_false(isnan(result[0]));
             assert_residual_below(result[0], THRESH);
+            assert_false(isnan(result[1]));
             assert_residual_below(result[1], THRESH);
         } else if (m <= n) {
             snprintf(ctx, sizeof(ctx), "m=%d n=%d imat=%d k=%d TEST 1-2 (ZUNGRQ)", m, n, imat, k);
@@ -195,7 +209,9 @@ static void run_zchkrq_single(INT m, INT n, INT imat, INT inb_idx)
             zrqt02(m, n, k, ws->A, ws->AF, ws->Q, ws->R, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, result);
 
+            assert_false(isnan(result[0]));
             assert_residual_below(result[0], THRESH);
+            assert_false(isnan(result[1]));
             assert_residual_below(result[1], THRESH);
         }
 
@@ -205,9 +221,13 @@ static void run_zchkrq_single(INT m, INT n, INT imat, INT inb_idx)
             zrqt03(m, n, k, ws->AF, ws->C, ws->CC, ws->Q, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, &result[2]);
 
+            assert_false(isnan(result[2]));
             assert_residual_below(result[2], THRESH);
+            assert_false(isnan(result[3]));
             assert_residual_below(result[3], THRESH);
+            assert_false(isnan(result[4]));
             assert_residual_below(result[4], THRESH);
+            assert_false(isnan(result[5]));
             assert_residual_below(result[5], THRESH);
 
             if (k == m && inb_idx == 0) {
@@ -231,6 +251,7 @@ static void run_zchkrq_single(INT m, INT n, INT imat, INT inb_idx)
                 zget02("N", m, n, nrhs, ws->A, lda, ws->X, lda,
                        ws->WORK, lda, ws->RWORK, &result[6]);
 
+                assert_false(isnan(result[6]));
                 assert_residual_below(result[6], THRESH);
             }
         }
