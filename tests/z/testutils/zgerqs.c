@@ -13,7 +13,8 @@
  *     min || A*X - B ||
  * using the RQ factorization
  *     A = R*Q
- * computed by ZGERQF.
+ * computed by ZGERQF. The triangular solve uses scaled
+ * complex division to avoid intermediate overflow.
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. n >= m >= 0.
@@ -49,7 +50,8 @@ void zgerqs(
     INT* info)
 {
     const c128 CZERO = CMPLX(0.0, 0.0);
-    const c128 CONE = CMPLX(1.0, 0.0);
+    INT i, j;
+    c128 negb;
 
     *info = 0;
     if (m < 0) {
@@ -73,8 +75,19 @@ void zgerqs(
     if (n == 0 || nrhs == 0 || m == 0)
         return;
 
-    cblas_ztrsm(CblasColMajor, CblasLeft, CblasUpper, CblasNoTrans, CblasNonUnit,
-                m, nrhs, &CONE, &A[0 + (n - m) * lda], lda, &B[n - m], ldb);
+    /*
+     * LADIV avoids overflow in intrinsic complex division. Scaling
+     * all of B instead could erase small solution components.
+     */
+    for (j = 0; j < nrhs; j++) {
+        for (i = m - 1; i >= 0; i--) {
+            B[(n - m + i) + j * ldb] = zladiv(B[(n - m + i) + j * ldb],
+                                              A[i + (n - m + i) * lda]);
+            negb = -B[(n - m + i) + j * ldb];
+            cblas_zaxpy(i, &negb, &A[0 + (n - m + i) * lda], 1,
+                        &B[(n - m) + j * ldb], 1);
+        }
+    }
 
     zlaset("F", n - m, nrhs, CZERO, CZERO, B, ldb);
 

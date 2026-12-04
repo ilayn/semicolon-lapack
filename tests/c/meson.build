@@ -45,6 +45,7 @@ lapack_tests_c = {
   'cchkq3': ['test_cchkq3.c', 'qr'],
   'cchkqp3rk': ['test_cchkqp3rk.c', 'qr'],
   'cchkrq': ['test_cchkrq.c', 'qr'],
+  'crq_helpers': ['test_crq_helpers.c', 'qr'],
   'cchksp': ['test_cchksp.c', 'symmetric'],
   'cchksy': ['test_cchksy.c', 'symmetric'],
   'cchksy_aa': ['test_cchksy_aa.c', 'symmetric'],
