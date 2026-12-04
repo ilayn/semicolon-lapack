@@ -73,6 +73,7 @@ void cget51(const INT itype, const INT n,
 
 /* Eigenvalue selection function for generalized Schur tests */
 INT clctes(const c64* z, const c64* d);
+INT clctsm(const c64* z, const c64* d);
 
 /* Stateful eigenvalue selection function for CGGESX reordering tests */
 void clctsx_reset(INT m, INT n, INT mplusn);

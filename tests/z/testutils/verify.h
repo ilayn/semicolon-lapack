@@ -73,6 +73,7 @@ void zget51(const INT itype, const INT n,
 
 /* Eigenvalue selection function for generalized Schur tests */
 INT zlctes(const c128* z, const c128* d);
+INT zlctsm(const c128* z, const c128* d);
 
 /* Stateful eigenvalue selection function for ZGGESX reordering tests */
 void zlctsx_reset(INT m, INT n, INT mplusn);

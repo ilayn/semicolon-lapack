@@ -63,6 +63,15 @@ LITERAL_OVERRIDES = {
     "zgsvts3.c": [        # TESTING/EIG/cgsvts3.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],
+    "zlctes.c": [         # TESTING/EIG/clctes.f CLCTSM purpose
+        ("routines ZDRGES and ZDRGES3", "routines CDRGES and CDRGES3"),
+    ],
+    "test_zdrges.c": [    # TESTING/EIG/cdrges.f doc and FORMAT 9990
+        ("ZDRGES", "CDRGES"),
+    ],
+    "test_zdrges3.c": [   # TESTING/EIG/cdrges3.f doc and FORMAT 9990
+        ("ZDRGES3", "CDRGES3"),
+    ],
 }
 
 # Identifiers with embedded precision marker (not a simple z -> c prefix)

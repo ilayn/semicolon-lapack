@@ -287,9 +287,9 @@ void cgges3(const char* jobvsl, const char* jobvsr, const char* sort,
     if (wantst) {
 
         if (ilascl)
-            clascl("G", 0, 0, anrm, anrmto, n, 1, alpha, n, &ierr);
+            clascl("G", 0, 0, anrmto, anrm, n, 1, alpha, n, &ierr);
         if (ilbscl)
-            clascl("G", 0, 0, bnrm, bnrmto, n, 1, beta, n, &ierr);
+            clascl("G", 0, 0, bnrmto, bnrm, n, 1, beta, n, &ierr);
 
         for (i = 0; i < n; i++) {
             bwork[i] = selctg(&alpha[i], &beta[i]);

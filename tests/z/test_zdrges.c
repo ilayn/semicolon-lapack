@@ -31,6 +31,15 @@
  *   (11) difference between (alpha,beta) and diagonals of (S,T)
  *   (12) SDIM is the correct number of selected eigenvalues
  *
+ * In addition, ZDRGES runs ZGGES with SORT = 'S' and the selection
+ * function ZLCTSM on eight fixed 2-by-2 pencils (A,B) with A or B
+ * scaled by a very large or very small factor, in which the eigenvalue
+ * to be selected is not first, and checks that INFO = 0, SDIM = 1 and
+ * that the selected eigenvalue is first in (ALPHA,BETA). Since ZGGES
+ * rescales such matrices, this tests that the selection function is
+ * passed the eigenvalues in the units of A and B. These checks are
+ * counted as tests but are not among the numbered tests.
+ *
  * Matrix types: 26 types from ZLATM4 (see zdrges.f documentation)
  */
 
@@ -496,13 +505,76 @@ static void test_zerrgg(void** state)
     assert_true(ok);
 }
 
+static void test_zdrges_fixed_scaled(void** state)
+{
+    (void)state;
+    const f64 ONE = 1.0;
+    const c128 CZERO = CMPLX(0.0, 0.0);
+
+    INT fixbad, bwkf[2];
+    INT icase, isgn, iinfo, sdim, nerrs;
+    f64 bigv, sgn, smallv, sca, scb, rwkf[16];
+    c128 AF[4], BF[4], alf[2], bef[2], vdum[1], wkf[100];
+
+    nerrs = 0;
+
+    /* Fixed pencils with A or B scaled: the selection function must be
+     * passed the eigenvalues in the units of the input matrices.
+     * ZLCTSM selects an eigenvalue whose ALPHA has negative real
+     * part if ALPHA or BETA is far outside the range of a well scaled
+     * problem, so for each diagonal pencil below it selects exactly
+     * one of the two eigenvalues, but selects neither if they are
+     * passed to it scaled twice. */
+
+    bigv = pow(dlamch("O"), 0.75);
+    smallv = ONE / bigv;
+    for (icase = 1; icase <= 4; icase++) {
+        for (isgn = 1; isgn <= 2; isgn++) {
+            sgn = (f64)(3 - 2 * isgn);
+            sca = ONE;
+            scb = ONE;
+            if (icase == 1)
+                sca = bigv;
+            if (icase == 2)
+                sca = smallv;
+            if (icase == 3)
+                scb = bigv;
+            if (icase == 4)
+                scb = smallv;
+            AF[0] = sgn * sca;
+            AF[1] = CZERO;
+            AF[2] = CZERO;
+            AF[3] = -sgn * sca;
+            BF[0] = scb;
+            BF[1] = CZERO;
+            BF[2] = CZERO;
+            BF[3] = scb;
+            zgges("N", "N", "S", zlctsm, 2, AF, 2, BF, 2, &sdim,
+                  alf, bef, vdum, 1, vdum, 1, wkf, 100, rwkf,
+                  bwkf, &iinfo);
+            fixbad = (iinfo != 0 || sdim != 1);
+            if (!fixbad) {
+                if (!zlctsm(&alf[0], &bef[0]) ||
+                    zlctsm(&alf[1], &bef[1])) fixbad = 1;
+            }
+            if (fixbad) {
+                nerrs = nerrs + 1;
+                fprintf(stderr, " ZDRGES: fixed scaled pencil %2d (sign %2d)"
+                                " ordered wrongly: INFO=%6d, SDIM=%6d\n",
+                        icase, isgn, iinfo, sdim);
+            }
+        }
+    }
+    assert_int_equal(nerrs, 0);
+}
+
 static void test_zdrges_case(void** state)
 {
     zdrges_params_t* params = *state;
     run_zdrges_single(params);
 }
 
-#define MAX_TESTS (1 + NNVAL * MAXTYP)
+#define MAX_TESTS (2 + NNVAL * MAXTYP)
 
 static zdrges_params_t g_params[MAX_TESTS];
 static struct CMUnitTest g_tests[MAX_TESTS];
@@ -514,6 +586,13 @@ static void build_test_array(void)
 
     g_tests[g_num_tests].name = "zerrgg";
     g_tests[g_num_tests].test_func = test_zerrgg;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
+
+    g_tests[g_num_tests].name = "zdrges_fixed_scaled";
+    g_tests[g_num_tests].test_func = test_zdrges_fixed_scaled;
     g_tests[g_num_tests].setup_func = NULL;
     g_tests[g_num_tests].teardown_func = NULL;
     g_tests[g_num_tests].initial_state = NULL;
