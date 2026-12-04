@@ -56,22 +56,25 @@ void zlaein(
     const f64 smlnum,
     INT* info)
 {
+    const f64 RZERO = 0.0;
     const f64 ONE = 1.0;
     const f64 TENTH = 0.1;
     const c128 CZERO = CMPLX(0.0, 0.0);
 
     INT i, ierr, its, j;
-    f64 growto, nrmsml, rootn, rtemp, scale, v0norm, v1norm;
+    f64 nrmsml, rootn, rtemp, scale, v0norm, v1norm;
     c128 ei, ej, temp, x;
 
     *info = 0;
 
     /*     Each starting vector gets one solve, from v0 to v1.  The residual
-     *     of v1 is SCALE times the norm of v0, over the norm of v1, so
-     *     GROWTO is the growth V1NORM/(SCALE*V0NORM) that the acceptance
-     *     test below requires. */
+     *     of v1 is SCALE times the norm of v0, over the norm of v1, so the
+     *     acceptance test below requires the growth V1NORM/(SCALE*V0NORM)
+     *     to be at least 1/(10*N*EPS3).  It is written with the ratio
+     *     V0NORM/(N*EPS3), which is of order one, because the reciprocal
+     *     of N*EPS3 overflows when EPS3 is small.  A starting vector that
+     *     has underflowed to zero (V0NORM = 0) is not accepted. */
     rootn = sqrt((f64)n);
-    growto = TENTH / ((f64)n * eps3);
     nrmsml = (ONE > eps3 * rootn ? ONE : eps3 * rootn) * smlnum;
 
     /*     Form B = H - W*I (except that the subdiagonal elements are not
@@ -170,7 +173,9 @@ void zlaein(
 
         /*        Test for sufficient growth in the norm of v. */
         v1norm = cblas_dzasum(n, V, 1);
-        if (v1norm >= growto * scale * v0norm) {
+        if (v0norm > RZERO &&
+            v1norm >= (TENTH * scale) *
+            (v0norm / ((f64)n * eps3))) {
             goto L120;
         }
 

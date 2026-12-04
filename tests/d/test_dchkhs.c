@@ -45,8 +45,14 @@
  *   (11) | ( W3 - W1 ) s | / ( max(|W1|,|W3|) ulp )
  *
  *   (12) | HX - XW | / ( |H| |X| ulp )     (from inverse iteration)
+ *        For the types 9 to 11 (in the real routines, when
+ *        all eigenvalues are real), the result also covers
+ *        H and W scaled to the norm 0.01*UNFL/(N*ULP).
  *
  *   (13) | Y'H - W'Y | / ( |H| |Y| ulp )   (from inverse iteration)
+ *        For the types 9 to 11 (in the real routines, when
+ *        all eigenvalues are real), the result also covers
+ *        H and W scaled to the norm 0.01*UNFL/(N*ULP).
  *
  *   (14) | AX - XW | / ( |A| |X| ulp )      (DORMHR on inverse iteration)
  *
@@ -782,6 +788,92 @@ static void run_dchkhs_single(dchkhs_params_t* params)
                work, &dumma[2]);
         if (dumma[2] < ulpinv)
             result[12] = dumma[2] * aninv;
+    }
+
+    /* For the types 9 to 11, whose entries are not much smaller
+     * than the norm, and when all eigenvalues are real, repeat
+     * tests 12 and 13 with H and its eigenvalues scaled down so
+     * that N*ULP*norm(H) is a small fraction of the underflow
+     * threshold, but all entries are still normal.  The growth
+     * threshold of the inverse iteration must not overflow
+     * there.  Only real eigenvalues are used because the code
+     * of DLAEIN for a complex conjugate pair treats pivots up
+     * to SMLNUM as zero, an absolute floor, and cannot give
+     * meaningful vectors at this scale.  The scaled matrix is
+     * kept in Z and the scaled eigenvalues in WORK( IWR ) and
+     * WORK( IWI ), which are not needed any more.  The EPS3 of
+     * xHSEIN is about 0.01*UNFL/N, a subnormal number: where
+     * subnormal numbers are flushed to zero it is zero, the
+     * inverse iteration rightly fails, and the check is
+     * skipped. */
+    {
+        INT realev = 1;
+        for (INT j = 0; j < n; j++) {
+            if (wi3[j] != 0.0)
+                realev = 0;
+        }
+        f64 hnorm = dlanhs("I", n, H, lda, work);
+        f64 temp1 = (unfl * ulpinv * 1.0e-2) * aninv;
+        if (jtype >= 9 && jtype <= 11 &&
+            realev && hnorm > temp1 &&
+            temp1 * ulp > 0.0) {
+            INT iwr = n * n + 2 * n;
+            INT iwi = iwr + n;
+            dlacpy(" ", n, n, H, lda, Z, ldu);
+            dlascl("G", 0, 0, hnorm, temp1, n, n, Z, ldu, &iinfo);
+            cblas_dcopy(n, wr3, 1, &work[iwr], 1);
+            cblas_dcopy(n, wi3, 1, &work[iwi], 1);
+            dlascl("G", 0, 0, hnorm, temp1, n, 1, &work[iwr], n, &iinfo);
+            dlascl("G", 0, 0, hnorm, temp1, n, 1, &work[iwi], n, &iinfo);
+            for (INT j = 0; j < n; j++)
+                selectarr[j] = 1;
+
+            dhsein("R", "Q", "N", selectarr, n, Z, ldu,
+                   &work[iwr], &work[iwi], dumma, ldu, evectr, ldu, n1, &in,
+                   work, iwork, iwork + n, &iinfo);
+            if (iinfo != 0) {
+                snprintf(ctx, sizeof(ctx),
+                         "dchkhs n=%d type=%d: DHSEIN(R,S) info=%d", n, jtype, iinfo);
+                set_test_context(ctx);
+                if (iinfo < 0) {
+                    assert_info_success(iinfo);
+                    return;
+                }
+                result[11] = ulpinv;
+            } else {
+                dget22("N", "N", "N", n, Z, ldu, evectr, ldu,
+                       &work[iwr], &work[iwi], work, dumma);
+                if (dumma[0] < ulpinv) {
+                    result[11] = (result[11] > dumma[0] * aninv)
+                               ? result[11] : dumma[0] * aninv;
+                } else {
+                    result[11] = ulpinv;
+                }
+            }
+
+            dhsein("L", "Q", "N", selectarr, n, Z, ldu,
+                   &work[iwr], &work[iwi], evectl, ldu, dumma, ldu, n1, &in,
+                   work, iwork, iwork + n, &iinfo);
+            if (iinfo != 0) {
+                snprintf(ctx, sizeof(ctx),
+                         "dchkhs n=%d type=%d: DHSEIN(L,S) info=%d", n, jtype, iinfo);
+                set_test_context(ctx);
+                if (iinfo < 0) {
+                    assert_info_success(iinfo);
+                    return;
+                }
+                result[12] = ulpinv;
+            } else {
+                dget22("C", "N", "C", n, Z, ldu, evectl, ldu,
+                       &work[iwr], &work[iwi], work, &dumma[2]);
+                if (dumma[2] < ulpinv) {
+                    result[12] = (result[12] > dumma[2] * aninv)
+                               ? result[12] : dumma[2] * aninv;
+                } else {
+                    result[12] = ulpinv;
+                }
+            }
+        }
     }
 
     /* ================================================================ */
