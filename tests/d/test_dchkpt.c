@@ -143,20 +143,21 @@ static int group_teardown(void** state)
  */
 static void generate_pt_matrix(INT n, INT imat, f64* D, f64* E,
                                 f64* A, f64* WORK, f64* RWORK,
-                                uint64_t state[static 4], INT* izero, f64* Z)
+                                uint64_t state[static 4], INT* izero, f64* Z,
+                                f64* anorm)
 {
     char type, dist;
     INT kl, ku, mode;
-    f64 anorm, cndnum;
+    f64 cndnum;
     INT info;
     const f64 ZERO = 0.0;
+
+    dlatb4("DPT", imat, n, n, &type, &kl, &ku, anorm, &mode, &cndnum, &dist);
 
     if (n <= 0) {
         *izero = 0;
         return;
     }
-
-    dlatb4("DPT", imat, n, n, &type, &kl, &ku, &anorm, &mode, &cndnum, &dist);
 
     INT zerot = (imat >= 8 && imat <= 10);
 
@@ -164,7 +165,7 @@ static void generate_pt_matrix(INT n, INT imat, f64* D, f64* E,
 
         /* Type 1-6:  generate a symmetric tridiagonal matrix of
            known condition number in lower triangular band storage. */
-        dlatms(n, n, &dist, &type, RWORK, mode, cndnum, anorm,
+        dlatms(n, n, &dist, &type, RWORK, mode, cndnum, *anorm,
                kl, ku, "B", A, 2, WORK, &info, state);
 
         /* Check the error code from DLATMS. */
@@ -207,9 +208,9 @@ static void generate_pt_matrix(INT n, INT imat, f64* D, f64* E,
             /* Scale D and E so the maximum element is ANORM. */
             INT ix = cblas_idamax(n, D, 1);
             f64 dmax = D[ix];
-            cblas_dscal(n, anorm / dmax, D, 1);
+            cblas_dscal(n, *anorm / dmax, D, 1);
             if (n > 1) {
-                cblas_dscal(n - 1, anorm / dmax, E, 1);
+                cblas_dscal(n - 1, *anorm / dmax, E, 1);
             }
 
         } else if (*izero > 0) {
@@ -284,7 +285,7 @@ static void run_dchkpt_single(INT n, INT imat)
 
     INT info, izero;
     INT lda = (n > 1) ? n : 1;
-    f64 anorm = ZERO, rcond, rcondc, ainvnm;
+    f64 anorm, rcond, rcondc, ainvnm;
     f64 result[NTESTS];
     f64 reslts[2];
     char ctx[128];
@@ -303,7 +304,7 @@ static void run_dchkpt_single(INT n, INT imat)
 
     /* Generate test matrix */
     generate_pt_matrix(n, imat, ws->D, ws->E, ws->A, ws->WORK,
-                       ws->RWORK, rng_state, &izero, ws->Z);
+                       ws->RWORK, rng_state, &izero, ws->Z, &anorm);
 
     /* Copy to factored arrays: D(N+1:2N), E(N+1:2N-1) in Fortran terms */
     cblas_dcopy(n, ws->D, 1, ws->DF, 1);
@@ -348,9 +349,10 @@ static void run_dchkpt_single(INT n, INT imat)
         }
         ws->X[i] = ONE;
         dpttrs(n, 1, ws->DF, ws->EF, ws->X, lda, &info);
-        ainvnm = fmax(ainvnm, cblas_dasum(n, ws->X, 1));
+        f64 xnorm = cblas_dasum(n, ws->X, 1);
+        ainvnm = (ainvnm > xnorm) ? ainvnm : xnorm;
     }
-    rcondc = ONE / fmax(ONE, anorm * ainvnm);
+    rcondc = ONE / ((ONE > anorm * ainvnm) ? ONE : anorm * ainvnm);
 
     for (INT irhs = 0; irhs < (INT)NNS; irhs++) {
         INT nrhs = NSVAL[irhs];

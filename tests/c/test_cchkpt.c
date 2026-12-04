@@ -133,26 +133,27 @@ static int group_teardown(void** state)
  */
 static void generate_pt_matrix(INT n, INT imat, f32* D, c64* E,
                                 c64* A, c64* WORK, f32* RWORK,
-                                uint64_t state[static 4], INT* izero, c64* Z)
+                                uint64_t state[static 4], INT* izero, c64* Z,
+                                f32* anorm)
 {
     char type, dist;
     INT kl, ku, mode;
-    f32 anorm, cndnum;
+    f32 cndnum;
     INT info;
+
+    clatb4("CPT", imat, n, n, &type, &kl, &ku, anorm, &mode, &cndnum, &dist);
 
     if (n <= 0) {
         *izero = 0;
         return;
     }
 
-    clatb4("CPT", imat, n, n, &type, &kl, &ku, &anorm, &mode, &cndnum, &dist);
-
     INT zerot = (imat >= 8 && imat <= 10);
 
     if (imat >= 1 && imat <= 6) {
         *izero = 0;
 
-        clatms(n, n, &dist, &type, RWORK, mode, cndnum, anorm,
+        clatms(n, n, &dist, &type, RWORK, mode, cndnum, *anorm,
                kl, ku, "B", A, 2, WORK, &info, state);
 
         assert_int_equal(info, 0);
@@ -189,9 +190,9 @@ static void generate_pt_matrix(INT n, INT imat, f32* D, c64* E,
 
             INT ix = cblas_isamax(n, D, 1);
             f32 dmax = D[ix];
-            cblas_sscal(n, anorm / dmax, D, 1);
+            cblas_sscal(n, *anorm / dmax, D, 1);
             if (n > 1) {
-                cblas_csscal(n - 1, anorm / dmax, E, 1);
+                cblas_csscal(n - 1, *anorm / dmax, E, 1);
             }
 
         } else if (*izero > 0) {
@@ -263,7 +264,7 @@ static void run_zchkpt_single(INT n, INT imat)
 
     INT info, izero;
     INT lda = (n > 1) ? n : 1;
-    f32 anorm = ZERO, rcond, rcondc, ainvnm;
+    f32 anorm, rcond, rcondc, ainvnm;
     f32 result[NTESTS];
     f32 reslts[2];
     char ctx[128];
@@ -278,7 +279,7 @@ static void run_zchkpt_single(INT n, INT imat)
     izero = 0;
 
     generate_pt_matrix(n, imat, ws->D, ws->E, ws->A, ws->WORK,
-                       ws->RWORK, rng_state, &izero, ws->Z);
+                       ws->RWORK, rng_state, &izero, ws->Z, &anorm);
 
     cblas_scopy(n, ws->D, 1, ws->DF, 1);
     if (n > 1) {
@@ -317,9 +318,10 @@ static void run_zchkpt_single(INT n, INT imat)
         }
         ws->X[i] = 1.0f;
         cpttrs("L", n, 1, ws->DF, ws->EF, ws->X, lda, &info);
-        ainvnm = fmaxf(ainvnm, cblas_scasum(n, ws->X, 1));
+        f32 xnorm = cblas_scasum(n, ws->X, 1);
+        ainvnm = (ainvnm > xnorm) ? ainvnm : xnorm;
     }
-    rcondc = ONE / fmaxf(ONE, anorm * ainvnm);
+    rcondc = ONE / ((ONE > anorm * ainvnm) ? ONE : anorm * ainvnm);
 
     for (INT irhs = 0; irhs < (INT)NNS; irhs++) {
         INT nrhs = NSVAL[irhs];
