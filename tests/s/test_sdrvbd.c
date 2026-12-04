@@ -120,6 +120,7 @@
 
 /* sdrvbd.f */
 #define MAXTYP 5
+#define GUARD  (-1.0e+37f)
 
 /* schkee.F: MAXTYP = 16, NTYPES = MIN( MAXTYP, NTYPES ) with svd.in 'SVD 16' */
 #define NTYPES 16
@@ -379,7 +380,8 @@ static void run_sdrvbd_single(const sdrvbd_params_t* params)
     INT info = 0;
     INT iinfo = 0;
     INT il = 0, iu = 0, ns = 0, nsi = 0, nsv = 0;
-    INT iwtmp, lswork, itemp;
+    INT iwtmp, lswork, itemp, lwq;
+    INT overrn;
     f32 dif, div, vl = 0.0f, vu = 0.0f, t;
     INT liwork, lrwork, numrank;
     f32 rwork[2];
@@ -1037,9 +1039,21 @@ static void run_sdrvbd_single(const sdrvbd_params_t* params)
             vu = 1.0f;
         }
         slacpy("F", m, n, ASAV, lda, A, lda);
+
+        /* Give SGESVDX exactly the workspace that its workspace
+         * query asks for; the rest of WORK is a guard that the
+         * call must leave unchanged. */
         sgesvdx("V", "V", "V", m, n, A, lda,
                 vl, vu, il, iu, &nsv, S, U, ldu,
-                VT, ldvt, work, lwork, iwork,
+                VT, ldvt, work, -1, iwork,
+                &iinfo);
+        lwq = ((INT)work[0] < lwork) ? (INT)work[0] : lwork;
+        for (INT j = lwq; j < lwork; j++) {
+            work[j] = GUARD;
+        }
+        sgesvdx("V", "V", "V", m, n, A, lda,
+                vl, vu, il, iu, &nsv, S, U, ldu,
+                VT, ldvt, work, lwq, iwork,
                 &iinfo);
         if (iinfo != 0) {
             snprintf(ctx, sizeof(ctx),
@@ -1053,6 +1067,19 @@ static void run_sdrvbd_single(const sdrvbd_params_t* params)
             clear_test_context();
             return;
         }
+        overrn = 0;
+        for (INT j = lwq; j < lwork; j++) {
+            if (work[j] != GUARD) overrn = 1;
+        }
+        if (overrn) {
+            fprintf(stderr,
+                    " SDRVBD: SGESVDX wrote past the workspace size"
+                    " that its workspace query returned.\n"
+                    "         M=%d, N=%d, JTYPE=%d, ISEED=(%llu,%llu,%llu,%llu)\n",
+                    (int)m, (int)n, (int)jtype,
+                    (unsigned long long)ioldsd[0], (unsigned long long)ioldsd[1],
+                    (unsigned long long)ioldsd[2], (unsigned long long)ioldsd[3]);
+        }
 
         result[32] = 0.0f;
         result[33] = 0.0f;
@@ -1063,6 +1090,7 @@ static void run_sdrvbd_single(const sdrvbd_params_t* params)
                &result[33]);
         sort01("Rows", nsv, n, VT, ldvt, work, lwork,
                &result[34]);
+        if (overrn) result[32] = ulpinv;
 
         /* End of Loop -- Check for RESULT(j) > THRESH */
         for (INT j = 0; j < 39; j++) {

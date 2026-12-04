@@ -230,8 +230,11 @@ void sbdsvdx(const char* uplo, const char* jobz, const char* range, const INT n,
             *ns = 0;
             return;
         } else {
+            /* NS counts each zero singular value twice (+0 and -0 of
+             * the TGK matrix), but at most N columns of Z are used. */
             if (wantz) {
-                slaset("F", 2 * n, ns_local, ZERO, ZERO, Z, ldz);
+                slaset("F", 2 * n, (ns_local < n) ? ns_local : n, ZERO, ZERO,
+                       Z, ldz);
             }
         }
     } else if (indsv) {
