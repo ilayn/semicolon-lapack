@@ -124,11 +124,14 @@ jobs:
           activate-environment: ci
           environment-file: ''
 
+      # MKL 2026.2 fails the double precision nonsymmetric eigenvalue
+      # tests on Intel runners, where 2026.1 passes; keep 2026.1 for now.
       - name: Install dependencies
         run: >-
           conda install -y
           c-compiler
-          mkl-devel
+          mkl-devel=2026.1
+          mkl=2026.1
           meson
           ninja
           cmake
