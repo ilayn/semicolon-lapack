@@ -78,9 +78,7 @@ void zget02(
             return;
         } else {
             f64 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }
