@@ -246,7 +246,12 @@ void cstedc(const char* compz, const INT n,
             if (finish < n - 1) {
                 tiny = eps * sqrtf(fabsf(D[finish])) *
                            sqrtf(fabsf(D[finish + 1]));
-                if (fabsf(E[finish]) > tiny) {
+                /*
+                 * A NaN in D or E must not split the matrix: keep it in the
+                 * block so that it is reported below instead of being
+                 * dropped or isolated.
+                 */
+                if (!(fabsf(E[finish]) <= tiny)) {
                     finish = finish + 1;
                     goto L40;
                 }
@@ -262,6 +267,10 @@ void cstedc(const char* compz, const INT n,
                  * Scale.
                  */
                 orgnrm = slanst("M", m, &D[start], &E[start]);
+                if (sisnan(orgnrm)) {
+                    *info = (start + 1) * (n + 1) + finish + 1;
+                    goto L70;
+                }
                 slascl("G", 0, 0, orgnrm, ONE, m, 1, &D[start],
                         m, info);
                 slascl("G", 0, 0, orgnrm, ONE, m - 1, 1,

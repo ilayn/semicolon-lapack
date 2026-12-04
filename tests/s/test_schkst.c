@@ -1183,6 +1183,65 @@ static void test_lae2_nan(void** state)
     assert_int_equal(nerrs, 0);
 }
 
+/* SSTEDC must report a NaN in the matrix through INFO.  A NaN
+ * off-diagonal entry used to split the matrix and was dropped, and
+ * a NaN diagonal entry was isolated as a 1 by 1 block, both with
+ * INFO = 0, whenever the block left over was large enough for the
+ * divide and conquer recursion, which the sizes in the input file
+ * do not reach.  Use local arrays because LDU is a row stride,
+ * not the capacity of the caller's eigenvalue arrays or Z columns.
+ * The group workspace is sized for NVAL, so WORK and IWORK are
+ * also allocated here from the workspace query. */
+static void test_stedc_nan(void** state)
+{
+    (void)state;
+    const INT nsmlsz = LAPACK_SMLSIZ;
+    const INT n = (2 > nsmlsz + 1) ? 2 : nsmlsz + 1;
+    f32 wq;
+    INT iq, iinfo;
+    INT nerrs = 0;
+
+    f32* dreg = malloc(n * sizeof(f32));
+    f32* ereg = malloc(n * sizeof(f32));
+    f32* zreg = malloc(n * n * sizeof(f32));
+    assert_non_null(dreg); assert_non_null(ereg); assert_non_null(zreg);
+
+    sstedc("V", n, dreg, ereg, zreg, n, &wq, -1, &iq, -1, &iinfo);
+    assert_info_success(iinfo);
+    INT lwork = (INT)wq;
+    INT liwork = iq;
+    f32* work = malloc(lwork * sizeof(f32));
+    INT* iwork = malloc(liwork * sizeof(INT));
+    assert_non_null(work); assert_non_null(iwork);
+
+    for (INT jnan = 1; jnan <= 2; jnan++) {
+        for (INT jcompz = 1; jcompz <= 2; jcompz++) {
+            const char* compz = (jcompz == 1) ? "I" : "V";
+            for (INT j = 0; j < n; j++) {
+                dreg[j] = (f32)(j + 1);
+                ereg[j] = 1.0f / (f32)(j + 2);
+            }
+            if (jnan == 1) {
+                ereg[n / 2 - 1] = (f32)NAN;
+            } else {
+                dreg[n - 1] = (f32)NAN;
+            }
+            slaset("Full", n, n, 0.0f, 1.0f, zreg, n);
+            sstedc(compz, n, dreg, ereg, zreg, n,
+                   work, lwork, iwork, liwork, &iinfo);
+            if (iinfo == 0) {
+                fprintf(stderr, " SCHKST: SSTEDC( %s ) returned INFO=0 for a"
+                        " matrix with a NaN, case %d\n", compz, (int)jnan);
+                nerrs++;
+            }
+        }
+    }
+
+    free(dreg); free(ereg); free(zreg);
+    free(work); free(iwork);
+    assert_int_equal(nerrs, 0);
+}
+
 /* SSTEMR must return for a tridiagonal matrix that contains a NaN
  * instead of widening a bracket forever.  A NaN pivot is never
  * counted, so the Sturm count of such a matrix never reaches the
@@ -1238,7 +1297,7 @@ static void test_serrst(void** state)
 
 /* ===== Test array construction ===== */
 
-#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 2)
+#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 3)
 
 static dchkst_params_t g_params[MAX_TESTS];
 static struct CMUnitTest g_tests[MAX_TESTS];
@@ -1287,6 +1346,13 @@ static void build_test_array(void)
 
     g_tests[g_num_tests].name = "lae2_nan";
     g_tests[g_num_tests].test_func = test_lae2_nan;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
+
+    g_tests[g_num_tests].name = "stedc_nan";
+    g_tests[g_num_tests].test_func = test_stedc_nan;
     g_tests[g_num_tests].setup_func = NULL;
     g_tests[g_num_tests].teardown_func = NULL;
     g_tests[g_num_tests].initial_state = NULL;
