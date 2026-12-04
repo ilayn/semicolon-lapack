@@ -110,7 +110,7 @@ void cpptrf(
                 cblas_cdotc_sub(j, &AP[jc], 1, &AP[jc], 1, &dotc);
                 ajj -= crealf(dotc);
             }
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;
@@ -124,7 +124,7 @@ void cpptrf(
 
             // Compute L(J,J) and test for non-positive-definiteness.
             f32 ajj = crealf(AP[jj]);
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;

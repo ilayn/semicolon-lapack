@@ -109,7 +109,7 @@ void dpptrf(
             if (j > 0) {
                 ajj -= cblas_ddot(j, &AP[jc], 1, &AP[jc], 1);
             }
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || disnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;
@@ -123,7 +123,7 @@ void dpptrf(
 
             // Compute L(j,j) and test for non-positive-definiteness.
             f64 ajj = AP[jj];
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || disnan(ajj)) {
                 AP[jj] = ajj;
                 *info = j + 1;
                 return;

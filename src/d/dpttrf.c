@@ -57,7 +57,7 @@ void dpttrf(
     i4 = (n - 1) % 4;
 
     for (i = 0; i < i4; i++) {
-        if (D[i] <= ZERO) {
+        if (D[i] <= ZERO || disnan(D[i])) {
             *info = i + 1;
             return;
         }
@@ -68,7 +68,7 @@ void dpttrf(
 
     for (i = i4; i < n - 4; i += 4) {
         // Drop out of the loop if d(i) <= 0: the matrix is not positive definite.
-        if (D[i] <= ZERO) {
+        if (D[i] <= ZERO || disnan(D[i])) {
             *info = i + 1;
             return;
         }
@@ -78,7 +78,7 @@ void dpttrf(
         E[i] = ei / D[i];
         D[i + 1] = D[i + 1] - E[i] * ei;
 
-        if (D[i + 1] <= ZERO) {
+        if (D[i + 1] <= ZERO || disnan(D[i + 1])) {
             *info = i + 2;
             return;
         }
@@ -88,7 +88,7 @@ void dpttrf(
         E[i + 1] = ei / D[i + 1];
         D[i + 2] = D[i + 2] - E[i + 1] * ei;
 
-        if (D[i + 2] <= ZERO) {
+        if (D[i + 2] <= ZERO || disnan(D[i + 2])) {
             *info = i + 3;
             return;
         }
@@ -98,7 +98,7 @@ void dpttrf(
         E[i + 2] = ei / D[i + 2];
         D[i + 3] = D[i + 3] - E[i + 2] * ei;
 
-        if (D[i + 3] <= ZERO) {
+        if (D[i + 3] <= ZERO || disnan(D[i + 3])) {
             *info = i + 4;
             return;
         }
@@ -110,7 +110,7 @@ void dpttrf(
     }
 
     // Check d(n-1) for positive definiteness.
-    if (D[n - 1] <= ZERO) {
+    if (D[n - 1] <= ZERO || disnan(D[n - 1])) {
         *info = n;
     }
 }

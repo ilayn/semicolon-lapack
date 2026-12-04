@@ -121,7 +121,7 @@ void cpbtf2(
         for (j = 0; j < n; j++) {
             // Compute U(j,j) and test for non-positive-definiteness
             ajj = crealf(AB[kd + j * ldab]);
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 AB[kd + j * ldab] = CMPLXF(ajj, 0.0f);
                 *info = j + 1;
                 return;
@@ -145,7 +145,7 @@ void cpbtf2(
         for (j = 0; j < n; j++) {
             // Compute L(j,j) and test for non-positive-definiteness
             ajj = crealf(AB[0 + j * ldab]);
-            if (ajj <= ZERO) {
+            if (ajj <= ZERO || sisnan(ajj)) {
                 AB[0 + j * ldab] = CMPLXF(ajj, 0.0f);
                 *info = j + 1;
                 return;
