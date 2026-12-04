@@ -44,6 +44,7 @@ void clarfgp(const INT n, c64* alpha, c64* restrict x,
     const f32 TWO = 2.0f;
     const f32 ONE = 1.0f;
     const f32 ZERO = 0.0f;
+    const f32 HALF = 0.5f;
 
     INT j, knt;
     f32 alphi, alphr, beta, bignum, eps, smlnum, xnorm;
@@ -109,6 +110,20 @@ void clarfgp(const INT n, c64* alpha, c64* restrict x,
             xnorm = cblas_scnrm2(n - 1, x, incx);
             *alpha = CMPLXF(alphr, alphi);
             beta = copysignf(slapy3(alphr, alphi, xnorm), alphr);
+        } else if (fabsf(beta) > HALF * FLT_MAX) {
+
+            /*
+             * |ALPHA| <= |BETA|, so ALPHA+BETA can overflow only when
+             * |BETA| > HUGE/2; scale X down and recompute them.
+             */
+
+            knt = -1;
+            cblas_csscal(n - 1, smlnum, x, incx);
+            alphi = alphi * smlnum;
+            alphr = alphr * smlnum;
+            xnorm = cblas_scnrm2(n - 1, x, incx);
+            *alpha = CMPLXF(alphr, alphi);
+            beta = copysignf(slapy3(alphr, alphi, xnorm), alphr);
         }
         savealpha = *alpha;
         *alpha = *alpha + beta;
@@ -167,10 +182,16 @@ void clarfgp(const INT n, c64* alpha, c64* restrict x,
 
         }
 
-        /* If BETA is subnormal, it may lose relative accuracy */
+        /*
+         * Undo the scaling.  If BETA is subnormal, it may lose relative
+         * accuracy
+         */
 
         for (j = 0; j < knt; j++) {
             beta = beta * smlnum;
+        }
+        if (knt < 0) {
+            beta = beta * bignum;
         }
         *alpha = CMPLXF(beta, ZERO);
     }
