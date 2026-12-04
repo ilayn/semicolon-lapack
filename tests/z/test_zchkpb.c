@@ -59,7 +59,7 @@ typedef struct {
 typedef struct {
     c128* A;      /* Original band matrix ((NMAX+1) * NMAX) */
     c128* AFAC;   /* Factored band matrix ((NMAX+1) * NMAX) */
-    c128* AINV;   /* Full inverse matrix (NMAX * NMAX) */
+    c128* AINV;   /* Band copy of AFAC, then the inverse (max_ldab * NMAX) */
     c128* B;      /* Right-hand side (NMAX * NSMAX) */
     c128* X;      /* Solution (NMAX * NSMAX) */
     c128* XACT;   /* Exact solution (NMAX * NSMAX) */
@@ -83,9 +83,10 @@ static int group_setup(void** state)
 
     /* Band storage: (KD+1) rows x N columns, with KD up to NMAX + (NMAX+1)/4 */
     INT max_ldab = NMAX + (NMAX + 1) / 4 + 1;
-    g_workspace->A = malloc(max_ldab * NMAX * sizeof(c128));
+    /* zlatms clears LDAB*N entries from A(KOFF), with KOFF up to (NMAX+1)/4 + 1 */
+    g_workspace->A = malloc((max_ldab * NMAX + (NMAX + 1) / 4 + 1) * sizeof(c128));
     g_workspace->AFAC = malloc(max_ldab * NMAX * sizeof(c128));
-    g_workspace->AINV = malloc(NMAX * NMAX * sizeof(c128));
+    g_workspace->AINV = malloc(max_ldab * NMAX * sizeof(c128));
     g_workspace->B = malloc(NMAX * NSMAX * sizeof(c128));
     g_workspace->X = malloc(NMAX * NSMAX * sizeof(c128));
     g_workspace->XACT = malloc(NMAX * NSMAX * sizeof(c128));
@@ -196,16 +197,12 @@ static void run_zchkpb_single(INT n, INT kd, INT iuplo, INT imat, INT inb)
         /* Generate Hermitian positive definite band test matrix */
         zlatms(n, n, &dist, &type, ws->D, mode, cndnum, anorm_param,
                kd, kd, &packit, &ws->A[koff], ldab, ws->WORK, &info, rng_state);
-        if (info != 0) {
-            return;
-        }
+        assert_int_equal(info, 0);
     } else {
         /* For singular types, generate a normal matrix then zero a row/column */
         zlatms(n, n, &dist, &type, ws->D, mode, cndnum, anorm_param,
                kd, kd, &packit, &ws->A[koff], ldab, ws->WORK, &info, rng_state);
-        if (info != 0) {
-            return;
-        }
+        assert_int_equal(info, 0);
 
         /* Determine which row/column to zero */
         if (imat == 2) {
@@ -431,10 +428,6 @@ static void build_test_array(void)
 
         for (INT ikd = 0; ikd < nkd; ikd++) {
             INT kd = kdval[ikd];
-            /* Limit kd to n-1 to avoid edge cases with oversized bandwidth */
-            if (n > 0 && kd > n - 1) {
-                kd = n - 1;
-            }
 
             for (INT iuplo = 0; iuplo < (INT)NUPLO; iuplo++) {
                 for (INT imat = 1; imat <= nimat; imat++) {
