@@ -42,7 +42,11 @@
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
  * @param[out]    work   Single complex workspace array, dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the minimal lwork.
- * @param[in]     lwork  The dimension of the array work. lwork >= 1.
+ * @param[in]     lwork  The dimension of the array work.
+ *                       If min(m,n,k) = 0, lwork >= 1.
+ *                       If SIDE = 'L', lwork >= max(1, n*nb).
+ *                       If SIDE = 'R', lwork >= max(1, m*nb).
+ *                       nb = (INT)T[2] is the block size stored in T by CGEQR.
  *                       If lwork = -1, then a workspace query is assumed.
  * @param[out]    info
  *                         - = 0: successful exit
@@ -73,7 +77,7 @@ void cgemqr(const char* side, const char* trans,
         lw = n * nb;
         mn = m;
     } else {
-        lw = mb * nb;
+        lw = m * nb;
         mn = n;
     }
 
