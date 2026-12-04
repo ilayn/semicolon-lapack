@@ -209,7 +209,7 @@ void dlatrs(
             grow = ONE / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L50;
                 tjj = fabs(A[j + j * lda]);
                 xbnd = (xbnd < (ONE < tjj ? ONE : tjj) * grow) ? xbnd : (ONE < tjj ? ONE : tjj) * grow;
                 if (tjj + cnorm[j] >= smlnum) {
@@ -218,17 +218,16 @@ void dlatrs(
                     grow = ZERO;
                 }
             }
-            if (grow > smlnum) {
-                grow = xbnd;
-            }
+            grow = xbnd;
         } else {
             // A is unit triangular
             grow = (ONE < ONE / (xbnd > smlnum ? xbnd : smlnum)) ? ONE : ONE / (xbnd > smlnum ? xbnd : smlnum);
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L50;
                 grow = grow * (ONE / (ONE + cnorm[j]));
             }
         }
+L50:;
     } else {
         // Compute the growth in A**T * x = b
         if (upper) {
@@ -247,7 +246,7 @@ void dlatrs(
             grow = ONE / (xbnd > smlnum ? xbnd : smlnum);
             xbnd = grow;
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L80;
                 xj = ONE + cnorm[j];
                 grow = (grow < xbnd / xj) ? grow : xbnd / xj;
                 tjj = fabs(A[j + j * lda]);
@@ -255,17 +254,16 @@ void dlatrs(
                     xbnd = xbnd * (tjj / xj);
                 }
             }
-            if (grow > smlnum) {
-                grow = (grow < xbnd) ? grow : xbnd;
-            }
+            grow = (grow < xbnd) ? grow : xbnd;
         } else {
             grow = (ONE < ONE / (xbnd > smlnum ? xbnd : smlnum)) ? ONE : ONE / (xbnd > smlnum ? xbnd : smlnum);
             for (j = jfirst; jinc > 0 ? j <= jlast : j >= jlast; j += jinc) {
-                if (grow <= smlnum) break;
+                if (grow <= smlnum) goto L80;
                 xj = ONE + cnorm[j];
                 grow = grow / xj;
             }
         }
+L80:;
     }
 
     if ((grow * tscal) > smlnum) {
