@@ -47,6 +47,7 @@ lapack_tests_z = {
   'zchkq3': ['test_zchkq3.c', 'qr'],
   'zchkqp3rk': ['test_zchkqp3rk.c', 'qr'],
   'zchkrq': ['test_zchkrq.c', 'qr'],
+  'zrq_helpers': ['test_zrq_helpers.c', 'qr'],
   'zchksp': ['test_zchksp.c', 'symmetric'],
   'zchksy': ['test_zchksy.c', 'symmetric'],
   'zchksy_aa': ['test_zchksy_aa.c', 'symmetric'],

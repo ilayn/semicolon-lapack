@@ -13,7 +13,8 @@
  *     min || A*X - B ||
  * using the RQ factorization
  *     A = R*Q
- * computed by CGERQF.
+ * computed by CGERQF. The triangular solve uses scaled
+ * complex division to avoid intermediate overflow.
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. n >= m >= 0.
@@ -49,7 +50,8 @@ void cgerqs(
     INT* info)
 {
     const c64 CZERO = CMPLXF(0.0f, 0.0f);
-    const c64 CONE = CMPLXF(1.0f, 0.0f);
+    INT i, j;
+    c64 negb;
 
     *info = 0;
     if (m < 0) {
@@ -73,8 +75,19 @@ void cgerqs(
     if (n == 0 || nrhs == 0 || m == 0)
         return;
 
-    cblas_ctrsm(CblasColMajor, CblasLeft, CblasUpper, CblasNoTrans, CblasNonUnit,
-                m, nrhs, &CONE, &A[0 + (n - m) * lda], lda, &B[n - m], ldb);
+    /*
+     * LADIV avoids overflow in intrinsic complex division. Scaling
+     * all of B instead could erase small solution components.
+     */
+    for (j = 0; j < nrhs; j++) {
+        for (i = m - 1; i >= 0; i--) {
+            B[(n - m + i) + j * ldb] = cladiv(B[(n - m + i) + j * ldb],
+                                              A[i + (n - m + i) * lda]);
+            negb = -B[(n - m + i) + j * ldb];
+            cblas_caxpy(i, &negb, &A[0 + (n - m + i) * lda], 1,
+                        &B[(n - m) + j * ldb], 1);
+        }
+    }
 
     claset("F", n - m, nrhs, CZERO, CZERO, B, ldb);
 

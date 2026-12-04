@@ -40,6 +40,7 @@ void slarfg(const INT n, f32* alpha, f32* x,
             const INT incx, f32* tau)
 {
     const f32 ONE = 1.0f;
+    const f32 HALF = 0.5f;
     f32 xnorm, beta, safmin, rsafmn;
     INT knt, j;
 
@@ -75,14 +76,31 @@ void slarfg(const INT n, f32* alpha, f32* x,
             /* New BETA is at most 1, at least SAFMIN */
             xnorm = cblas_snrm2(n - 1, x, incx);
             beta = -copysignf(slapy2(*alpha, xnorm), *alpha);
+        } else if (fabsf(beta) > HALF * FLT_MAX) {
+            /*
+             * |ALPHA| <= |BETA|, so ALPHA-BETA can overflow only when
+             * |BETA| > HUGE/2; scale X down and recompute them.
+             */
+            rsafmn = ONE / safmin;
+            knt = -1;
+            cblas_sscal(n - 1, safmin, x, incx);
+            *alpha = (*alpha) * safmin;
+            xnorm = cblas_snrm2(n - 1, x, incx);
+            beta = -copysignf(slapy2(*alpha, xnorm), *alpha);
         }
 
         *tau = (beta - *alpha) / beta;
         cblas_sscal(n - 1, ONE / (*alpha - beta), x, incx);
 
-        /* If ALPHA is subnormal, it may lose relative accuracy */
+        /*
+         * Undo the scaling.  If ALPHA is subnormal, it may lose relative
+         * accuracy
+         */
         for (j = 0; j < knt; j++) {
             beta = beta * safmin;
+        }
+        if (knt < 0) {
+            beta = beta * rsafmn;
         }
         *alpha = beta;
     }

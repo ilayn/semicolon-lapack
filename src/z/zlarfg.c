@@ -44,6 +44,7 @@ void zlarfg(const INT n, c128* alpha, c128* x,
 {
     const f64 ONE = 1.0;
     const f64 ZERO = 0.0;
+    const f64 HALF = 0.5;
 
     INT j, knt;
     f64 alphi, alphr, beta, rsafmn, safmin, xnorm;
@@ -91,15 +92,35 @@ void zlarfg(const INT n, c128* alpha, c128* x,
             xnorm = cblas_dznrm2(n - 1, x, incx);
             *alpha = CMPLX(alphr, alphi);
             beta = -copysign(dlapy3(alphr, alphi, xnorm), alphr);
+        } else if (fabs(beta) > HALF * DBL_MAX) {
+
+            /*
+             * |ALPHA| <= |BETA|, so ALPHA-BETA can overflow only when
+             * |BETA| > HUGE/2; scale X down and recompute them.
+             */
+
+            knt = -1;
+            cblas_zdscal(n - 1, safmin, x, incx);
+            alphi = alphi * safmin;
+            alphr = alphr * safmin;
+            xnorm = cblas_dznrm2(n - 1, x, incx);
+            *alpha = CMPLX(alphr, alphi);
+            beta = -copysign(dlapy3(alphr, alphi, xnorm), alphr);
         }
         *tau = CMPLX((beta - alphr) / beta, -alphi / beta);
         *alpha = zladiv(CMPLX(ONE, ZERO), *alpha - beta);
         cblas_zscal(n - 1, alpha, x, incx);
 
-        /* If ALPHA is subnormal, it may lose relative accuracy */
+        /*
+         * Undo the scaling.  If ALPHA is subnormal, it may lose relative
+         * accuracy
+         */
 
         for (j = 0; j < knt; j++) {
             beta = beta * safmin;
+        }
+        if (knt < 0) {
+            beta = beta * rsafmn;
         }
         *alpha = CMPLX(beta, ZERO);
     }

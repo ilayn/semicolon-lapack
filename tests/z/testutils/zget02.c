@@ -43,13 +43,15 @@ void zget02(
         n2 = n;
     }
 
+    /* Exit with RESID = 1/EPS if ANORM is zero or nonfinite. */
+
     eps = dlamch("E");
     if (trans[0] == 'N' || trans[0] == 'n') {
         anorm = zlange("1", m, n, A, lda, rwork);
     } else {
         anorm = zlange("I", m, n, A, lda, rwork);
     }
-    if (anorm <= ZERO) {
+    if (!(anorm > ZERO && anorm <= DBL_MAX)) {
         *resid = ONE / eps;
         return;
     }
@@ -70,13 +72,13 @@ void zget02(
     for (j = 0; j < nrhs; j++) {
         bnorm = cblas_dzasum(n1, &B[j * ldb], 1);
         xnorm = cblas_dzasum(n2, &X[j * ldx], 1);
-        if (xnorm <= ZERO) {
+        /* Reject nonfinite norms before MAX can hide a NaN ratio. */
+        if (!(xnorm > ZERO && xnorm <= DBL_MAX && bnorm <= DBL_MAX)) {
             *resid = ONE / eps;
+            return;
         } else {
             f64 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

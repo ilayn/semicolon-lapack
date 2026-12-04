@@ -43,13 +43,15 @@ void cget02(
         n2 = n;
     }
 
+    /* Exit with RESID = 1/EPS if ANORM is zero or nonfinite. */
+
     eps = slamch("E");
     if (trans[0] == 'N' || trans[0] == 'n') {
         anorm = clange("1", m, n, A, lda, rwork);
     } else {
         anorm = clange("I", m, n, A, lda, rwork);
     }
-    if (anorm <= ZERO) {
+    if (!(anorm > ZERO && anorm <= FLT_MAX)) {
         *resid = ONE / eps;
         return;
     }
@@ -70,13 +72,13 @@ void cget02(
     for (j = 0; j < nrhs; j++) {
         bnorm = cblas_scasum(n1, &B[j * ldb], 1);
         xnorm = cblas_scasum(n2, &X[j * ldx], 1);
-        if (xnorm <= ZERO) {
+        /* Reject nonfinite norms before MAX can hide a NaN ratio. */
+        if (!(xnorm > ZERO && xnorm <= FLT_MAX && bnorm <= FLT_MAX)) {
             *resid = ONE / eps;
+            return;
         } else {
             f32 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

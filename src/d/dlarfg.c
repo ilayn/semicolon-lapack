@@ -40,6 +40,7 @@ void dlarfg(const INT n, f64* alpha, f64* x,
             const INT incx, f64* tau)
 {
     const f64 ONE = 1.0;
+    const f64 HALF = 0.5;
     f64 xnorm, beta, safmin, rsafmn;
     INT knt, j;
 
@@ -75,14 +76,31 @@ void dlarfg(const INT n, f64* alpha, f64* x,
             /* New BETA is at most 1, at least SAFMIN */
             xnorm = cblas_dnrm2(n - 1, x, incx);
             beta = -copysign(dlapy2(*alpha, xnorm), *alpha);
+        } else if (fabs(beta) > HALF * DBL_MAX) {
+            /*
+             * |ALPHA| <= |BETA|, so ALPHA-BETA can overflow only when
+             * |BETA| > HUGE/2; scale X down and recompute them.
+             */
+            rsafmn = ONE / safmin;
+            knt = -1;
+            cblas_dscal(n - 1, safmin, x, incx);
+            *alpha = (*alpha) * safmin;
+            xnorm = cblas_dnrm2(n - 1, x, incx);
+            beta = -copysign(dlapy2(*alpha, xnorm), *alpha);
         }
 
         *tau = (beta - *alpha) / beta;
         cblas_dscal(n - 1, ONE / (*alpha - beta), x, incx);
 
-        /* If ALPHA is subnormal, it may lose relative accuracy */
+        /*
+         * Undo the scaling.  If ALPHA is subnormal, it may lose relative
+         * accuracy
+         */
         for (j = 0; j < knt; j++) {
             beta = beta * safmin;
+        }
+        if (knt < 0) {
+            beta = beta * rsafmn;
         }
         *alpha = beta;
     }

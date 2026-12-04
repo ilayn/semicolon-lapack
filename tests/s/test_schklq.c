@@ -16,7 +16,7 @@
  * Parameters from dtest.in:
  *   M values: 0, 1, 2, 3, 5, 10, 50
  *   N values: 0, 1, 2, 3, 5, 10, 50
- *   Matrix types: 1-8
+ *   Matrix types: 1-9
  *   K values: MINMN, 0, 1, MINMN/2
  *   THRESH: 30.0
  */
@@ -37,7 +37,7 @@ static const INT NXVAL[] = {1, 0, 5, 9, 1};   /* Crossover points from dtest.in 
 #define NN      (sizeof(NVAL) / sizeof(NVAL[0]))
 #define NNS     (sizeof(NSVAL) / sizeof(NSVAL[0]))
 #define NNB     (sizeof(NBVAL) / sizeof(NBVAL[0]))
-#define NTYPES  8
+#define NTYPES  9
 #define NTESTS  7   /* We test 1-2 (slqt01), 3-6 (slqt03), 7 (sgels) */
 #define THRESH  30.0f
 #define NMAX    50  /* Maximum matrix dimension */
@@ -154,6 +154,8 @@ static int group_teardown(void** state)
 static void run_dchklq_single(INT m, INT n, INT imat, INT inb)
 {
     const f32 ZERO = 0.0f;
+    const f32 ONE = 1.0f;
+    const f32 QUARTER = 0.25f;
     dchklq_workspace_t* ws = g_workspace;
 
     char type, dist;
@@ -189,6 +191,16 @@ static void run_dchklq_single(INT m, INT n, INT imat, INT inb)
            kl, ku, "N", ws->A, lda, ws->WORK, &info, rng_state);
     assert_int_equal(info, 0);
 
+    /*
+     * Type 9:  make the entry the first reflector works on
+     * large enough that its sum with the norm of the column
+     * overflows.  The generator cannot produce such a matrix,
+     * because it scales the matrix by its norm.
+     */
+    if (imat == 9 && minmn > 0) {
+        ws->A[0] = (ONE - QUARTER) * slamch("O");
+    }
+
     /* Set K values to test: MINMN, 0, 1, MINMN/2 */
     INT kval[4];
     kval[0] = minmn;
@@ -221,9 +233,11 @@ static void run_dchklq_single(INT m, INT n, INT imat, INT inb)
             slqt01(m, n, ws->A, ws->AF, ws->Q, ws->L, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, result);
 
+            assert_false(isnan(result[0]));
             assert_residual_below(result[0], THRESH);
             snprintf(ctx, sizeof(ctx), "m=%d n=%d imat=%d k=%d TEST 2 (LQ factorization Q)", m, n, imat, k);
             set_test_context(ctx);
+            assert_false(isnan(result[1]));
             assert_residual_below(result[1], THRESH);
         } else if (m <= n) {
             /*
@@ -236,7 +250,9 @@ static void run_dchklq_single(INT m, INT n, INT imat, INT inb)
             slqt02(m, n, k, ws->A, ws->AF, ws->Q, ws->L, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, result);
 
+            assert_false(isnan(result[0]));
             assert_residual_below(result[0], THRESH);
+            assert_false(isnan(result[1]));
             assert_residual_below(result[1], THRESH);
         }
 
@@ -250,9 +266,13 @@ static void run_dchklq_single(INT m, INT n, INT imat, INT inb)
             slqt03(m, n, k, ws->AF, ws->C, ws->CC, ws->Q, lda, ws->TAU,
                    ws->WORK, lwork, ws->RWORK, &result[2]);
 
+            assert_false(isnan(result[2]));
             assert_residual_below(result[2], THRESH);
+            assert_false(isnan(result[3]));
             assert_residual_below(result[3], THRESH);
+            assert_false(isnan(result[4]));
             assert_residual_below(result[4], THRESH);
+            assert_false(isnan(result[5]));
             assert_residual_below(result[5], THRESH);
 
             /*
@@ -284,6 +304,7 @@ static void run_dchklq_single(INT m, INT n, INT imat, INT inb)
                 sget02("N", m, n, nrhs, ws->A, lda, ws->X, lda,
                        ws->WORK, lda, ws->RWORK, &result[6]);
 
+                assert_false(isnan(result[6]));
                 assert_residual_below(result[6], THRESH);
             }
         }
@@ -303,7 +324,7 @@ static void test_dchklq_case(void** state)
 
 /*
  * Generate all parameter combinations.
- * Total: NM * NN * NTYPES * NNB = 7 * 7 * 8 * 5 = 1960 tests
+ * Total: NM * NN * NTYPES * NNB = 7 * 7 * 9 * 5 = 2205 tests
  */
 
 /* Maximum number of test cases */
