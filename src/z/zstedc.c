@@ -297,7 +297,7 @@ void zstedc(const char* compz, const INT n,
                         n, &rwork[m * m]);
                 zlacpy("A", n, m, work, n, &Z[start * ldz], ldz);
                 if (*info > 0) {
-                    *info = start * (n + 1) + finish;
+                    *info = (start + 1) * (n + 1) + finish + 1;
                     goto L70;
                 }
             }

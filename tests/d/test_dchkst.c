@@ -1242,6 +1242,63 @@ static void test_stedc_nan(void** state)
     assert_int_equal(nerrs, 0);
 }
 
+/* A failure on a block of at most SMLSIZ rows is reported as
+ * INFO = START*(N+1) + FINISH with the 1-based block bounds.
+ * E(20) = 0 splits the matrix into rows 1 to 20 and 21 to 40, and
+ * the NaN in D(31) makes the solver fail on the second block, so
+ * INFO = 21*41 + 40 = 901, as in the reference. */
+static void test_stedc_info(void** state)
+{
+    (void)state;
+    const INT n = 40;
+    const INT infoex = 21 * (n + 1) + 40;
+    f64 wq;
+    INT iq, iinfo;
+    INT nerrs = 0;
+
+    f64* dreg = malloc(n * sizeof(f64));
+    f64* ereg = malloc(n * sizeof(f64));
+    f64* zreg = malloc(n * n * sizeof(f64));
+    assert_non_null(dreg); assert_non_null(ereg); assert_non_null(zreg);
+
+    dstedc("V", n, dreg, ereg, zreg, n, &wq, -1, &iq, -1, &iinfo);
+    assert_info_success(iinfo);
+    INT lwork = (INT)wq;
+    INT liwork = iq;
+    f64* work = malloc(lwork * sizeof(f64));
+    INT* iwork = malloc(liwork * sizeof(INT));
+    assert_non_null(work); assert_non_null(iwork);
+
+    for (INT jnan = 1; jnan <= 2; jnan++) {
+        for (INT jcompz = 1; jcompz <= 2; jcompz++) {
+            const char* compz = (jcompz == 1) ? "I" : "V";
+            for (INT j = 0; j < n; j++) {
+                dreg[j] = (f64)(j + 1);
+                ereg[j] = 1.0 / (f64)(j + 2);
+            }
+            ereg[19] = 0.0;
+            if (jnan == 1) {
+                dreg[30] = (f64)NAN;
+            } else {
+                ereg[29] = (f64)NAN;
+            }
+            dlaset("Full", n, n, 0.0, 1.0, zreg, n);
+            dstedc(compz, n, dreg, ereg, zreg, n,
+                   work, lwork, iwork, liwork, &iinfo);
+            if (iinfo != infoex) {
+                print_message("DSTEDC( %s ) returned INFO=%d, expected %d,"
+                              " case %d\n", compz, (int)iinfo, (int)infoex,
+                              (int)jnan);
+                nerrs++;
+            }
+        }
+    }
+
+    free(dreg); free(ereg); free(zreg);
+    free(work); free(iwork);
+    assert_int_equal(nerrs, 0);
+}
+
 /* DSTEMR must return for a tridiagonal matrix that contains a NaN
  * instead of widening a bracket forever.  A NaN pivot is never
  * counted, so the Sturm count of such a matrix never reaches the
@@ -1297,7 +1354,7 @@ static void test_derrst(void** state)
 
 /* ===== Test array construction ===== */
 
-#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 3)
+#define MAX_TESTS (1 + NPARMS * NNVAL * MAXTYP + 4)
 
 static dchkst_params_t g_params[MAX_TESTS];
 static struct CMUnitTest g_tests[MAX_TESTS];
@@ -1353,6 +1410,13 @@ static void build_test_array(void)
 
     g_tests[g_num_tests].name = "stedc_nan";
     g_tests[g_num_tests].test_func = test_stedc_nan;
+    g_tests[g_num_tests].setup_func = NULL;
+    g_tests[g_num_tests].teardown_func = NULL;
+    g_tests[g_num_tests].initial_state = NULL;
+    g_num_tests++;
+
+    g_tests[g_num_tests].name = "stedc_info";
+    g_tests[g_num_tests].test_func = test_stedc_info;
     g_tests[g_num_tests].setup_func = NULL;
     g_tests[g_num_tests].teardown_func = NULL;
     g_tests[g_num_tests].initial_state = NULL;

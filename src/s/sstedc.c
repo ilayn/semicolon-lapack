@@ -311,7 +311,7 @@ void sstedc(const char* compz, const INT n,
                     ssterf(m, &D[start], &E[start], info);
                 }
                 if (*info != 0) {
-                    *info = start * (n + 1) + finish;
+                    *info = (start + 1) * (n + 1) + finish + 1;
                     goto L50;
                 }
             }
