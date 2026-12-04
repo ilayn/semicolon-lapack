@@ -248,7 +248,11 @@ L60:
         if (tol < ZERO && abss <= thresh) {
             D[ll] = ZERO;
         }
-        if (abse <= thresh) goto L80;
+        /* An exact zero always marks a split, also when THRESH is NaN
+         * because the input contains an Inf; otherwise the convergence
+         * tests below zero E( M-1 ) and return here without the split
+         * ever being found. */
+        if (abse <= thresh || abse == ZERO) goto L80;
         smax = (smax > abss) ? smax : abss;
         smax = (smax > abse) ? smax : abse;
     }

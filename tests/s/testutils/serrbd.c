@@ -20,7 +20,7 @@ void serrbd(const char* path, INT* ok, INT* nt)
 
     char c2[2];
     INT i, j, info, ns;
-    f32 rnan, rone;
+    f32 rnan, rone, rzero;
 
     INT iq[NMAX * NMAX], iw[NMAX];
     f32 a[NMAX * NMAX], d[NMAX], e[NMAX], q[NMAX * NMAX], s[NMAX], tp[NMAX];
@@ -197,6 +197,33 @@ void serrbd(const char* path, INT* ok, INT* nt)
         xerbla_infot = 0;
         xerbla_lerr = 0;
         sbdsqr("U", NMAX, 0, 0, 0, d, e, v, 1, u, 1, a, 1, w, &info);
+        if (xerbla_lerr) {
+            xerbla_ok = 0;
+        }
+        *nt = *nt + 1;
+
+        /* SBDSQR with singular vectors must return when D contains an
+         * infinity, which makes its convergence threshold a NaN,
+         * instead of iterating forever. */
+
+        rzero = ZERO;
+        for (j = 0; j < NMAX; j++) {
+            d[j] = (f32)(j + 1);
+            e[j] = ONE / (f32)(j + 2);
+            for (i = 0; i < NMAX; i++) {
+                u[i + j * NMAX] = ZERO;
+                v[i + j * NMAX] = ZERO;
+            }
+            u[j + j * NMAX] = ONE;
+            v[j + j * NMAX] = ONE;
+        }
+        d[0] = ONE / rzero;
+        e[NMAX - 1] = ZERO;
+        strcpy(xerbla_srnamt, "SBDSQR");
+        xerbla_infot = 0;
+        xerbla_lerr = 0;
+        sbdsqr("U", NMAX, NMAX, NMAX, 0, d, e, v, NMAX, u, NMAX, a, NMAX, w,
+               &info);
         if (xerbla_lerr) {
             xerbla_ok = 0;
         }
