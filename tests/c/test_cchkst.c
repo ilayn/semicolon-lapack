@@ -24,7 +24,7 @@
  *   Tests 22-26: Divide-and-conquer (CSTEDC)
  *   Tests 27-37: MRRR (CSTEMR, IEEE compliant only)
  *
- * 22 matrix types (extends zdrvst's 18 by adding positive-definite types).
+ * 23 matrix types (extends zdrvst's 18 by adding positive-definite types).
  */
 
 #include "test_harness.h"
@@ -36,7 +36,7 @@
 #include <complex.h>
 
 #define THRESH 60.0f
-#define MAXTYP 22
+#define MAXTYP 23
 #define NTEST  37
 
 static const INT NVAL[] = {0, 1, 2, 3, 5, 10, 20};
@@ -49,9 +49,9 @@ static const INT NXVAL[] = {1, 0, 5, 9, 1};
 #define NPARMS (sizeof(NBVAL) / sizeof(NBVAL[0]))
 
 /* Matrix type parameters (from zchkst.f DATA statements lines 674-680) */
-static const INT KTYPE[MAXTYP] = {1,2,4,4,4,4,4,5,5,5,5,5,8,8,8,9,9,9,9,9,10,11};
-static const INT KMAGN[MAXTYP] = {1,1,1,1,1,2,3,1,1,1,2,3,1,2,3,1,1,1,2,3, 1, 4};
-static const INT KMODE[MAXTYP] = {0,0,4,3,1,4,4,4,3,1,4,4,0,0,0,4,3,1,4,4, 3, 0};
+static const INT KTYPE[MAXTYP] = {1,2,4,4,4,4,4,5,5,5,5,5,8,8,8,9,9,9,9,9,10,11,1};
+static const INT KMAGN[MAXTYP] = {1,1,1,1,1,2,3,1,1,1,2,3,1,2,3,1,1,1,2,3, 1, 4, 1};
+static const INT KMODE[MAXTYP] = {0,0,4,3,1,4,4,4,3,1,4,4,0,0,0,4,3,1,4,4, 3, 0, 0};
 
 /* SREL and SRANGE flags (from zchkst.f lines 638-641) */
 #define SRANGE 0
@@ -448,6 +448,43 @@ static void test_zchkst_case(void** state)
                       n, jtype, iinfo);
         assert_info_success(iinfo);
         return;
+    }
+
+    /* Type 23 has an infinite diagonal entry, which CSTEMR
+     * must report instead of returning NaN eigenvalues.  It is
+     * given to CSTEMR alone: tests 35 and 37 (JOBZ = 'V' and
+     * 'N', RANGE = 'A') are 1/ULP if it returns INFO = 0.
+     * CSTEMR solves N < 3 in closed form, so those sizes are
+     * skipped.  The matrix is not random: KTYPE( 23 ) = 1 leaves
+     * A zero, and it is built here. */
+    if (jtype == 23) {
+        ntest = 0;
+        if (n < 3)
+            goto L280;
+        f32 rzero = 0.0f;
+        SD[0] = 1.0f / rzero;
+        for (INT j = 0; j < n - 1; j++) {
+            SD[j + 1] = (f32)(j + 2);
+            SE[j] = 1.0f / (f32)(j + 2);
+        }
+        for (INT jr = 0; jr < 37; jr++) {
+            ws->result[jr] = 0.0f;
+        }
+        ntest = 37;
+        for (INT jr = 35; jr <= 37; jr += 2) {
+            const char* jobz = "V";
+            if (jr == 37)
+                jobz = "N";
+            cblas_scopy(n, SD, 1, D5, 1);
+            cblas_scopy(n - 1, SE, 1, rwork, 1);
+            INT tryrac = 1;
+            cstemr(jobz, "A", n, D5, rwork, 0.0f, 0.0f, 0, 0, &m, D1, Z, ldu, n,
+                   ws->ISUPPZ, &tryrac, rwork + n, lrwork - n,
+                   iwork, ws->liwork, &iinfo);
+            if (iinfo == 0)
+                ws->result[jr - 1] = ulpinv;
+        }
+        goto L280;
     }
 
     /* ================================================================

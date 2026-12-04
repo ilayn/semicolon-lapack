@@ -266,6 +266,9 @@ void sstemr(const char* jobz, const char* range, const INT n,
             scale = rmin / tnrm;
         } else if (tnrm > rmax) {
             scale = rmax / tnrm;
+            /* An infinite matrix would be scaled to zero; leave it
+               unscaled so that SLARRE reports it. */
+            if (scale == ZERO) scale = ONE;
         }
         if (scale != ONE) {
             cblas_sscal(n, scale, D, 1);
