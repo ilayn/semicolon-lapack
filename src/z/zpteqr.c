@@ -11,7 +11,7 @@
 /**
  * ZPTEQR computes all eigenvalues and, optionally, eigenvectors of a
  * symmetric positive definite tridiagonal matrix by first factoring the
- * matrix using DPTTRF, and then calling ZBDSQR to compute the singular
+ * matrix using DPTTRF and then calling ZBDSQR to compute the singular
  * values of the bidiagonal factor.
  *
  * This routine computes the eigenvalues of the positive definite
@@ -22,52 +22,50 @@
  *
  * The eigenvectors of a full or band positive definite Hermitian matrix
  * can also be found if ZHETRD, ZHPTRD, or ZHBTRD has been used to
- * reduce this matrix to tridiagonal form. (The reduction to tridiagonal
- * form, however, may preclude the possibility of obtaining high
- * relative accuracy in the small eigenvalues of the original matrix, if
- * these eigenvalues range over many orders of magnitude.)
+ * reduce this matrix to tridiagonal form. (The reduction to
+ * tridiagonal form, however, may preclude the possibility of obtaining
+ * high relative accuracy in the small eigenvalues of the original
+ * matrix, if these eigenvalues range over many orders of magnitude.)
  *
- * @param[in]     compz Specifies whether the eigenvectors are to be computed.
- *                      = 'N': Compute eigenvalues only.
- *                      = 'V': Compute eigenvectors of original Hermitian
- *                             matrix also. Array Z contains the unitary
- *                             matrix used to reduce the original matrix to
- *                             tridiagonal form.
- *                      = 'I': Compute eigenvectors of tridiagonal matrix also.
- * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Array of dimension (n).
- *                      On entry, the n diagonal elements of the tridiagonal
- *                      matrix.
- *                      On normal exit, D contains the eigenvalues, in descending
+ * @param[in]     compz
+ *                      - `'N'`: Compute eigenvalues only.
+ *                      - `'V'`: Compute eigenvectors of original Hermitian
+ *                        matrix also. Array `Z` contains the unitary matrix
+ *                        used to reduce the original matrix to tridiagonal
+ *                        form.
+ *                      - `'I'`: Compute eigenvectors of tridiagonal matrix also.
+ * @param[in]     n     The order of the matrix. `n>=0`.
+ * @param[in,out] D     Array of dimension (`n`).
+ *                      On entry, the `n` diagonal elements of the tridiagonal matrix.
+ *                      On normal exit, `D` contains the eigenvalues, in descending
  *                      order.
- * @param[in,out] E     Array of dimension (n-1).
- *                      On entry, the (n-1) subdiagonal elements of the tridiagonal
+ * @param[in,out] E     Array of dimension (`n-1`).
+ *                      On entry, the (`n-1`) subdiagonal elements of the tridiagonal
  *                      matrix.
- *                      On exit, E has been destroyed.
- * @param[in,out] Z     Array of dimension (ldz, n).
- *                      On entry, if compz = 'V', the unitary matrix used in the
+ *                      On exit, `E` has been destroyed.
+ * @param[in,out] Z     Array of dimension (`ldz`, `n`).
+ *                      On entry, if `compz='V'`, the unitary matrix used in the
  *                      reduction to tridiagonal form.
- *                      On exit, if compz = 'V', the orthonormal eigenvectors of the
+ *                      On exit, if `compz='V'`, the orthonormal eigenvectors of the
  *                      original Hermitian matrix;
- *                      if compz = 'I', the orthonormal eigenvectors of the
+ *                      if `compz='I'`, the orthonormal eigenvectors of the
  *                      tridiagonal matrix.
- *                      If info > 0 on exit, Z contains the eigenvectors associated
+ *                      If `info>0` on exit, `Z` contains the eigenvectors associated
  *                      with only the stored eigenvalues.
- *                      If compz = 'N', then Z is not referenced.
- * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and if
- *                      compz = 'V' or 'I', ldz >= max(1, n).
- * @param[out]    work  Array of dimension (4*n).
+ *                      If `compz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz   The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                      `compz='V'` or `'I'`, `ldz>=max(1,n)`.
+ * @param[out]    work  Array of dimension (`4*n`).
  * @param[out]    info
- *                           Exit status:
- *                           - = 0: successful exit.
- *                           - < 0: if info = -i, the i-th argument had an illegal value.
- *                           - > 0: if info = i, and i is:
- *                         - <= n  the Cholesky factorization of the matrix could
- *                           not be performed because the leading principal
- *                           minor of order i was not positive.
- *                         - > n   the SVD algorithm failed to converge;
- *                           if info = n+i, i off-diagonal elements of the
- *                           bidiagonal factor did not converge to zero.
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                      - `info>0`: if `info=i`, and i is:
+ *                        - `<=n`: the Cholesky factorization of the matrix could
+ *                          not be performed because the leading principal
+ *                          minor of order i was not positive.
+ *                        - `>n`: the SVD algorithm failed to converge;
+ *                          if `info=n+i`, i off-diagonal elements of the
+ *                          bidiagonal factor did not converge to zero.
  */
 void zpteqr(
     const char* compz,

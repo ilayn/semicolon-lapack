@@ -11,24 +11,20 @@
  * SSTERF computes all eigenvalues of a symmetric tridiagonal matrix
  * using the Pal-Walker-Kahan variant of the QL or QR algorithm.
  *
- * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Array of dimension (n).
- *                      On entry, the n diagonal elements of the tridiagonal
+ * @param[in]     n     The order of the matrix. `n>=0`.
+ * @param[in,out] D     Array of dimension (`n`).
+ *                      On entry, the `n` diagonal elements of the tridiagonal matrix.
+ *                      On exit, if `info=0`, the eigenvalues in ascending order.
+ * @param[in,out] E     Array of dimension (`n-1`).
+ *                      On entry, the (`n-1`) subdiagonal elements of the tridiagonal
  *                      matrix.
- *                      On exit, if info = 0, the eigenvalues in ascending
- *                      order.
- * @param[in,out] E     Array of dimension (n-1).
- *                      On entry, the (n-1) subdiagonal elements of the
- *                      tridiagonal matrix.
- *                      On exit, E has been destroyed.
+ *                      On exit, `E` has been destroyed.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal
- *                           value
- *                         - > 0: the algorithm failed to find all of the
- *                           eigenvalues in a total of 30*N iterations;
- *                           if info = i, then i elements of E have not
- *                           converged to zero.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                      - `info>0`: the algorithm failed to find all of the eigenvalues in
+ *                        a total of `30*n` iterations; if `info=i`, then i
+ *                        elements of `E` have not converged to zero.
  */
 void ssterf(const INT n, f32* restrict D,
             f32* restrict E, INT* info)

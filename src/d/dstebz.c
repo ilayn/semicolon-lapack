@@ -9,12 +9,12 @@
 
 /**
  * DSTEBZ computes the eigenvalues of a symmetric tridiagonal
- * matrix T.  The user may ask for all eigenvalues, all eigenvalues
- * in the half-open interval (VL, VU], or the IL-th through IU-th
+ * matrix T. The user may ask for all eigenvalues, all eigenvalues
+ * in the half-open interval (`vl`, `vu`], or the `il`-th through `iu`-th
  * eigenvalues.
  *
  * To avoid overflow, the matrix must be scaled so that its
- * largest element is no greater than overflow**(1/2) * underflow**(1/4)
+ * largest element is no greater than `overflow**(1/2) * underflow**(1/4)`
  * in absolute value, and for greatest accuracy, it should not be much
  * smaller than that.
  *
@@ -22,30 +22,120 @@
  * Matrix", Report CS41, Computer Science Dept., Stanford
  * University, July 21, 1966.
  *
- * @param[in]     range   = 'A': all eigenvalues will be found.
- *                          = 'V': all eigenvalues in (VL, VU] will be found.
- *                          = 'I': the IL-th through IU-th eigenvalues will be found.
- * @param[in]     order   = 'B': eigenvalues grouped by split-off block.
- *                          = 'E': eigenvalues ordered from smallest to largest.
- * @param[in]     n       The order of the tridiagonal matrix T. n >= 0.
- * @param[in]     vl      If range='V', the lower bound of the interval.
- * @param[in]     vu      If range='V', the upper bound of the interval.
- * @param[in]     il      If range='I', the index of the smallest eigenvalue.
- * @param[in]     iu      If range='I', the index of the largest eigenvalue.
- * @param[in]     abstol  The absolute tolerance for the eigenvalues.
- * @param[in]     D       Array of dimension (n). The diagonal elements.
- * @param[in]     E       Array of dimension (n-1). The off-diagonal elements.
- * @param[out]    m       The actual number of eigenvalues found.
- * @param[out]    nsplit  The number of diagonal blocks in T.
- * @param[out]    W       Array of dimension (n). The eigenvalues.
- * @param[out]    iblock  Array of dimension (n). Block number for each eigenvalue.
- * @param[out]    isplit  Array of dimension (n). The splitting points.
- * @param[out]    work    Array of dimension (4*n).
- * @param[out]    iwork   Array of dimension (3*n).
+ * @param[in]     range
+ *                        - `'A'`: ("All") all eigenvalues will be found.
+ *                        - `'V'`: ("Value") all eigenvalues in the half-open interval
+ *                          (`vl`, `vu`] will be found.
+ *                        - `'I'`: ("Index") the `il`-th through `iu`-th eigenvalues (of the
+ *                          entire matrix) will be found.
+ * @param[in]     order
+ *                        - `'B'`: ("By Block") the eigenvalues will be grouped by
+ *                          split-off block (see `iblock`, `isplit`) and ordered from
+ *                          smallest to largest within the block.
+ *                        - `'E'`: ("Entire matrix") the eigenvalues for the entire
+ *                          matrix will be ordered from smallest to largest.
+ * @param[in]     n       The order of the tridiagonal matrix T. `n>=0`.
+ * @param[in]     vl      If `range='V'`, the lower bound of the interval to
+ *                        be searched for eigenvalues. Eigenvalues less than or equal
+ *                        to `vl`, or greater than `vu`, will not be returned. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu      If `range='V'`, the upper bound of the interval to
+ *                        be searched for eigenvalues. Eigenvalues less than or equal
+ *                        to `vl`, or greater than `vu`, will not be returned. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     abstol  The absolute tolerance for the eigenvalues. An eigenvalue
+ *                        (or cluster) is considered to be located if it has been
+ *                        determined to lie in an interval whose width is `abstol` or
+ *                        less. If `abstol` is less than or equal to zero, then `ULP*|T|`
+ *                        will be used, where `|T|` means the 1-norm of T.
+ *                        Eigenvalues will be computed most accurately when `abstol` is
+ *                        set to twice the underflow threshold `2*DLAMCH('S')`, not zero.
+ * @param[in]     D       Array of dimension (`n`).
+ *                        The `n` diagonal elements of the tridiagonal matrix T.
+ * @param[in]     E       Array of dimension (`n-1`).
+ *                        The (`n-1`) off-diagonal elements of the tridiagonal matrix T.
+ * @param[out]    m       The actual number of eigenvalues found. `0<=m<=n`.
+ *                        (See also the description of `info=2,3`.)
+ * @param[out]    nsplit  The number of diagonal blocks in the matrix T.
+ *                        `1<=nsplit<=n`.
+ * @param[out]    W       Array of dimension (`n`).
+ *                        On exit, the first `m` elements of `W` will contain the
+ *                        eigenvalues. (DSTEBZ may use the remaining `n-m` elements as
+ *                        workspace.)
+ * @param[out]    iblock  Array of dimension (`n`).
+ *                        At each row/column j where `E[j]` is zero or small, the
+ *                        matrix T is considered to split into a block diagonal
+ *                        matrix. On exit, if `info=0`, `iblock[i]` specifies to which
+ *                        block (from 0 to `nsplit-1`) the eigenvalue `W[i]`
+ *                        belongs. (DSTEBZ may use the remaining `n-m` elements as
+ *                        workspace.)
+ * @param[out]    isplit  Array of dimension (`n`).
+ *                        The splitting points, at which T breaks up into submatrices.
+ *                        The first submatrix consists of rows/columns 0 to `isplit[0]`,
+ *                        the second of rows/columns `isplit[0]+1` through `isplit[1]`,
+ *                        etc., and the `nsplit`-th consists of rows/columns
+ *                        `isplit[nsplit-2]+1` through `isplit[nsplit-1]=n-1`.
+ *                        (Only the first `nsplit` elements will actually be used, but
+ *                        since the user cannot know a priori what value `nsplit` will
+ *                        have, `n` words must be reserved for `isplit`.)
+ * @param[out]    work    Array of dimension (`4*n`).
+ * @param[out]    iwork   Array of dimension (`3*n`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: some eigenvalues failed to converge or were not computed.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info>0`: some or all of the eigenvalues failed to converge or
+ *                          were not computed:
+ *                          - `info=1` or `3`: Bisection failed to converge for some
+ *                            eigenvalues; these eigenvalues are flagged by a
+ *                            negative block number (`iblock[i]=-(b+2)` for an
+ *                            eigenvalue of block `b`). The effect is that the
+ *                            eigenvalues may not be as accurate as the
+ *                            absolute and relative tolerances. This is
+ *                            generally caused by unexpectedly inaccurate
+ *                            arithmetic.
+ *                          - `info=2` or `3`: `range='I'` only: Not all of the eigenvalues
+ *                            `il:iu` were found.
+ *                            - Effect: `m<iu+1-il`
+ *                            - Cause: non-monotonic arithmetic, causing the
+ *                              Sturm sequence to be non-monotonic.
+ *                            - Cure: recalculate, using `range='A'`, and pick
+ *                              out eigenvalues `il:iu`. In some cases,
+ *                              increasing the PARAMETER "FUDGE" may
+ *                              make things work.
+ *                          - `info=4`: `range='I'`, and the Gershgorin interval
+ *                            initially used was too small. No eigenvalues
+ *                            were computed.
+ *                            - Probable cause: your machine has sloppy
+ *                              floating-point arithmetic.
+ *                            - Cure: Increase the PARAMETER "FUDGE",
+ *                              recompile, and try again.
+ *
+ * @par Internal Parameters:
+ * @rst
+ * .. code-block:: text
+ *
+ *     RELFAC  default = 2.0e0
+ *             The relative tolerance.  An interval (a,b] lies within
+ *             "relative tolerance" if  b-a < RELFAC*ulp*max(|a|,|b|),
+ *             where "ulp" is the machine precision (distance from 1 to
+ *             the next larger floating point number.)
+ *
+ *     FUDGE   default = 2.1
+ *             A "fudge factor" to widen the Gershgorin intervals.  Ideally,
+ *             a value of 1 should work, but on machines with sloppy
+ *             arithmetic, this needs to be larger.  The default for
+ *             publicly released versions should be large enough to handle
+ *             the worst machine around.  Note that this has no effect
+ *             on accuracy of the solution.
+ * @endrst
  */
 void dstebz(const char* range, const char* order, const INT n,
             const f64 vl, const f64 vu, const INT il, const INT iu,

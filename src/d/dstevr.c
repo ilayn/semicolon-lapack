@@ -22,21 +22,25 @@
  * orthogonalization is avoided as far as possible. More specifically,
  * the various steps of the algorithm are as follows. For the i-th
  * unreduced block of T,
- *    (a) Compute T - sigma_i = L_i D_i L_i^T, such that L_i D_i L_i^T
- *         is a relatively robust representation,
- *    (b) Compute the eigenvalues, lambda_j, of L_i D_i L_i^T to high
- *        relative accuracy by the dqds algorithm,
- *    (c) If there is a cluster of close eigenvalues, "choose" sigma_i
- *        close to the cluster, and go to step (a),
- *    (d) Given the approximate eigenvalue lambda_j of L_i D_i L_i^T,
- *        compute the corresponding eigenvector by forming a
- *        rank-revealing twisted factorization.
+ * @rst
+ * .. code-block:: text
+ *
+ *     (a) Compute T - sigma_i = L_i D_i L_i^T, such that L_i D_i L_i^T
+ *          is a relatively robust representation,
+ *     (b) Compute the eigenvalues, lambda_j, of L_i D_i L_i^T to high
+ *         relative accuracy by the dqds algorithm,
+ *     (c) If there is a cluster of close eigenvalues, "choose" sigma_i
+ *         close to the cluster, and go to step (a),
+ *     (d) Given the approximate eigenvalue lambda_j of L_i D_i L_i^T,
+ *         compute the corresponding eigenvector by forming a
+ *         rank-revealing twisted factorization.
+ * @endrst
  * The desired accuracy of the output can be specified by the input
- * parameter ABSTOL.
+ * parameter `abstol`.
  *
  * For more details, see "A new O(n^2) algorithm for the symmetric
  * tridiagonal eigenvalue/eigenvector problem", by Inderjit Dhillon,
- * Computer Science Division Technical Report No. UCB//CSD-97-971,
+ * Computer Science Division Technical Report No. UCB/CSD-97-971,
  * UC Berkeley, May 1997.
  *
  * Note 1 : DSTEVR calls DSTEMR when the full spectrum is requested
@@ -49,67 +53,106 @@
  * which do not handle NaNs and infinities in the ieee standard default
  * manner.
  *
- * @param[in]     jobz    = 'N':  Compute eigenvalues only;
- *                          = 'V':  Compute eigenvalues and eigenvectors.
- * @param[in]     range   = 'A': all eigenvalues will be found.
- *                          = 'V': all eigenvalues in the half-open interval (VL,VU]
- *                                 will be found.
- *                          = 'I': the IL-th through IU-th eigenvalues will be found.
- * @param[in]     n       The order of the matrix. n >= 0.
- * @param[in,out] D       Array of dimension (n).
- *                        On entry, the n diagonal elements of the tridiagonal matrix.
- *                        On exit, D may be multiplied by a constant factor chosen
+ * @param[in]     jobz
+ *                        - `'N'`: Compute eigenvalues only;
+ *                        - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                        - `'A'`: all eigenvalues will be found.
+ *                        - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                          will be found.
+ *                        - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ *                        .
+ *                        For `range='V'` or `'I'` and `iu-il<n-1`, DSTEBZ and
+ *                        DSTEIN are called.
+ * @param[in]     n       The order of the matrix. `n>=0`.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry, the `n` diagonal elements of the tridiagonal matrix
+ *                        A.
+ *                        On exit, `D` may be multiplied by a constant factor chosen
  *                        to avoid over/underflow in computing the eigenvalues.
- * @param[in,out] E       Array of dimension (max(1,n-1)).
- *                        On entry, the (n-1) subdiagonal elements of the tridiagonal
- *                        matrix in elements 0 to n-2.
- *                        On exit, E may be multiplied by a constant factor chosen
+ * @param[in,out] E       Array of dimension (`max(1,n-1)`).
+ *                        On entry, the (`n-1`) subdiagonal elements of the tridiagonal
+ *                        matrix A in elements 0 to `n-2` of `E`.
+ *                        On exit, `E` may be multiplied by a constant factor chosen
  *                        to avoid over/underflow in computing the eigenvalues.
- * @param[in]     vl      If range='V', the lower bound of the interval to
- *                        be searched for eigenvalues. vl < vu.
- *                        Not referenced if range = 'A' or 'I'.
- * @param[in]     vu      If range='V', the upper bound of the interval to
- *                        be searched for eigenvalues. vl < vu.
- *                        Not referenced if range = 'A' or 'I'.
- * @param[in]     il      If range='I', the index of the smallest eigenvalue to be
- *                        returned. 0 <= il <= iu < n, if n > 0.
- *                        Not referenced if range = 'A' or 'V'.
- * @param[in]     iu      If range='I', the index of the largest eigenvalue to be
- *                        returned. 0 <= il <= iu < n, if n > 0.
- *                        Not referenced if range = 'A' or 'V'.
+ * @param[in]     vl      If `range='V'`, the lower bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu      If `range='V'`, the upper bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
  * @param[in]     abstol  The absolute error tolerance for the eigenvalues.
  *                        An approximate eigenvalue is accepted as converged
  *                        when it is determined to lie in an interval [a,b]
- *                        of width less than or equal to
- *                            ABSTOL + EPS * max( |a|,|b| ),
- *                        where EPS is the machine precision. If ABSTOL is less than
- *                        or equal to zero, then EPS*|T| will be used in its place.
- * @param[out]    m       The total number of eigenvalues found. 0 <= m <= n.
- *                        If range = 'A', m = n, and if range = 'I', m = iu-il+1.
- * @param[out]    W       Array of dimension (n).
- *                        The first m elements contain the selected eigenvalues in
+ *                        of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                        where EPS is the machine precision. If `abstol` is less than
+ *                        or equal to zero, then `EPS*|T|` will be used in its place,
+ *                        where `|T|` is the 1-norm of the tridiagonal matrix obtained
+ *                        by reducing A to tridiagonal form.
+ *                        See "Computing Small Singular Values of Bidiagonal Matrices
+ *                        with Guaranteed High Relative Accuracy," by Demmel and
+ *                        Kahan, LAPACK Working Note #3.
+ *                        If high relative accuracy is important, set `abstol` to
+ *                        `DLAMCH('Safe minimum')`. Doing so will guarantee that
+ *                        eigenvalues are computed to high relative accuracy when
+ *                        possible in future releases. The current code does not
+ *                        make any guarantees about high relative accuracy, but
+ *                        future releases will. See J. Barlow and J. Demmel,
+ *                        "Computing Accurate Eigensystems of Scaled Diagonally
+ *                        Dominant Matrices", LAPACK Working Note #7, for a discussion
+ *                        of which matrices define their eigenvalues to high relative
+ *                        accuracy.
+ * @param[out]    m       The total number of eigenvalues found. `0<=m<=n`.
+ *                        If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W       Array of dimension (`n`).
+ *                        The first `m` elements contain the selected eigenvalues in
  *                        ascending order.
- * @param[out]    Z       Array of dimension (ldz, max(1,m)).
- *                        If jobz = 'V', then if info = 0, the first m columns of Z
- *                        contain the orthonormal eigenvectors of the matrix
- *                        corresponding to the selected eigenvalues.
- * @param[in]     ldz     The leading dimension of the array Z. ldz >= 1, and if
- *                        jobz = 'V', ldz >= max(1,n).
- * @param[out]    isuppz  Array of dimension (2*max(1,m)).
- *                        The support of the eigenvectors in Z, i.e., the indices
- *                        indicating the nonzero elements in Z.
- * @param[out]    work    Array of dimension (max(1,lwork)).
- *                        On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork   The dimension of the array work. lwork >= max(1,20*n).
- *                        If lwork = -1, then a workspace query is assumed.
- * @param[out]    iwork   Array of dimension (max(1,liwork)).
- *                        On exit, if info = 0, iwork[0] returns the optimal liwork.
- * @param[in]     liwork  The dimension of the array iwork. liwork >= max(1,10*n).
- *                        If liwork = -1, then a workspace query is assumed.
+ * @param[out]    Z       Array of dimension (`ldz`, `max(1,m)`).
+ *                        If `jobz='V'`, then if `info=0`, the first `m` columns of `Z`
+ *                        contain the orthonormal eigenvectors of the matrix A
+ *                        corresponding to the selected eigenvalues, with column `i`
+ *                        of `Z` holding the eigenvector associated with `W[i]`.
+ *                        Note: the user must ensure that at least `max(1,m)` columns are
+ *                        supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                        is not known in advance and an upper bound must be used.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                        `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    isuppz  Array of dimension (`2*max(1,m)`).
+ *                        The support of the eigenvectors in `Z`, i.e., the indices
+ *                        indicating the nonzero elements in `Z`. Eigenvector `i`
+ *                        is nonzero only in elements `isuppz[2*i]` through
+ *                        `isuppz[2*i+1]`.
+ *                        Implemented only for `range='A'` or `'I'` and `iu-il=n-1`.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal (and
+ *                        minimal) `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=max(1,20*n)`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal sizes of the `work` and `iwork`
+ *                        arrays, returns these values as the first entries of the `work`
+ *                        and `iwork` arrays, and no error message related to `lwork` or
+ *                        `liwork` is issued by XERBLA.
+ * @param[out]    iwork   Array of dimension (`max(1,liwork)`).
+ *                        On exit, if `info=0`, `iwork[0]` returns the optimal (and
+ *                        minimal) `liwork`.
+ * @param[in]     liwork  The dimension of the array `iwork`. `liwork>=max(1,10*n)`.
+ *                        If `liwork=-1`, then a workspace query is assumed; the
+ *                        routine only calculates the optimal sizes of the `work` and
+ *                        `iwork` arrays, returns these values as the first entries of
+ *                        the `work` and `iwork` arrays, and no error message related to
+ *                        `lwork` or `liwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: Internal error
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info>0`: Internal error
  */
 void dstevr(const char* jobz, const char* range, const INT n,
             f64* D, f64* E,

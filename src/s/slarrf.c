@@ -1,5 +1,7 @@
-/** @file slarrf.c
- * @brief SLARRF finds a new relatively robust representation such that at least one of the eigenvalues is relatively isolated.
+/**
+ * @file slarrf.c
+ * @brief SLARRF finds a new relatively robust representation such that at
+ *        least one of the eigenvalues is relatively isolated.
  */
 
 #include <math.h>
@@ -7,50 +9,47 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * SLARRF finds a new relatively robust representation L(+) D(+) L(+)^T
- * such that at least one of the eigenvalues of L(+) D(+) L(+)^T is
- * relatively isolated.
- *
  * Given the initial representation L D L^T and its cluster of close
- * eigenvalues (in a relative measure), W(clstrt), W(clstrt+1), ...
- * W(clend), SLARRF finds a new relatively robust representation
+ * eigenvalues (in a relative measure), `W[clstrt]`, `W[clstrt+1]`, ...
+ * `W[clend]`, SLARRF finds a new relatively robust representation
  * L D L^T - SIGMA I = L(+) D(+) L(+)^T such that at least one of the
  * eigenvalues of L(+) D(+) L(+)^T is relatively isolated.
  *
  * @param[in]     n       The order of the matrix (subblock, if the matrix split).
- * @param[in]     D       Array of dimension (n).
- *                        The n diagonal elements of the diagonal matrix D.
- * @param[in]     L       Array of dimension (n-1).
- *                        The (n-1) subdiagonal elements of the unit bidiagonal
+ * @param[in]     D       Array of dimension `n`.
+ *                        The `n` diagonal elements of the diagonal matrix D.
+ * @param[in]     L       Array of dimension `n-1`.
+ *                        The (`n-1`) subdiagonal elements of the unit bidiagonal
  *                        matrix L.
- * @param[in]     LD      Array of dimension (n-1).
- *                        The (n-1) elements L(i)*D(i).
+ * @param[in]     LD      Array of dimension `n-1`.
+ *                        The (`n-1`) elements `L(i)*D(i)`.
  * @param[in]     clstrt  The index of the first eigenvalue in the cluster.
  * @param[in]     clend   The index of the last eigenvalue in the cluster.
- * @param[in]     W       Array.
- *                        The eigenvalue approximations of L D L^T in ascending order.
- *                        W(clstrt) through W(clend) form the cluster.
- * @param[in,out] wgap    Array.
- *                        The separation from the right neighbor eigenvalue in W.
- * @param[in]     werr    Array.
- *                        The semiwidth of the uncertainty interval of the
- *                        corresponding eigenvalue approximation in W.
- * @param[in]     spdiam  Estimate of the spectral diameter obtained from the
- *                        Gerschgorin intervals.
- * @param[in]     clgapl  Absolute gap on the left end of the cluster.
- * @param[in]     clgapr  Absolute gap on the right end of the cluster.
+ * @param[in]     W       Array of dimension at least `clend+1`.
+ *                        The eigenvalue APPROXIMATIONS of L D L^T in ascending order.
+ *                        `W[clstrt]` through `W[clend]` form the cluster of relatively
+ *                        close eigenvalues.
+ * @param[in]     wgap    Array of dimension at least `clend`.
+ *                        The separation from the right neighbor eigenvalue in `W`.
+ * @param[in]     werr    Array of dimension at least `clend+1`.
+ *                        `werr` contains the semiwidth of the uncertainty
+ *                        interval of the corresponding eigenvalue APPROXIMATION in `W`
+ * @param[in]     spdiam  estimate of the spectral diameter obtained from the
+ *                        Gerschgorin intervals
+ * @param[in]     clgapl
+ * @param[in]     clgapr  absolute gap on each end of the cluster.
+ *                        Set by the calling routine to protect against shifts too close
+ *                        to eigenvalues outside the cluster.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
  * @param[out]    sigma   The shift used to form L(+) D(+) L(+)^T.
- * @param[out]    dplus   Array of dimension (n).
- *                        The n diagonal elements of the diagonal matrix D(+).
- * @param[out]    lplus   Array of dimension (n-1).
- *                        The first (n-1) elements contain the subdiagonal
+ * @param[out]    dplus   Array of dimension `n`.
+ *                        The `n` diagonal elements of the diagonal matrix D(+).
+ * @param[out]    lplus   Array of dimension `n-1`.
+ *                        The first (`n-1`) elements of `lplus` contain the subdiagonal
  *                        elements of the unit bidiagonal matrix L(+).
- * @param[out]    work    Array of dimension (2*n).
+ * @param[out]    work    Array of dimension `2*n`.
  *                        Workspace.
- * @param[out]    info
- *                         - = 0: successful exit
- *                         - = 1: failure
+ * @param[out]    info    Signals processing OK (`info=0`) or failure (`info=1`)
  */
 void slarrf(const INT n, const f32* restrict D,
             const f32* restrict L, const f32* restrict LD,

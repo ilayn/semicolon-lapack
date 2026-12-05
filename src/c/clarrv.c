@@ -13,72 +13,106 @@
 
 /**
  * CLARRV computes the eigenvectors of the tridiagonal matrix
- * T = L D L^T given L, D and APPROXIMATIONS to the eigenvalues of L D L^T.
+ * T = L D L**T given L, D and APPROXIMATIONS to the eigenvalues of L D L**T.
  * The input eigenvalues should have been computed by SLARRE.
  *
- * @param[in]     n       The order of the matrix. n >= 0.
+ * @param[in]     n       The order of the matrix. `n>=0`.
  * @param[in]     vl      Lower bound of the interval that contains the desired
- *                        eigenvalues. vl < vu.
+ *                        eigenvalues. `vl<vu`. Needed to compute gaps on the left or right
+ *                        end of the extremal eigenvalues in the desired RANGE.
  * @param[in]     vu      Upper bound of the interval that contains the desired
- *                        eigenvalues. vl < vu. Currently not used by this
- *                        implementation.
- * @param[in,out] D       Array of dimension (n).
- *                        On entry, the n diagonal elements of the diagonal matrix D.
- *                        On exit, D may be overwritten.
- * @param[in,out] L       Array of dimension (n).
- *                        On entry, the (n-1) subdiagonal elements of the unit
- *                        bidiagonal matrix L are in elements 0 to n-2.
- *                        At the end of each block is stored the corresponding shift
- *                        as given by SLARRE.
- *                        On exit, L is overwritten.
+ *                        eigenvalues. `vl<vu`. Needed to compute gaps on the left or right
+ *                        end of the extremal eigenvalues in the desired RANGE.
+ * @param[in,out] D       Array of dimension `n`.
+ *                        On entry, the `n` diagonal elements of the diagonal matrix D.
+ *                        On exit, `D` may be overwritten.
+ * @param[in,out] L       Array of dimension `n`.
+ *                        On entry, the (`n-1`) subdiagonal elements of the unit
+ *                        bidiagonal matrix L are in elements 0 to `n-2` of `L`
+ *                        (if the matrix is not split.) At the end of each block
+ *                        is stored the corresponding shift as given by SLARRE.
+ *                        On exit, `L` is overwritten.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
- * @param[in]     isplit  Array of dimension (n).
- *                        The splitting points (last indices of blocks).
- * @param[in]     m       The total number of input eigenvalues. 0 <= m <= n.
- * @param[in]     dol     If the user wants to compute only selected eigenvectors,
- *                        dol is the index of the first desired eigenvector.
- *                        Otherwise dol = 0.
- * @param[in]     dou     Index of the last desired eigenvector.
- *                        Otherwise dou = m-1.
- * @param[in]     minrgp  Minimum relative gap parameter.
- * @param[in]     rtol1   Tolerance for bisection convergence.
- * @param[in]     rtol2   Tolerance for bisection convergence.
+ * @param[in]     isplit  Array of dimension `n`.
+ *                        The splitting points, at which T breaks up into blocks.
+ *                        The first block consists of rows/columns 0 to
+ *                        `isplit[0]`, the second of rows/columns `isplit[0]+1`
+ *                        through `isplit[1]`, etc.
+ * @param[in]     m       The total number of input eigenvalues. `0<=m<=n`.
+ * @param[in]     dol
+ * @param[in]     dou     If the user wants to compute only selected eigenvectors from all
+ *                        the eigenvalues supplied, he can specify an index range `dol:dou`.
+ *                        Or else the setting `dol=0`, `dou=m-1` should be applied.
+ *                        Note that `dol` and `dou` refer to the order in which the eigenvalues
+ *                        are stored in `W`.
+ *                        If the user wants to compute only selected eigenpairs, then
+ *                        the columns `dol-1` to `dou+1` of the eigenvector space `Z` contain the
+ *                        computed eigenvectors. All other columns of `Z` are set to zero.
+ * @param[in]     minrgp
+ * @param[in]     rtol1
+ * @param[in]     rtol2   Parameters for bisection.
  *                        An interval [LEFT,RIGHT] has converged if
- *                        RIGHT-LEFT < MAX( RTOL1*GAP, RTOL2*MAX(|LEFT|,|RIGHT|) )
- * @param[in,out] W       Array of dimension (n).
- *                        The first m elements contain the approximate eigenvalues
- *                        for which eigenvectors are to be computed. On exit, W holds
- *                        the eigenvalues of the UNshifted matrix.
- * @param[in,out] werr    Array of dimension (n).
- *                        The first m elements contain the semiwidth of the
- *                        uncertainty interval of the corresponding eigenvalue in W.
- * @param[in,out] wgap    Array of dimension (n).
- *                        The separation from the right neighbor eigenvalue in W.
- * @param[in]     iblock  Array of dimension (n).
- *                        The block indices for each eigenvalue.
- * @param[in]     indexw  Array of dimension (n).
- *                        The local indices of eigenvalues within each block.
- * @param[in]     gers    Array of dimension (2*n).
- *                        The n Gerschgorin intervals (gers[2*i], gers[2*i+1]).
- * @param[out]    Z       Array of dimension (ldz, max(1,m)).
- *                        The orthonormal eigenvectors of the matrix T.
- * @param[in]     ldz     The leading dimension of Z. ldz >= max(1,n).
- * @param[out]    isuppz  Array of dimension (2*max(1,m)).
- *                        The support of eigenvectors in Z.
- *                        isuppz[2*i] through isuppz[2*i+1].
- * @param[out]    work    Array of dimension (12*n).
- * @param[out]    iwork   Array of dimension (7*n).
+ *                        `(RIGHT-LEFT)/2 <= max(rtol1*GAP, rtol2*max(|LEFT|,|RIGHT|))`
+ * @param[in,out] W       Array of dimension `n`.
+ *                        The first `m` elements of `W` contain the APPROXIMATE eigenvalues for
+ *                        which eigenvectors are to be computed. The eigenvalues
+ *                        should be grouped by split-off block and ordered from
+ *                        smallest to largest within the block (The output array
+ *                        `W` from SLARRE is expected here). Furthermore, they are with
+ *                        respect to the shift of the corresponding root representation
+ *                        for their block. On exit, `W` holds the eigenvalues of the
+ *                        UNshifted matrix.
+ * @param[in,out] werr    Array of dimension `n`.
+ *                        The first `m` elements contain the semiwidth of the uncertainty
+ *                        interval of the corresponding eigenvalue in `W`
+ * @param[in,out] wgap    Array of dimension `n`.
+ *                        The separation from the right neighbor eigenvalue in `W`.
+ * @param[in]     iblock  Array of dimension `n`.
+ *                        The indices of the blocks (submatrices) associated with the
+ *                        corresponding eigenvalues in `W`; `iblock[i]=0` if eigenvalue
+ *                        `W[i]` belongs to the first block from the top, `=1` if `W[i]`
+ *                        belongs to the second block, etc.
+ * @param[in]     indexw  Array of dimension `n`.
+ *                        The indices of the eigenvalues within each block (submatrix);
+ *                        for example, `indexw[i]=9` and `iblock[i]=1` imply that the
+ *                        eigenvalue `W[i]` is the 10-th eigenvalue in the second block.
+ * @param[in]     gers    Array of dimension `2*n`.
+ *                        The `n` Gerschgorin intervals (the i-th Gerschgorin interval
+ *                        is (`gers[2*i]`, `gers[2*i+1]`)). The Gerschgorin intervals should
+ *                        be computed from the original UNshifted matrix.
+ * @param[out]    Z       Array of dimension `(ldz,max(1,m))`.
+ *                        If `info=0`, the first `m` columns of `Z` contain the
+ *                        orthonormal eigenvectors of the matrix T
+ *                        corresponding to the input eigenvalues, with column `i`
+ *                        of `Z` holding the eigenvector associated with `W[i]`.
+ *                        Note: the user must ensure that at least `max(1,m)` columns are
+ *                        supplied in the array `Z`.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=max(1,n)`.
+ * @param[out]    isuppz  Array of dimension `2*max(1,m)`.
+ *                        The support of the eigenvectors in `Z`, i.e., the indices
+ *                        indicating the nonzero elements in `Z`. Eigenvector `i`
+ *                        is nonzero only in elements `isuppz[2*i]` through
+ *                        `isuppz[2*i+1]`.
+ * @param[out]    work    Array of dimension `12*n`.
+ * @param[out]    iwork   Array of dimension `7*n`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - > 0: a problem occurred in CLARRV.
- *                         - < 0: one of the called subroutines signaled an internal
- *                           problem.
- *                         - = -1: problem in SLARRB when refining a child's eigenvalues.
- *                         - = -2: problem in SLARRF when computing the RRR of a child.
- *                         - = -3: problem in SLARRB when refining a single eigenvalue
- *                           after the Rayleigh correction was rejected.
- *                         - = 5: the Rayleigh Quotient Iteration failed to converge to
- *                           full accuracy in MAXITR steps.
+ *                        - `info=0`: successful exit
+ *                        - `info>0`: A problem occurred in CLARRV.
+ *                        - `info<0`: One of the called subroutines signaled an internal
+ *                          problem. Needs inspection of the corresponding parameter
+ *                          IINFO for further information.
+ *                        - `info=-1`: Problem in SLARRB when refining a child's eigenvalues.
+ *                        - `info=-2`: Problem in SLARRF when computing the RRR of a child.
+ *                          When a child is inside a tight cluster, it can be difficult
+ *                          to find an RRR. A partial remedy from the user's point of
+ *                          view is to make the parameter `minrgp` smaller and recompile.
+ *                          However, as the orthogonality of the computed vectors is
+ *                          proportional to 1/`minrgp`, the user should be aware that
+ *                          he might be trading in precision when he decreases `minrgp`.
+ *                        - `info=-3`: Problem in SLARRB when refining a single eigenvalue
+ *                          after the Rayleigh correction was rejected.
+ *                        - `info=5`: The Rayleigh Quotient Iteration failed to converge to
+ *                          full accuracy in MAXITR steps.
  */
 void clarrv(const INT n, const f32 vl, const f32 vu,
             f32* D, f32* L, const f32 pivmin,

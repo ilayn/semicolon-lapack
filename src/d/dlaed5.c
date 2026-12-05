@@ -7,27 +7,33 @@
 #include "semicolon_lapack_double.h"
 
 /**
- * DLAED5 computes the I-th eigenvalue of a symmetric rank-one
+ * This subroutine computes the `i`-th eigenvalue of a symmetric rank-one
  * modification of a 2-by-2 diagonal matrix
+ * @rst
+ * .. code-block:: text
  *
- *    diag( D )  +  RHO * Z * transpose(Z) .
+ *     diag( D )  +  RHO * Z * transpose(Z) .
+ * @endrst
+ * The diagonal elements in the array `D` are assumed to satisfy
+ * @rst
+ * .. code-block:: text
  *
- * The diagonal elements in the array D are assumed to satisfy
- *    D(0) < D(1).
+ *     D[i] < D[j]  for  i < j .
+ * @endrst
+ * We also assume `rho > 0` and that the Euclidean norm of the vector
+ * `Z` is one.
  *
- * We also assume RHO > 0 and that the Euclidean norm of the vector
- * Z is one.
- *
- * @param[in]     i      The index of the eigenvalue to be computed. i = 0 or i = 1.
+ * @param[in]     i      The index of the eigenvalue to be computed.
+ *                       `i=0` or `i=1`.
  * @param[in]     D      Array of dimension (2).
- *                       The original eigenvalues. We assume D[0] < D[1].
+ *                       The original eigenvalues. We assume `D[0] < D[1]`.
  * @param[in]     Z      Array of dimension (2).
  *                       The components of the updating vector.
  * @param[out]    delta  Array of dimension (2).
- *                       The vector DELTA contains the information necessary
+ *                       The vector `delta` contains the information necessary
  *                       to construct the eigenvectors.
  * @param[in]     rho    The scalar in the symmetric updating formula.
- * @param[out]    dlam   The computed lambda_I, the I-th updated eigenvalue.
+ * @param[out]    dlam   The computed lambda_i, the `i`-th updated eigenvalue.
  */
 void dlaed5(const INT i, const f64* restrict D,
             const f64* restrict Z, f64* restrict delta,

@@ -14,17 +14,29 @@
  *
  * This routine is called from SLARRB.
  *
- * The current routine does not use the PIVMIN parameter but rather
- * requires IEEE-754 propagation of Infinities and NaNs.
+ * The current routine does not use the `pivmin` parameter but rather
+ * requires IEEE-754 propagation of Infinities and NaNs. This
+ * routine also has no input range restrictions but does require
+ * default exception handling such that x/0 produces Inf when x is
+ * non-zero, and Inf/Inf produces NaN. For more information, see:
+ *
+ * Marques, Riedy, and Voemel, "Benefits of IEEE-754 Features in
+ * Modern Symmetric Tridiagonal Eigensolvers," SIAM Journal on
+ * Scientific Computing, v28, n5, 2006.
+ * https://doi.org/10.1137/050641624
+ * (Tech report version in LAWN 172 with the same title.)
  *
  * @param[in]     n       The order of the matrix.
- * @param[in]     D       Array of dimension (n).
- *                        The n diagonal elements of the diagonal matrix D.
- * @param[in]     lld     Array of dimension (n-1).
- *                        The (n-1) elements L(i)*L(i)*D(i).
+ * @param[in]     D       Array of dimension (`n`).
+ *                        The `n` diagonal elements of the diagonal matrix D.
+ * @param[in]     lld     Array of dimension (`n-1`).
+ *                        The (`n-1`) elements `L(i)*L(i)*D(i)`.
  * @param[in]     sigma   Shift amount in T - sigma I = L D L^T.
- * @param[in]     pivmin  The minimum pivot in the Sturm sequence.
- * @param[in]     r       The twist index for the twisted factorization.
+ * @param[in]     pivmin  The minimum pivot in the Sturm sequence. May be used
+ *                        when zero pivots are encountered on non-IEEE-754
+ *                        architectures.
+ * @param[in]     r       The twist index for the twisted factorization that is
+ *                        used for the negcount.
  *
  * @return The number of negative pivots (Sturm count).
  */

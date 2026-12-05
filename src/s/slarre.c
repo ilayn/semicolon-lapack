@@ -20,75 +20,113 @@
  * The accuracy varies depending on whether bisection is used to
  * find a few eigenvalues or the dqds algorithm (subroutine SLASQ2) to
  * compute all and then discard any unwanted one.
- * As an added benefit, SLARRE also outputs the n
+ * As an added benefit, SLARRE also outputs the `n`
  * Gerschgorin intervals for the matrices L_i D_i L_i^T.
  *
  * @param[in]     range
- *                        = 'A': ("All") all eigenvalues will be found.
- *                        = 'V': ("Value") all eigenvalues in (VL, VU].
- *                        = 'I': ("Index") the IL-th through IU-th eigenvalues
- *                                will be found.
- * @param[in]     n       The order of the matrix. N > 0.
- * @param[in,out] vl      If RANGE='V', the lower bound for eigenvalues.
- *                        If RANGE='I' or ='A', computed by the routine.
- * @param[in,out] vu      If RANGE='V', the upper bound for eigenvalues.
- *                        If RANGE='I' or ='A', computed by the routine.
- * @param[in]     il      If RANGE='I', the index of the smallest
- *                        eigenvalue to be returned. 0 <= il <= iu <= n-1.
- * @param[in]     iu      If RANGE='I', the index of the largest
- *                        eigenvalue to be returned. 0 <= il <= iu <= n-1.
- * @param[in,out] D       Array of dimension (N).
- *                        On entry, the N diagonal elements of T.
- *                        On exit, the diagonal elements of D_i.
- * @param[in,out] E       Array of dimension (N).
- *                        On entry, the first (N-1) subdiagonal elements of T;
- *                        E[N-1] need not be set.
- *                        On exit, the subdiagonal elements of L_i. The entries
- *                        E[ISPLIT[i]], 0 <= i < NSPLIT, contain the base points
- *                        sigma_i on output.
- * @param[in,out] E2      Array of dimension (N).
- *                        On entry, the first (N-1) entries contain the SQUARES
- *                        of the subdiagonal elements of T; E2[N-1] need not be set.
- *                        On exit, the entries E2[ISPLIT[i]], 0 <= i < NSPLIT,
- *                        have been set to zero.
- * @param[in]     rtol1   Tolerance for bisection convergence.
- * @param[in]     rtol2   Tolerance for bisection convergence.
+ *                        - `'A'`: ("All") all eigenvalues will be found.
+ *                        - `'V'`: ("Value") all eigenvalues in the half-open interval
+ *                          (`vl`, `vu`] will be found.
+ *                        - `'I'`: ("Index") the `il`-th through `iu`-th eigenvalues (of the
+ *                          entire matrix) will be found.
+ * @param[in]     n       The order of the matrix. `n>0`.
+ * @param[in,out] vl      If `range='V'`, the lower bound for the eigenvalues.
+ *                        Eigenvalues less than or equal to `vl`, or greater than `vu`,
+ *                        will not be returned. `vl<vu`.
+ *                        If `range='I'` or `='A'`, SLARRE computes bounds on the desired
+ *                        part of the spectrum.
+ * @param[in,out] vu      If `range='V'`, the upper bound for the eigenvalues.
+ *                        Eigenvalues less than or equal to `vl`, or greater than `vu`,
+ *                        will not be returned. `vl<vu`.
+ *                        If `range='I'` or `='A'`, SLARRE computes bounds on the desired
+ *                        part of the spectrum.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`.
+ * @param[in,out] D       Array of dimension `n`.
+ *                        On entry, the `n` diagonal elements of the tridiagonal
+ *                        matrix T.
+ *                        On exit, the `n` diagonal elements of the diagonal
+ *                        matrices D_i.
+ * @param[in,out] E       Array of dimension `n`.
+ *                        On entry, the first (`n-1`) entries contain the subdiagonal
+ *                        elements of the tridiagonal matrix T; `E[n-1]` need not be set.
+ *                        On exit, `E` contains the subdiagonal elements of the unit
+ *                        bidiagonal matrices L_i. The entries `E[isplit[i]]`,
+ *                        `0<=i<nsplit`, contain the base points sigma_i on output.
+ * @param[in,out] E2      Array of dimension `n`.
+ *                        On entry, the first (`n-1`) entries contain the SQUARES of the
+ *                        subdiagonal elements of the tridiagonal matrix T;
+ *                        `E2[n-1]` need not be set.
+ *                        On exit, the entries `E2[isplit[i]]`,
+ *                        `0<=i<nsplit-1`, have been set to zero
+ * @param[in]     rtol1
+ * @param[in]     rtol2   Parameters for bisection.
  *                        An interval [LEFT,RIGHT] has converged if
- *                        RIGHT-LEFT < MAX( RTOL1*GAP, RTOL2*MAX(|LEFT|,|RIGHT|) )
+ *                        `(RIGHT-LEFT)/2 <= max(rtol1*GAP, rtol2*max(|LEFT|,|RIGHT|))`
  * @param[in]     spltol  The threshold for splitting.
- * @param[out]    nsplit  The number of blocks T splits into. 1 <= NSPLIT <= N.
- * @param[out]    isplit  Array of dimension (N).
- *                        The splitting points (last indices of each block).
- * @param[out]    m       The total number of eigenvalues found.
- * @param[out]    W       Array of dimension (N).
- *                        The first M elements contain the eigenvalues.
- * @param[out]    werr    Array of dimension (N).
- *                        The error bound on the corresponding eigenvalue in W.
- * @param[out]    wgap    Array of dimension (N).
- *                        The separation from the right neighbor eigenvalue in W.
- * @param[out]    iblock  Array of dimension (N).
- *                        Block indices for each eigenvalue.
- * @param[out]    indexw  Array of dimension (N).
- *                        Local index within block for each eigenvalue.
- * @param[out]    gers    Array of dimension (2*N).
- *                        The N Gerschgorin intervals: (gers[2*i], gers[2*i+1]).
+ * @param[out]    nsplit  The number of blocks T splits into. `1<=nsplit<=n`, except that for `n=1` the routine returns `nsplit=0`.
+ * @param[out]    isplit  Array of dimension `n`.
+ *                        The splitting points, at which T breaks up into blocks.
+ *                        The first block consists of rows/columns 0 to `isplit[0]`,
+ *                        the second of rows/columns `isplit[0]+1` through `isplit[1]`,
+ *                        etc., and the `nsplit`-th consists of rows/columns
+ *                        `isplit[nsplit-2]+1` through `isplit[nsplit-1]=n-1`.
+ * @param[out]    m       The total number of eigenvalues (of all L_i D_i L_i^T)
+ *                        found.
+ * @param[out]    W       Array of dimension `n`.
+ *                        The first `m` elements contain the eigenvalues. The
+ *                        eigenvalues of each of the blocks, L_i D_i L_i^T, are
+ *                        sorted in ascending order (SLARRE may use the
+ *                        remaining `n-m` elements as workspace).
+ * @param[out]    werr    Array of dimension `n`.
+ *                        The error bound on the corresponding eigenvalue in `W`.
+ * @param[out]    wgap    Array of dimension `n`.
+ *                        The separation from the right neighbor eigenvalue in `W`.
+ *                        The gap is only with respect to the eigenvalues of the same block
+ *                        as each block has its own representation tree.
+ *                        Exception: at the right end of a block we store the left gap
+ * @param[out]    iblock  Array of dimension `n`.
+ *                        The indices of the blocks (submatrices) associated with the
+ *                        corresponding eigenvalues in `W`; `iblock[i]=0` if eigenvalue
+ *                        `W[i]` belongs to the first block from the top, `=1` if `W[i]`
+ *                        belongs to the second block, etc.
+ * @param[out]    indexw  Array of dimension `n`.
+ *                        The indices of the eigenvalues within each block (submatrix);
+ *                        for example, `indexw[i]=9` and `iblock[i]=1` imply that the
+ *                        eigenvalue `W[i]` is the 10-th eigenvalue in the second block
+ * @param[out]    gers    Array of dimension `2*n`.
+ *                        The `n` Gerschgorin intervals (the i-th Gerschgorin interval
+ *                        is (`gers[2*i]`, `gers[2*i+1]`)).
  * @param[out]    pivmin  The minimum pivot in the Sturm sequence for T.
- * @param[out]    work    Array of dimension (6*N). Workspace.
- * @param[out]    iwork   Array of dimension (5*N). Workspace.
+ * @param[out]    work    Array of dimension `6*n`.
+ *                        Workspace.
+ * @param[out]    iwork   Array of dimension `5*n`.
+ *                        Workspace.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - > 0: A problem occurred in SLARRE.
- *                         - < 0: One of the called subroutines signaled an internal
- *                           problem.
- *                         - = -1: Problem in SLARRD.
- *                         - = 2: No base representation could be found in MAXTRY
- *                           iterations, or the matrix has an infinite entry.
- *                         - = -3: Problem in SLARRB when computing the refined root
- *                           representation for SLASQ2.
- *                         - = -4: Problem in SLARRB when performing bisection on the
- *                           desired part of the spectrum.
- *                         - = -5: Problem in SLASQ2.
- *                         - = -6: Problem in SLASQ2.
+ *                        - `info=0`: successful exit
+ *                        - `info>0`: A problem occurred in SLARRE.
+ *                        - `info<0`: One of the called subroutines signaled an internal
+ *                          problem. Needs inspection of the corresponding parameter
+ *                          IINFO for further information.
+ *                        - `info=-1`: Problem in SLARRD.
+ *                        - `info=2`: No base representation could be found in MAXTRY
+ *                          iterations, or the matrix has an infinite entry.
+ *                          Increasing MAXTRY and recompilation might be a remedy.
+ *                        - `info=-4`: Problem in SLARRB when performing bisection on the
+ *                          desired part of the spectrum.
+ *                        - `info=-5`: Problem in SLASQ2.
+ *                        - `info=-6`: Problem in SLASQ2.
+ *
+ * @par Further Details:
+ * @rst
+ * The base representations are required to suffer very little
+ * element growth and consequently define all their eigenvalues to
+ * high relative accuracy.
+ * @endrst
  */
 void slarre(const char* range, const INT n, f32* vl, f32* vu,
             const INT il, const INT iu,

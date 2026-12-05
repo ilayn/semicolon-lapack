@@ -7,33 +7,37 @@
 #include "semicolon_lapack_double.h"
 
 /**
- * DLARRA computes the splitting points with threshold SPLTOL.
+ * DLARRA computes the splitting points with threshold `spltol`.
  * DLARRA sets any "small" off-diagonal elements to zero.
  *
- * @param[in]     n       The order of the matrix. N > 0.
- * @param[in]     D       Array of dimension (N).
- *                        The N diagonal elements of the tridiagonal matrix T.
- * @param[in,out] E       Array of dimension (N).
- *                        On entry, the first (N-1) entries contain the subdiagonal
- *                        elements of the tridiagonal matrix T; E(N) need not be set.
- *                        On exit, the entries E(ISPLIT(I)), 0 <= I < NSPLIT,
- *                        are set to zero, the other entries of E are untouched.
- * @param[in,out] E2      Array of dimension (N).
- *                        On entry, the first (N-1) entries contain the SQUARES of the
- *                        subdiagonal elements of the tridiagonal matrix T.
- *                        On exit, the entries E2(ISPLIT(I)) have been set to zero.
+ * @param[in]     n       The order of the matrix. `n>0`.
+ * @param[in]     D       Array of dimension `n`.
+ *                        On entry, the `n` diagonal elements of the tridiagonal
+ *                        matrix T.
+ * @param[in,out] E       Array of dimension `n`.
+ *                        On entry, the first (`n-1`) entries contain the subdiagonal
+ *                        elements of the tridiagonal matrix T; `E[n-1]` need not be set.
+ *                        On exit, the entries `E[isplit[i]]`, `0<=i<nsplit-1`,
+ *                        are set to zero, the other entries of `E` are untouched.
+ * @param[in,out] E2      Array of dimension `n`.
+ *                        On entry, the first (`n-1`) entries contain the SQUARES of the
+ *                        subdiagonal elements of the tridiagonal matrix T;
+ *                        `E2[n-1]` need not be set.
+ *                        On exit, the entries `E2[isplit[i]]`,
+ *                        `0<=i<nsplit-1`, have been set to zero.
  * @param[in]     spltol  The threshold for splitting. Two criteria can be used:
- *                        SPLTOL<0 : criterion based on absolute off-diagonal value.
- *                        SPLTOL>0 : criterion that preserves relative accuracy.
+ *                        - `spltol<0`: criterion based on absolute off-diagonal value
+ *                        - `spltol>0`: criterion that preserves relative accuracy
  * @param[in]     tnrm    The norm of the matrix.
- * @param[out]    nsplit  The number of blocks T splits into. 1 <= NSPLIT <= N.
- * @param[out]    isplit  Array of dimension (N).
+ * @param[out]    nsplit  The number of blocks T splits into. `1<=nsplit<=n`.
+ * @param[out]    isplit  Array of dimension `n`.
  *                        The splitting points, at which T breaks up into blocks.
- *                        The first block consists of rows/columns 0 to ISPLIT(0),
- *                        the second of rows/columns ISPLIT(0)+1 through ISPLIT(1),
- *                        etc.
+ *                        The first block consists of rows/columns 0 to `isplit[0]`,
+ *                        the second of rows/columns `isplit[0]+1` through `isplit[1]`,
+ *                        etc., and the `nsplit`-th consists of rows/columns
+ *                        `isplit[nsplit-2]+1` through `isplit[nsplit-1]=n-1`.
  * @param[out]    info
- *                         - = 0: successful exit.
+ *                        - `info=0`: successful exit
  */
 void dlarra(const INT n, const f64* restrict D,
             f64* restrict E, f64* restrict E2,

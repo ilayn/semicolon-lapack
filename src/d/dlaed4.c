@@ -7,36 +7,62 @@
 #include "semicolon_lapack_double.h"
 
 /**
- * DLAED4 computes the I-th updated eigenvalue of a symmetric
+ * This subroutine computes the `i`-th updated eigenvalue of a symmetric
  * rank-one modification to a diagonal matrix whose elements are
- * given in the array D, and that
+ * given in the array `D`, and that
+ * @rst
+ * .. code-block:: text
  *
- *            D(i) < D(j)  for  i < j
- *
- * and that RHO > 0. This is arranged by the calling routine, and is
+ *     D[i] < D[j]  for  i < j
+ * @endrst
+ * and that `rho > 0`. This is arranged by the calling routine, and is
  * no loss in generality. The rank-one modified system is thus
+ * @rst
+ * .. code-block:: text
  *
- *            diag( D )  +  RHO * Z * Z_transpose.
- *
+ *     diag( D )  +  RHO * Z * Z_transpose.
+ * @endrst
  * where we assume the Euclidean norm of Z is 1.
  *
  * The method consists of approximating the rational functions in the
  * secular equation by simpler interpolating rational functions.
  *
  * @param[in]     n      The length of all arrays.
- * @param[in]     i      The index of the eigenvalue to be computed. 0 <= i < n.
- * @param[in]     D      Array of dimension (n).
+ * @param[in]     i      The index of the eigenvalue to be computed.
+ *                       `0<=i<=n-1`.
+ * @param[in]     D      Array of dimension (`n`).
  *                       The original eigenvalues. It is assumed that they are in
- *                       order, D(i) < D(j) for i < j.
- * @param[in]     Z      Array of dimension (n).
+ *                       order, `D[i] < D[j]` for `i < j`.
+ * @param[in]     Z      Array of dimension (`n`).
  *                       The components of the updating vector.
- * @param[out]    delta  Array of dimension (n).
- *                       Contains (D(j) - lambda_I) in its j-th component.
+ * @param[out]    delta  Array of dimension (`n`).
+ *                       If `n > 2`, `delta[j]` contains (`D[j] - lambda_i`).
+ *                       If `n=1`, then `delta[0] = 1`. If `n=2`, see DLAED5
+ *                       for detail. The vector `delta` contains the
+ *                       information necessary to construct the eigenvectors
+ *                       by DLAED3 and DLAED9.
  * @param[in]     rho    The scalar in the symmetric updating formula.
- * @param[out]    dlam   The computed lambda_I, the I-th updated eigenvalue.
+ * @param[out]    dlam   The computed lambda_i, the `i`-th updated eigenvalue.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - > 0: if info = 1, the updating process failed.
+ *                       - `info=0`: successful exit
+ *                       - `info>0`: if `info=1`, the updating process failed.
+ *
+ * @par Internal Parameters:
+ * @rst
+ * Logical variable ``orgati`` (origin-at-i?) is used for distinguishing
+ * whether ``D[i]`` or ``D[i+1]`` is treated as the origin.
+ *
+ * .. code-block:: text
+ *
+ *     orgati = 1    origin at i
+ *     orgati = 0    origin at i+1
+ *
+ * Logical variable ``swtch3`` (switch-for-3-poles?) is for noting
+ * if we are working with THREE poles!
+ *
+ * ``MAXIT`` is the maximum number of iterations allowed for each
+ * eigenvalue.
+ * @endrst
  */
 void dlaed4(const INT n, const INT i, const f64* restrict D,
             const f64* restrict Z, f64* restrict delta,

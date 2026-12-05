@@ -18,80 +18,79 @@
  * Z vector. For each such occurrence the order of the related secular
  * equation problem is reduced by one.
  *
- * @param[out]    K       The number of non-deflated eigenvalues, and the order
- *                        of the related secular equation.
+ * @param[out]    K       Contains the number of non-deflated eigenvalues.
+ *                        This is the order of the related secular equation.
  * @param[in]     n       The dimension of the symmetric tridiagonal matrix.
- *                        N >= 0.
+ *                        `n>=0`.
  * @param[in]     qsiz    The dimension of the unitary matrix used to reduce
  *                        the dense or band matrix to tridiagonal form.
- *                        QSIZ >= N if ICOMPQ = 1.
- * @param[in,out] Q       Array of dimension (LDQ, N).
- *                        On entry, Q contains the eigenvectors of the partially
+ *                        `qsiz>=n`.
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, `Q` contains the eigenvectors of the partially
  *                        solved system which has been previously updated in matrix
  *                        multiplies with other partially solved eigensystems.
- *                        On exit, Q contains the trailing (N-K) updated
+ *                        On exit, `Q` contains the trailing (`n-K`) updated
  *                        eigenvectors (those which were deflated) in its last
- *                        N-K columns.
- * @param[in]     ldq     The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[in,out] D       Array of dimension (N).
- *                        On entry, the eigenvalues of the two submatrices to be
- *                        combined.
- *                        On exit, the trailing (N-K) updated eigenvalues
- *                        (those which were deflated) sorted into increasing order.
- * @param[in,out] rho     On entry, the off-diagonal element associated with the
+ *                        `n-K` columns.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=max(1,n)`.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry, `D` contains the eigenvalues of the two
+ *                        submatrices to be combined. On exit, `D` contains the
+ *                        trailing (`n-K`) updated eigenvalues (those which were
+ *                        deflated) sorted into increasing order.
+ * @param[in,out] rho     Contains the off diagonal element associated with the
  *                        rank-1 cut which originally split the two submatrices
- *                        which are now being recombined.
- *                        On exit, rho has been modified to the value required by
+ *                        which are now being recombined. `rho` is modified
+ *                        during the computation to the value required by
  *                        SLAED3.
  * @param[in]     cutpnt  The location of the last eigenvalue in the leading
- *                        sub-matrix. min(1,N) <= CUTPNT <= N.
- * @param[in,out] Z       Array of dimension (N).
- *                        On entry, Z contains the updating vector (the last row
- *                        of the first sub-eigenvector matrix and the first row of
- *                        the second sub-eigenvector matrix).
- *                        On exit, the contents of Z are destroyed by the updating
+ *                        sub-matrix is `cutpnt-1`. `min(1,n)<=cutpnt<=n`.
+ * @param[in,out] Z       Array of dimension (`n`).
+ *                        On input this vector contains the updating vector (the
+ *                        last row of the first sub-eigenvector matrix and the
+ *                        first row of the second sub-eigenvector matrix). The
+ *                        contents of `Z` are destroyed during the updating
  *                        process.
- * @param[out]    dlambda Array of dimension (N).
- *                        A copy of the first K eigenvalues which will be used by
- *                        SLAED3 to form the secular equation.
- * @param[out]    Q2      Array of dimension (LDQ2, N).
- *                        A copy of the first K eigenvectors which will be used by
- *                        SLAED7 in a matrix multiply (SGEMM) to update the new
- *                        eigenvectors.
- * @param[in]     ldq2    The leading dimension of the array Q2. LDQ2 >= max(1,N).
- * @param[out]    W       Array of dimension (N).
- *                        The first k values of the final deflation-altered z-vector
- *                        and will be passed to SLAED3.
- * @param[out]    indxp   Array of dimension (N).
- *                        The permutation used to place deflated values of D at the
- *                        end of the array. INDXP(0:K-1) points to the nondeflated
- *                        D-values and INDXP(K:N-1) points to the deflated
+ * @param[out]    dlambda Array of dimension (`n`).
+ *                        Contains a copy of the first `K` eigenvalues which will
+ *                        be used by SLAED3 to form the secular equation.
+ * @param[out]    Q2      Array of dimension (`ldq2`, `n`).
+ *                        Contains a copy of the first `K` eigenvectors which will
+ *                        be used by SLAED7 in a matrix multiply (SGEMM) to
+ *                        update the new eigenvectors.
+ * @param[in]     ldq2    The leading dimension of the array `Q2`. `ldq2>=max(1,n)`.
+ * @param[out]    W       Array of dimension (`n`).
+ *                        This will hold the first `K` values of the final
+ *                        deflation-altered z-vector and will be passed to SLAED3.
+ * @param[out]    indxp   Array of dimension (`n`).
+ *                        This will contain the permutation used to place
+ *                        deflated values of `D` at the end of the array. On
+ *                        output `indxp[0:K-1]` points to the nondeflated
+ *                        D-values and `indxp[K:n-1]` points to the deflated
  *                        eigenvalues.
- * @param[out]    indx    Array of dimension (N).
- *                        The permutation used to sort the contents of D into
- *                        ascending order.
- * @param[in]     indxq   Array of dimension (N).
- *                        The permutation which separately sorts the two
- *                        sub-problems in D into ascending order. Note that
- *                        elements in the second half of this permutation must
- *                        first have CUTPNT added to their values in order to be
- *                        accurate.
- * @param[out]    perm    Array of dimension (N).
- *                        The permutations (from deflation and sorting) to be applied
- *                        to each eigenblock.
- * @param[out]    givptr  The number of Givens rotations which took place in this
- *                        subproblem.
- * @param[out]    givcol  Array of dimension (2 * N).
+ * @param[out]    indx    Array of dimension (`n`).
+ *                        This will contain the permutation used to sort the
+ *                        contents of `D` into ascending order.
+ * @param[in,out] indxq   Array of dimension (`n`).
+ *                        This contains the permutation which separately sorts
+ *                        the two sub-problems in `D` into ascending order. Note
+ *                        that elements in the second half of this permutation
+ *                        must first have `cutpnt` added to their values in
+ *                        order to be accurate.
+ * @param[out]    perm    Array of dimension (`n`).
+ *                        Contains the permutations (from deflation and sorting)
+ *                        to be applied to each eigenblock.
+ * @param[out]    givptr  Contains the number of Givens rotations which took place
+ *                        in this subproblem.
+ * @param[out]    givcol  Array of dimension (2, `n`).
  *                        Each pair of numbers indicates a pair of columns to take
- *                        place in a Givens rotation. Stored column-major with
- *                        leading dimension 2.
- * @param[out]    givnum  Array of dimension (2 * N).
- *                        Each number indicates the C and S values to be used in the
- *                        corresponding Givens rotation. Stored column-major with
- *                        leading dimension 2.
+ *                        place in a Givens rotation.
+ * @param[out]    givnum  Array of dimension (2, `n`).
+ *                        Each pair of numbers indicates the C and S values to be
+ *                        used in the corresponding Givens rotation.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void claed8(INT* K, const INT n, const INT qsiz,
             c64* Q, const INT ldq, f32* D, f32* rho,
