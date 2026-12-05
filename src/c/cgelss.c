@@ -14,52 +14,63 @@
 /**
  * CGELSS computes the minimum norm solution to a complex linear least
  * squares problem:
+ * @rst
+ * .. code-block:: text
  *
  *     Minimize 2-norm(| b - A*x |).
- *
- * using the singular value decomposition (SVD) of A. A is an M-by-N
+ * @endrst
+ * using the singular value decomposition (SVD) of A. A is an `m`-by-`n`
  * matrix which may be rank-deficient.
  *
  * Several right hand side vectors b and solution vectors x can be
  * handled in a single call; they are stored as the columns of the
- * M-by-NRHS right hand side matrix B and the N-by-NRHS solution matrix
+ * `m`-by-`nrhs` right hand side matrix B and the `n`-by-`nrhs` solution matrix
  * X.
  *
  * The effective rank of A is determined by treating as zero those
- * singular values which are less than RCOND times the largest singular
+ * singular values which are less than `rcond` times the largest singular
  * value.
  *
- * @param[in]     m      The number of rows of the matrix A. m >= 0.
- * @param[in]     n      The number of columns of the matrix A. n >= 0.
- * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       On entry, the M-by-N matrix A.
- *                       On exit, the first min(m,n) rows of A are overwritten
- *                       with its right singular vectors, stored rowwise.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, m).
- * @param[in,out] B      Array of dimension (ldb, nrhs).
- *                       On entry, the M-by-NRHS right hand side matrix B.
- *                       On exit, B is overwritten by the N-by-NRHS solution
- *                       matrix X.
- * @param[in]     ldb    The leading dimension of B. ldb >= max(1, max(m, n)).
- * @param[out]    S      Array of dimension (min(m, n)).
- *                       The singular values of A in decreasing order.
- * @param[in]     rcond  RCOND is used to determine the effective rank of A.
- *                       Singular values S(i) <= RCOND*S(1) are treated as zero.
- *                       If RCOND < 0, machine precision is used instead.
- * @param[out]    rank   The effective rank of A.
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of work. lwork >= 1, and also:
- *                       lwork >= 2*min(m,n) + max(m,n,nrhs).
- *                       If lwork = -1, a workspace query is assumed.
- * @param[out]    rwork  Array of dimension (5*min(m,n)).
+ * @param[in]     m      The number of rows of the matrix `A`. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix `A`. `n>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of columns
+ *                       of the matrices B and X. `nrhs>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `m`-by-`n` matrix `A`.
+ *                       On exit, the first `min(m,n)` rows of `A` are overwritten with
+ *                       its right singular vectors, stored rowwise.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `nrhs`).
+ *                       On entry, the `m`-by-`nrhs` right hand side matrix B.
+ *                       On exit, `B` is overwritten by the `n`-by-`nrhs` solution matrix X.
+ *                       If `m>=n` and `rank=n`, the residual sum-of-squares for
+ *                       the solution in the i-th column is given by the sum of
+ *                       squares of the modulus of elements `n` to `m-1` in that column.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,m,n)`.
+ * @param[out]    S      Array of dimension (`min(m,n)`).
+ *                       The singular values of `A` in decreasing order.
+ *                       The condition number of `A` in the 2-norm = `S[0]/S[min(m,n)-1]`.
+ * @param[in]     rcond  `rcond` is used to determine the effective rank of `A`.
+ *                       Singular values `S[i]<=rcond*S[0]` are treated as zero.
+ *                       If `rcond<0`, machine precision is used instead.
+ * @param[out]    rank   The effective rank of `A`, i.e., the number of singular values
+ *                       which are greater than `rcond*S[0]`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=1`, and also:
+ *                       `lwork>=2*min(m,n) + max(m,n,nrhs)`.
+ *                       For good performance, `lwork` should generally be larger.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork  Workspace array of dimension (`5*min(m,n)`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: the algorithm for computing the SVD failed to converge;
- *                           if info = i, i off-diagonal elements of an intermediate
- *                           bidiagonal form did not converge to zero.
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: the algorithm for computing the SVD failed to converge;
+ *                         if `info=i`, i off-diagonal elements of an intermediate
+ *                         bidiagonal form did not converge to zero.
  */
 void cgelss(const INT m, const INT n, const INT nrhs,
             c64* restrict A, const INT lda,

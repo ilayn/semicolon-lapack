@@ -13,33 +13,53 @@
  * ZLACN2 estimates the 1-norm of a square, complex matrix A.
  * Reverse communication is used for evaluating matrix-vector products.
  *
- * This is a thread safe version of ZLACON, which uses the array isave
- * in place of a SAVE statement, as follows:
+ * @param[in]     n     The order of the matrix. `n>=1`.
+ * @param[out]    V     Array of dimension (`n`).
+ *                      On the final return, V = A*W, where
+ *                      `est = norm(V)/norm(W)` (W is not returned).
+ * @param[in,out] X     Array of dimension (`n`).
+ *                      On an intermediate return, X should be overwritten by
+ *                      @rst
+ *                      .. code-block:: text
+ *
+ *                          A * X,     if kase=1,
+ *                          A**H * X,  if kase=2,
+ *                      @endrst
+ *                      where A**H is the conjugate transpose of A, and ZLACN2
+ *                      must be re-called with all the other parameters
+ *                      unchanged.
+ * @param[in,out] est   On entry with `kase=1` or `2` and `isave[0]=3`, `est`
+ *                      should be unchanged from the previous call to ZLACN2.
+ *                      On exit, `est` is an estimate (a lower bound) for norm(A).
+ * @param[in,out] kase  On the initial call to ZLACN2, `kase` should be 0.
+ *                      On an intermediate return, `kase` will be 1 or 2,
+ *                      indicating whether X should be overwritten by A * X or
+ *                      A**H * X.
+ *                      On the final return from ZLACN2, `kase` will again be 0.
+ * @param[in,out] isave Array of dimension (`3`).
+ *                      `isave` is used to save variables between calls to ZLACN2.
+ *
+ * @par Further Details:
+ * @rst
+ * Originally named CONEST, dated March 16, 1988.
+ *
+ * This is a thread safe version of ZLACON, which uses the array ``isave``
+ * in place of the static variables of ZLACON, as follows:
+ *
+ * .. code-block:: text
  *
  *     ZLACON     ZLACN2
- *      JUMP     isave[0]
- *      J        isave[1]
- *      ITER     isave[2]
+ *      jump     isave[0]
+ *      j        isave[1]
+ *      iter     isave[2]
+ * @endrst
  *
- * @param[in]     n     The order of the matrix. n >= 1.
- * @param[out]    V     Array of dimension (n).
- *                      On the final return, V = A*W, where EST = norm(V)/norm(W)
- *                      (W is not returned).
- * @param[in,out] X     Array of dimension (n).
- *                      On an intermediate return, X should be overwritten by
- *                            A * X,   if kase=1,
- *                            A**H * X,  if kase=2,
- *                      where A**H is the conjugate transpose of A, and ZLACN2
- *                      must be re-called with all the other parameters unchanged.
- * @param[in,out] est   On entry with kase = 1 or 2 and isave[0] = 3, est should
- *                      be unchanged from the previous call to ZLACN2.
- *                      On exit, est is an estimate (a lower bound) for norm(A).
- * @param[in,out] kase  On the initial call to ZLACN2, kase should be 0.
- *                      On an intermediate return, kase will be 1 or 2, indicating
- *                      whether X should be overwritten by A * X or A**H * X.
- *                      On the final return from ZLACN2, kase will again be 0.
- * @param[in,out] isave Array of dimension 3 used to save variables
- *                      between calls to ZLACN2.
+ * @par References:
+ * @rst
+ * N.J. Higham, "FORTRAN codes for estimating the one-norm of
+ * a real or complex matrix, with applications to condition estimation",
+ * ACM Trans. Math. Soft., vol. 14, no. 4, pp. 381-396, December 1988.
+ * @endrst
  */
 void zlacn2(
     const INT n,

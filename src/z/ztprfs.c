@@ -14,30 +14,57 @@
  * coefficient matrix.
  *
  * The solution matrix X must be computed by ZTPTRS or some other
- * means before entering this routine.  ZTPRFS does not do iterative
+ * means before entering this routine. ZTPRFS does not do iterative
  * refinement because doing so cannot improve the backward error.
  *
- * @param[in]     uplo   = 'U': A is upper triangular;
- *                        = 'L': A is lower triangular.
- * @param[in]     trans  = 'N': A * X = B (No transpose)
- *                        = 'T': A**T * X = B (Transpose)
- *                        = 'C': A**H * X = B (Conjugate transpose)
- * @param[in]     diag   = 'N': A is non-unit triangular;
- *                        = 'U': A is unit triangular.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in]     AP     The packed triangular matrix A. Array of dimension (n*(n+1)/2).
- * @param[in]     B      The right hand side matrix B. Array of dimension (ldb, nrhs).
- * @param[in]     ldb    The leading dimension of B. ldb >= max(1,n).
- * @param[in]     X      The solution matrix X. Array of dimension (ldx, nrhs).
- * @param[in]     ldx    The leading dimension of X. ldx >= max(1,n).
- * @param[out]    ferr   The forward error bound for each solution vector. Array of dimension (nrhs).
- * @param[out]    berr   The backward error for each solution vector. Array of dimension (nrhs).
- * @param[out]    work   Workspace array of dimension (2*n).
- * @param[out]    rwork  Workspace array of dimension (n).
+ * @param[in]     uplo
+ *                       - `'U'`: A is upper triangular;
+ *                       - `'L'`: A is lower triangular.
+ * @param[in]     trans  Specifies the form of the system of equations:
+ *                       - `'N'`: A * X = B (No transpose)
+ *                       - `'T'`: A**T * X = B (Transpose)
+ *                       - `'C'`: A**H * X = B (Conjugate transpose)
+ * @param[in]     diag
+ *                       - `'N'`: A is non-unit triangular;
+ *                       - `'U'`: A is unit triangular.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of
+ *                       columns of the matrices B and X. `nrhs>=0`.
+ * @param[in]     AP     Array of dimension (`n*(n+1)/2`).
+ *                       The upper or lower triangular matrix A, packed
+ *                       columnwise in a linear array. The j-th column of A is
+ *                       stored in the array AP as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       If `diag='U'`, the diagonal elements of A are not
+ *                       referenced and are assumed to be 1.
+ * @param[in]     B      Array of dimension (`ldb`, `nrhs`).
+ *                       The right hand side matrix B.
+ * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.
+ * @param[in]     X      Array of dimension (`ldx`, `nrhs`).
+ *                       The solution matrix X.
+ * @param[in]     ldx    The leading dimension of the array X. `ldx>=max(1,n)`.
+ * @param[out]    ferr   Array of dimension (`nrhs`).
+ *                       The estimated forward error bound for each solution
+ *                       vector X(j) (column j of the solution matrix X).
+ *                       If XTRUE is the true solution corresponding to X(j),
+ *                       `ferr[j]` is an estimated upper bound for the magnitude
+ *                       of the largest element in (X(j) - XTRUE) divided by the
+ *                       magnitude of the largest element in X(j). The estimate
+ *                       is as reliable as the estimate for RCOND, and is almost
+ *                       always a slight overestimate of the true error.
+ * @param[out]    berr   Array of dimension (`nrhs`).
+ *                       The componentwise relative backward error of each
+ *                       solution vector X(j) (i.e., the smallest relative change
+ *                       in any element of A or B that makes X(j) an exact
+ *                       solution).
+ * @param[out]    work   Workspace array of dimension (`2*n`).
+ * @param[out]    rwork  Workspace array of dimension (`n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                         value
  */
 void ztprfs(
     const char* uplo,

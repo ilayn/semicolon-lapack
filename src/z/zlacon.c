@@ -12,32 +12,41 @@
  * ZLACON estimates the 1-norm of a square, complex matrix A.
  * Reverse communication is used for evaluating matrix-vector products.
  *
- * @param[in] n
- *          The order of the matrix. n >= 1.
+ * @param[in]     n     The order of the matrix. `n>=1`.
+ * @param[out]    V     Array of dimension (`n`).
+ *                      On the final return, V = A*W, where
+ *                      `est = norm(V)/norm(W)` (W is not returned).
+ * @param[in,out] X     Array of dimension (`n`).
+ *                      On an intermediate return, X should be overwritten by
+ *                      @rst
+ *                      .. code-block:: text
  *
- * @param[out] V
- *          Array of dimension (n).
- *          On the final return, V = A*W, where EST = norm(V)/norm(W)
- *          (W is not returned).
+ *                          A * X,     if kase=1,
+ *                          A**H * X,  if kase=2,
+ *                      @endrst
+ *                      where A**H is the conjugate transpose of A, and ZLACON
+ *                      must be re-called with all the other parameters
+ *                      unchanged.
+ * @param[in,out] est   On entry with `kase=1` or `2` and `jump=3`, `est`
+ *                      should be unchanged from the previous call to ZLACON.
+ *                      On exit, `est` is an estimate (a lower bound) for norm(A).
+ * @param[in,out] kase  On the initial call to ZLACON, `kase` should be 0.
+ *                      On an intermediate return, `kase` will be 1 or 2,
+ *                      indicating whether X should be overwritten by A * X or
+ *                      A**H * X.
+ *                      On the final return from ZLACON, `kase` will again be 0.
  *
- * @param[in,out] X
- *          Array of dimension (n).
- *          On an intermediate return, X should be overwritten by
- *                A * X,   if kase=1,
- *                A**H * X,  if kase=2,
- *          where A**H is the conjugate transpose of A, and ZLACON must be
- *          re-called with all the other parameters unchanged.
+ * @par Further Details:
+ * @rst
+ * Originally named CONEST, dated March 16, 1988.
+ * @endrst
  *
- * @param[in,out] est
- *          On entry with kase = 1 or 2 and jump = 3, est should be
- *          unchanged from the previous call to ZLACON.
- *          On exit, est is an estimate (a lower bound) for norm(A).
- *
- * @param[in,out] kase
- *          On the initial call to ZLACON, kase should be 0.
- *          On an intermediate return, kase will be 1 or 2, indicating
- *          whether X should be overwritten by A * X or A**H * X.
- *          On the final return from ZLACON, kase will again be 0.
+ * @par References:
+ * @rst
+ * N.J. Higham, "FORTRAN codes for estimating the one-norm of
+ * a real or complex matrix, with applications to condition estimation",
+ * ACM Trans. Math. Soft., vol. 14, no. 4, pp. 381-396, December 1988.
+ * @endrst
  */
 void zlacon(
     const INT n,

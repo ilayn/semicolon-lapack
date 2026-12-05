@@ -11,26 +11,53 @@
  * SLACN2 estimates the 1-norm of a square, real matrix A.
  * Reverse communication is used for evaluating matrix-vector products.
  *
- * This is a thread safe version of SLACON, which uses the array isave
- * in place of a SAVE statement.
+ * @param[in]     n     The order of the matrix. `n>=1`.
+ * @param[out]    V     Array of dimension (`n`).
+ *                      On the final return, V = A*W, where
+ *                      `est = norm(V)/norm(W)` (W is not returned).
+ * @param[in,out] X     Array of dimension (`n`).
+ *                      On an intermediate return, X should be overwritten by
+ *                      @rst
+ *                      .. code-block:: text
  *
- * @param[in]     n     The order of the matrix (n >= 1).
- * @param[out]    V     On the final return, V = A*W, where EST = norm(V)/norm(W)
- *                      (W is not returned). Array of dimension n.
- * @param[in,out] X     On an intermediate return, X should be overwritten by
- *                      A * X if kase=1, or A**T * X if kase=2, and SLACN2 must
- *                      be re-called with all other parameters unchanged.
- *                      Array of dimension n.
- * @param[out]    isgn  Array of dimension n.
- * @param[in,out] est   On entry with kase = 1 or 2 and isave[0] = 3, est should be
- *                      unchanged from the previous call.
- *                      On exit, est is an estimate (a lower bound) for norm(A).
- * @param[in,out] kase  On the initial call, kase should be 0.
- *                      On an intermediate return, kase will be 1 or 2, indicating
- *                      whether X should be overwritten by A * X or A**T * X.
- *                      On the final return from SLACN2, kase will again be 0.
- * @param[in,out] isave Array of dimension 3 used to save variables between
- *                      calls. isave[0] = JUMP, isave[1] = J, isave[2] = ITER.
+ *                          A * X,     if kase=1,
+ *                          A**T * X,  if kase=2,
+ *                      @endrst
+ *                      and SLACN2 must be re-called with all the other
+ *                      parameters unchanged.
+ * @param[out]    isgn  Array of dimension (`n`).
+ * @param[in,out] est   On entry with `kase=1` or `2` and `isave[0]=3`, `est`
+ *                      should be unchanged from the previous call to SLACN2.
+ *                      On exit, `est` is an estimate (a lower bound) for norm(A).
+ * @param[in,out] kase  On the initial call to SLACN2, `kase` should be 0.
+ *                      On an intermediate return, `kase` will be 1 or 2,
+ *                      indicating whether X should be overwritten by A * X or
+ *                      A**T * X.
+ *                      On the final return from SLACN2, `kase` will again be 0.
+ * @param[in,out] isave Array of dimension (`3`).
+ *                      `isave` is used to save variables between calls to SLACN2.
+ *
+ * @par Further Details:
+ * @rst
+ * Originally named SONEST, dated March 16, 1988.
+ *
+ * This is a thread safe version of SLACON, which uses the array ``isave``
+ * in place of the static variables of SLACON, as follows:
+ *
+ * .. code-block:: text
+ *
+ *     SLACON     SLACN2
+ *      jump     isave[0]
+ *      j        isave[1]
+ *      iter     isave[2]
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * N.J. Higham, "FORTRAN codes for estimating the one-norm of
+ * a real or complex matrix, with applications to condition estimation",
+ * ACM Trans. Math. Soft., vol. 14, no. 4, pp. 381-396, December 1988.
+ * @endrst
  */
 void slacn2(
     const INT n,

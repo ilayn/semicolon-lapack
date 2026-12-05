@@ -12,95 +12,89 @@
 /**
  * CGGLSE solves the linear equality-constrained least squares (LSE)
  * problem:
+ * @rst
+ * .. code-block:: text
  *
- *         minimize || c - A*x ||_2   subject to   B*x = d
+ *     minimize || c - A*x ||_2   subject to   B*x = d
+ * @endrst
+ * where A is an `m`-by-`n` matrix, B is a `p`-by-`n` matrix, c is a given
+ * `m`-vector, and d is a given `p`-vector. It is assumed that
+ * `p <= n <= m+p`, and
+ * @rst
+ * .. code-block:: text
  *
- * where A is an M-by-N matrix, B is a P-by-N matrix, c is a given
- * M-vector, and d is a given P-vector. It is assumed that
- * P <= N <= M+P, and
- *
- *          rank(B) = P and  rank( (A) ) = N.
- *                               ( (B) )
- *
+ *     rank(B) = P and  rank( (A) ) = N.
+ *                          ( (B) )
+ * @endrst
  * These conditions ensure that the LSE problem has a unique solution,
  * which is obtained using a generalized RQ factorization of the
  * matrices (B, A) given by
+ * @rst
+ * .. code-block:: text
  *
- *    B = (0 R)*Q,   A = Z*T*Q.
+ *     B = (0 R)*Q,   A = Z*T*Q.
+ * @endrst
+ * Callers of this subroutine should note that the singularity/rank-deficiency checks
+ * implemented in this subroutine are rudimentary. The CTRTRS subroutine called by this
+ * subroutine only signals a failure due to singularity if the problem is exactly singular.
  *
- * @param[in] m
- *          The number of rows of the matrix A. m >= 0.
+ * It is conceivable for one (or more) of the factors involved in the generalized RQ
+ * factorization of the pair (B, A) to be subnormally close to singularity without this
+ * subroutine signalling an error. The solutions computed for such almost-rank-deficient
+ * problems may be less accurate due to a loss of numerical precision.
  *
- * @param[in] n
- *          The number of columns of the matrices A and B. n >= 0.
+ * @param[in]     m      The number of rows of the matrix `A`. `m>=0`.
+ * @param[in]     n      The number of columns of the matrices `A` and `B`. `n>=0`.
+ * @param[in]     p      The number of rows of the matrix `B`. `0<=p<=n<=m+p`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `m`-by-`n` matrix `A`.
+ *                       On exit, the elements on and above the diagonal of the array
+ *                       contain the `min(m,n)`-by-`n` upper trapezoidal matrix T.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `n`).
+ *                       On entry, the `p`-by-`n` matrix `B`.
+ *                       On exit, the upper triangle of the subarray `B[0:p-1, n-p:n-1]`
+ *                       contains the `p`-by-`p` upper triangular matrix R.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,p)`.
+ * @param[in,out] C      Array of dimension (`m`).
+ *                       On entry, `C` contains the right hand side vector for the
+ *                       least squares part of the LSE problem.
+ *                       On exit, the residual sum of squares for the solution
+ *                       is given by the sum of squares of elements `n-p` to `m-1` of
+ *                       vector `C`.
+ * @param[in,out] D      Array of dimension (`p`).
+ *                       On entry, `D` contains the right hand side vector for the
+ *                       constrained equation.
+ *                       On exit, `D` is destroyed.
+ * @param[out]    X      Array of dimension (`n`).
+ *                       On exit, `X` is the solution of the LSE problem.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,m+n+p)`.
+ *                       For optimum performance `lwork>=p+min(m,n)+max(m,n)*nb`,
+ *                       where nb is an upper bound for the optimal blocksizes for
+ *                       CGEQRF, CGERQF, CUNMQR and CUNMRQ.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info=1`: the upper triangular factor R associated with B in the
+ *                         generalized RQ factorization of the pair (B, A) is exactly
+ *                         singular, so that `rank(B) < p`; the least squares
+ *                         solution could not be computed.
+ *                       - `info=2`: the (`n-p`)-by-(`n-p`) part of the upper trapezoidal
+ *                         factor T associated with A in the generalized RQ factorization
+ *                         of the pair (B, A) is exactly singular, so that
+ *                         @rst
+ *                         .. code-block:: text
  *
- * @param[in] p
- *          The number of rows of the matrix B. 0 <= p <= n <= m+p.
- *
- * @param[in,out] A
- *          Array of dimension (lda, n).
- *          On entry, the M-by-N matrix A.
- *          On exit, the elements on and above the diagonal of the array
- *          contain the min(M,N)-by-N upper trapezoidal matrix T.
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @param[in,out] B
- *          Array of dimension (ldb, n).
- *          On entry, the P-by-N matrix B.
- *          On exit, the upper triangle of the subarray B(1:P,N-P+1:N)
- *          contains the P-by-P upper triangular matrix R.
- *
- * @param[in] ldb
- *          The leading dimension of the array B. ldb >= max(1, p).
- *
- * @param[in,out] C
- *          Array of dimension (m).
- *          On entry, C contains the right hand side vector for the
- *          least squares part of the LSE problem.
- *          On exit, the residual sum of squares for the solution
- *          is given by the sum of squares of elements N-P+1 to M of
- *          vector C.
- *
- * @param[in,out] D
- *          Array of dimension (p).
- *          On entry, D contains the right hand side vector for the
- *          constrained equation.
- *          On exit, D is destroyed.
- *
- * @param[out] X
- *          Array of dimension (n).
- *          On exit, X is the solution of the LSE problem.
- *
- * @param[out] work
- *          Array of dimension (max(1, lwork)).
- *          On exit, if info = 0, work[0] returns the optimal lwork.
- *
- * @param[in] lwork
- *          The dimension of the array work. lwork >= max(1, m+n+p).
- *          For optimum performance lwork >= p+min(m,n)+max(m,n)*NB,
- *          where NB is an upper bound for the optimal blocksizes for
- *          CGEQRF, CGERQF, CUNMQR and CUNMRQ.
- *
- *          If lwork = -1, then a workspace query is assumed; the routine
- *          only calculates the optimal size of the work array, returns
- *          this value as the first entry of the work array, and no error
- *          message related to lwork is issued by xerbla.
- *
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - = 1: the upper triangular factor R associated with B in the
- *                           generalized RQ factorization of the pair (B, A) is exactly
- *                           singular, so that rank(B) < P; the least squares
- *                           solution could not be computed.
- *                         - = 2: the (N-P) by (N-P) part of the upper trapezoidal factor
- *                           T associated with A in the generalized RQ factorization
- *                           of the pair (B, A) is exactly singular, so that
- *                           rank( (A) ) < N; the least squares solution could not
- *                           ( (B) )
- *                           be computed.
+ *                             rank( (A) ) < N;
+ *                                 ( (B) )
+ *                         @endrst
+ *                         the least squares solution could not be computed.
  */
 void cgglse(
     const INT m,

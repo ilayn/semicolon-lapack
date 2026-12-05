@@ -14,85 +14,85 @@
  * singular vectors are computed as products of simple orthogonal
  * matrices.).
  *
- * If ICOMPQ = 0, CLALSA applies the inverse of the left singular vector
+ * If `icompq=0`, CLALSA applies the inverse of the left singular vector
  * matrix of an upper bidiagonal matrix to the right hand side; and if
- * ICOMPQ = 1, CLALSA applies the right singular vector matrix to the
+ * `icompq=1`, CLALSA applies the right singular vector matrix to the
  * right hand side. The singular vector matrices were generated in
  * compact form by CLALSA.
  *
  * @param[in]     icompq  Specifies whether the left or the right singular vector
  *                        matrix is involved.
- *                        = 0: Left singular vector matrix
- *                        = 1: Right singular vector matrix
+ *                        - `icompq=0`: Left singular vector matrix
+ *                        - `icompq=1`: Right singular vector matrix
  * @param[in]     smlsiz  The maximum size of the subproblems at the bottom of the
  *                        computation tree.
  * @param[in]     n       The row and column dimensions of the upper bidiagonal matrix.
- * @param[in]     nrhs    The number of columns of B and BX. nrhs must be at least 1.
- * @param[in,out] B       Array of dimension (ldb, nrhs).
- *                        On input, B contains the right hand sides of the least
- *                        squares problem in rows 1 through M.
- *                        On output, B contains the solution X in rows 1 through N.
- * @param[in]     ldb     The leading dimension of B in the calling subprogram.
- *                        ldb must be at least max(1, max(M, N)).
- * @param[out]    BX      Array of dimension (ldbx, nrhs).
+ * @param[in]     nrhs    The number of columns of `B` and `BX`. `nrhs` must be at least 1.
+ * @param[in,out] B       Array of dimension (`ldb`, `nrhs`).
+ *                        On input, `B` contains the right hand sides of the least
+ *                        squares problem in rows 0 through `n-1`.
+ *                        On output, `B` contains the solution X in rows 0 through `n-1`.
+ * @param[in]     ldb     The leading dimension of `B` in the calling subprogram.
+ *                        `ldb` must be at least `max(1,n)`.
+ * @param[out]    BX      Array of dimension (`ldbx`, `nrhs`).
  *                        On exit, the result of applying the left or right singular
- *                        vector matrix to B.
- * @param[in]     ldbx    The leading dimension of BX.
- * @param[in]     U       Double array, dimension (ldu, smlsiz).
- *                        On entry, U contains the left singular vector matrices of all
+ *                        vector matrix to `B`.
+ * @param[in]     ldbx    The leading dimension of `BX`.
+ * @param[in]     U       Array of dimension (`ldu`, `smlsiz`).
+ *                        On entry, `U` contains the left singular vector matrices of all
  *                        subproblems at the bottom level.
- * @param[in]     ldu     The leading dimension of arrays U, VT, DIFL, DIFR,
- *                        POLES, GIVNUM, and Z. ldu >= N.
- * @param[in]     VT      Double array, dimension (ldu, smlsiz+1).
- *                        On entry, VT**H contains the right singular vector matrices of
+ * @param[in]     ldu     The leading dimension of arrays `U`, `VT`, `difl`, `difr`,
+ *                        `poles`, `givnum`, and `Z`. `ldu>=n`.
+ * @param[in]     VT      Array of dimension (`ldu`, `smlsiz+1`).
+ *                        On entry, `VT**H` contains the right singular vector matrices of
  *                        all subproblems at the bottom level.
- * @param[in]     K       Array of dimension (N).
- * @param[in]     difl    Double array, dimension (ldu, nlvl).
- *                        where NLVL = INT(log_2 (N/(SMLSIZ+1))) + 1.
- * @param[in]     difr    Double array, dimension (ldu, 2 * nlvl).
- *                        On entry, DIFL(*, I) and DIFR(*, 2 * I - 1) record
- *                        distances between singular values on the I-th level and
- *                        singular values on the (I-1)-th level, and DIFR(*, 2 * I)
+ * @param[in]     K       Array of dimension (`n`).
+ * @param[in]     difl    Array of dimension (`ldu`, `nlvl`),
+ *                        where `nlvl = int(log_2(n/(smlsiz+1))) + 1`.
+ * @param[in]     difr    Array of dimension (`ldu`, `2*nlvl`).
+ *                        On entry, `difl[:, i]` and `difr[:, 2*i]` record
+ *                        distances between singular values on the i-th level and
+ *                        singular values on the (i-1)-th level, and `difr[:, 2*i+1]`
  *                        record the normalizing factors of the right singular vectors
- *                        matrices of subproblems on I-th level.
- * @param[in]     Z       Double array, dimension (ldu, nlvl).
- *                        On entry, Z(1, I) contains the components of the deflation-
- *                        adjusted updating row vector for subproblems on the I-th
+ *                        matrices of subproblems on i-th level.
+ * @param[in]     Z       Array of dimension (`ldu`, `nlvl`).
+ *                        On entry, `Z[0, i]` contains the components of the
+ *                        deflation-adjusted updating row vector for subproblems on the
+ *                        i-th level.
+ * @param[in]     poles   Array of dimension (`ldu`, `2*nlvl`).
+ *                        On entry, `poles[:, 2*i:2*i+1]` contains the new and old
+ *                        singular values involved in the secular equations on the i-th
  *                        level.
- * @param[in]     poles   Double array, dimension (ldu, 2 * nlvl).
- *                        On entry, POLES(*, 2 * I - 1: 2 * I) contains the new and old
- *                        singular values involved in the secular equations on the I-th
- *                        level.
- * @param[in]     givptr  Array of dimension (N).
- *                        On entry, GIVPTR(I) records the number of Givens
- *                        rotations performed on the I-th problem on the computation
+ * @param[in]     givptr  Array of dimension (`n`).
+ *                        On entry, `givptr[i]` records the number of Givens
+ *                        rotations performed on the i-th problem on the computation
  *                        tree.
- * @param[in]     givcol  Array of dimension (ldgcol, 2 * nlvl).
- *                        On entry, for each I, GIVCOL(*, 2 * I - 1: 2 * I) records the
- *                        locations of Givens rotations performed on the I-th level on
+ * @param[in]     givcol  Array of dimension (`ldgcol`, `2*nlvl`).
+ *                        On entry, for each i, `givcol[:, 2*i:2*i+1]` records the
+ *                        locations of Givens rotations performed on the i-th level on
  *                        the computation tree.
- * @param[in]     ldgcol  The leading dimension of arrays GIVCOL and PERM.
- *                        ldgcol >= N.
- * @param[in]     perm    Array of dimension (ldgcol, nlvl).
- *                        On entry, PERM(*, I) records permutations done on the I-th
+ * @param[in]     ldgcol  The leading dimension of arrays `givcol` and `perm`. `ldgcol>=n`.
+ * @param[in]     perm    Array of dimension (`ldgcol`, `nlvl`).
+ *                        On entry, `perm[:, i]` records permutations done on the i-th
  *                        level of the computation tree.
- * @param[in]     givnum  Double array, dimension (ldu, 2 * nlvl).
- *                        On entry, GIVNUM(*, 2 * I - 1: 2 * I) records the C- and S-
- *                        values of Givens rotations performed on the I-th level on the
+ * @param[in]     givnum  Array of dimension (`ldu`, `2*nlvl`).
+ *                        On entry, `givnum[:, 2*i:2*i+1]` records the C- and S-
+ *                        values of Givens rotations performed on the i-th level on the
  *                        computation tree.
- * @param[in]     C       Double array, dimension (N).
- *                        On entry, if the I-th subproblem is not square,
- *                        C(I) contains the C-value of a Givens rotation related to
- *                        the right null space of the I-th subproblem.
- * @param[in]     S       Double array, dimension (N).
- *                        On entry, if the I-th subproblem is not square,
- *                        S(I) contains the S-value of a Givens rotation related to
- *                        the right null space of the I-th subproblem.
- * @param[out]    rwork   Double array, dimension at least
- *                        max((SMLSIZ+1)*NRHS*3, N*(1+NRHS) + 2*NRHS).
- * @param[out]    iwork   Array of dimension (3*N).
- * @param[out]    info    = 0: successful exit.
- *                        < 0: if info = -i, the i-th argument had an illegal value.
+ * @param[in]     C       Array of dimension (`n`).
+ *                        On entry, if the i-th subproblem is not square,
+ *                        `C[i]` contains the C-value of a Givens rotation related to
+ *                        the right null space of the i-th subproblem.
+ * @param[in]     S       Array of dimension (`n`).
+ *                        On entry, if the i-th subproblem is not square,
+ *                        `S[i]` contains the S-value of a Givens rotation related to
+ *                        the right null space of the i-th subproblem.
+ * @param[out]    rwork   Workspace array of dimension at least
+ *                        `max((smlsiz+1)*nrhs*3, n*(1+nrhs) + 2*nrhs)`.
+ * @param[out]    iwork   Workspace array of dimension (`3*n`).
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void clalsa(const INT icompq, const INT smlsiz, const INT n, const INT nrhs,
             c64* restrict B, const INT ldb,

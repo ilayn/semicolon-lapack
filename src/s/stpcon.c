@@ -13,22 +13,41 @@
  *
  * The norm of A is computed and an estimate is obtained for
  * norm(inv(A)), then the reciprocal of the condition number is
- * computed as RCOND = 1 / ( norm(A) * norm(inv(A)) ).
+ * computed as
+ * @rst
+ * .. code-block:: text
  *
- * @param[in]     norm   = '1' or 'O': 1-norm
- *                        = 'I': Infinity-norm
- * @param[in]     uplo   = 'U': A is upper triangular
- *                        = 'L': A is lower triangular
- * @param[in]     diag   = 'N': A is non-unit triangular
- *                        = 'U': A is unit triangular
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     AP     The packed triangular matrix A. Array of dimension (n*(n+1)/2).
- * @param[out]    rcond  The reciprocal condition number.
- * @param[out]    work   Workspace array of dimension (3*n).
- * @param[out]    iwork  Workspace array of dimension (n).
+ *     rcond = 1 / ( norm(A) * norm(inv(A)) )
+ * @endrst
+ *
+ * @param[in]     norm   Specifies whether the 1-norm condition number or the
+ *                       infinity-norm condition number is required:
+ *                       - `'1'` or `'O'`: 1-norm;
+ *                       - `'I'`: Infinity-norm.
+ * @param[in]     uplo
+ *                       - `'U'`: A is upper triangular;
+ *                       - `'L'`: A is lower triangular.
+ * @param[in]     diag
+ *                       - `'N'`: A is non-unit triangular;
+ *                       - `'U'`: A is unit triangular.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     AP     Array of dimension (`n*(n+1)/2`).
+ *                       The upper or lower triangular matrix A, packed
+ *                       columnwise in a linear array. The j-th column of A is
+ *                       stored in the array AP as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       If `diag='U'`, the diagonal elements of A are not
+ *                       referenced and are assumed to be 1.
+ * @param[out]    rcond  The reciprocal of the condition number of the matrix A,
+ *                       computed as `rcond = 1/(norm(A) * norm(inv(A)))`.
+ * @param[out]    work   Workspace array of dimension (`3*n`).
+ * @param[out]    iwork  Workspace array of dimension (`n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                         value
  */
 void stpcon(
     const char* norm,

@@ -13,47 +13,84 @@
  * singular vectors are computed as products of simple orthogonal
  * matrices.).
  *
- * If icompq = 0, DLALSA applies the inverse of the left singular vector
+ * If `icompq=0`, DLALSA applies the inverse of the left singular vector
  * matrix of an upper bidiagonal matrix to the right hand side; and if
- * icompq = 1, DLALSA applies the right singular vector matrix to the
+ * `icompq=1`, DLALSA applies the right singular vector matrix to the
  * right hand side. The singular vector matrices were generated in
  * compact form by DLALSA.
  *
- * @param[in]     icompq   Specifies whether left or right singular vector matrix:
- *                         = 0: Left singular vector matrix
- *                         = 1: Right singular vector matrix
- * @param[in]     smlsiz   The maximum size of subproblems at the bottom of the tree.
- * @param[in]     n        The row and column dimensions of the upper bidiagonal matrix.
- * @param[in]     nrhs     The number of columns of B and BX. nrhs >= 1.
- * @param[in,out] B        Array of dimension (ldb, nrhs).
- *                         On input, contains the right hand sides.
- *                         On output, contains the solution X.
- * @param[in]     ldb      The leading dimension of B. ldb >= max(1, n).
- * @param[out]    BX       Array of dimension (ldbx, nrhs). Workspace.
- * @param[in]     ldbx     The leading dimension of BX.
- * @param[in]     U        Array of dimension (ldu, smlsiz).
- *                         Left singular vector matrices of subproblems at bottom level.
- * @param[in]     ldu      The leading dimension of U, VT, DIFL, DIFR, POLES, GIVNUM, Z.
- *                         ldu >= n.
- * @param[in]     VT       Array of dimension (ldu, smlsiz+1).
- *                         VT^T contains right singular vector matrices at bottom level.
- * @param[in]     K        Array of dimension n.
- * @param[in]     difl     Array of dimension (ldu, nlvl).
- * @param[in]     difr     Array of dimension (ldu, 2*nlvl).
- * @param[in]     Z        Array of dimension (ldu, nlvl).
- * @param[in]     poles    Array of dimension (ldu, 2*nlvl).
- * @param[in]     givptr   Array of dimension n.
- * @param[in]     givcol   Array of dimension (ldgcol, 2*nlvl).
- * @param[in]     ldgcol   Leading dimension of givcol and perm. ldgcol >= n.
- * @param[in]     perm     Array of dimension (ldgcol, nlvl).
- * @param[in]     givnum   Array of dimension (ldu, 2*nlvl).
- * @param[in]     C        Array of dimension n.
- * @param[in]     S        Array of dimension n.
- * @param[out]    work     Array of dimension n.
- * @param[out]    iwork    Array of dimension 3*n.
+ * @param[in]     icompq  Specifies whether the left or the right singular vector
+ *                        matrix is involved.
+ *                        - `icompq=0`: Left singular vector matrix
+ *                        - `icompq=1`: Right singular vector matrix
+ * @param[in]     smlsiz  The maximum size of the subproblems at the bottom of the
+ *                        computation tree.
+ * @param[in]     n       The row and column dimensions of the upper bidiagonal matrix.
+ * @param[in]     nrhs    The number of columns of `B` and `BX`. `nrhs` must be at least 1.
+ * @param[in,out] B       Array of dimension (`ldb`, `nrhs`).
+ *                        On input, `B` contains the right hand sides of the least
+ *                        squares problem in rows 0 through `n-1`.
+ *                        On output, `B` contains the solution X in rows 0 through `n-1`.
+ * @param[in]     ldb     The leading dimension of `B` in the calling subprogram.
+ *                        `ldb` must be at least `max(1,n)`.
+ * @param[out]    BX      Array of dimension (`ldbx`, `nrhs`).
+ *                        On exit, the result of applying the left or right singular
+ *                        vector matrix to `B`.
+ * @param[in]     ldbx    The leading dimension of `BX`.
+ * @param[in]     U       Array of dimension (`ldu`, `smlsiz`).
+ *                        On entry, `U` contains the left singular vector matrices of all
+ *                        subproblems at the bottom level.
+ * @param[in]     ldu     The leading dimension of arrays `U`, `VT`, `difl`, `difr`,
+ *                        `poles`, `givnum`, and `Z`. `ldu>=n`.
+ * @param[in]     VT      Array of dimension (`ldu`, `smlsiz+1`).
+ *                        On entry, `VT**T` contains the right singular vector matrices of
+ *                        all subproblems at the bottom level.
+ * @param[in]     K       Array of dimension (`n`).
+ * @param[in]     difl    Array of dimension (`ldu`, `nlvl`),
+ *                        where `nlvl = int(log_2(n/(smlsiz+1))) + 1`.
+ * @param[in]     difr    Array of dimension (`ldu`, `2*nlvl`).
+ *                        On entry, `difl[:, i]` and `difr[:, 2*i]` record
+ *                        distances between singular values on the i-th level and
+ *                        singular values on the (i-1)-th level, and `difr[:, 2*i+1]`
+ *                        record the normalizing factors of the right singular vectors
+ *                        matrices of subproblems on i-th level.
+ * @param[in]     Z       Array of dimension (`ldu`, `nlvl`).
+ *                        On entry, `Z[0, i]` contains the components of the
+ *                        deflation-adjusted updating row vector for subproblems on the
+ *                        i-th level.
+ * @param[in]     poles   Array of dimension (`ldu`, `2*nlvl`).
+ *                        On entry, `poles[:, 2*i:2*i+1]` contains the new and old
+ *                        singular values involved in the secular equations on the i-th
+ *                        level.
+ * @param[in]     givptr  Array of dimension (`n`).
+ *                        On entry, `givptr[i]` records the number of Givens
+ *                        rotations performed on the i-th problem on the computation
+ *                        tree.
+ * @param[in]     givcol  Array of dimension (`ldgcol`, `2*nlvl`).
+ *                        On entry, for each i, `givcol[:, 2*i:2*i+1]` records the
+ *                        locations of Givens rotations performed on the i-th level on
+ *                        the computation tree.
+ * @param[in]     ldgcol  The leading dimension of arrays `givcol` and `perm`. `ldgcol>=n`.
+ * @param[in]     perm    Array of dimension (`ldgcol`, `nlvl`).
+ *                        On entry, `perm[:, i]` records permutations done on the i-th
+ *                        level of the computation tree.
+ * @param[in]     givnum  Array of dimension (`ldu`, `2*nlvl`).
+ *                        On entry, `givnum[:, 2*i:2*i+1]` records the C- and S-
+ *                        values of Givens rotations performed on the i-th level on the
+ *                        computation tree.
+ * @param[in]     C       Array of dimension (`n`).
+ *                        On entry, if the i-th subproblem is not square,
+ *                        `C[i]` contains the C-value of a Givens rotation related to
+ *                        the right null space of the i-th subproblem.
+ * @param[in]     S       Array of dimension (`n`).
+ *                        On entry, if the i-th subproblem is not square,
+ *                        `S[i]` contains the S-value of a Givens rotation related to
+ *                        the right null space of the i-th subproblem.
+ * @param[out]    work    Workspace array of dimension (`n`).
+ * @param[out]    iwork   Workspace array of dimension (`3*n`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had illegal value.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void dlalsa(const INT icompq, const INT smlsiz, const INT n, const INT nrhs,
             f64* restrict B, const INT ldb,

@@ -10,26 +10,32 @@
 /**
  * CLA_LIN_BERR computes componentwise relative backward error from
  * the formula
+ * @rst
+ * .. code-block:: text
+ *
  *     max(i) ( abs(R(i)) / ( abs(op(A_s))*abs(Y) + abs(B_s) )(i) )
+ * @endrst
  * where abs(Z) is the componentwise absolute value of the matrix
  * or vector Z.
  *
- * @param[in]     n       The number of linear equations, i.e., the order of the
- *                        matrix A. n >= 0.
- * @param[in]     nz      We add (NZ+1)*SLAMCH( 'Safe minimum' ) to R(i) in the
- *                        numerator to guard against spuriously zero residuals.
- *                        Default value is N.
- * @param[in]     nrhs    The number of right hand sides, i.e., the number of
- *                        columns of the matrices AYB, RES, and BERR. nrhs >= 0.
- * @param[in]     RES     Array of dimension (n, nrhs).
- *                        The residual matrix, i.e., the matrix R in the relative
- *                        backward error formula above.
- * @param[in]     AYB     Array of dimension (n, nrhs).
- *                        The denominator in the relative backward error formula
- *                        above, i.e., the matrix abs(op(A_s))*abs(Y) + abs(B_s).
- * @param[out]    BERR    Array of dimension (nrhs).
- *                        The componentwise relative backward error from the
- *                        formula above.
+ * @param[in]     n      The number of linear equations, i.e., the order of the
+ *                       matrix A. `n>=0`.
+ * @param[in]     nz     We add (`nz+1`)*SLAMCH('Safe minimum') to R(i) in the
+ *                       numerator to guard against spuriously zero residuals.
+ *                       Default value is `n`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of
+ *                       columns of the matrices AYB, RES, and BERR. `nrhs>=0`.
+ * @param[in]     RES    Array of dimension (`n`, `nrhs`).
+ *                       The residual matrix, i.e., the matrix R in the relative
+ *                       backward error formula above.
+ * @param[in]     AYB    Array of dimension (`n`, `nrhs`).
+ *                       The denominator in the relative backward error formula
+ *                       above, i.e., the matrix abs(op(A_s))*abs(Y) + abs(B_s).
+ *                       The matrices A, Y, and B are from iterative refinement
+ *                       (see CLA_GERFSX_EXTENDED).
+ * @param[out]    BERR   Array of dimension (`nrhs`).
+ *                       The componentwise relative backward error from the
+ *                       formula above.
  */
 void cla_lin_berr(
     const INT n,

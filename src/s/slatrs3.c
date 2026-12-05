@@ -1,6 +1,6 @@
 /**
  * @file slatrs3.c
- * @brief SLATRS3 solves a triangular system with scale factors to prevent overflow.
+ * @brief SLATRS3 solves a triangular system of equations with the scale factors set to prevent overflow.
  */
 
 #include <math.h>
@@ -10,57 +10,140 @@
 
 /**
  * SLATRS3 solves one of the triangular systems
+ * @rst
+ * .. code-block:: text
  *
- *    A * X = B * diag(scale)  or  A**T * X = B * diag(scale)
- *
+ *     A * X = B * diag(scale)  or  A**T * X = B * diag(scale)
+ * @endrst
  * with scaling to prevent overflow. Here A is an upper or lower
  * triangular matrix, A**T denotes the transpose of A. X and B are
- * n by nrhs matrices and scale is an nrhs element vector of scaling
- * factors. A scaling factor scale(j) is usually less than or equal
+ * n by nrhs matrices and `scale` is an nrhs element vector of scaling
+ * factors. A scaling factor `scale[j]` is usually less than or equal
  * to 1, chosen such that X(:,j) is less than the overflow threshold.
  * If the matrix A is singular (A(j,j) = 0 for some j), then
  * a non-trivial solution to A*X = 0 is returned. If the system is
  * so badly scaled that the solution cannot be represented as
- * (1/scale(k))*X(:,k), then x(:,k) = 0 and scale(k) is returned.
+ * `(1/scale[k])*X(:,k)`, then x(:,k) = 0 and `scale[k]` is returned.
  *
  * This is a BLAS-3 version of LATRS for solving several right
  * hand sides simultaneously.
  *
- * Reference:
- *   C. C. Kjelgaard Mikkelsen, A. B. Schwarz and L. Karlsson (2019).
- *   Parallel robust solution of triangular linear systems. Concurrency
- *   and Computation: Practice and Experience, 31(19), e5064.
- *
- * @param[in]     uplo    'U': Upper triangular; 'L': Lower triangular.
- * @param[in]     trans   'N': Solve A * X = B*diag(scale);
- *                        'T'/'C': Solve A**T * X = B*diag(scale).
- * @param[in]     diag    'N': Non-unit triangular; 'U': Unit triangular.
- * @param[in]     normin  'Y': CNORM contains column norms on entry;
- *                        'N': CNORM is not set, will be computed.
- * @param[in]     n       The order of the matrix A (n >= 0).
- * @param[in]     nrhs    The number of columns of X (nrhs >= 0).
- * @param[in]     A       The triangular matrix A. Array of dimension (lda, n).
- * @param[in]     lda     The leading dimension of A (lda >= max(1,n)).
- * @param[in,out] X       On entry, the right hand side B.
- *                        On exit, overwritten by the solution matrix X.
- *                        Array of dimension (ldx, nrhs).
- * @param[in]     ldx     The leading dimension of X (ldx >= max(1,n)).
- * @param[out]    scale   Array of dimension nrhs. The scaling factor s(k)
- *                        for the triangular system with right-hand side k.
- * @param[in,out] cnorm   Array of dimension n. If normin='Y', contains
- *                        column norms on entry. If normin='N', returns
- *                        the 1-norm of offdiagonal parts.
- * @param[out]    work    Workspace array of dimension lwork.
- *                        On exit, work[0] returns the optimal lwork.
- * @param[in]     lwork   The dimension of work.
- *                        If min(n,nrhs) = 0, lwork >= 1, else
- *                        lwork >= 2*NBA * max(NBA, min(nrhs, 32)), where
- *                        NBA = (n + NB - 1)/NB and NB is the optimal block size.
- *                        If lwork = -1, a workspace query is performed.
+ * @param[in]     uplo   Specifies whether the matrix A is upper or lower triangular.
+ *                       - `'U'`: Upper triangular
+ *                       - `'L'`: Lower triangular
+ * @param[in]     trans  Specifies the operation applied to A.
+ *                       - `'N'`: Solve A * x = s*b (No transpose)
+ *                       - `'T'`: Solve A**T* x = s*b (Transpose)
+ *                       - `'C'`: Solve A**T* x = s*b (Conjugate transpose = Transpose)
+ * @param[in]     diag   Specifies whether or not the matrix A is unit triangular.
+ *                       - `'N'`: Non-unit triangular
+ *                       - `'U'`: Unit triangular
+ * @param[in]     normin Specifies whether `cnorm` has been set or not.
+ *                       - `'Y'`: `cnorm` contains the column norms on entry
+ *                       - `'N'`: `cnorm` is not set on entry. On exit, the norms will
+ *                         be computed and stored in `cnorm`.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     nrhs   The number of columns of X. `nrhs>=0`.
+ * @param[in]     A      Array of dimension `(lda,n)`.
+ *                       The triangular matrix A. If `uplo='U'`, the leading n by n
+ *                       upper triangular part of the array A contains the upper
+ *                       triangular matrix, and the strictly lower triangular part of
+ *                       A is not referenced. If `uplo='L'`, the leading n by n lower
+ *                       triangular part of the array A contains the lower triangular
+ *                       matrix, and the strictly upper triangular part of A is not
+ *                       referenced. If `diag='U'`, the diagonal elements of A are
+ *                       also not referenced and are assumed to be 1.
+ * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,n)`.
+ * @param[in,out] X      Array of dimension `(ldx,nrhs)`.
+ *                       On entry, the right hand side B of the triangular system.
+ *                       On exit, X is overwritten by the solution matrix X.
+ * @param[in]     ldx    The leading dimension of the array X. `ldx>=max(1,n)`.
+ * @param[out]    scale  Array of dimension `nrhs`.
+ *                       The scaling factor s(k) is for the triangular system
+ *                       A * x(:,k) = s(k)*b(:,k) or A**T* x(:,k) = s(k)*b(:,k).
+ *                       If `scale=0`, the matrix A is singular or badly scaled.
+ *                       If A(j,j) = 0 is encountered, a non-trivial vector x(:,k)
+ *                       that is an exact or approximate solution to A*x(:,k) = 0
+ *                       is returned. If the system so badly scaled that solution
+ *                       cannot be presented as x(:,k) * 1/s(k), then x(:,k) = 0
+ *                       is returned.
+ * @param[in,out] cnorm  Array of dimension `n`.
+ *                       If `normin='Y'`, `cnorm` is an input argument and `cnorm[j]`
+ *                       contains the norm of the off-diagonal part of the j-th column
+ *                       of A. If `trans='N'`, `cnorm[j]` must be greater than or equal
+ *                       to the infinity-norm, and if `trans='T'` or `'C'`, `cnorm[j]`
+ *                       must be greater than or equal to the 1-norm.
+ *                       If `normin='N'`, `cnorm` is an output argument and `cnorm[j]`
+ *                       returns the 1-norm of the offdiagonal part of the j-th column
+ *                       of A.
+ * @param[out]    work   Array of dimension `max(1,lwork)`.
+ *                       On exit, if `info=0`, `work[0]` returns the optimal size of
+ *                       `work`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `min(n,nrhs)=0`, `lwork>=1`, else
+ *                       `lwork>=NBA*max(NBA,min(nrhs,32))+NBA*NBA`, where
+ *                       NBA = (n + NB - 1)/NB and NB is the optimal block size.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal dimensions of the `work` array,
+ *                       returns this value as the first entry of the `work` array,
+ *                       and no error message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                           Exit status:
- *                         - = 0: successful exit
- *                         - < 0: if info = -k, the k-th argument had an illegal value
+ *                         - `info=0`: successful exit
+ *                         - `info<0`: if `info=-k`, the k-th argument had an illegal
+ *                           value
+ *
+ * @par Further Details:
+ * @rst
+ * The algorithm follows the structure of a block triangular solve.
+ * The diagonal block is solved with a call to the robust triangular
+ * solver LATRS for every right-hand side RHS = 0, ..., nrhs-1
+ *
+ * .. code-block:: text
+ *
+ *     op(A( J, J )) * x( J, RHS ) = SCALOC * b( J, RHS ),
+ *
+ * where op( A ) = A or op( A ) = A**T.
+ * The linear block updates operate on block columns of X,
+ *
+ * .. code-block:: text
+ *
+ *     B( I, K ) - op(A( I, J )) * X( J, K )
+ *
+ * and use GEMM. To avoid overflow in the linear block update, the worst case
+ * growth is estimated. For every RHS, a scale factor s <= 1.0 is computed
+ * such that
+ *
+ * .. code-block:: text
+ *
+ *       || s * B( I, RHS )||_oo
+ *     + || op(A( I, J )) ||_oo * || s *  X( J, RHS ) ||_oo <= Overflow threshold
+ *
+ * Once all columns of a block column have been rescaled (BLAS-1), the linear
+ * update is executed with GEMM without overflow.
+ *
+ * To limit rescaling, local scale factors track the scaling of column segments.
+ * There is one local scale factor s( I, RHS ) per block row I = 0, ..., NBA-1
+ * per right-hand side column RHS = 0, ..., nrhs-1. The global scale factor
+ * ``scale[RHS]`` is chosen as the smallest local scale factor s( I, RHS )
+ * I = 0, ..., NBA-1.
+ * A triangular solve op(A( J, J )) * x( J, RHS ) = SCALOC * b( J, RHS )
+ * updates the local scale factor s( J, RHS ) := s( J, RHS ) * SCALOC. The
+ * linear update of potentially inconsistently scaled vector segments
+ *
+ * .. code-block:: text
+ *
+ *     s( I, RHS ) * b( I, RHS ) - op(A( I, J )) * ( s( J, RHS )* x( J, RHS ) )
+ *
+ * computes a consistent scaling SCAMIN = MIN( s(I, RHS ), s(J, RHS) ) and,
+ * if necessary, rescales the blocks prior to calling GEMM.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * C. C. Kjelgaard Mikkelsen, A. B. Schwarz and L. Karlsson (2019).
+ * Parallel robust solution of triangular linear systems. Concurrency
+ * and Computation: Practice and Experience, 31(19), e5064.
+ * @endrst
  */
 void slatrs3(
     const char* uplo,

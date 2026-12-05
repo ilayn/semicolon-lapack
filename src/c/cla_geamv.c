@@ -11,42 +11,71 @@
 
 /**
  * CLA_GEAMV performs one of the matrix-vector operations
+ * @rst
+ * .. code-block:: text
  *
- *    y := alpha*abs(A)*abs(x) + beta*abs(y),
- * or y := alpha*abs(A)**T*abs(x) + beta*abs(y),
- *
+ *          y := alpha*abs(A)*abs(x) + beta*abs(y),
+ *     or   y := alpha*abs(A)**T*abs(x) + beta*abs(y),
+ * @endrst
  * where alpha and beta are scalars, x and y are vectors and A is an
  * m by n matrix.
  *
  * This function is primarily used in calculating error bounds.
  * To protect against underflow during evaluation, components in
- * the resulting vector are perturbed away from zero by (N+1)
- * times the underflow threshold.  To prevent unnecessarily large
+ * the resulting vector are perturbed away from zero by (`n+1`)
+ * times the underflow threshold. To prevent unnecessarily large
  * errors for block-structure embedded in general matrices,
- * "symbolically" zero components are not perturbed.  A zero
+ * "symbolically" zero components are not perturbed. A zero
  * entry is considered "symbolic" if all multiplications involved
  * in computing that entry have at least one zero multiplicand.
  *
- * @param[in]     trans  Specifies the operation to be performed:
- *                       CblasNoTrans:   y := alpha*abs(A)*abs(x) + beta*abs(y)
- *                       CblasTrans:     y := alpha*abs(A**T)*abs(x) + beta*abs(y)
- *                       CblasConjTrans: y := alpha*abs(A**T)*abs(x) + beta*abs(y)
- * @param[in]     m      The number of rows of the matrix A. m >= 0.
- * @param[in]     n      The number of columns of the matrix A. n >= 0.
- * @param[in]     alpha  The scalar alpha.
- * @param[in]     A      Array of dimension (lda, n).
- *                       The leading m by n part of the array A must
- *                       contain the matrix of coefficients.
- * @param[in]     lda    The first dimension of A. lda >= max(1, m).
- * @param[in]     X      Array of dimension at least
- *                       (1 + (n-1)*abs(incx)) when trans = CblasNoTrans
- *                       and at least (1 + (m-1)*abs(incx)) otherwise.
- * @param[in]     incx   The increment for the elements of X. incx != 0.
- * @param[in]     beta   The scalar beta.
- * @param[in,out] Y      Array of dimension
- *                       (1 + (m-1)*abs(incy)) when trans = CblasNoTrans
- *                       and at least (1 + (n-1)*abs(incy)) otherwise.
- * @param[in]     incy   The increment for the elements of Y. incy != 0.
+ * @param[in]     trans  On entry, `trans` specifies the operation to be
+ *                       performed as follows:
+ *                       - `CblasNoTrans`: y := alpha*abs(A)*abs(x) + beta*abs(y)
+ *                       - `CblasTrans`: y := alpha*abs(A**T)*abs(x) + beta*abs(y)
+ *                       - `CblasConjTrans`: y := alpha*abs(A**T)*abs(x) + beta*abs(y)
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     m      On entry, `m` specifies the number of rows of the
+ *                       matrix A. `m` must be at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     n      On entry, `n` specifies the number of columns of the
+ *                       matrix A. `n` must be at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     alpha  On entry, `alpha` specifies the scalar alpha.
+ *                       Unchanged on exit.
+ * @param[in]     A      Array of dimension (`lda`, `n`).
+ *                       Before entry, the leading m by n part of the array A
+ *                       must contain the matrix of coefficients.
+ *                       Unchanged on exit.
+ * @param[in]     lda    On entry, `lda` specifies the first dimension of A as
+ *                       declared in the calling (sub) program. `lda` must be
+ *                       at least `max(1,m)`.
+ *                       Unchanged on exit.
+ * @param[in]     X      Array of dimension at least (`1 + (n-1)*abs(incx)`) when
+ *                       `trans=CblasNoTrans` and at least
+ *                       (`1 + (m-1)*abs(incx)`) otherwise.
+ *                       Before entry, the incremented array X must contain the
+ *                       vector x.
+ *                       Unchanged on exit.
+ * @param[in]     incx   On entry, `incx` specifies the increment for the
+ *                       elements of X. `incx` must not be zero.
+ *                       Unchanged on exit.
+ * @param[in]     beta   On entry, `beta` specifies the scalar beta. When `beta`
+ *                       is supplied as zero then Y need not be set on input.
+ *                       Unchanged on exit.
+ * @param[in,out] Y      Array of dimension (`1 + (m-1)*abs(incy)`) when
+ *                       `trans=CblasNoTrans` and at least
+ *                       (`1 + (n-1)*abs(incy)`) otherwise.
+ *                       Before entry with `beta` non-zero, the incremented array
+ *                       Y must contain the vector y. On exit, Y is overwritten
+ *                       by the updated vector y.
+ *                       If either `m` or `n` is zero, then Y is not referenced and
+ *                       the function performs a quick return.
+ * @param[in]     incy   On entry, `incy` specifies the increment for the
+ *                       elements of Y. `incy` must not be zero.
+ *                       Unchanged on exit.
+ *                       Level 2 Blas routine.
  */
 void cla_geamv(const INT trans, const INT m, const INT n,
                const f32 alpha, const c64* restrict A,

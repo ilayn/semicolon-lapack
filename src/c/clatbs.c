@@ -11,37 +11,160 @@
 
 /**
  * CLATBS solves one of the triangular systems
- *    A * x = s*b,  A**T * x = s*b,  or  A**H * x = s*b
- * with scaling to prevent overflow, where A is an upper or lower
- * triangular band matrix. Here A**T denotes the transpose of A, A**H
- * denotes the conjugate transpose of A, x and b are n-element vectors,
- * and s is a scaling factor, usually less than or equal to 1, chosen so
- * that the components of x will be less than the overflow threshold.
- * If the unscaled problem will not cause overflow, the Level 2 BLAS
- * routine CTBSV is called. If the matrix A is singular (A(j,j) = 0
- * for some j), then s is set to 0 and a non-trivial solution to
- * A*x = 0 is returned.
+ * @rst
+ * .. code-block:: text
  *
- * @param[in]     uplo    'U': A is upper triangular; 'L': A is lower triangular.
- * @param[in]     trans   'N': Solve A * x = s*b; 'T': Solve A**T * x = s*b;
- *                        'C': Solve A**H * x = s*b.
- * @param[in]     diag    'N': A is non-unit triangular; 'U': A is unit triangular.
- * @param[in]     normin  'Y': CNORM contains column norms on entry;
- *                        'N': CNORM is not set, will be computed.
- * @param[in]     n       The order of the matrix A (n >= 0).
- * @param[in]     kd      The number of subdiagonals or superdiagonals in A (kd >= 0).
- * @param[in]     AB      The triangular band matrix A, stored in the first kd+1 rows.
- *                        Array of dimension (ldab, n).
- * @param[in]     ldab    The leading dimension of AB (ldab >= kd+1).
- * @param[in,out] X       On entry, the right hand side b.
- *                        On exit, overwritten by the solution x.
- *                        Array of dimension n.
- * @param[out]    scale   The scaling factor s for the triangular system.
- * @param[in,out] cnorm   If normin='Y', cnorm contains column norms on entry.
- *                        If normin='N', cnorm returns the 1-norm of offdiagonal
- *                        part of column j. Array of dimension n.
- * @param[out]    info    = 0: successful exit
- *                        < 0: if info = -k, the k-th argument had an illegal value
+ *     A * x = s*b,  A**T * x = s*b,  or  A**H * x = s*b,
+ * @endrst
+ * with scaling to prevent overflow, where A is an upper or lower
+ * triangular band matrix. Here A**T denotes the transpose of A, x and b
+ * are n-element vectors, and s is a scaling factor, usually less than
+ * or equal to 1, chosen so that the components of x will be less than
+ * the overflow threshold. If the unscaled problem will not cause
+ * overflow, the Level 2 BLAS routine CTBSV is called. If the matrix A
+ * is singular (A(j,j) = 0 for some j), then s is set to 0 and a
+ * non-trivial solution to A*x = 0 is returned.
+ *
+ * @param[in]     uplo   Specifies whether the matrix A is upper or lower
+ *                       triangular.
+ *                       - `'U'`: Upper triangular
+ *                       - `'L'`: Lower triangular
+ * @param[in]     trans  Specifies the operation applied to A.
+ *                       - `'N'`: Solve A * x = s*b (No transpose)
+ *                       - `'T'`: Solve A**T * x = s*b (Transpose)
+ *                       - `'C'`: Solve A**H * x = s*b (Conjugate transpose)
+ * @param[in]     diag   Specifies whether or not the matrix A is unit
+ *                       triangular.
+ *                       - `'N'`: Non-unit triangular
+ *                       - `'U'`: Unit triangular
+ * @param[in]     normin Specifies whether `cnorm` has been set or not.
+ *                       - `'Y'`: `cnorm` contains the column norms on entry
+ *                       - `'N'`: `cnorm` is not set on entry. On exit, the norms
+ *                         will be computed and stored in `cnorm`.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of subdiagonals or superdiagonals in the
+ *                       triangular matrix A. `kd>=0`.
+ * @param[in]     AB     Array of dimension (`ldab`, `n`).
+ *                       The upper or lower triangular band matrix A, stored in
+ *                       the first `kd+1` rows of the array. The j-th column of A
+ *                       is stored in the j-th column of the array AB as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ * @param[in]     ldab   The leading dimension of the array AB. `ldab>=kd+1`.
+ * @param[in,out] X      Array of dimension (`n`).
+ *                       On entry, the right hand side b of the triangular system.
+ *                       On exit, X is overwritten by the solution vector x.
+ * @param[out]    scale  The scaling factor s for the triangular system
+ *                       A * x = s*b, A**T * x = s*b, or A**H * x = s*b.
+ *                       If `scale=0`, the matrix A is singular or badly scaled,
+ *                       and the vector x is an exact or approximate solution to
+ *                       A*x = 0.
+ * @param[in,out] cnorm  Array of dimension (`n`).
+ *                       If `normin='Y'`, `cnorm` is an input argument and
+ *                       `cnorm[j]` contains the norm of the off-diagonal part of
+ *                       column j of A. If `trans='N'`, `cnorm[j]` must be greater
+ *                       than or equal to the infinity-norm, and if `trans='T'` or
+ *                       `'C'`, `cnorm[j]` must be greater than or equal to the
+ *                       1-norm.
+ *                       If `normin='N'`, `cnorm` is an output argument and
+ *                       `cnorm[j]` returns the 1-norm of the offdiagonal part of
+ *                       column j of A.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-k`, the k-th argument had an illegal
+ *                         value
+ *
+ * @par Further Details:
+ * @rst
+ * A rough bound on x is computed; if that is less than overflow, CTBSV
+ * is called, otherwise, specific code is used which checks for possible
+ * overflow or divide-by-zero at every operation.
+ *
+ * A columnwise scheme is used for solving A*x = b. The basic algorithm
+ * if A is lower triangular is
+ *
+ * .. code-block:: text
+ *
+ *     x[0:n-1] := b[0:n-1]
+ *     for j = 0, ..., n-1
+ *          x[j] := x[j] / A(j,j)
+ *          x[j+1:n-1] := x[j+1:n-1] - x[j] * A[j+1:n-1,j]
+ *     end
+ *
+ * Define bounds on the components of x after j iterations of the loop:
+ *
+ * .. code-block:: text
+ *
+ *     M(j) = bound on x[0:j-1]
+ *     G(j) = bound on x[j:n-1]
+ *
+ * Initially, let M(0) = 0 and G(0) = max{x[i], i=0,...,n-1}.
+ *
+ * Then for iteration j+1 we have
+ *
+ * .. code-block:: text
+ *
+ *     M(j+1) <= G(j) / | A(j,j) |
+ *     G(j+1) <= G(j) + M(j+1) * | A[j+1:n-1,j] |
+ *            <= G(j) ( 1 + cnorm[j] / | A(j,j) | )
+ *
+ * where ``cnorm[j]`` is greater than or equal to the infinity-norm of
+ * column j of A, not counting the diagonal. Hence
+ *
+ * .. code-block:: text
+ *
+ *     G(j) <= G(0) product ( 1 + cnorm[i] / | A(i,i) | )
+ *                  0<=i<j
+ *
+ * and
+ *
+ * .. code-block:: text
+ *
+ *     |x[j]| <= ( G(0) / |A(j,j)| ) product ( 1 + cnorm[i] / |A(i,i)| )
+ *                                   0<=i<j
+ *
+ * Since ``|x[j]| <= M(j+1)``, we use the Level 2 BLAS routine CTBSV if the
+ * reciprocal of the largest M(j), j=1,..,n, is larger than
+ * max(underflow, 1/overflow).
+ *
+ * The bound on x[j] is also used to determine when a step in the
+ * columnwise method can be performed without fear of overflow. If
+ * the computed bound is greater than a large constant, x is scaled to
+ * prevent overflow, but if the bound overflows, x is set to 0, x[j] to
+ * 1, and ``scale`` to 0, and a non-trivial solution to A*x = 0 is found.
+ *
+ * Similarly, a row-wise scheme is used to solve A**T*x = b or
+ * A**H*x = b. The basic algorithm for A upper triangular is
+ *
+ * .. code-block:: text
+ *
+ *     for j = 0, ..., n-1
+ *          x[j] := ( b[j] - A[0:j-1,j]' * x[0:j-1] ) / A(j,j)
+ *     end
+ *
+ * We simultaneously compute two bounds
+ *
+ * .. code-block:: text
+ *
+ *     G(j) = bound on ( b[i] - A[0:i-1,i]' * x[0:i-1] ), 0<=i<j
+ *     M(j) = bound on x[i], 0<=i<j
+ *
+ * The initial values are G(0) = 0, M(0) = max{b[i], i=0,..,n-1}, and we
+ * add the constraint G(j) >= G(j-1) and M(j) >= M(j-1) for j >= 1.
+ * Then the bound on x[j] is
+ *
+ * .. code-block:: text
+ *
+ *     M(j+1) <= M(j) * ( 1 + cnorm[j] ) / | A(j,j) |
+ *
+ *            <= M(0) * product ( ( 1 + cnorm[i] ) / |A(i,i)| )
+ *                      0<=i<=j
+ *
+ * and we can safely call CTBSV if 1/M(n) and 1/G(n) are both greater
+ * than max(underflow, 1/overflow).
+ * @endrst
  */
 void clatbs(
     const char* uplo,

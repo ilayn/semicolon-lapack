@@ -8,32 +8,60 @@
 
 /**
  * DTBTRS solves a triangular system of the form
+ * @rst
+ * .. code-block:: text
  *
- *    A * X = B  or  A**T * X = B,
+ *     A * X = B  or  A**T * X = B,
+ * @endrst
+ * where A is a triangular band matrix of order `n`, and B is an
+ * `n`-by-`nrhs` matrix.
  *
- * where A is a triangular band matrix of order N, and B is an N-by-NRHS matrix.
+ * This subroutine verifies that A is nonsingular, but callers should
+ * note that only exact singularity is detected. It is conceivable for
+ * one or more diagonal elements of A to be subnormally tiny numbers
+ * without this subroutine signalling an error.
  *
- * @param[in]     uplo   = 'U': A is upper triangular
- *                        = 'L': A is lower triangular
- * @param[in]     trans  = 'N': A * X = B (No transpose)
- *                        = 'T': A**T * X = B (Transpose)
- *                        = 'C': A**H * X = B (Conjugate transpose = Transpose)
- * @param[in]     diag   = 'N': A is non-unit triangular
- *                        = 'U': A is unit triangular
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     kd     The number of superdiagonals (if uplo='U') or
- *                       subdiagonals (if uplo='L'). kd >= 0.
- * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in]     AB     The triangular band matrix A. Array of dimension (ldab, n).
- * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
- * @param[in,out] B      On entry, the right hand side matrix B.
- *                       On exit, the solution matrix X. Array of dimension (ldb, nrhs).
- * @param[in]     ldb    The leading dimension of B. ldb >= max(1,n).
+ * If a possible loss of numerical precision due to near-singular
+ * matrices is a concern, the caller should verify that A is nonsingular
+ * within some tolerance before calling this subroutine.
+ *
+ * @param[in]     uplo
+ *                       - `'U'`: A is upper triangular;
+ *                       - `'L'`: A is lower triangular.
+ * @param[in]     trans  Specifies the form of the system of equations:
+ *                       - `'N'`: A * X = B (No transpose)
+ *                       - `'T'`: A**T * X = B (Transpose)
+ *                       - `'C'`: A**H * X = B (Conjugate transpose = Transpose)
+ * @param[in]     diag
+ *                       - `'N'`: A is non-unit triangular;
+ *                       - `'U'`: A is unit triangular.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of superdiagonals or subdiagonals of the
+ *                       triangular band matrix A. `kd>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of
+ *                       columns of the matrix B. `nrhs>=0`.
+ * @param[in]     AB     Array of dimension (`ldab`, `n`).
+ *                       The upper or lower triangular band matrix A, stored in
+ *                       the first `kd+1` rows of AB. The j-th column of A is
+ *                       stored in the j-th column of the array AB as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ *                       If `diag='U'`, the diagonal elements of A are not
+ *                       referenced and are assumed to be 1.
+ * @param[in]     ldab   The leading dimension of the array AB. `ldab>=kd+1`.
+ * @param[in,out] B      Array of dimension (`ldb`, `nrhs`).
+ *                       On entry, the right hand side matrix B.
+ *                       On exit, if `info=0`, the solution matrix X.
+ * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, the i-th diagonal element is zero,
- *                           indicating the matrix is singular
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                         value
+ *                       - `info>0`: if `info=i`, the i-th diagonal element of A is
+ *                         exactly zero, indicating that the matrix is singular and
+ *                         the solutions X have not been computed.
  */
 void dtbtrs(
     const char* uplo,

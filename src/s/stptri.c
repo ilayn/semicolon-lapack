@@ -10,21 +10,47 @@
  * STPTRI computes the inverse of a real upper or lower triangular
  * matrix A stored in packed format.
  *
- * @param[in]     uplo   = 'U': A is upper triangular;
- *                        = 'L': A is lower triangular.
- * @param[in]     diag   = 'N': A is non-unit triangular;
- *                        = 'U': A is unit triangular.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] AP     On entry, the upper or lower triangular matrix A,
- *                       stored columnwise in a linear array.
+ * @param[in]     uplo
+ *                       - `'U'`: A is upper triangular;
+ *                       - `'L'`: A is lower triangular.
+ * @param[in]     diag
+ *                       - `'N'`: A is non-unit triangular;
+ *                       - `'U'`: A is unit triangular.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangular matrix A, stored
+ *                       columnwise in a linear array. The j-th column of A is
+ *                       stored in the array AP as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       See below for further details.
  *                       On exit, the (triangular) inverse of the original
  *                       matrix, in the same packed storage format.
- *                       Array of dimension (n*(n+1)/2).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, A(i,i) is exactly zero. The triangular
- *                           matrix is singular and its inverse cannot be computed.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                         value
+ *                       - `info>0`: if `info=i`, A(i,i) is exactly zero. The
+ *                         triangular matrix is singular and its inverse cannot be
+ *                         computed.
+ *
+ * @par Further Details:
+ * @rst
+ * A triangular matrix A can be transferred to packed storage using one
+ * of the following program segments:
+ *
+ * .. code-block:: text
+ *
+ *     uplo = 'U':                        uplo = 'L':
+ *
+ *     jc = 0;                            jc = 0;
+ *     for (j = 0; j < n; j++) {          for (j = 0; j < n; j++) {
+ *         for (i = 0; i <= j; i++)           for (i = j; i < n; i++)
+ *             AP[jc+i] = A(i,j);                 AP[jc+i-j] = A(i,j);
+ *         jc = jc + j + 1;                   jc = jc + n - j;
+ *     }                                  }
+ * @endrst
  */
 void stptri(
     const char* uplo,
