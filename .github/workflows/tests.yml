@@ -80,6 +80,12 @@ jobs:
     needs: get_commit_message
     if: needs.get_commit_message.outputs.run_tests == '1'
     runs-on: ubuntu-latest
+    # Some LAPACK tests compare results bit for bit, such as the eigenvalues
+    # computed with and without eigenvectors. MKL gives bitwise reproducible
+    # results only in its CNR mode: without it, MKL 2026.2 rounds DNRM2 and
+    # DZNRM2 differently with the memory alignment of the vector on Intel CPUs.
+    env:
+      MKL_CBWR: AUTO,STRICT
     defaults:
       run:
         shell: bash -el {0}
@@ -93,14 +99,11 @@ jobs:
           activate-environment: ci
           environment-file: ''
 
-      # MKL 2026.2 fails the double precision nonsymmetric eigenvalue
-      # tests on Intel runners, where 2026.1 passes; keep 2026.1 for now.
       - name: Install dependencies
         run: >-
           conda install -y
           c-compiler
-          mkl-devel=2026.1
-          mkl=2026.1
+          mkl-devel
           meson
           ninja
           cmake
