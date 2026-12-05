@@ -15,59 +15,95 @@
  * Eigenvalues/vectors can be selected by specifying either a range of
  * values or a range of indices for the desired eigenvalues.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only;
- *                       = 'V': Compute eigenvalues and eigenvectors.
- * @param[in]     range  = 'A': all eigenvalues will be found;
- *                       = 'V': all eigenvalues in the half-open interval (VL,VU]
- *                              will be found;
- *                       = 'I': the IL-th through IU-th eigenvalues will be found.
- * @param[in]     uplo   = 'U': Upper triangle of A is stored;
- *                       = 'L': Lower triangle of A is stored.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] AP     Array of dimension (n*(n+1)/2).
- *                       On entry, the upper or lower triangle of the Hermitian
- *                       matrix A, packed columnwise in a linear array.
- *                       On exit, AP is overwritten by values generated during
- *                       the reduction to tridiagonal form.
- * @param[in]     vl     If range='V', the lower bound of the interval to
- *                       be searched for eigenvalues. vl < vu.
- *                       Not referenced if range = 'A' or 'I'.
- * @param[in]     vu     If range='V', the upper bound of the interval to
- *                       be searched for eigenvalues. vl < vu.
- *                       Not referenced if range = 'A' or 'I'.
- * @param[in]     il     If range='I', the index of the smallest eigenvalue
- *                       to be returned.
- *                       0 <= il <= iu <= n-1, if n > 0.
- *                       Not referenced if range = 'A' or 'V'.
- * @param[in]     iu     If range='I', the index of the largest eigenvalue
- *                       to be returned.
- *                       0 <= il <= iu <= n-1, if n > 0.
- *                       Not referenced if range = 'A' or 'V'.
- * @param[in]     abstol The absolute error tolerance for the eigenvalues.
- * @param[out]    m      The total number of eigenvalues found. 0 <= m <= n.
- * @param[out]    W      Array of dimension (n).
- *                       If info = 0, the selected eigenvalues in ascending order.
- * @param[out]    Z      Array of dimension (ldz, max(1,m)).
- *                       If jobz = 'V', contains the orthonormal eigenvectors.
- *                       If jobz = 'N', Z is not referenced.
- * @param[in]     ldz    The leading dimension of the array Z. ldz >= 1, and if
- *                       jobz = 'V', ldz >= max(1,n).
- * @param[out]    work   Array of dimension (2*n).
- * @param[out]    rwork  Array of dimension (7*n).
- * @param[out]    iwork  Array of dimension (5*n).
- * @param[out]    ifail  Array of dimension (n).
- *                       If jobz = 'V', then if info = 0, the first m elements
- *                       of ifail are -1. If info > 0, then ifail contains
- *                       the indices of the eigenvectors that failed to converge.
- *                       If jobz = 'N', then ifail is not referenced.
+ * @param[in]     jobz
+ *                        - `'N'`: Compute eigenvalues only;
+ *                        - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                        - `'A'`: all eigenvalues will be found;
+ *                        - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                          will be found;
+ *                        - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     uplo
+ *                        - `'U'`: Upper triangle of A is stored;
+ *                        - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n       The order of the matrix A. `n>=0`.
+ * @param[in,out] AP      Array of dimension (`n*(n+1)/2`).
+ *                        On entry, the upper or lower triangle of the Hermitian matrix
+ *                        A, packed columnwise in a linear array. The j-th column of A
+ *                        is stored in the array `AP` as follows:
+ *                        if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                        if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                        `j<=i<=n-1`.
+ *                        On exit, `AP` is overwritten by values generated during the
+ *                        reduction to tridiagonal form. If `uplo='U'`, the diagonal
+ *                        and first superdiagonal of the tridiagonal matrix T overwrite
+ *                        the corresponding elements of A, and if `uplo='L'`, the
+ *                        diagonal and first subdiagonal of T overwrite the
+ *                        corresponding elements of A.
+ * @param[in]     vl      If `range='V'`, the lower bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu      If `range='V'`, the upper bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     abstol  The absolute error tolerance for the eigenvalues.
+ *                        An approximate eigenvalue is accepted as converged
+ *                        when it is determined to lie in an interval [a,b]
+ *                        of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                        where EPS is the machine precision. If `abstol` is less than
+ *                        or equal to zero, then `EPS*|T|` will be used in its place,
+ *                        where `|T|` is the 1-norm of the tridiagonal matrix obtained
+ *                        by reducing `AP` to tridiagonal form.
+ *                        Eigenvalues will be computed most accurately when `abstol` is
+ *                        set to twice the underflow threshold `2*DLAMCH('S')`, not zero.
+ *                        If this routine returns with `info>0`, indicating that some
+ *                        eigenvectors did not converge, try setting `abstol` to
+ *                        `2*DLAMCH('S')`.
+ *                        See "Computing Small Singular Values of Bidiagonal Matrices
+ *                        with Guaranteed High Relative Accuracy," by Demmel and
+ *                        Kahan, LAPACK Working Note #3.
+ * @param[out]    m       The total number of eigenvalues found. `0<=m<=n`.
+ *                        If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W       Array of dimension (`n`).
+ *                        If `info=0`, the selected eigenvalues in ascending order.
+ * @param[out]    Z       Array of dimension (`ldz`, `max(1,m)`).
+ *                        If `jobz='V'`, then if `info=0`, the first `m` columns of `Z`
+ *                        contain the orthonormal eigenvectors of the matrix A
+ *                        corresponding to the selected eigenvalues, with column `i`
+ *                        of `Z` holding the eigenvector associated with `W[i]`.
+ *                        If an eigenvector fails to converge, then that column of `Z`
+ *                        contains the latest approximation to the eigenvector, and the
+ *                        index of the eigenvector is returned in `ifail`.
+ *                        If `jobz='N'`, then `Z` is not referenced.
+ *                        Note: the user must ensure that at least `max(1,m)` columns are
+ *                        supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                        is not known in advance and an upper bound must be used.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                        `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work    Array of dimension (`2*n`).
+ * @param[out]    rwork   Array of dimension (`7*n`).
+ * @param[out]    iwork   Array of dimension (`5*n`).
+ * @param[out]    ifail   Array of dimension (`n`).
+ *                        If `jobz='V'`, then if `info=0`, the first `m` elements of
+ *                        `ifail` are -1. If `info>0`, then `ifail` contains the
+ *                        indices of the eigenvectors that failed to converge.
+ *                        If `jobz='N'`, then `ifail` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, and i is:
- *                           - <= n: then i eigenvectors failed to converge in
- *                             ZSTEIN; their indices are stored in ifail.
- *                           - > n: DSTEBZ returned info = i - n;
- *                             see DSTEBZ for details.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info>0`: if `info=i`, and i is:
+ *                          - `<=n`: then i eigenvectors failed to converge in
+ *                            ZSTEIN; their indices are stored in `ifail`.
+ *                          - `>n`: DSTEBZ returned `info=i-n`;
+ *                            see DSTEBZ for details.
  */
 void zhpevx(const char* jobz, const char* range, const char* uplo,
             const INT n, c128* restrict AP,

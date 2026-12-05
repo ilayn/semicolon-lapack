@@ -1,8 +1,8 @@
 /**
  * @file sspgvd.c
- * @brief SSPGVD computes all eigenvalues and optionally eigenvectors of a
- *        real generalized symmetric-definite eigenproblem (packed storage)
- *        using divide and conquer.
+ * @brief SSPGVD computes all the eigenvalues, and optionally, the eigenvectors
+ *        of a real generalized symmetric-definite eigenproblem in packed
+ *        storage, using a divide and conquer algorithm for the eigenvectors.
  */
 
 #include "semicolon_lapack_single.h"
@@ -16,21 +16,77 @@
  * positive definite.
  * If eigenvectors are desired, it uses a divide and conquer algorithm.
  *
- * @param[in]     itype   = 1: A*x = lambda*B*x; = 2: A*B*x = lambda*x; = 3: B*A*x = lambda*x
- * @param[in]     jobz    = 'N': eigenvalues only; = 'V': eigenvalues and eigenvectors
- * @param[in]     uplo    = 'U': upper triangles stored; = 'L': lower triangles stored
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] AP      Packed symmetric matrix A. On exit, destroyed.
- * @param[in,out] BP      Packed symmetric positive definite B. On exit, Cholesky factor.
- * @param[out]    W       Eigenvalues in ascending order.
- * @param[out]    Z       Eigenvectors if jobz='V'; not referenced if jobz='N'.
- * @param[in]     ldz     Leading dimension of Z. ldz >= 1, or ldz >= n if jobz='V'.
- * @param[out]    work    Workspace array. On exit, work[0] = required LWORK.
- * @param[in]     lwork   Length of work. See documentation for requirements.
- * @param[out]    iwork   Workspace. On exit, iwork[0] = required LIWORK.
- * @param[in]     liwork  Length of iwork. See documentation for requirements.
+ * @param[in]     itype  Specifies the problem type to be solved:
+ *                       - `1`: A*x = (lambda)*B*x
+ *                       - `2`: A*B*x = (lambda)*x
+ *                       - `3`: B*A*x = (lambda)*x
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangles of A and B are stored;
+ *                       - `'L'`: Lower triangles of A and B are stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the symmetric matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, the contents of `AP` are destroyed.
+ * @param[in,out] BP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the symmetric matrix
+ *                       B, packed columnwise in a linear array. The j-th column of B
+ *                       is stored in the array `BP` as follows:
+ *                       if `uplo='U'`, `BP[i + j*(j+1)/2] = B(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `BP[i + j*(2*n-j-1)/2] = B(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, the triangular factor U or L from the Cholesky
+ *                       factorization `B = U**T*U` or `B = L*L**T`, in the same storage
+ *                       format as B.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the matrix Z of
+ *                       eigenvectors. The eigenvectors are normalized as follows:
+ *                       if `itype=1` or `2`, `Z**T*B*Z = I`;
+ *                       if `itype=3`, `Z**T*inv(B)*Z = I`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the required `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `n<=1`, `lwork>=1`.
+ *                       If `jobz='N'` and `n>1`, `lwork>=2*n`.
+ *                       If `jobz='V'` and `n>1`, `lwork>=1 + 6*n + 2*n**2`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the required sizes of the `work` and `iwork`
+ *                       arrays, returns these values as the first entries of the `work`
+ *                       and `iwork` arrays, and no error message related to `lwork` or
+ *                       `liwork` is issued by XERBLA.
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`).
+ *                       On exit, if `info=0`, `iwork[0]` returns the required `liwork`.
+ * @param[in]     liwork The dimension of the array `iwork`.
+ *                       If `jobz='N'` or `n<=1`, `liwork>=1`.
+ *                       If `jobz='V'` and `n>1`, `liwork>=3 + 5*n`.
+ *                       If `liwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the required sizes of the `work` and
+ *                       `iwork` arrays, returns these values as the first entries of
+ *                       the `work` and `iwork` arrays, and no error message related to
+ *                       `lwork` or `liwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: success; < 0: illegal argument; > 0: SPPTRF/SSPEVD error.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: SPPTRF or SSPEVD returned an error code:
+ *                         - `<=n`: if `info=i`, SSPEVD failed to converge;
+ *                           i off-diagonal elements of an intermediate
+ *                           tridiagonal form did not converge to zero;
+ *                         - `>n`: if `info=n+i`, for `1<=i<=n`, then the leading
+ *                           principal minor of order i of B is not positive.
+ *                           The factorization of B could not be completed and
+ *                           no eigenvalues or eigenvectors were computed.
  */
 void sspgvd(
     const INT itype,

@@ -1,7 +1,7 @@
 /**
  * @file chbgvx.c
- * @brief CHBGVX computes selected eigenvalues of a complex generalized
- *        Hermitian-definite banded eigenproblem.
+ * @brief CHBGVX computes selected eigenvalues, and optionally, eigenvectors
+ *        of a complex generalized Hermitian-definite banded eigenproblem.
  */
 
 #include <complex.h>
@@ -16,56 +16,111 @@
  * eigenvectors can be selected by specifying either all eigenvalues,
  * a range of values or a range of indices for the desired eigenvalues.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only
- *                        = 'V': Compute eigenvalues and eigenvectors
- * @param[in]     range  = 'A': all eigenvalues will be found
- *                        = 'V': all eigenvalues in (vl,vu] will be found
- *                        = 'I': the il-th through iu-th eigenvalues will be found
- * @param[in]     uplo   = 'U': Upper triangles of A and B are stored
- *                        = 'L': Lower triangles of A and B are stored
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in]     ka     The number of super-/sub-diagonals of A. ka >= 0.
- * @param[in]     kb     The number of super-/sub-diagonals of B. kb >= 0.
- * @param[in,out] AB     Array of dimension (ldab, n).
- *                        On entry, the Hermitian band matrix A.
- *                        On exit, contents are destroyed.
- * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in,out] BB     Array of dimension (ldbb, n).
- *                        On entry, the Hermitian band matrix B.
- *                        On exit, the split Cholesky factor S from cpbstf.
- * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    Q      Array of dimension (ldq, n). If jobz='V', the
- *                        transformation matrix.
- * @param[in]     ldq    The leading dimension of Q.
- *                        ldq >= 1, and if jobz='V', ldq >= max(1,n).
- * @param[in]     vl     If range='V', the lower bound of the interval.
- * @param[in]     vu     If range='V', the upper bound of the interval. vl < vu.
- * @param[in]     il     If range='I', the index of the smallest eigenvalue.
- * @param[in]     iu     If range='I', the index of the largest eigenvalue.
- * @param[in]     abstol The absolute error tolerance for eigenvalues.
- * @param[out]    m      The total number of eigenvalues found.
- * @param[out]    W      The eigenvalues in ascending order.
- * @param[out]    Z      Array of dimension (ldz, n). If jobz='V',
- *                        the eigenvectors.
- * @param[in]     ldz    The leading dimension of Z.
- *                        ldz >= 1, and if jobz='V', ldz >= max(1,n).
- * @param[out]    work   Workspace array of dimension (n).
- * @param[out]    rwork  Workspace array of dimension (7*n).
- * @param[out]    iwork  Workspace array of dimension (5*n).
- * @param[out]    ifail  If jobz='V', indices of eigenvectors that failed
- *                        to converge. Array of dimension (n).
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                       - `'A'`: all eigenvalues will be found;
+ *                       - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                         will be found;
+ *                       - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangles of A and B are stored;
+ *                       - `'L'`: Lower triangles of A and B are stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in]     ka     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=0`.
+ * @param[in]     kb     The number of superdiagonals of the matrix B if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=kb>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the Hermitian band
+ *                       matrix A, stored in the first `ka+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[ka+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-ka)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+ka)`.
+ *                       On exit, the contents of `AB` are destroyed.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=ka+1`.
+ * @param[in,out] BB     Array of dimension (`ldbb`, `n`).
+ *                       On entry, the upper or lower triangle of the Hermitian band
+ *                       matrix B, stored in the first `kb+1` rows of the array. The
+ *                       j-th column of B is stored in the j-th column of the array `BB`
+ *                       as follows:
+ *                       if `uplo='U'`, `BB[kb+i-j + j*ldbb] = B(i,j)` for
+ *                       `max(0,j-kb)<=i<=j`;
+ *                       if `uplo='L'`, `BB[i-j + j*ldbb] = B(i,j)` for
+ *                       `j<=i<=min(n-1,j+kb)`.
+ *                       On exit, the factor S from the split Cholesky factorization
+ *                       `B = S**H*S`, as returned by CPBSTF.
+ * @param[in]     ldbb   The leading dimension of the array `BB`. `ldbb>=kb+1`.
+ * @param[out]    Q      Array of dimension (`ldq`, `n`).
+ *                       If `jobz='V'`, the `n`-by-`n` matrix used in the reduction of
+ *                       A*x = (lambda)*B*x to standard form, i.e. C*x = (lambda)*x,
+ *                       and consequently C to tridiagonal form.
+ *                       If `jobz='N'`, the array `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`. If `jobz='N'`,
+ *                       `ldq>=1`. If `jobz='V'`, `ldq>=max(1,n)`.
+ * @param[in]     vl     If `range='V'`, the lower bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu     If `range='V'`, the upper bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il     If `range='I'`, the index of the
+ *                       smallest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu     If `range='I'`, the index of the
+ *                       largest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     abstol The absolute error tolerance for the eigenvalues.
+ *                       An approximate eigenvalue is accepted as converged
+ *                       when it is determined to lie in an interval [a,b]
+ *                       of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                       where EPS is the machine precision. If `abstol` is less than
+ *                       or equal to zero, then `EPS*|T|` will be used in its place,
+ *                       where `|T|` is the 1-norm of the tridiagonal matrix obtained
+ *                       by reducing A to tridiagonal form.
+ *                       Eigenvalues will be computed most accurately when `abstol` is
+ *                       set to twice the underflow threshold `2*SLAMCH('S')`, not zero.
+ *                       If this routine returns with `info>0`, indicating that some
+ *                       eigenvectors did not converge, try setting `abstol` to
+ *                       `2*SLAMCH('S')`.
+ * @param[out]    m      The total number of eigenvalues found. `0<=m<=n`.
+ *                       If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the matrix Z of
+ *                       eigenvectors, with column `i` of `Z` holding the
+ *                       eigenvector associated with `W[i]`. The eigenvectors are
+ *                       normalized so that `Z**H*B*Z = I`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=n`.
+ * @param[out]    work   Array of dimension (`n`).
+ * @param[out]    rwork  Array of dimension (`7*n`).
+ * @param[out]    iwork  Array of dimension (`5*n`).
+ * @param[out]    ifail  Array of dimension (`n`).
+ *                       If `jobz='V'`, then if `info=0`, the first `m` elements of
+ *                       `ifail` are -1. If `info>0`, then `ifail` contains the
+ *                       indices of the eigenvectors that failed to converge.
+ *                       If `jobz='N'`, then `ifail` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, and i is:
- *                           - <= n: then i eigenvectors failed to converge in
- *                             CSTEIN; their indices are stored in ifail.
- *                           - n+1..2n: if info = n + i, for 1 <= i <= n, then CPBSTF
- *                             returned info = i: B is not positive definite.
- *                             The factorization of B could not be completed
- *                             and no eigenvalues or eigenvectors were computed.
- *                           - > 2n: if info = 2*n + i, then SSTEBZ returned
- *                             info = i; see SSTEBZ for details.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, and i is:
+ *                         - `<=n`: then i eigenvectors failed to converge in
+ *                           CSTEIN; their indices are stored in `ifail`.
+ *                         - `n+1..2*n`: if `info=n+i`, for `1<=i<=n`, then CPBSTF
+ *                           returned `info=i`: B is not positive definite.
+ *                           The factorization of B could not be completed
+ *                           and no eigenvalues or eigenvectors were computed.
+ *                         - `>2*n`: if `info=2*n+i`, then SSTEBZ returned
+ *                           `info=i`; see SSTEBZ for details.
  */
 void chbgvx(
     const char* jobz,

@@ -11,31 +11,38 @@
  * CHPGST reduces a complex Hermitian-definite generalized
  * eigenproblem to standard form, using packed storage.
  *
- * If ITYPE = 1, the problem is A*x = lambda*B*x,
+ * If `itype=1`, the problem is A*x = lambda*B*x,
  * and A is overwritten by inv(U**H)*A*inv(U) or inv(L)*A*inv(L**H)
  *
- * If ITYPE = 2 or 3, the problem is A*B*x = lambda*x or
+ * If `itype=2` or `3`, the problem is A*B*x = lambda*x or
  * B*A*x = lambda*x, and A is overwritten by U*A*U**H or L**H*A*L.
  *
  * B must have been previously factorized as U**H*U or L*L**H by CPPTRF.
  *
- * @param[in]     itype  = 1: compute inv(U**H)*A*inv(U) or inv(L)*A*inv(L**H);
- *                        = 2 or 3: compute U*A*U**H or L**H*A*L.
- * @param[in]     uplo   = 'U': Upper triangle of A is stored and B is factored as
+ * @param[in]     itype
+ *                       - `1`: compute inv(U**H)*A*inv(U) or inv(L)*A*inv(L**H);
+ *                       - `2` or `3`: compute U*A*U**H or L**H*A*L.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored and B is factored as
  *                         U**H*U;
- *                        = 'L': Lower triangle of A is stored and B is factored as
+ *                       - `'L'`: Lower triangle of A is stored and B is factored as
  *                         L*L**H.
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] AP     Array of dimension (n*(n+1)/2).
- *                        On entry, the upper or lower triangle of the Hermitian matrix
- *                        A, packed columnwise in a linear array.
- *                        On exit, if info = 0, the transformed matrix, stored in the
- *                        same format as A.
- * @param[in]     BP     Array of dimension (n*(n+1)/2).
- *                        The triangular factor from the Cholesky factorization of B,
- *                        stored in the same format as A, as returned by CPPTRF.
- * @param[out]    info   = 0: successful exit
- *                        < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the Hermitian matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, if `info=0`, the transformed matrix, stored in the
+ *                       same format as A.
+ * @param[in]     BP     Array of dimension (`n*(n+1)/2`).
+ *                       The triangular factor from the Cholesky factorization of B,
+ *                       stored in the same format as A, as returned by CPPTRF.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void chpgst(
     const INT itype,

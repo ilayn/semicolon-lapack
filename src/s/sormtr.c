@@ -9,54 +9,71 @@
 
 /**
  * SORMTR overwrites the general real M-by-N matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *                 SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':      Q * C          C * Q
- * TRANS = 'T':      Q^T * C        C * Q^T
- *
- * where Q is a real orthogonal matrix of order nq, with nq = m if
- * SIDE = 'L' and nq = n if SIDE = 'R'. Q is defined as the product of
+ *                     SIDE = 'L'     SIDE = 'R'
+ *     TRANS = 'N':      Q * C          C * Q
+ *     TRANS = 'T':      Q**T * C       C * Q**T
+ * @endrst
+ * where Q is a real orthogonal matrix of order nq, with `nq=m` if
+ * `side='L'` and `nq=n` if `side='R'`. Q is defined as the product of
  * nq-1 elementary reflectors, as returned by SSYTRD:
+ * @rst
+ * .. code-block:: text
  *
- * if UPLO = 'U', Q = H(nq-1) . . . H(2) H(1);
+ *     if uplo = 'U', Q = H(nq-2) . . . H(1) H(0);
  *
- * if UPLO = 'L', Q = H(1) H(2) . . . H(nq-1).
+ *     if uplo = 'L', Q = H(0) H(1) . . . H(nq-2).
+ * @endrst
  *
- * @param[in]     side   = 'L': apply Q or Q^T from the Left;
- *                         = 'R': apply Q or Q^T from the Right.
- * @param[in]     uplo   = 'U': Upper triangle of A contains elementary reflectors
- *                              from SSYTRD;
- *                         = 'L': Lower triangle of A contains elementary reflectors
- *                              from SSYTRD.
- * @param[in]     trans  = 'N': No transpose, apply Q;
- *                         = 'T': Transpose, apply Q^T.
- * @param[in]     m      The number of rows of C. m >= 0.
- * @param[in]     n      The number of columns of C. n >= 0.
- * @param[in]     A      Array of dimension (lda, m) if SIDE = 'L',
- *                       (lda, n) if SIDE = 'R'.
- *                       The vectors which define the elementary reflectors,
- *                       as returned by SSYTRD.
- * @param[in]     lda    The leading dimension of A.
- *                       lda >= max(1, m) if SIDE = 'L'; lda >= max(1, n) if SIDE = 'R'.
- * @param[in]     tau    Array of dimension (m-1) if SIDE = 'L',
- *                       (n-1) if SIDE = 'R'.
- *                       TAU(i) must contain the scalar factor of the elementary
+ * @param[in]     side
+ *                       - `'L'`: apply Q or Q**T from the Left;
+ *                       - `'R'`: apply Q or Q**T from the Right.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of `A` contains elementary
+ *                         reflectors from SSYTRD;
+ *                       - `'L'`: Lower triangle of `A` contains elementary
+ *                         reflectors from SSYTRD.
+ * @param[in]     trans
+ *                       - `'N'`: No transpose, apply Q;
+ *                       - `'T'`: Transpose, apply Q**T.
+ * @param[in]     m      The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix C. `n>=0`.
+ * @param[in]     A      Array of dimension
+ *                       (`lda`, `m`) if `side='L'`,
+ *                       (`lda`, `n`) if `side='R'`.
+ *                       The vectors which define the elementary reflectors, as
+ *                       returned by SSYTRD.
+ * @param[in]     lda    The leading dimension of the array `A`.
+ *                       `lda>=max(1,m)` if `side='L'`; `lda>=max(1,n)` if
+ *                       `side='R'`.
+ * @param[in]     tau    Array of dimension
+ *                       (`m-1`) if `side='L'`,
+ *                       (`n-1`) if `side='R'`.
+ *                       `tau[i]` must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by SSYTRD.
- * @param[in,out] C      Array of dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (`ldc`, `n`).
  *                       On entry, the M-by-N matrix C.
- *                       On exit, C is overwritten by Q*C or Q^T*C or C*Q^T or C*Q.
- * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of the array work.
- *                       If SIDE = 'L', lwork >= max(1, n);
- *                       if SIDE = 'R', lwork >= max(1, m).
- *                       For optimum performance lwork >= n*nb if SIDE = 'L', and
- *                       lwork >= m*nb if SIDE = 'R', where nb is the optimal blocksize.
- *                       If lwork = -1, then a workspace query is assumed.
+ *                       On exit, `C` is overwritten by Q*C or Q**T*C or C*Q**T
+ *                       or C*Q.
+ * @param[in]     ldc    The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `side='L'`, `lwork>=max(1,n)`;
+ *                       if `side='R'`, `lwork>=max(1,m)`.
+ *                       For optimum performance `lwork>=n*nb` if `side='L'`, and
+ *                       `lwork>=m*nb` if `side='R'`, where `nb` is the optimal
+ *                       blocksize.
+ *                       If `lwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the optimal size of the `work`
+ *                       array, returns this value as the first entry of the
+ *                       `work` array, and no error message related to `lwork`
+ *                       is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void sormtr(const char* side, const char* uplo, const char* trans,
             const INT m, const INT n,

@@ -13,37 +13,43 @@
  * ZHPEV computes all the eigenvalues and, optionally, eigenvectors of a
  * complex Hermitian matrix in packed storage.
  *
- * @param[in]     jobz  = 'N': Compute eigenvalues only;
- *                        = 'V': Compute eigenvalues and eigenvectors.
- * @param[in]     uplo  = 'U': Upper triangle of A is stored;
- *                        = 'L': Lower triangle of A is stored.
- * @param[in]     n     The order of the matrix A. n >= 0.
- * @param[in,out] AP    Array of dimension (n*(n+1)/2).
- *                      On entry, the upper or lower triangle of the Hermitian
- *                      matrix A, packed columnwise in a linear array.
- *                      The j-th column of A is stored in the array AP as
- *                      follows:
- *                      if uplo = 'U', AP(i + (j-1)*j/2) = A(i,j) for 0<=i<=j;
- *                      if uplo = 'L', AP(i + (j-1)*(2*n-j)/2) = A(i,j) for j<=i<n.
- *                      On exit, AP is overwritten by values generated during
- *                      the reduction to tridiagonal form.
- * @param[out]    W     Array of dimension (n).
- *                      If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z     Array of dimension (ldz, n).
- *                      If jobz = 'V', then if info = 0, Z contains the
- *                      orthonormal eigenvectors of the matrix A, with the
- *                      i-th column of Z holding the eigenvector associated
- *                      with W(i).
- *                      If jobz = 'N', then Z is not referenced.
- * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and if
- *                      jobz = 'V', ldz >= max(1, n).
- * @param[out]    work  Array of dimension (max(1, 2*n-1)).
- * @param[out]    rwork Array of dimension (max(1, 3*n-2)).
- * @param[out]    info  = 0: successful exit.
- *                      < 0: if info = -i, the i-th argument had an illegal value.
- *                      > 0: if info = i, the algorithm failed to converge; i
- *                           off-diagonal elements of an intermediate tridiagonal
- *                           form did not converge to zero.
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the Hermitian matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, `AP` is overwritten by values generated during the
+ *                       reduction to tridiagonal form. If `uplo='U'`, the diagonal
+ *                       and first superdiagonal of the tridiagonal matrix T overwrite
+ *                       the corresponding elements of A, and if `uplo='L'`, the
+ *                       diagonal and first subdiagonal of T overwrite the
+ *                       corresponding elements of A.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the orthonormal
+ *                       eigenvectors of the matrix A, with column `i` of `Z`
+ *                       holding the eigenvector associated with `W[i]`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,2*n-1)`).
+ * @param[out]    rwork  Array of dimension (`max(1,3*n-2)`).
+ * @param[out]    info
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, the algorithm failed to converge; i
+ *                         off-diagonal elements of an intermediate tridiagonal
+ *                         form did not converge to zero.
  */
 void zhpev(
     const char* jobz,

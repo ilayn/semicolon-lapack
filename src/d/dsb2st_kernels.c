@@ -6,31 +6,31 @@
 #include "semicolon_lapack_double.h"
 
 /**
- * DSB2ST_KERNELS is an internal routine used by the DSYTRD_SB2ST subroutine.
+ * DSB2ST_KERNELS is an internal routine used by the DSYTRD_SB2ST
+ * subroutine.
  *
- * @param[in]     uplo  Specifies whether the upper or lower triangle is stored.
+ * @param[in]     uplo
  * @param[in]     wantz Indicates if eigenvalues only are requested, or both
  *                      eigenvalues and eigenvectors.
- * @param[in]     ttype Internal parameter.
+ * @param[in]     ttype
  * @param[in]     st    Internal parameter for indices.
  * @param[in]     ed    Internal parameter for indices.
  * @param[in]     sweep Internal parameter for indices.
- * @param[in]     n     The order of the matrix `A`.
+ * @param[in]     n     The order of the matrix A.
  * @param[in]     nb    The size of the band.
- * @param[in]     ib    Internal parameter.
+ * @param[in]     ib
  * @param[in,out] A     A pointer to the matrix A.
- * @param[in]     lda   The leading dimension of the matrix `A`.
- * @param[out]    V     Array of dimension `2*n` if eigenvalues only are requested or
- *                      to be queried for vectors.
- * @param[out]    tau   Array of dimension (`2*n`). The scalar factors of the
- *                      Householder reflectors are stored in this array.
- * @param[in]     ldvt  Internal parameter.
- * @param[out]    work  Workspace of size `nb`.
+ * @param[in]     lda   The leading dimension of the matrix A.
+ * @param[out]    V     Array of dimension `2*n` if eigenvalues only are
+ *                      requested or to be queried for vectors.
+ * @param[out]    tau   Array of dimension (`2*n`).
+ *                      The scalar factors of the Householder reflectors are
+ *                      stored in this array.
+ * @param[in]     ldvt
+ * @param[out]    work  Array. Workspace of size `nb`.
  *
  * @par Further Details:
  * @rst
- * Implemented by Azzam Haidar.
- *
  * All details are available on technical report, SC11, SC13 papers.
  *
  * Azzam Haidar, Hatem Ltaief, and Jack Dongarra.

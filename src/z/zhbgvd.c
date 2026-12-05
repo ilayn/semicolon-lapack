@@ -1,7 +1,8 @@
 /**
  * @file zhbgvd.c
- * @brief ZHBGVD computes all eigenvalues and, optionally, eigenvectors of a
- *        complex generalized Hermitian-definite banded eigenproblem.
+ * @brief ZHBGVD computes all the eigenvalues, and optionally, the eigenvectors
+ *        of a complex generalized Hermitian-definite banded eigenproblem,
+ *        using a divide and conquer algorithm for the eigenvectors.
  */
 
 #include "semicolon_lapack_complex_double.h"
@@ -12,65 +13,96 @@
  * ZHBGVD computes all the eigenvalues, and optionally, the eigenvectors
  * of a complex generalized Hermitian-definite banded eigenproblem, of
  * the form A*x=(lambda)*B*x. Here A and B are assumed to be Hermitian
- * and banded, and B is also positive definite.  If eigenvectors are
+ * and banded, and B is also positive definite. If eigenvectors are
  * desired, it uses a divide and conquer algorithm.
  *
- * @param[in]     jobz   = 'N':  Compute eigenvalues only;
- *                         = 'V':  Compute eigenvalues and eigenvectors.
- * @param[in]     uplo   = 'U':  Upper triangles of A and B are stored;
- *                         = 'L':  Lower triangles of A and B are stored.
- * @param[in]     n      The order of the matrices A and B.  n >= 0.
- * @param[in]     ka     The number of superdiagonals of the matrix A if
- *                       uplo = 'U', or the number of subdiagonals if
- *                       uplo = 'L'. ka >= 0.
- * @param[in]     kb     The number of superdiagonals of the matrix B if
- *                       uplo = 'U', or the number of subdiagonals if
- *                       uplo = 'L'. kb >= 0.
- * @param[in,out] AB     Array of dimension (ldab, n).
- *                       On entry, the upper or lower triangle of the Hermitian
- *                       band matrix A, stored in the first ka+1 rows.
- *                       On exit, the contents of AB are destroyed.
- * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in,out] BB     Array of dimension (ldbb, n).
- *                       On entry, the upper or lower triangle of the Hermitian
- *                       band matrix B, stored in the first kb+1 rows.
- *                       On exit, the factor S from the split Cholesky
- *                       factorization B = S**H*S, as returned by ZPBSTF.
- * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    W      Array of dimension (n).
- *                       If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z      Array of dimension (ldz, n).
- *                       If jobz = 'V', then if info = 0, Z contains the
- *                       matrix Z of eigenvectors.
- *                       If jobz = 'N', then Z is not referenced.
- * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and if
- *                       jobz = 'V', ldz >= n.
- * @param[out]    work   Array of dimension (max(1,lwork)).
- *                       On exit, if info=0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of the array work.
- *                       If n <= 1,               lwork >= 1+n.
- *                       If jobz = 'N' and n > 1, lwork >= n.
- *                       If jobz = 'V' and n > 1, lwork >= 2*n**2.
- *                       If lwork = -1, then a workspace query is assumed.
- * @param[out]    rwork  Array of dimension (max(1,lrwork)).
- *                       On exit, if info=0, rwork[0] returns the optimal lrwork.
- * @param[in]     lrwork The dimension of array rwork.
- *                       If n <= 1,               lrwork >= 1+n.
- *                       If jobz = 'N' and n > 1, lrwork >= n.
- *                       If jobz = 'V' and n > 1, lrwork >= 1 + 5*n + 2*n**2.
- *                       If lrwork = -1, then a workspace query is assumed.
- * @param[out]    iwork  Array of dimension (max(1,liwork)).
- *                       On exit, if info=0, iwork[0] returns the optimal liwork.
- * @param[in]     liwork The dimension of array iwork.
- *                       If jobz = 'N' or n <= 1, liwork >= 1.
- *                       If jobz = 'V' and n > 1, liwork >= 3 + 5*n.
- *                       If liwork = -1, then a workspace query is assumed.
- * @param[out]    info   = 0:  successful exit
- *                       < 0:  if info = -i, the i-th argument had an illegal value
- *                       > 0:  if info = i, and i is:
- *                          <= n:  the algorithm failed to converge
- *                          > n:   if info = n + i, for 1 <= i <= n, then ZPBSTF
- *                                 returned info = i: B is not positive definite.
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangles of A and B are stored;
+ *                       - `'L'`: Lower triangles of A and B are stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in]     ka     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=0`.
+ * @param[in]     kb     The number of superdiagonals of the matrix B if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=kb>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the Hermitian band
+ *                       matrix A, stored in the first `ka+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[ka+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-ka)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+ka)`.
+ *                       On exit, the contents of `AB` are destroyed.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=ka+1`.
+ * @param[in,out] BB     Array of dimension (`ldbb`, `n`).
+ *                       On entry, the upper or lower triangle of the Hermitian band
+ *                       matrix B, stored in the first `kb+1` rows of the array. The
+ *                       j-th column of B is stored in the j-th column of the array `BB`
+ *                       as follows:
+ *                       if `uplo='U'`, `BB[kb+i-j + j*ldbb] = B(i,j)` for
+ *                       `max(0,j-kb)<=i<=j`;
+ *                       if `uplo='L'`, `BB[i-j + j*ldbb] = B(i,j)` for
+ *                       `j<=i<=min(n-1,j+kb)`.
+ *                       On exit, the factor S from the split Cholesky factorization
+ *                       `B = S**H*S`, as returned by ZPBSTF.
+ * @param[in]     ldbb   The leading dimension of the array `BB`. `ldbb>=kb+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the matrix Z of
+ *                       eigenvectors, with column `i` of `Z` holding the
+ *                       eigenvector associated with `W[i]`. The eigenvectors are
+ *                       normalized so that `Z**H*B*Z = I`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=n`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `n<=1`, `lwork>=1+n`.
+ *                       If `jobz='N'` and `n>1`, `lwork>=n`.
+ *                       If `jobz='V'` and `n>1`, `lwork>=2*n**2`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal sizes of the `work`, `rwork` and
+ *                       `iwork` arrays, returns these values as the first entries of
+ *                       the `work`, `rwork` and `iwork` arrays, and no error message
+ *                       related to `lwork` or `lrwork` or `liwork` is issued by XERBLA.
+ * @param[out]    rwork  Array of dimension (`max(1,lrwork)`).
+ *                       On exit, if `info=0`, `rwork[0]` returns the optimal `lrwork`.
+ * @param[in]     lrwork The dimension of array `rwork`.
+ *                       If `n<=1`, `lrwork>=1+n`.
+ *                       If `jobz='N'` and `n>1`, `lrwork>=n`.
+ *                       If `jobz='V'` and `n>1`, `lrwork>=1 + 5*n + 2*n**2`.
+ *                       If `lrwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the optimal sizes of the `work`, `rwork`
+ *                       and `iwork` arrays, returns these values as the first entries
+ *                       of the `work`, `rwork` and `iwork` arrays, and no error message
+ *                       related to `lwork` or `lrwork` or `liwork` is issued by XERBLA.
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`).
+ *                       On exit, if `info=0`, `iwork[0]` returns the optimal `liwork`.
+ * @param[in]     liwork The dimension of array `iwork`.
+ *                       If `jobz='N'` or `n<=1`, `liwork>=1`.
+ *                       If `jobz='V'` and `n>1`, `liwork>=3 + 5*n`.
+ *                       If `liwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the optimal sizes of the `work`, `rwork`
+ *                       and `iwork` arrays, returns these values as the first entries
+ *                       of the `work`, `rwork` and `iwork` arrays, and no error message
+ *                       related to `lwork` or `lrwork` or `liwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, and i is:
+ *                         - `<=n`: the algorithm failed to converge:
+ *                           i off-diagonal elements of an intermediate
+ *                           tridiagonal form did not converge to zero;
+ *                         - `>n`: if `info=n+i`, for `1<=i<=n`, then ZPBSTF
+ *                           returned `info=i`: B is not positive definite.
+ *                           The factorization of B could not be completed and
+ *                           no eigenvalues or eigenvectors were computed.
  */
 void zhbgvd(
     const char* jobz,

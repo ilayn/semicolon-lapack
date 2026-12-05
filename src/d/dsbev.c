@@ -1,6 +1,7 @@
 /**
  * @file dsbev.c
- * @brief DSBEV computes all eigenvalues and, optionally, eigenvectors of a symmetric band matrix.
+ * @brief DSBEV computes all the eigenvalues and, optionally, eigenvectors
+ *        of a real symmetric band matrix A.
  */
 
 #include <math.h>
@@ -11,25 +12,47 @@
  * DSBEV computes all the eigenvalues and, optionally, eigenvectors of
  * a real symmetric band matrix A.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only
- *                        = 'V': Compute eigenvalues and eigenvectors
- * @param[in]     uplo   = 'U': Upper triangle of A is stored
- *                        = 'L': Lower triangle of A is stored
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     kd     The number of super-diagonals (if uplo='U') or
- *                       sub-diagonals (if uplo='L'). kd >= 0.
- * @param[in,out] AB     The banded matrix A. Array of dimension (ldab, n).
- *                       On exit, overwritten by values generated during reduction.
- * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
- * @param[out]    W      The eigenvalues in ascending order. Array of dimension (n).
- * @param[out]    Z      If jobz='V', the orthonormal eigenvectors.
- *                       Array of dimension (ldz, n).
- * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and >= n if jobz='V'.
- * @param[out]    work   Workspace array of dimension (max(1, 3*n-2)).
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `kd>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the symmetric band
+ *                       matrix A, stored in the first `kd+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ *                       On exit, `AB` is overwritten by values generated during the
+ *                       reduction to tridiagonal form. If `uplo='U'`, the first
+ *                       superdiagonal and the diagonal of the tridiagonal matrix T
+ *                       are returned in rows `kd-1` and `kd` of `AB`, and if `uplo='L'`,
+ *                       the diagonal and first subdiagonal of T are returned in the
+ *                       first two rows of `AB`.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=kd+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the orthonormal
+ *                       eigenvectors of the matrix A, with column `i` of `Z`
+ *                       holding the eigenvector associated with `W[i]`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,3*n-2)`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, the algorithm failed to converge
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, the algorithm failed to converge; i
+ *                         off-diagonal elements of an intermediate tridiagonal
+ *                         form did not converge to zero.
  */
 void dsbev(
     const char* jobz,

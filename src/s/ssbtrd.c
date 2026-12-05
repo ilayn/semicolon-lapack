@@ -9,31 +9,53 @@
 /**
  * SSBTRD reduces a real symmetric band matrix A to symmetric
  * tridiagonal form T by an orthogonal similarity transformation:
- * Q**T * A * Q = T.
+ * `Q**T * A * Q = T`.
  *
- * @param[in]     vect   = 'N': do not form Q
- *                        = 'V': form Q
- *                        = 'U': update a matrix X, by forming X*Q
- * @param[in]     uplo   = 'U': Upper triangle of A is stored
- *                        = 'L': Lower triangle of A is stored
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     kd     The number of super-diagonals (if uplo='U') or
- *                       sub-diagonals (if uplo='L'). kd >= 0.
- * @param[in,out] AB     The banded matrix A. Array of dimension (ldab, n).
- *                       On exit, the diagonal and off-diagonal elements are
- *                       overwritten by the tridiagonal matrix T.
- * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
- * @param[out]    D      The diagonal elements of T. Array of dimension (n).
- * @param[out]    E      The off-diagonal elements of T. Array of dimension (n-1).
- * @param[in,out] Q      On entry, if vect='U', an n-by-n matrix X.
- *                       On exit, if vect='V', the orthogonal Q.
- *                       If vect='U', the product X*Q.
- *                       Array of dimension (ldq, n).
- * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and ldq >= n if vect='V' or 'U'.
- * @param[out]    work   Workspace array of dimension (n).
+ * @param[in]     vect
+ *                       - `'N'`: do not form Q;
+ *                       - `'V'`: form Q;
+ *                       - `'U'`: update a matrix X, by forming X*Q.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `kd>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the symmetric band
+ *                       matrix A, stored in the first `kd+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ *                       On exit, the diagonal elements of `AB` are overwritten by the
+ *                       diagonal elements of the tridiagonal matrix T; if `kd>0`, the
+ *                       elements on the first superdiagonal (if `uplo='U'`) or the
+ *                       first subdiagonal (if `uplo='L'`) are overwritten by the
+ *                       off-diagonal elements of T; the rest of `AB` is overwritten by
+ *                       values generated during the reduction.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=kd+1`.
+ * @param[out]    D      Array of dimension (`n`).
+ *                       The diagonal elements of the tridiagonal matrix T.
+ * @param[out]    E      Array of dimension (`n-1`).
+ *                       The off-diagonal elements of the tridiagonal matrix T:
+ *                       `E[i] = T(i,i+1)` if `uplo='U'`; `E[i] = T(i+1,i)` if
+ *                       `uplo='L'`.
+ * @param[in,out] Q      Array of dimension (`ldq`, `n`).
+ *                       On entry, if `vect='U'`, then `Q` must contain an N-by-N
+ *                       matrix X; if `vect='N'` or `'V'`, then `Q` need not be set.
+ *                       On exit:
+ *                       - if `vect='V'`, `Q` contains the N-by-N orthogonal matrix Q;
+ *                       - if `vect='U'`, `Q` contains the product X*Q;
+ *                       - if `vect='N'`, the array `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`.
+ *                       `ldq>=1`, and `ldq>=n` if `vect='V'` or `'U'`.
+ * @param[out]    work   Array of dimension (`n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void ssbtrd(
     const char* vect,

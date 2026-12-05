@@ -10,66 +10,77 @@
 
 /**
  * CHPEVD computes all the eigenvalues and, optionally, eigenvectors of
- * a complex Hermitian matrix A in packed storage.  If eigenvectors are
+ * a complex Hermitian matrix A in packed storage. If eigenvectors are
  * desired, it uses a divide and conquer algorithm.
  *
- * @param[in]     jobz    = 'N':  Compute eigenvalues only;
- *                          = 'V':  Compute eigenvalues and eigenvectors.
- * @param[in]     uplo    = 'U':  Upper triangle of A is stored;
- *                          = 'L':  Lower triangle of A is stored.
- * @param[in]     n       The order of the matrix A.  N >= 0.
- * @param[in,out] AP      Array of dimension (N*(N+1)/2).
- *                         On entry, the upper or lower triangle of the
- *                         Hermitian matrix A, packed columnwise in a linear
- *                         array.  The j-th column of A is stored in the array
- *                         AP as follows:
- *                         if UPLO = 'U', AP(i + (j-1)*j/2) = A(i,j) for
- *                         1<=i<=j;
- *                         if UPLO = 'L', AP(i + (j-1)*(2*n-j)/2) = A(i,j) for
- *                         j<=i<=n.
- *                         On exit, AP is overwritten by values generated during
- *                         the reduction to tridiagonal form.
- * @param[out]    W       Array of dimension (N).
- *                         If INFO = 0, the eigenvalues in ascending order.
- * @param[out]    Z       Array of dimension (LDZ, N).
- *                         If JOBZ = 'V', then if INFO = 0, Z contains the
- *                         orthonormal eigenvectors of the matrix A, with the
- *                         i-th column of Z holding the eigenvector associated
- *                         with W(i).
- *                         If JOBZ = 'N', then Z is not referenced.
- * @param[in]     ldz     The leading dimension of the array Z.  LDZ >= 1, and
- *                         if JOBZ = 'V', LDZ >= max(1,N).
- * @param[out]    work    Array of dimension (MAX(1,LWORK)).
- *                         On exit, if INFO = 0, WORK(1) returns the required
- *                         LWORK.
- * @param[in]     lwork   The dimension of array WORK.
- *                         If N <= 1,               LWORK must be at least 1.
- *                         If JOBZ = 'N' and N > 1, LWORK must be at least N.
- *                         If JOBZ = 'V' and N > 1, LWORK must be at least 2*N.
- *                         If LWORK = -1, then a workspace query is assumed.
- * @param[out]    rwork   Array of dimension (MAX(1,LRWORK)).
- *                         On exit, if INFO = 0, RWORK(1) returns the required
- *                         LRWORK.
- * @param[in]     lrwork  The dimension of array RWORK.
- *                         If N <= 1,               LRWORK must be at least 1.
- *                         If JOBZ = 'N' and N > 1, LRWORK must be at least N.
- *                         If JOBZ = 'V' and N > 1, LRWORK must be at least
- *                         1 + 5*N + 2*N**2.
- *                         If LRWORK = -1, then a workspace query is assumed.
- * @param[out]    iwork   Array of dimension (MAX(1,LIWORK)).
- *                         On exit, if INFO = 0, IWORK(1) returns the required
- *                         LIWORK.
- * @param[in]     liwork  The dimension of array IWORK.
- *                         If JOBZ = 'N' or N <= 1, LIWORK must be at least 1.
- *                         If JOBZ = 'V' and N > 1, LIWORK must be at least
- *                         3 + 5*N.
- *                         If LIWORK = -1, then a workspace query is assumed.
- * @param[out]    info    = 0:  successful exit
- *                         < 0:  if INFO = -i, the i-th argument had an illegal
- *                         value.
- *                         > 0:  if INFO = i, the algorithm failed to converge;
- *                         i off-diagonal elements of an intermediate
- *                         tridiagonal form did not converge to zero.
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the Hermitian matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, `AP` is overwritten by values generated during the
+ *                       reduction to tridiagonal form. If `uplo='U'`, the diagonal
+ *                       and first superdiagonal of the tridiagonal matrix T overwrite
+ *                       the corresponding elements of A, and if `uplo='L'`, the
+ *                       diagonal and first subdiagonal of T overwrite the
+ *                       corresponding elements of A.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the orthonormal
+ *                       eigenvectors of the matrix A, with column `i` of `Z`
+ *                       holding the eigenvector associated with `W[i]`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the required `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `n<=1`, `lwork` must be at least 1.
+ *                       If `jobz='N'` and `n>1`, `lwork` must be at least `n`.
+ *                       If `jobz='V'` and `n>1`, `lwork` must be at least `2*n`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the required sizes of the `work`, `rwork` and
+ *                       `iwork` arrays, returns these values as the first entries of
+ *                       the `work`, `rwork` and `iwork` arrays, and no error message
+ *                       related to `lwork` or `lrwork` or `liwork` is issued by XERBLA.
+ * @param[out]    rwork  Array of dimension (`max(1,lrwork)`).
+ *                       On exit, if `info=0`, `rwork[0]` returns the required `lrwork`.
+ * @param[in]     lrwork The dimension of the array `rwork`.
+ *                       If `n<=1`, `lrwork` must be at least 1.
+ *                       If `jobz='N'` and `n>1`, `lrwork` must be at least `n`.
+ *                       If `jobz='V'` and `n>1`, `lrwork` must be at least
+ *                       `1 + 5*n + 2*n**2`.
+ *                       If `lrwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the required sizes of the `work`, `rwork`
+ *                       and `iwork` arrays, returns these values as the first entries
+ *                       of the `work`, `rwork` and `iwork` arrays, and no error message
+ *                       related to `lwork` or `lrwork` or `liwork` is issued by XERBLA.
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`).
+ *                       On exit, if `info=0`, `iwork[0]` returns the required `liwork`.
+ * @param[in]     liwork The dimension of the array `iwork`.
+ *                       If `jobz='N'` or `n<=1`, `liwork` must be at least 1.
+ *                       If `jobz='V'` and `n>1`, `liwork` must be at least `3 + 5*n`.
+ *                       If `liwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the required sizes of the `work`, `rwork`
+ *                       and `iwork` arrays, returns these values as the first entries
+ *                       of the `work`, `rwork` and `iwork` arrays, and no error message
+ *                       related to `lwork` or `lrwork` or `liwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, the algorithm failed to converge; i
+ *                         off-diagonal elements of an intermediate tridiagonal
+ *                         form did not converge to zero.
  */
 void chpevd(
     const char* jobz,

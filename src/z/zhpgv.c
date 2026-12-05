@@ -1,7 +1,8 @@
 /**
  * @file zhpgv.c
  * @brief ZHPGV computes all the eigenvalues and, optionally, the eigenvectors
- *        of a complex generalized Hermitian-definite eigenproblem.
+ *        of a complex generalized Hermitian-definite eigenproblem in packed
+ *        storage.
  */
 
 #include "semicolon_lapack_complex_double.h"
@@ -11,50 +12,62 @@
 /**
  * ZHPGV computes all the eigenvalues and, optionally, the eigenvectors
  * of a complex generalized Hermitian-definite eigenproblem, of the form
- * A*x=(lambda)*B*x,  A*Bx=(lambda)*x,  or B*A*x=(lambda)*x.
+ * A*x=(lambda)*B*x, A*B*x=(lambda)*x, or B*A*x=(lambda)*x.
  * Here A and B are assumed to be Hermitian, stored in packed format,
  * and B is also positive definite.
  *
  * @param[in]     itype  Specifies the problem type to be solved:
- *                       = 1: A*x = (lambda)*B*x
- *                       = 2: A*B*x = (lambda)*x
- *                       = 3: B*A*x = (lambda)*x
- * @param[in]     jobz   = 'N': Compute eigenvalues only;
- *                        = 'V': Compute eigenvalues and eigenvectors.
- * @param[in]     uplo   = 'U': Upper triangles of A and B are stored;
- *                        = 'L': Lower triangles of A and B are stored.
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] AP     Array of dimension (n*(n+1)/2).
- *                       On entry, the upper or lower triangle of the Hermitian
- *                       matrix A, packed columnwise in a linear array.
- *                       On exit, the contents of AP are destroyed.
- * @param[in,out] BP     Array of dimension (n*(n+1)/2).
- *                       On entry, the upper or lower triangle of the Hermitian
- *                       positive definite matrix B, packed columnwise.
+ *                       - `1`: A*x = (lambda)*B*x
+ *                       - `2`: A*B*x = (lambda)*x
+ *                       - `3`: B*A*x = (lambda)*x
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangles of A and B are stored;
+ *                       - `'L'`: Lower triangles of A and B are stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the Hermitian matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, the contents of `AP` are destroyed.
+ * @param[in,out] BP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the Hermitian matrix
+ *                       B, packed columnwise in a linear array. The j-th column of B
+ *                       is stored in the array `BP` as follows:
+ *                       if `uplo='U'`, `BP[i + j*(j+1)/2] = B(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `BP[i + j*(2*n-j-1)/2] = B(i,j)` for
+ *                       `j<=i<=n-1`.
  *                       On exit, the triangular factor U or L from the Cholesky
- *                       factorization B = U**H*U or B = L*L**H.
- * @param[out]    W      Array of dimension (n).
- *                       If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z      Array of dimension (ldz, n).
- *                       If jobz = 'V', then if info = 0, Z contains the matrix Z of
+ *                       factorization `B = U**H*U` or `B = L*L**H`, in the same storage
+ *                       format as B.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the matrix Z of
  *                       eigenvectors. The eigenvectors are normalized as follows:
- *                       if itype = 1 or 2, Z**H*B*Z = I;
- *                       if itype = 3, Z**H*inv(B)*Z = I.
- *                       If jobz = 'N', then Z is not referenced.
- * @param[in]     ldz    The leading dimension of the array Z. ldz >= 1, and if
- *                       jobz = 'V', ldz >= max(1,n).
- * @param[out]    work   Array of dimension (max(1, 2*n-1)).
- * @param[out]    rwork  Array of dimension (max(1, 3*n-2)).
- * @param[out]    info   = 0: successful exit
- *                       < 0: if info = -i, the i-th argument had an illegal value
- *                       > 0: ZPPTRF or ZHPEV returned an error code:
- *                          <= n: if info = i, ZHPEV failed to converge;
- *                                i off-diagonal elements of an intermediate
- *                                tridiagonal form did not converge to zero;
- *                          > n:  if info = n + i, for 1 <= i <= n, then the leading
- *                                principal minor of order i of B is not positive.
- *                                The factorization of B could not be completed and
- *                                no eigenvalues or eigenvectors were computed.
+ *                       if `itype=1` or `2`, `Z**H*B*Z = I`;
+ *                       if `itype=3`, `Z**H*inv(B)*Z = I`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,2*n-1)`).
+ * @param[out]    rwork  Array of dimension (`max(1,3*n-2)`).
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: ZPPTRF or ZHPEV returned an error code:
+ *                         - `<=n`: if `info=i`, ZHPEV failed to converge;
+ *                           i off-diagonal elements of an intermediate
+ *                           tridiagonal form did not converge to zero;
+ *                         - `>n`: if `info=n+i`, for `1<=i<=n`, then the leading
+ *                           principal minor of order i of B is not positive.
+ *                           The factorization of B could not be completed and
+ *                           no eigenvalues or eigenvectors were computed.
  */
 void zhpgv(
     const INT itype,

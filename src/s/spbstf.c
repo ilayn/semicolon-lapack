@@ -14,21 +14,78 @@
  * This routine is designed to be used in conjunction with SSBGST.
  *
  * The factorization has the form A = S**T*S where S is a band matrix
- * of the same bandwidth as A.
+ * of the same bandwidth as A and the following structure:
+ * @rst
+ * .. code-block:: text
  *
- * @param[in]     uplo   = 'U': Upper triangle of A is stored
- *                        = 'L': Lower triangle of A is stored
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     kd     The number of super-diagonals (if uplo='U') or
- *                       sub-diagonals (if uplo='L'). kd >= 0.
- * @param[in,out] AB     On entry, the banded matrix A.
- *                       On exit, the factor S from A = S**T*S.
- *                       Array of dimension (ldab, n).
- * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
+ *     S = ( U    )
+ *         ( M  L )
+ * @endrst
+ * where U is upper triangular of order m = (n+kd)/2, and L is lower
+ * triangular of order n-m.
+ *
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `kd>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the symmetric band
+ *                       matrix A, stored in the first `kd+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ *                       On exit, if `info=0`, the factor S from the split Cholesky
+ *                       factorization A = S**T*S. See Further Details.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=kd+1`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, the matrix is not positive definite.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, the factorization could not be completed,
+ *                         because the updated element a(i,i) was negative; the
+ *                         matrix A is not positive definite.
+ *
+ * @par Further Details:
+ * @rst
+ * The band storage scheme is illustrated by the following example, when
+ * ``n=7``, ``kd=2``:
+ *
+ * .. code-block:: text
+ *
+ *     S = ( s00  s01  s02                     )
+ *         (      s11  s12  s13                )
+ *         (           s22  s23                )
+ *         (                s33                )
+ *         (           s42  s43  s44           )
+ *         (                s53  s54  s55      )
+ *         (                     s64  s65  s66 )
+ *
+ * If ``uplo='U'``, the array AB holds:
+ *
+ * .. code-block:: text
+ *
+ *     on entry:                          on exit:
+ *
+ *      *    *   a02  a13  a24  a35  a46   *    *   s02  s13  s42  s53  s64
+ *      *   a01  a12  a23  a34  a45  a56   *   s01  s12  s23  s43  s54  s65
+ *     a00  a11  a22  a33  a44  a55  a66  s00  s11  s22  s33  s44  s55  s66
+ *
+ * If ``uplo='L'``, the array AB holds:
+ *
+ * .. code-block:: text
+ *
+ *     on entry:                          on exit:
+ *
+ *     a00  a11  a22  a33  a44  a55  a66  s00  s11  s22  s33  s44  s55  s66
+ *     a10  a21  a32  a43  a54  a65   *   s01  s12  s23  s43  s54  s65   *
+ *     a20  a31  a42  a53  a64   *    *   s02  s13  s42  s53  s64   *    *
+ *
+ * Array elements marked * are not used by the routine.
+ * @endrst
  */
 void spbstf(
     const char* uplo,

@@ -1,6 +1,7 @@
 /**
  * @file ssbevx.c
- * @brief SSBEVX computes selected eigenvalues and eigenvectors of a symmetric band matrix.
+ * @brief SSBEVX computes selected eigenvalues and, optionally, eigenvectors
+ *        of a real symmetric band matrix A.
  */
 
 #include <math.h>
@@ -13,39 +14,106 @@
  * be selected by specifying either a range of values or a range of
  * indices for the desired eigenvalues.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only
- *                        = 'V': Compute eigenvalues and eigenvectors
- * @param[in]     range  = 'A': all eigenvalues
- *                        = 'V': eigenvalues in (vl,vu]
- *                        = 'I': eigenvalues il through iu
- * @param[in]     uplo   = 'U': Upper triangle of A is stored
- *                        = 'L': Lower triangle of A is stored
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     kd     The number of super-diagonals or sub-diagonals. kd >= 0.
- * @param[in,out] AB     The banded matrix A. Array of dimension (ldab, n).
- * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
- * @param[out]    Q      If jobz='V', the orthogonal matrix for reduction.
- * @param[in]     ldq    The leading dimension of Q. ldq >= max(1,n) if jobz='V'.
- * @param[in]     vl     Lower bound of interval (if range='V').
- * @param[in]     vu     Upper bound of interval (if range='V').
- * @param[in]     il     Index of smallest eigenvalue (if range='I').
- * @param[in]     iu     Index of largest eigenvalue (if range='I').
- * @param[in]     abstol Absolute error tolerance for eigenvalues.
- * @param[out]    m      The total number of eigenvalues found.
- * @param[out]    W      The selected eigenvalues in ascending order.
- * @param[out]    Z      If jobz='V', the eigenvectors. Array of dimension (ldz, max(1,m)).
- * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and >= n if jobz='V'.
- * @param[out]    work   Workspace array of dimension (7*n).
- * @param[out]    iwork  Workspace array of dimension (5*n).
- * @param[out]    ifail  If jobz='V', indices of eigenvectors that failed to converge.
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                       - `'A'`: all eigenvalues will be found;
+ *                       - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                         will be found;
+ *                       - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `kd>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the symmetric band
+ *                       matrix A, stored in the first `kd+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ *                       On exit, `AB` is overwritten by values generated during the
+ *                       reduction to tridiagonal form. If `uplo='U'`, the first
+ *                       superdiagonal and the diagonal of the tridiagonal matrix T
+ *                       are returned in rows `kd-1` and `kd` of `AB`, and if `uplo='L'`,
+ *                       the diagonal and first subdiagonal of T are returned in the
+ *                       first two rows of `AB`.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=kd+1`.
+ * @param[out]    Q      Array of dimension (`ldq`, `n`).
+ *                       If `jobz='V'`, the `n`-by-`n` orthogonal matrix used in the
+ *                       reduction to tridiagonal form.
+ *                       If `jobz='N'`, the array `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`. If `jobz='V'`, then
+ *                       `ldq>=max(1,n)`.
+ * @param[in]     vl     If `range='V'`, the lower bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu     If `range='V'`, the upper bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il     If `range='I'`, the index of the
+ *                       smallest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu     If `range='I'`, the index of the
+ *                       largest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     abstol The absolute error tolerance for the eigenvalues.
+ *                       An approximate eigenvalue is accepted as converged
+ *                       when it is determined to lie in an interval [a,b]
+ *                       of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                       where EPS is the machine precision. If `abstol` is less than
+ *                       or equal to zero, then `EPS*|T|` will be used in its place,
+ *                       where `|T|` is the 1-norm of the tridiagonal matrix obtained
+ *                       by reducing `AB` to tridiagonal form.
+ *                       Eigenvalues will be computed most accurately when `abstol` is
+ *                       set to twice the underflow threshold `2*SLAMCH('S')`, not zero.
+ *                       If this routine returns with `info>0`, indicating that some
+ *                       eigenvectors did not converge, try setting `abstol` to
+ *                       `2*SLAMCH('S')`.
+ *                       See "Computing Small Singular Values of Bidiagonal Matrices
+ *                       with Guaranteed High Relative Accuracy," by Demmel and
+ *                       Kahan, LAPACK Working Note #3.
+ * @param[out]    m      The total number of eigenvalues found. `0<=m<=n`.
+ *                       If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       The first `m` elements contain the selected eigenvalues in
+ *                       ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `max(1,m)`).
+ *                       If `jobz='V'`, then if `info=0`, the first `m` columns of `Z`
+ *                       contain the orthonormal eigenvectors of the matrix A
+ *                       corresponding to the selected eigenvalues, with column `i`
+ *                       of `Z` holding the eigenvector associated with `W[i]`.
+ *                       If an eigenvector fails to converge, then that column of `Z`
+ *                       contains the latest approximation to the eigenvector, and the
+ *                       index of the eigenvector is returned in `ifail`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ *                       Note: the user must ensure that at least `max(1,m)` columns are
+ *                       supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                       is not known in advance and an upper bound must be used.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`7*n`).
+ * @param[out]    iwork  Array of dimension (`5*n`).
+ * @param[out]    ifail  Array of dimension (`n`).
+ *                       If `jobz='V'`, then if `info=0`, the first `m` elements of
+ *                       `ifail` are -1. If `info>0`, then `ifail` contains the
+ *                       indices of the eigenvectors that failed to converge.
+ *                       If `jobz='N'`, then `ifail` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, and i is:
- *                           - <= n: then i eigenvectors failed to converge in
- *                             SSTEIN; their indices are stored in ifail.
- *                           - > n: SSTEBZ returned info = i - n;
- *                             see SSTEBZ for details.
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, and i is:
+ *                         - `<=n`: then i eigenvectors failed to converge in
+ *                           SSTEIN; their indices are stored in `ifail`.
+ *                         - `>n`: SSTEBZ returned `info=i-n`;
+ *                           see SSTEBZ for details.
  */
 void ssbevx(
     const char* jobz,

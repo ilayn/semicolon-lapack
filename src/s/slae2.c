@@ -8,9 +8,13 @@
 
 /**
  * SLAE2 computes the eigenvalues of a 2-by-2 symmetric matrix
- *    [  A   B  ]
- *    [  B   C  ].
- * On return, RT1 is the eigenvalue of larger absolute value, and RT2
+ * @rst
+ * .. code-block:: text
+ *
+ *     [  A   B  ]
+ *     [  B   C  ].
+ * @endrst
+ * On return, `rt1` is the eigenvalue of larger absolute value, and `rt2`
  * is the eigenvalue of smaller absolute value.
  *
  * @param[in]  a    The (1,1) element of the 2-by-2 matrix.
@@ -18,6 +22,23 @@
  * @param[in]  c    The (2,2) element of the 2-by-2 matrix.
  * @param[out] rt1  The eigenvalue of larger absolute value.
  * @param[out] rt2  The eigenvalue of smaller absolute value.
+ *
+ * @par Further Details:
+ * @rst
+ * ``rt1`` is accurate to a few ulps barring over/underflow.
+ *
+ * ``rt2`` may be inaccurate if there is massive cancellation in the
+ * determinant A*C-B*B; higher precision or correctly rounded or
+ * correctly truncated arithmetic would be needed to compute ``rt2``
+ * accurately in all cases.
+ *
+ * Overflow is possible only if ``rt1`` is within a factor of 5 of overflow.
+ * Underflow is harmless if the input data is 0 or exceeds
+ *
+ * .. code-block:: text
+ *
+ *     underflow_threshold / macheps.
+ * @endrst
  */
 void slae2(const f32 a, const f32 b, const f32 c,
            f32* rt1, f32* rt2)

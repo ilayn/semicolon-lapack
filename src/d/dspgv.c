@@ -1,31 +1,71 @@
 /**
  * @file dspgv.c
- * @brief DSPGV computes all eigenvalues and optionally eigenvectors of a
- *        real generalized symmetric-definite eigenproblem (packed storage).
+ * @brief DSPGV computes all the eigenvalues and, optionally, the eigenvectors
+ *        of a real generalized symmetric-definite eigenproblem in packed
+ *        storage.
  */
 
 #include "semicolon_lapack_double.h"
 #include "semicolon_cblas.h"
 
 /**
- * DSPGV computes all the eigenvalues, and optionally, the eigenvectors
+ * DSPGV computes all the eigenvalues and, optionally, the eigenvectors
  * of a real generalized symmetric-definite eigenproblem, of the form
  * A*x=(lambda)*B*x, A*B*x=(lambda)*x, or B*A*x=(lambda)*x.
  * Here A and B are assumed to be symmetric, stored in packed format,
  * and B is also positive definite.
  *
- * @param[in]     itype  = 1: A*x = lambda*B*x; = 2: A*B*x = lambda*x; = 3: B*A*x = lambda*x
- * @param[in]     jobz   = 'N': eigenvalues only; = 'V': eigenvalues and eigenvectors
- * @param[in]     uplo   = 'U': upper triangles stored; = 'L': lower triangles stored
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] AP     Packed symmetric matrix A. On exit, destroyed.
- * @param[in,out] BP     Packed symmetric positive definite B. On exit, Cholesky factor.
- * @param[out]    W      Eigenvalues in ascending order.
- * @param[out]    Z      Eigenvectors if jobz='V'; not referenced if jobz='N'.
- * @param[in]     ldz    Leading dimension of Z. ldz >= 1, or ldz >= n if jobz='V'.
- * @param[out]    work   Workspace array, dimension (3*n).
+ * @param[in]     itype  Specifies the problem type to be solved:
+ *                       - `1`: A*x = (lambda)*B*x
+ *                       - `2`: A*B*x = (lambda)*x
+ *                       - `3`: B*A*x = (lambda)*x
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangles of A and B are stored;
+ *                       - `'L'`: Lower triangles of A and B are stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the symmetric matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, the contents of `AP` are destroyed.
+ * @param[in,out] BP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the symmetric matrix
+ *                       B, packed columnwise in a linear array. The j-th column of B
+ *                       is stored in the array `BP` as follows:
+ *                       if `uplo='U'`, `BP[i + j*(j+1)/2] = B(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `BP[i + j*(2*n-j-1)/2] = B(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, the triangular factor U or L from the Cholesky
+ *                       factorization `B = U**T*U` or `B = L*L**T`, in the same storage
+ *                       format as B.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the matrix Z of
+ *                       eigenvectors. The eigenvectors are normalized as follows:
+ *                       if `itype=1` or `2`, `Z**T*B*Z = I`;
+ *                       if `itype=3`, `Z**T*inv(B)*Z = I`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`3*n`).
  * @param[out]    info
- *                         - = 0: success; < 0: illegal argument; > 0: DPPTRF/DSPEV error.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: DPPTRF or DSPEV returned an error code:
+ *                         - `<=n`: if `info=i`, DSPEV failed to converge;
+ *                           i off-diagonal elements of an intermediate
+ *                           tridiagonal form did not converge to zero.
+ *                         - `>n`: if `info=n+i`, for `1<=i<=n`, then the leading
+ *                           principal minor of order i of B is not positive.
+ *                           The factorization of B could not be completed and
+ *                           no eigenvalues or eigenvectors were computed.
  */
 void dspgv(
     const INT itype,

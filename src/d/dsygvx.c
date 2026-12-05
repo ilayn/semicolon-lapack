@@ -1,7 +1,7 @@
 /**
  * @file dsygvx.c
- * @brief DSYGVX computes selected eigenvalues and optionally eigenvectors of a
- *        real generalized symmetric-definite eigenproblem.
+ * @brief DSYGVX computes selected eigenvalues, and optionally, eigenvectors
+ *        of a real generalized symmetric-definite eigenproblem.
  */
 
 #include "semicolon_lapack_double.h"
@@ -11,34 +11,124 @@
 /**
  * DSYGVX computes selected eigenvalues, and optionally, eigenvectors
  * of a real generalized symmetric-definite eigenproblem, of the form
- * A*x=(lambda)*B*x, A*B*x=(lambda)*x, or B*A*x=(lambda)*x.
+ * A*x=(lambda)*B*x, A*B*x=(lambda)*x, or B*A*x=(lambda)*x. Here A
+ * and B are assumed to be symmetric and B is also positive definite.
  * Eigenvalues and eigenvectors can be selected by specifying either a
  * range of values or a range of indices for the desired eigenvalues.
  *
- * @param[in]     itype   = 1: A*x = lambda*B*x; = 2: A*B*x = lambda*x; = 3: B*A*x = lambda*x
- * @param[in]     jobz    = 'N': eigenvalues only; = 'V': eigenvalues and eigenvectors
- * @param[in]     range   = 'A': all; = 'V': in (vl,vu]; = 'I': il-th through iu-th
- * @param[in]     uplo    = 'U': upper triangles stored; = 'L': lower triangles stored
- * @param[in]     n       The order of matrices A and B. n >= 0.
- * @param[in,out] A       On entry, symmetric matrix A. On exit, destroyed.
- * @param[in]     lda     Leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       On entry, symmetric positive definite B. On exit, Cholesky factor.
- * @param[in]     ldb     Leading dimension of B. ldb >= max(1, n).
- * @param[in]     vl      Lower bound of interval (if range='V').
- * @param[in]     vu      Upper bound of interval (if range='V').
- * @param[in]     il      Index of smallest eigenvalue (if range='I').
- * @param[in]     iu      Index of largest eigenvalue (if range='I').
- * @param[in]     abstol  Absolute error tolerance for eigenvalues.
- * @param[out]    m       Total number of eigenvalues found.
- * @param[out]    W       Selected eigenvalues in ascending order.
- * @param[out]    Z       Eigenvectors if jobz='V'.
- * @param[in]     ldz     Leading dimension of Z. ldz >= 1, and if jobz='V', ldz >= n.
- * @param[out]    work    Workspace array.
- * @param[in]     lwork   Length of work. lwork >= max(1, 8*n). If -1, workspace query.
- * @param[out]    iwork   Workspace array of dimension (5*n).
- * @param[out]    ifail   Indices of eigenvectors that failed to converge.
+ * @param[in]     itype  Specifies the problem type to be solved:
+ *                       - `1`: A*x = (lambda)*B*x
+ *                       - `2`: A*B*x = (lambda)*x
+ *                       - `3`: B*A*x = (lambda)*x
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                       - `'A'`: all eigenvalues will be found.
+ *                       - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                         will be found.
+ *                       - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A and B are stored;
+ *                       - `'L'`: Lower triangle of A and B are stored.
+ * @param[in]     n      The order of the matrix pencil (A,B). `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the symmetric matrix A. If `uplo='U'`, the
+ *                       leading `n`-by-`n` upper triangular part of `A` contains the
+ *                       upper triangular part of the matrix A. If `uplo='L'`,
+ *                       the leading `n`-by-`n` lower triangular part of `A` contains
+ *                       the lower triangular part of the matrix A.
+ *                       On exit, the lower triangle (if `uplo='L'`) or the upper
+ *                       triangle (if `uplo='U'`) of `A`, including the diagonal, is
+ *                       destroyed.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `n`).
+ *                       On entry, the symmetric matrix B. If `uplo='U'`, the
+ *                       leading `n`-by-`n` upper triangular part of `B` contains the
+ *                       upper triangular part of the matrix B. If `uplo='L'`,
+ *                       the leading `n`-by-`n` lower triangular part of `B` contains
+ *                       the lower triangular part of the matrix B.
+ *                       On exit, if `info<=n`, the part of `B` containing the matrix is
+ *                       overwritten by the triangular factor U or L from the Cholesky
+ *                       factorization `B = U**T*U` or `B = L*L**T`.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in]     vl     If `range='V'`, the lower bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu     If `range='V'`, the upper bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il     If `range='I'`, the index of the
+ *                       smallest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu     If `range='I'`, the index of the
+ *                       largest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     abstol The absolute error tolerance for the eigenvalues.
+ *                       An approximate eigenvalue is accepted as converged
+ *                       when it is determined to lie in an interval [a,b]
+ *                       of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                       where EPS is the machine precision. If `abstol` is less than
+ *                       or equal to zero, then `EPS*|T|` will be used in its place,
+ *                       where `|T|` is the 1-norm of the tridiagonal matrix obtained
+ *                       by reducing C to tridiagonal form, where C is the symmetric
+ *                       matrix of the standard symmetric problem to which the
+ *                       generalized problem is transformed.
+ *                       Eigenvalues will be computed most accurately when `abstol` is
+ *                       set to twice the underflow threshold `2*DLAMCH('S')`, not zero.
+ *                       If this routine returns with `info>0`, indicating that some
+ *                       eigenvectors did not converge, try setting `abstol` to
+ *                       `2*DLAMCH('S')`.
+ * @param[out]    m      The total number of eigenvalues found. `0<=m<=n`.
+ *                       If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       On normal exit, the first `m` elements contain the selected
+ *                       eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `max(1,m)`).
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ *                       If `jobz='V'`, then if `info=0`, the first `m` columns of `Z`
+ *                       contain the orthonormal eigenvectors of the matrix A
+ *                       corresponding to the selected eigenvalues, with column `i`
+ *                       of `Z` holding the eigenvector associated with `W[i]`.
+ *                       The eigenvectors are normalized as follows:
+ *                       if `itype=1` or `2`, `Z**T*B*Z = I`;
+ *                       if `itype=3`, `Z**T*inv(B)*Z = I`.
+ *                       If an eigenvector fails to converge, then that column of `Z`
+ *                       contains the latest approximation to the eigenvector, and the
+ *                       index of the eigenvector is returned in `ifail`.
+ *                       Note: the user must ensure that at least `max(1,m)` columns are
+ *                       supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                       is not known in advance and an upper bound must be used.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The length of the array `work`. `lwork>=max(1,8*n)`.
+ *                       For optimal efficiency, `lwork>=(nb+3)*n`,
+ *                       where `nb` is the blocksize for DSYTRD returned by ILAENV.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork  Array of dimension (`5*n`).
+ * @param[out]    ifail  Array of dimension (`n`).
+ *                       If `jobz='V'`, then if `info=0`, the first `m` elements of
+ *                       `ifail` are -1. If `info>0`, then `ifail` contains the
+ *                       indices of the eigenvectors that failed to converge.
+ *                       If `jobz='N'`, then `ifail` is not referenced.
  * @param[out]    info
- *                         - = 0: success; < 0: illegal argument; > 0: DPOTRF/DSYEVX error.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: DPOTRF or DSYEVX returned an error code:
+ *                         - `<=n`: if `info=i`, DSYEVX failed to converge;
+ *                           i eigenvectors failed to converge. Their indices
+ *                           are stored in array `ifail`.
+ *                         - `>n`: if `info=n+i`, for `1<=i<=n`, then the leading
+ *                           principal minor of order i of B is not positive.
+ *                           The factorization of B could not be completed and
+ *                           no eigenvalues or eigenvectors were computed.
  */
 void dsygvx(
     const INT itype,

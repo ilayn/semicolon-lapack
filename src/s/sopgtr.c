@@ -11,28 +11,33 @@
  * SOPGTR generates a real orthogonal matrix Q which is defined as the
  * product of n-1 elementary reflectors H(i) of order n, as returned by
  * SSPTRD using packed storage:
+ * @rst
+ * .. code-block:: text
  *
- * if UPLO = 'U', Q = H(n-1) . . . H(2) H(1),
+ *     if uplo = 'U', Q = H(n-2) . . . H(1) H(0),
  *
- * if UPLO = 'L', Q = H(1) H(2) . . . H(n-1).
+ *     if uplo = 'L', Q = H(0) H(1) . . . H(n-2).
+ * @endrst
  *
- * @param[in]     uplo   = 'U': Upper triangular packed storage used in previous
- *                              call to SSPTRD;
- *                       = 'L': Lower triangular packed storage used in previous
- *                              call to SSPTRD.
- * @param[in]     n      The order of the matrix Q. n >= 0.
- * @param[in]     AP     Array of dimension (n*(n+1)/2).
- *                       The vectors which define the elementary reflectors.
- * @param[in]     tau    Array of dimension (n-1).
- *                       tau[i] must contain the scalar factor of the elementary
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangular packed storage used in previous
+ *                         call to SSPTRD;
+ *                       - `'L'`: Lower triangular packed storage used in previous
+ *                         call to SSPTRD.
+ * @param[in]     n      The order of the matrix Q. `n>=0`.
+ * @param[in]     AP     Array of dimension (`n*(n+1)/2`).
+ *                       The vectors which define the elementary reflectors, as
+ *                       returned by SSPTRD.
+ * @param[in]     tau    Array of dimension (`n-1`).
+ *                       `tau[i]` must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by SSPTRD.
- * @param[out]    Q      Array of dimension (ldq, n).
- *                       The n-by-n orthogonal matrix Q.
- * @param[in]     ldq    The leading dimension of the array Q. ldq >= max(1, n).
- * @param[out]    work   Array of dimension (n-1).
+ * @param[out]    Q      Array of dimension (`ldq`, `n`).
+ *                       The N-by-N orthogonal matrix Q.
+ * @param[in]     ldq    The leading dimension of the array `Q`. `ldq>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`n-1`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void sopgtr(const char* uplo, const INT n, const f32* restrict AP,
             const f32* restrict tau, f32* restrict Q,

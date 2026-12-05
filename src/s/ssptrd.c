@@ -10,36 +10,80 @@
 /**
  * SSPTRD reduces a real symmetric matrix A stored in packed form to
  * symmetric tridiagonal form T by an orthogonal similarity
- * transformation: Q**T * A * Q = T.
+ * transformation: `Q**T * A * Q = T`.
  *
- * @param[in]     uplo   Specifies whether the upper or lower triangular part
- *                       of the symmetric matrix A is stored:
- *                       = 'U': Upper triangle of A is stored;
- *                       = 'L': Lower triangle of A is stored.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] AP     Array of dimension (n*(n+1)/2).
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
  *                       On entry, the upper or lower triangle of the symmetric
- *                       matrix A, packed columnwise in a linear array.
- *                       On exit, if uplo = 'U', the diagonal and first
+ *                       matrix A, packed columnwise in a linear array. The j-th
+ *                       column of A is stored in the array AP as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, if `uplo='U'`, the diagonal and first
  *                       superdiagonal of A are overwritten by the corresponding
  *                       elements of the tridiagonal matrix T, and the elements
- *                       above the first superdiagonal, with the array tau,
+ *                       above the first superdiagonal, with the array `tau`,
  *                       represent the orthogonal matrix Q as a product of
- *                       elementary reflectors; if uplo = 'L', the diagonal and
- *                       first subdiagonal of A are overwritten by the
- *                       corresponding elements of the tridiagonal matrix T,
- *                       and the elements below the first subdiagonal, with the
- *                       array tau, represent the orthogonal matrix Q as a
- *                       product of elementary reflectors.
- * @param[out]    D      Array of dimension (n).
- *                       The diagonal elements of the tridiagonal matrix T.
- * @param[out]    E      Array of dimension (n-1).
- *                       The off-diagonal elements of the tridiagonal matrix T.
- * @param[out]    tau    Array of dimension (n-1).
- *                       The scalar factors of the elementary reflectors.
+ *                       elementary reflectors; if `uplo='L'`, the diagonal and
+ *                       first subdiagonal of A are over-written by the
+ *                       corresponding elements of the tridiagonal matrix T, and
+ *                       the elements below the first subdiagonal, with the
+ *                       array `tau`, represent the orthogonal matrix Q as a
+ *                       product of elementary reflectors. See Further Details.
+ * @param[out]    D      Array of dimension (`n`).
+ *                       The diagonal elements of the tridiagonal matrix T:
+ *                       `D[i] = A(i,i)`.
+ * @param[out]    E      Array of dimension (`n-1`).
+ *                       The off-diagonal elements of the tridiagonal matrix T:
+ *                       `E[i] = A(i,i+1)` if `uplo='U'`, `E[i] = A(i+1,i)` if
+ *                       `uplo='L'`.
+ * @param[out]    tau    Array of dimension (`n-1`).
+ *                       The scalar factors of the elementary reflectors (see
+ *                       Further Details).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * If ``uplo='U'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(n-2) . . . H(1) H(0).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ * where tau is a real scalar, and v is a real vector with
+ * v[i+1:n-1] = 0 and v[i] = 1; v[0:i-1] is stored on exit in AP,
+ * overwriting A[0:i-1, i+1], and tau is stored in ``tau[i]``.
+ *
+ * If ``uplo='L'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(n-2).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ * where tau is a real scalar, and v is a real vector with
+ * v[0:i] = 0 and v[i+1] = 1; v[i+2:n-1] is stored on exit in AP,
+ * overwriting A[i+2:n-1, i], and tau is stored in ``tau[i]``.
+ * @endrst
  */
 void ssptrd(const char* uplo, const INT n, f32* restrict AP,
             f32* restrict D, f32* restrict E,
