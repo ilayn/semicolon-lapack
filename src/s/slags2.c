@@ -1,6 +1,8 @@
 /**
  * @file slags2.c
- * @brief SLAGS2 computes 2-by-2 orthogonal matrices U, V, and Q.
+ * @brief SLAGS2 computes 2-by-2 orthogonal matrices U, V, and Q, and applies
+ *        them to matrices A and B such that the rows of the transformed A and B
+ *        are parallel.
  */
 
 #include <math.h>
@@ -8,42 +10,51 @@
 
 /**
  * SLAGS2 computes 2-by-2 orthogonal matrices U, V and Q, such
- * that if ( UPPER ) then
+ * that if (`upper`) then
+ * @rst
+ * .. code-block:: text
  *
- *           U**T *A*Q = U**T *( A1 A2 )*Q = ( x  0  )
- *                             ( 0  A3 )     ( x  x  )
- * and
- *           V**T*B*Q = V**T *( B1 B2 )*Q = ( x  0  )
- *                            ( 0  B3 )     ( x  x  )
+ *     U**T *A*Q = U**T *( A1 A2 )*Q = ( x  0  )
+ *                       ( 0  A3 )     ( x  x  )
+ *     and
+ *     V**T*B*Q = V**T *( B1 B2 )*Q = ( x  0  )
+ *                      ( 0  B3 )     ( x  x  )
+ * @endrst
+ * or if (`!upper`) then
+ * @rst
+ * .. code-block:: text
  *
- * or if ( .NOT.UPPER ) then
- *
- *           U**T *A*Q = U**T *( A1 0  )*Q = ( x  x  )
- *                             ( A2 A3 )     ( 0  x  )
- * and
- *           V**T*B*Q = V**T*( B1 0  )*Q = ( x  x  )
- *                           ( B2 B3 )     ( 0  x  )
- *
+ *     U**T *A*Q = U**T *( A1 0  )*Q = ( x  x  )
+ *                       ( A2 A3 )     ( 0  x  )
+ *     and
+ *     V**T*B*Q = V**T*( B1 0  )*Q = ( x  x  )
+ *                     ( B2 B3 )     ( 0  x  )
+ * @endrst
  * The rows of the transformed A and B are parallel, where
+ * @rst
+ * .. code-block:: text
  *
- *   U = (  CSU  SNU ), V = (  CSV SNV ), Q = (  CSQ   SNQ )
- *       ( -SNU  CSU )      ( -SNV CSV )      ( -SNQ   CSQ )
- *
+ *     U = (  CSU  SNU ), V = (  CSV SNV ), Q = (  CSQ   SNQ )
+ *         ( -SNU  CSU )      ( -SNV CSV )      ( -SNQ   CSQ )
+ * @endrst
  * Z**T denotes the transpose of Z.
  *
- * @param[in]  upper  = nonzero: the input matrices A and B are upper triangular.
- *                    = 0: the input matrices A and B are lower triangular.
- * @param[in]  a1     Element of the input 2-by-2 upper (lower) triangular matrix A.
- * @param[in]  a2     Element of the input 2-by-2 upper (lower) triangular matrix A.
- * @param[in]  a3     Element of the input 2-by-2 upper (lower) triangular matrix A.
- * @param[in]  b1     Element of the input 2-by-2 upper (lower) triangular matrix B.
- * @param[in]  b2     Element of the input 2-by-2 upper (lower) triangular matrix B.
- * @param[in]  b3     Element of the input 2-by-2 upper (lower) triangular matrix B.
- * @param[out] csu    The desired orthogonal matrix U.
+ * @param[in]  upper
+ *                    - `upper!=0`: the input matrices A and B are upper triangular.
+ *                    - `upper=0`: the input matrices A and B are lower triangular.
+ * @param[in]  a1
+ * @param[in]  a2
+ * @param[in]  a3     On entry, `a1`, `a2` and `a3` are elements of the input 2-by-2
+ *                    upper (lower) triangular matrix A.
+ * @param[in]  b1
+ * @param[in]  b2
+ * @param[in]  b3     On entry, `b1`, `b2` and `b3` are elements of the input 2-by-2
+ *                    upper (lower) triangular matrix B.
+ * @param[out] csu
  * @param[out] snu    The desired orthogonal matrix U.
- * @param[out] csv    The desired orthogonal matrix V.
+ * @param[out] csv
  * @param[out] snv    The desired orthogonal matrix V.
- * @param[out] csq    The desired orthogonal matrix Q.
+ * @param[out] csq
  * @param[out] snq    The desired orthogonal matrix Q.
  */
 void slags2(const INT upper,

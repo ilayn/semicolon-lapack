@@ -13,36 +13,99 @@ static const f32 HALF = 0.5f;
 static const f32 ONE = 1.0f;
 
 /**
- * SGSVJ1 is called from SGESVJ as a pre-processor. It applies Jacobi
- * rotations in the same way as SGESVJ does, but it targets only particular
- * pivots and it does not check convergence (stopping criterion).
+ * SGSVJ1 is called from SGESVJ as a pre-processor and that is its main
+ * purpose. It applies Jacobi rotations in the same way as SGESVJ does, but
+ * it targets only particular pivots and it does not check convergence
+ * (stopping criterion). Few tuning parameters (marked by [TP]) are
+ * available for the implementer.
  *
+ * @param[in]     jobv    Specifies whether the output from this procedure is used
+ *                        to compute the matrix V:
+ *                        - `'V'`: the product of the Jacobi rotations is accumulated
+ *                          by postmultiplying the N-by-N array `V`.
+ *                          (See the description of `V`.)
+ *                        - `'A'`: the product of the Jacobi rotations is accumulated
+ *                          by postmultiplying the MV-by-N array `V`.
+ *                          (See the descriptions of `mv` and `V`.)
+ *                        - `'N'`: the Jacobi rotations are not accumulated.
+ * @param[in]     m       The number of rows of the input matrix A. `m>=0`.
+ * @param[in]     n       The number of columns of the input matrix A.
+ *                        `m>=n>=0`.
+ * @param[in]     n1      `n1` specifies the 2 x 2 block partition, the first `n1` columns are
+ *                        rotated 'against' the remaining `n-n1` columns of A.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, M-by-N matrix A, such that `A*diag(D)` represents
+ *                        the input matrix.
+ *                        On exit,
+ *                        `A_onexit * D_onexit` represents the input matrix `A*diag(D)`
+ *                        post-multiplied by a sequence of Jacobi rotations, where the
+ *                        rotation threshold and the total number of sweeps are given in
+ *                        `tol` and `nsweep`, respectively.
+ *                        (See the descriptions of `n1`, `D`, `tol` and `nsweep`.)
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        The array `D` accumulates the scaling factors from the fast scaled
+ *                        Jacobi rotations.
+ *                        On entry, `A*diag(D)` represents the input matrix.
+ *                        On exit, `A_onexit*diag(D_onexit)` represents the input matrix
+ *                        post-multiplied by a sequence of Jacobi rotations, where the
+ *                        rotation threshold and the total number of sweeps are given in
+ *                        `tol` and `nsweep`, respectively.
+ *                        (See the descriptions of `n1`, `A`, `tol` and `nsweep`.)
+ * @param[in,out] SVA     Array of dimension (`n`).
+ *                        On entry, `SVA` contains the Euclidean norms of the columns of
+ *                        the matrix `A*diag(D)`.
+ *                        On exit, `SVA` contains the Euclidean norms of the columns of
+ *                        the matrix `A_onexit*diag(D_onexit)`.
+ * @param[in]     mv      If `jobv='A'`, then `mv` rows of `V` are post-multiplied by a
+ *                        sequence of Jacobi rotations.
+ *                        If `jobv='N'`, then `mv` is not referenced.
+ * @param[in,out] V       Array of dimension (`ldv`, `n`).
+ *                        If `jobv='V'`, then `n` rows of `V` are post-multiplied by a
+ *                        sequence of Jacobi rotations.
+ *                        If `jobv='A'`, then `mv` rows of `V` are post-multiplied by a
+ *                        sequence of Jacobi rotations.
+ *                        If `jobv='N'`, then `V` is not referenced.
+ * @param[in]     ldv     The leading dimension of the array `V`, `ldv>=1`.
+ *                        If `jobv='V'`, `ldv>=n`.
+ *                        If `jobv='A'`, `ldv>=mv`.
+ * @param[in]     eps     `eps=SLAMCH('Epsilon')`
+ * @param[in]     sfmin   `sfmin=SLAMCH('Safe Minimum')`
+ * @param[in]     tol     `tol` is the threshold for Jacobi rotations. For a pair
+ *                        `A(:,p)`, `A(:,q)` of pivot columns, the Jacobi rotation is
+ *                        applied only if `ABS(COS(angle(A(:,p),A(:,q))))>tol`.
+ * @param[in]     nsweep  `nsweep` is the number of sweeps of Jacobi rotations to be
+ *                        performed.
+ * @param[out]    work    Array of dimension (`lwork`).
+ * @param[in]     lwork   `lwork` is the dimension of `work`. `lwork>=m`.
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, then the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
  * SGSVJ1 applies few sweeps of Jacobi rotations in the column space of
  * the input M-by-N matrix A. The pivot pairs are taken from the (1,2)
- * off-diagonal block in the corresponding N-by-N Gram matrix A^T * A.
+ * off-diagonal block in the corresponding N-by-N Gram matrix A^T * A. The
+ * block-entries (tiles) of the (1,2) off-diagonal block are marked by the
+ * [x]'s in the following scheme:
  *
- * @param[in]     jobv    = 'V': accumulate rotations by postmultiplying N-by-N V.
- *                         = 'A': accumulate rotations by postmultiplying MV-by-N V.
- *                         = 'N': do not accumulate rotations.
- * @param[in]     m       Number of rows of A. m >= 0.
- * @param[in]     n       Number of columns of A. m >= n >= 0.
- * @param[in]     n1      First n1 columns are rotated against remaining n-n1.
- * @param[in,out] A       Array (lda, n). On entry, M-by-N matrix.
- *                        On exit, post-multiplied by rotations.
- * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
- * @param[in,out] D       Array (n). Scaling factors.
- * @param[in,out] SVA     Array (n). Euclidean norms of columns.
- * @param[in]     mv      If jobv='A', number of rows of V to post-multiply.
- * @param[in,out] V       Array (ldv, n). Accumulates rotations if requested.
- * @param[in]     ldv     Leading dimension of V.
- * @param[in]     eps     Machine epsilon.
- * @param[in]     sfmin   Safe minimum.
- * @param[in]     tol     Threshold for Jacobi rotations.
- * @param[in]     nsweep  Number of sweeps.
- * @param[out]    work    Workspace of dimension lwork.
- * @param[in]     lwork   lwork >= m.
- * @param[out]    info
- *                         - = 0: success. < 0: illegal argument.
+ * .. code-block:: text
+ *
+ *     | *  *  * [x] [x] [x]|
+ *     | *  *  * [x] [x] [x]|    Row-cycling in the nblr-by-nblc [x] blocks.
+ *     | *  *  * [x] [x] [x]|    Row-cyclic pivoting inside each [x] block.
+ *     |[x] [x] [x] *  *  * |
+ *     |[x] [x] [x] *  *  * |
+ *     |[x] [x] [x] *  *  * |
+ *
+ * In terms of the columns of A, the first ``n1`` columns are rotated 'against'
+ * the remaining ``n-n1`` columns, trying to increase the angle between the
+ * corresponding subspaces. The off-diagonal block is n1-by-(n-n1) and it is
+ * tiled using quadratic tiles of side KBL. Here, KBL is a tuning parameter.
+ * The number of sweeps is given in ``nsweep`` and the orthogonality threshold
+ * is given in ``tol``.
+ * @endrst
  */
 void sgsvj1(const char* jobv, const INT m, const INT n, const INT n1,
             f32* restrict A, const INT lda,

@@ -1,8 +1,8 @@
 /**
  * @file dlasda.c
  * @brief DLASDA computes the singular value decomposition (SVD) of a real
- *        upper bidiagonal matrix with diagonal d and off-diagonal e using
- *        divide and conquer. Used by dbdsdc.
+ *        upper bidiagonal matrix with diagonal d and off-diagonal e. Used by
+ *        DBDSDC.
  */
 
 #include "semicolon_lapack_double.h"
@@ -12,7 +12,7 @@
  * Using a divide and conquer approach, DLASDA computes the singular
  * value decomposition (SVD) of a real upper bidiagonal `n`-by-`m` matrix
  * B with diagonal `D` and offdiagonal `E`, where `m = n + sqre`. The
- * algorithm computes the singular values in the SVD `B = U * S * VT`.
+ * algorithm computes the singular values in the SVD B = U * S * VT.
  * The orthogonal matrices U and VT are optionally computed in
  * compact form.
  *
@@ -21,41 +21,43 @@
  *
  * @param[in]     icompq Specifies whether singular vectors are to be computed
  *                       in compact form, as follows
- *                       `icompq=0`: Compute singular values only.
- *                       `icompq=1`: Compute singular vectors of upper bidiagonal
- *                       matrix in compact form.
+ *                       - `icompq=0`: Compute singular values only.
+ *                       - `icompq=1`: Compute singular vectors of upper bidiagonal
+ *                         matrix in compact form.
  * @param[in]     smlsiz The maximum size of the subproblems at the bottom of the
  *                       computation tree.
  * @param[in]     n      The row dimension of the upper bidiagonal matrix. This is
  *                       also the dimension of the main diagonal array `D`.
  * @param[in]     sqre   Specifies the column dimension of the bidiagonal matrix.
- *                       `sqre=0`: The bidiagonal matrix has column dimension `m=n`;
- *                       `sqre=1`: The bidiagonal matrix has column dimension `m=n+1`.
- * @param[in,out] D      Array of dimension (`n`). On entry `D` contains the main
- *                       diagonal of the bidiagonal matrix. On exit `D`, if `info=0`,
- *                       contains its singular values.
- * @param[in]     E      Array of dimension (`m-1`). Contains the subdiagonal entries
- *                       of the bidiagonal matrix. On exit, `E` has been destroyed.
+ *                       - `sqre=0`: The bidiagonal matrix has column dimension `m = n`;
+ *                       - `sqre=1`: The bidiagonal matrix has column dimension `m = n + 1`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry `D` contains the main diagonal of the bidiagonal
+ *                       matrix. On exit `D`, if `info=0`, contains its singular values.
+ * @param[in]     E      Array of dimension (`m-1`).
+ *                       Contains the subdiagonal entries of the bidiagonal matrix.
+ *                       On exit, `E` has been destroyed.
  * @param[out]    U      Array of dimension (`ldu`, `smlsiz`) if `icompq=1`, and not
  *                       referenced if `icompq=0`. If `icompq=1`, on exit, `U` contains
  *                       the left singular vector matrices of all subproblems at the
  *                       bottom level.
- * @param[in]     ldu    `ldu>=n`. The leading dimension of arrays `U`, `VT`, `DIFL`,
- *                       `DIFR`, `POLES`, `GIVNUM`, and `Z`.
+ * @param[in]     ldu    The leading dimension of arrays `U`, `VT`, `DIFL`, `DIFR`,
+ *                       `POLES`, `GIVNUM`, and `Z`. `ldu>=n+sqre`.
  * @param[out]    VT     Array of dimension (`ldu`, `smlsiz+1`) if `icompq=1`, and not
  *                       referenced if `icompq=0`. If `icompq=1`, on exit, `VT**T`
  *                       contains the right singular vector matrices of all subproblems
  *                       at the bottom level.
  * @param[out]    K      Array of dimension (`n`) if `icompq=1` and dimension 1
- *                       if `icompq=0`. If `icompq=1`, on exit, `K[i]` is the dimension
- *                       of the i-th secular equation on the computation tree.
- * @param[out]    DIFL   Array of dimension (`ldu`, `nlvl`), where
- *                       `nlvl = floor(log_2(n/smlsiz))`.
+ *                       if `icompq=0`.
+ *                       If `icompq=1`, on exit, `K[i]` is the dimension of the i-th
+ *                       secular equation on the computation tree.
+ * @param[out]    DIFL   Array of dimension (`ldu`, `nlvl`),
+ *                       where `nlvl = floor(log_2(n/smlsiz))`.
  * @param[out]    DIFR   Array of dimension (`ldu`, `2*nlvl`) if `icompq=1` and
  *                       dimension (`n`) if `icompq=0`.
- *                       If `icompq=1`, on exit, `DIFL[0:n-1, i]` and
- *                       `DIFR[0:n-1, 2*i]` record distances between singular values
- *                       on the i-th level and singular values on the (i-1)-th level, and
+ *                       If `icompq=1`, on exit, `DIFL[0:n-1, i]` and `DIFR[0:n-1, 2*i]`
+ *                       record distances between singular values on the i-th
+ *                       level and singular values on the (i-1)-th level, and
  *                       `DIFR[0:n-1, 2*i+1]` contains the normalizing factors for
  *                       the right singular vector matrix. See DLASD8 for details.
  * @param[out]    Z      Array of dimension (`ldu`, `nlvl`) if `icompq=1` and
@@ -65,47 +67,45 @@
  *                       on the i-th level.
  * @param[out]    POLES  Array of dimension (`ldu`, `2*nlvl`) if `icompq=1`, and not
  *                       referenced if `icompq=0`. If `icompq=1`, on exit,
- *                       `POLES[0, 2*i]` and `POLES[0, 2*i+1]` contain the new and old
+ *                       `POLES[0, 2*i]` and `POLES[0, 2*i+1]` contain  the new and old
  *                       singular values involved in the secular equations on the i-th
  *                       level.
- * @param[out]    GIVPTR Array of dimension (`n`) if `icompq=1`, and not
- *                       referenced if `icompq=0`. If `icompq=1`, on exit, `GIVPTR[i]`
- *                       records the number of Givens rotations performed on the i-th
+ * @param[out]    GIVPTR Array of dimension (`n`) if `icompq=1`, and not referenced if
+ *                       `icompq=0`. If `icompq=1`, on exit, `GIVPTR[i]` records
+ *                       the number of Givens rotations performed on the i-th
  *                       problem on the computation tree.
- * @param[out]    GIVCOL Array of dimension (`ldgcol`, `2*nlvl`) if `icompq=1`,
- *                       and not referenced if `icompq=0`. If `icompq=1`, on exit, for
- *                       each i, `GIVCOL[0, 2*i]` and `GIVCOL[0, 2*i+1]` record the
- *                       locations of Givens rotations performed on the i-th level on the
+ * @param[out]    GIVCOL Array of dimension (`ldgcol`, `2*nlvl`) if `icompq=1`, and not
+ *                       referenced if `icompq=0`. If `icompq=1`, on exit, for each i,
+ *                       `GIVCOL[0, 2*i]` and `GIVCOL[0, 2*i+1]` record the locations
+ *                       of Givens rotations performed on the i-th level on the
  *                       computation tree.
- * @param[in]     ldgcol `ldgcol>=n`. The leading dimension of arrays `GIVCOL` and `PERM`.
- * @param[out]    PERM   Array of dimension (`ldgcol`, `nlvl`) if `icompq=1`, and
- *                       not referenced if `icompq=0`. If `icompq=1`, on exit,
- *                       `PERM[0, i]` records permutations done on the i-th level of the
- *                       computation tree.
+ * @param[in]     ldgcol The leading dimension of arrays `GIVCOL` and `PERM`.  `ldgcol>=n`.
+ * @param[out]    PERM   Array of dimension (`ldgcol`, `nlvl`) if `icompq=1`, and not
+ *                       referenced if `icompq=0`. If `icompq=1`, on exit, `PERM[0, i]`
+ *                       records permutations done on the i-th level of the computation
+ *                       tree.
  * @param[out]    GIVNUM Array of dimension (`ldu`, `2*nlvl`) if `icompq=1`, and not
  *                       referenced if `icompq=0`. If `icompq=1`, on exit, for each i,
  *                       `GIVNUM[0, 2*i]` and `GIVNUM[0, 2*i+1]` record the C- and S-
  *                       values of Givens rotations performed on the i-th level on
  *                       the computation tree.
  * @param[out]    C      Array of dimension (`n`) if `icompq=1`, and dimension 1 if
- *                       `icompq=0`. If `icompq=1` and the i-th subproblem is not square,
- *                       on exit, `C[i]` contains the C-value of a Givens rotation
- *                       related to the right null space of the i-th subproblem.
+ *                       `icompq=0`.
+ *                       If `icompq=1` and the i-th subproblem is not square, on exit,
+ *                       `C[i]` contains the C-value of a Givens rotation related to
+ *                       the right null space of the i-th subproblem.
  * @param[out]    S      Array of dimension (`n`) if `icompq=1`, and dimension 1 if
- *                       `icompq=0`. If `icompq=1` and the i-th subproblem is not square,
- *                       on exit, `S[i]` contains the S-value of a Givens rotation
- *                       related to the right null space of the i-th subproblem.
- * @param[out]    work   Array of dimension (`6*n + (smlsiz+1)*(smlsiz+1)`).
- * @param[out]    IWORK  Array of dimension (`7*n`).
- * @param[out]    info   `info=0`: successful exit.
- *                       `info<0`: if `info=-i`, the i-th argument had an illegal value.
- *                       `info>0`: if `info=1`, a singular value did not converge.
- *
- * @par Contributors:
- * @rst
- * Ming Gu and Huan Ren, Computer Science Division, University of
- * California at Berkeley, USA
- * @endrst
+ *                       `icompq=0`. If `icompq=1` and the i-th subproblem is not
+ *                       square, on exit, `S[i]` contains the S-value of a Givens
+ *                       rotation related to the right null space of the i-th
+ *                       subproblem.
+ * @param[out]    work   Workspace array of dimension
+ *                       (`6*n + (smlsiz+1)*(smlsiz+1)`).
+ * @param[out]    IWORK  Workspace array of dimension (`7*n`).
+ * @param[out]    info
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=1`, a singular value did not converge
  */
 void dlasda(const INT icompq, const INT smlsiz, const INT n, const INT sqre,
             f64* restrict D, f64* restrict E,

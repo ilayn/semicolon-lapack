@@ -9,84 +9,91 @@
 #include <complex.h>
 
 /**
- * If VECT = 'Q', CUNMBR overwrites the general complex M-by-N matrix C
+ * If `vect='Q'`, CUNMBR overwrites the general complex M-by-N matrix C
  * with
- *                 SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':      Q * C          C * Q
- * TRANS = 'C':      Q**H * C       C * Q**H
+ * @rst
+ * .. code-block:: text
  *
- * If VECT = 'P', CUNMBR overwrites the general complex M-by-N matrix C
+ *                     side = 'L'     side = 'R'
+ *     trans = 'N':      Q * C          C * Q
+ *     trans = 'C':      Q**H * C       C * Q**H
+ * @endrst
+ *
+ * If `vect='P'`, CUNMBR overwrites the general complex M-by-N matrix C
  * with
- *                 SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':      P * C          C * P
- * TRANS = 'C':      P**H * C       C * P**H
+ * @rst
+ * .. code-block:: text
  *
- * Here Q and P**H are the unitary matrices determined by CGEBRD when
- * reducing a complex matrix A to bidiagonal form: A = Q * B * P**H. Q
- * and P**H are defined as products of elementary reflectors H(i) and
+ *                     side = 'L'     side = 'R'
+ *     trans = 'N':      P * C          C * P
+ *     trans = 'C':      P**H * C       C * P**H
+ * @endrst
+ *
+ * Here Q and `P**H` are the unitary matrices determined by CGEBRD when
+ * reducing a complex matrix A to bidiagonal form: `A = Q * B * P**H`. Q
+ * and `P**H` are defined as products of elementary reflectors H(i) and
  * G(i) respectively.
  *
- * Let nq = m if SIDE = 'L' and nq = n if SIDE = 'R'. Thus nq is the
- * order of the unitary matrix Q or P**H that is applied.
+ * Let `nq=m` if `side='L'` and `nq=n` if `side='R'`. Thus nq is the
+ * order of the unitary matrix Q or `P**H` that is applied.
  *
- * If VECT = 'Q', A is assumed to have been an NQ-by-K matrix:
- * if nq >= k, Q = H(1) H(2) . . . H(k);
- * if nq < k, Q = H(1) H(2) . . . H(nq-1).
+ * If `vect='Q'`, A is assumed to have been an NQ-by-K matrix:
+ * - if `nq>=k`, Q = H(0) H(1) . . . H(k-1);
+ * - if `nq<k`, Q = H(0) H(1) . . . H(nq-2).
  *
- * If VECT = 'P', A is assumed to have been a K-by-NQ matrix:
- * if k < nq, P = G(1) G(2) . . . G(k);
- * if k >= nq, P = G(1) G(2) . . . G(nq-1).
+ * If `vect='P'`, A is assumed to have been a K-by-NQ matrix:
+ * - if `k<nq`, P = G(0) G(1) . . . G(k-1);
+ * - if `k>=nq`, P = G(0) G(1) . . . G(nq-2).
  *
- * @param[in]     vect   'Q': apply Q or Q**H;
- *                       'P': apply P or P**H.
- * @param[in]     side   'L': apply Q, Q**H, P or P**H from the Left;
- *                       'R': apply Q, Q**H, P or P**H from the Right.
- * @param[in]     trans  'N': No transpose, apply Q or P;
- *                       'C': Conjugate transpose, apply Q**H or P**H.
- * @param[in]     m      The number of rows of the matrix C. m >= 0.
- * @param[in]     n      The number of columns of the matrix C. n >= 0.
- * @param[in]     k      If VECT = 'Q', the number of columns in the original
- *                       matrix reduced by CGEBRD.
- *                       If VECT = 'P', the number of rows in the original
- *                       matrix reduced by CGEBRD.
- *                       k >= 0.
- * @param[in]     A      Array of dimension
- *                       (lda, min(nq,k)) if VECT = 'Q'
- *                       (lda, nq)        if VECT = 'P'
- *                       The vectors which define the elementary reflectors
- *                       H(i) and G(i), whose products determine the matrices
- *                       Q and P, as returned by CGEBRD.
- * @param[in]     lda    The leading dimension of the array A.
- *                       If VECT = 'Q', lda >= max(1, nq);
- *                       if VECT = 'P', lda >= max(1, min(nq, k)).
- * @param[in]     tau    Array of dimension (min(nq, k)).
- *                       tau[i] must contain the scalar factor of the
- *                       elementary reflector H(i) or G(i) which determines
- *                       Q or P, as returned by CGEBRD in the array argument
- *                       TAUQ or TAUP.
- * @param[in,out] C      Array of dimension (ldc, n).
- *                       On entry, the M-by-N matrix C.
- *                       On exit, C is overwritten by Q*C or Q**H*C or C*Q**H
- *                       or C*Q or P*C or P**H*C or C*P or C*P**H.
- * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of the array work.
- *                       If SIDE = 'L', lwork >= max(1, n);
- *                       if SIDE = 'R', lwork >= max(1, m);
- *                       if n = 0 or m = 0, lwork >= 1.
- *                       For optimum performance lwork >= max(1, n*NB) if
- *                       SIDE = 'L', and lwork >= max(1, m*NB) if SIDE = 'R',
- *                       where NB is the optimal blocksize. (NB = 0 if M = 0
- *                       or N = 0.)
- *
- *                       If lwork = -1, then a workspace query is assumed; the
- *                       routine only calculates the optimal size of the work
- *                       array, returns this value as the first entry of the
- *                       work array, and no error message related to lwork is
- *                       issued by xerbla.
- * @param[out]    info   = 0: successful exit
- *                       < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     vect
+ *                      - `'Q'`: apply Q or `Q**H`;
+ *                      - `'P'`: apply P or `P**H`.
+ * @param[in]     side
+ *                      - `'L'`: apply Q, `Q**H`, P or `P**H` from the Left;
+ *                      - `'R'`: apply Q, `Q**H`, P or `P**H` from the Right.
+ * @param[in]     trans
+ *                      - `'N'`: No transpose, apply Q or P;
+ *                      - `'C'`: Conjugate transpose, apply `Q**H` or `P**H`.
+ * @param[in]     m     The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix C. `n>=0`.
+ * @param[in]     k     If `vect='Q'`, the number of columns in the original
+ *                      matrix reduced by CGEBRD.
+ *                      If `vect='P'`, the number of rows in the original
+ *                      matrix reduced by CGEBRD.
+ *                      `k>=0`.
+ * @param[in]     A     Array of dimension (`lda`, `min(nq,k)`) if `vect='Q'`, or
+ *                      (`lda`, `nq`) if `vect='P'`.
+ *                      The vectors which define the elementary reflectors H(i) and
+ *                      G(i), whose products determine the matrices Q and P, as
+ *                      returned by CGEBRD.
+ * @param[in]     lda   The leading dimension of the array `A`.
+ *                      If `vect='Q'`, `lda>=max(1,nq)`;
+ *                      if `vect='P'`, `lda>=max(1,min(nq,k))`.
+ * @param[in]     tau   Array of dimension (`min(nq,k)`).
+ *                      `tau[i]` must contain the scalar factor of the elementary
+ *                      reflector H(i) or G(i) which determines Q or P, as returned
+ *                      by CGEBRD in the array argument `tauq` or `taup`.
+ * @param[in,out] C     Array of dimension (`ldc`, `n`).
+ *                      On entry, the M-by-N matrix C.
+ *                      On exit, C is overwritten by `Q*C` or `Q**H*C` or `C*Q**H` or `C*Q`
+ *                      or `P*C` or `P**H*C` or `C*P` or `C*P**H`.
+ * @param[in]     ldc   The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`.
+ *                      If `side='L'`, `lwork>=max(1,n)`;
+ *                      if `side='R'`, `lwork>=max(1,m)`;
+ *                      if `n=0` or `m=0`, `lwork>=1`.
+ *                      For optimum performance `lwork>=max(1,n*NB)` if `side='L'`,
+ *                      and `lwork>=max(1,m*NB)` if `side='R'`, where NB is the
+ *                      optimal blocksize. (NB = 0 if `m=0` or `n=0`.)
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void cunmbr(const char* vect, const char* side, const char* trans,
             const INT m, const INT n, const INT k,

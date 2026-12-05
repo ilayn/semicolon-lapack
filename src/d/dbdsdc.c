@@ -18,7 +18,7 @@ static const INT SMLSIZ = LAPACK_SMLSIZ;
 
 /**
  * DBDSDC computes the singular value decomposition (SVD) of a real
- * N-by-N (upper or lower) bidiagonal matrix B:  B = U * S * VT,
+ * `n`-by-`n` (upper or lower) bidiagonal matrix B: `B = U * S * VT`,
  * using a divide and conquer method, where S is a diagonal matrix
  * with non-negative diagonal elements (the singular values of B), and
  * U and VT are orthogonal matrices of left and right singular vectors,
@@ -29,73 +29,76 @@ static const INT SMLSIZ = LAPACK_SMLSIZ;
  * However, it can be slightly modified to compute singular values
  * using the divide and conquer method.
  *
- * @param[in]     uplo    = 'U': B is upper bidiagonal.
- *                        = 'L': B is lower bidiagonal.
+ * @param[in]     uplo
+ *                        - `'U'`: B is upper bidiagonal.
+ *                        - `'L'`: B is lower bidiagonal.
  * @param[in]     compq   Specifies whether singular vectors are to be computed
  *                        as follows:
- *                        = 'N': Compute singular values only;
- *                        = 'P': Compute singular values and compute singular
- *                               vectors in compact form;
- *                        = 'I': Compute singular values and singular vectors.
- * @param[in]     n       The order of the matrix B. n >= 0.
- * @param[in,out] D       Array of dimension (n).
+ *                        - `'N'`: Compute singular values only;
+ *                        - `'P'`: Compute singular values and compute singular
+ *                          vectors in compact form;
+ *                        - `'I'`: Compute singular values and singular vectors.
+ * @param[in]     n       The order of the matrix B. `n>=0`.
+ * @param[in,out] D       Array of dimension `n`.
  *                        On entry, the n diagonal elements of the bidiagonal
  *                        matrix B.
- *                        On exit, if info=0, the singular values of B.
- * @param[in,out] E       Array of dimension (n-1).
- *                        On entry, the elements of E contain the offdiagonal
+ *                        On exit, if `info=0`, the singular values of B.
+ * @param[in,out] E       Array of dimension `n-1`.
+ *                        On entry, the elements of `E` contain the offdiagonal
  *                        elements of the bidiagonal matrix whose SVD is desired.
- *                        On exit, E has been destroyed.
- * @param[out]    U       Array of dimension (ldu, n).
- *                        If compq = 'I', then:
- *                           On exit, if info = 0, U contains the left singular
- *                           vectors of the bidiagonal matrix.
- *                        For other values of compq, U is not referenced.
- * @param[in]     ldu     The leading dimension of the array U. ldu >= 1.
- *                        If singular vectors are desired, then ldu >= max(1, n).
- * @param[out]    VT      Array of dimension (ldvt, n).
- *                        If compq = 'I', then:
- *                           On exit, if info = 0, VT**T contains the right
- *                           singular vectors of the bidiagonal matrix.
- *                        For other values of compq, VT is not referenced.
- * @param[in]     ldvt    The leading dimension of the array VT. ldvt >= 1.
- *                        If singular vectors are desired, then ldvt >= max(1, n).
+ *                        On exit, `E` has been destroyed.
+ * @param[out]    U       Array of dimension `(ldu,n)`.
+ *                        If `compq='I'`, then:
+ *                        On exit, if `info=0`, `U` contains the left singular
+ *                        vectors of the bidiagonal matrix.
+ *                        For other values of `compq`, `U` is not referenced.
+ * @param[in]     ldu     The leading dimension of the array `U`. `ldu>=1`.
+ *                        If singular vectors are desired, then `ldu>=max(1,n)`.
+ * @param[out]    VT      Array of dimension `(ldvt,n)`.
+ *                        If `compq='I'`, then:
+ *                        On exit, if `info=0`, `VT**T` contains the right
+ *                        singular vectors of the bidiagonal matrix.
+ *                        For other values of `compq`, `VT` is not referenced.
+ * @param[in]     ldvt    The leading dimension of the array `VT`. `ldvt>=1`.
+ *                        If singular vectors are desired, then `ldvt>=max(1,n)`.
  * @param[out]    Q       Array of dimension (LDQ).
- *                        If compq = 'P', then:
- *                           On exit, if info = 0, Q and IQ contain the left
- *                           and right singular vectors in a compact form,
- *                           requiring O(N log N) space instead of 2*N**2.
- *                           In particular, Q contains all the real data in
- *                           LDQ >= N*(11 + 2*SMLSIZ + 8*INT(LOG_2(N/(SMLSIZ+1))))
- *                           words of memory, where SMLSIZ is returned by ILAENV
- *                           and is equal to the maximum size of the subproblems
- *                           at the bottom of the computation tree (usually
- *                           about 25).
- *                        For other values of compq, Q is not referenced.
+ *                        If `compq='P'`, then:
+ *                        On exit, if `info=0`, `Q` and `IQ` contain the left
+ *                        and right singular vectors in a compact form,
+ *                        requiring O(N log N) space instead of 2*N**2.
+ *                        In particular, `Q` contains all the real data in
+ *                        LDQ >= `n*(13 + 2*SMLSIZ + 8*INT(LOG_2(n/(SMLSIZ+1))))`
+ *                        words of memory if `uplo='U'`, and in
+ *                        LDQ >= `n*(15 + 2*SMLSIZ + 8*INT(LOG_2(n/(SMLSIZ+1))))`
+ *                        words of memory if `uplo='L'`, where SMLSIZ is the
+ *                        constant `LAPACK_SMLSIZ` (25) of lapack_tuning.h and
+ *                        is equal to the maximum size of the subproblems at the
+ *                        bottom of the computation tree.
+ *                        For other values of `compq`, `Q` is not referenced.
  * @param[out]    IQ      Array of dimension (LDIQ).
- *                        If compq = 'P', then:
- *                           On exit, if info = 0, Q and IQ contain the left
- *                           and right singular vectors in a compact form,
- *                           requiring O(N log N) space instead of 2*N**2.
- *                           In particular, IQ contains all integer data in
- *                           LDIQ >= N*(3 + 3*INT(LOG_2(N/(SMLSIZ+1))))
- *                           words of memory, where SMLSIZ is returned by ILAENV
- *                           and is equal to the maximum size of the subproblems
- *                           at the bottom of the computation tree (usually
- *                           about 25).
- *                        For other values of compq, IQ is not referenced.
- * @param[out]    work    Array of dimension (max(1, lwork)).
- *                        If compq = 'N' then lwork >= (4 * n).
- *                        If compq = 'P' then lwork >= (6 * n).
- *                        If compq = 'I' then lwork >= (3 * n**2 + 4 * n).
- * @param[out]    IWORK   Array of dimension (8*n).
+ *                        If `compq='P'`, then:
+ *                        On exit, if `info=0`, `Q` and `IQ` contain the left
+ *                        and right singular vectors in a compact form,
+ *                        requiring O(N log N) space instead of 2*N**2.
+ *                        In particular, `IQ` contains all integer data in
+ *                        LDIQ >= `max(n, n*(6 + 3*INT(LOG_2(n/(SMLSIZ+1)))))`
+ *                        words of memory, where SMLSIZ is the constant
+ *                        `LAPACK_SMLSIZ` (25) of lapack_tuning.h and is equal
+ *                        to the maximum size of the subproblems at the bottom
+ *                        of the computation tree.
+ *                        For other values of `compq`, `IQ` is not referenced.
+ * @param[out]    work    Array of dimension `max(1,lwork)`.
+ *                        If `compq='N'` then `lwork>=4*n`.
+ *                        If `compq='P'` then `lwork>=6*n`.
+ *                        If `compq='I'` then `lwork>=3*n**2+4*n`.
+ * @param[out]    IWORK   Array of dimension `8*n`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                                info = -4 or -5 if D or E contains a NaN or an
- *                                infinity; XERBLA is not called in that case.
- *                         - > 0: The algorithm failed to compute a singular value.
- *                                The update process of divide and conquer failed.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                          `info=-4` or `-5` if `D` or `E` contains a NaN or an
+ *                          infinity; XERBLA is not called in that case.
+ *                        - `info>0`: The algorithm failed to compute a singular value.
+ *                          The update process of divide and conquer failed.
  */
 void dbdsdc(const char* uplo, const char* compq, const INT n,
             f64* restrict D, f64* restrict E,

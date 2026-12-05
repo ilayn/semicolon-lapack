@@ -115,13 +115,6 @@ static inline f32 dlamc3(f32 a, f32 b)
  * @param[out]    info    `info=0`: successful exit.
  *                        `info<0`: if `info=-i`, the i-th argument had an illegal
  *                        value.
- *
- * @par Contributors:
- * @rst
- * | Ming Gu and Ren-Cang Li, Computer Science Division, University of
- *   California at Berkeley, USA
- * | Osni Marques, LBNL/NERSC, USA
- * @endrst
  */
 void slals0(const INT icompq, const INT nl, const INT nr, const INT sqre,
             const INT nrhs, f32* restrict B, const INT ldb,

@@ -1,15 +1,15 @@
 /**
  * @file dlasd1.c
  * @brief DLASD1 computes the SVD of an upper bidiagonal matrix B of the
- *        specified size. Used by dbdsdc.
+ *        specified size. Used by DBDSDC.
  */
 
 #include "semicolon_lapack_double.h"
 #include <math.h>
 
 /**
- * DLASD1 computes the SVD of an upper bidiagonal n-by-m matrix B,
- * where n = nl + nr + 1 and m = n + sqre. DLASD1 is called from DLASD0.
+ * DLASD1 computes the SVD of an upper bidiagonal `n`-by-`m` matrix B,
+ * where `n = nl + nr + 1` and `m = n + sqre`. DLASD1 is called from DLASD0.
  *
  * A related subroutine DLASD7 handles the case in which the singular
  * values (and the singular vectors in factored form) are desired.
@@ -24,14 +24,13 @@
  *
  *         = U(out) * ( D(out) 0) * VT(out)
  * @endrst
+ * where Z**T = (Z1**T a Z2**T b) = u**T VT**T, and u is a vector of dimension
+ * `m` with `alpha` and `beta` in `u[nl]` and `u[nl+1]` and zeros elsewhere;
+ * and the entry b is empty if `sqre=0`.
  *
- * where Z**T = (Z1**T a Z2**T b) = u**T VT**T, and u is a vector of dimension m
- * with alpha and beta in u[nl] and u[nl+1] and zeros elsewhere; and the
- * entry b is empty if sqre = 0.
- *
- * The left singular vectors of the original matrix are stored in U, and
- * the transpose of the right singular vectors are stored in VT, and the
- * singular values are in D.  The algorithm consists of three stages:
+ * The left singular vectors of the original matrix are stored in `U`, and
+ * the transpose of the right singular vectors are stored in `VT`, and the
+ * singular values are in `D`.  The algorithm consists of three stages:
  *
  * The first stage consists of deflating the size of the problem
  * when there are multiple singular values or when there are zeros in
@@ -50,52 +49,44 @@
  * for the current problem are multiplied with the singular vectors
  * from the overall problem.
  *
- * @param[in]     nl      The row dimension of the upper block.  nl >= 1.
- * @param[in]     nr      The row dimension of the lower block.  nr >= 1.
- * @param[in]     sqre    = 0: the lower block is an nr-by-nr square matrix.
- *                        = 1: the lower block is an nr-by-(nr+1) rectangular matrix.
- *                        The bidiagonal matrix has row dimension n = nl + nr + 1,
- *                        and column dimension m = n + sqre.
- * @param[in,out] D       Array of
- *                        dimension (n = nl+nr+1).
- *                        On entry D[0:nl-1, 0:nl-1] contains the singular values
- *                        of the upper block; and D[nl+1:n-1] contains the singular
- *                        values of the lower block. On exit D[0:n-1] contains the
- *                        singular values of the modified matrix.
+ * @param[in]     nl      The row dimension of the upper block.  `nl>=1`.
+ * @param[in]     nr      The row dimension of the lower block.  `nr>=1`.
+ * @param[in]     sqre    The bidiagonal matrix has row dimension `n = nl + nr + 1`,
+ *                        and column dimension `m = n + sqre`.
+ *                        - `sqre=0`: the lower block is an `nr`-by-`nr` square matrix.
+ *                        - `sqre=1`: the lower block is an `nr`-by-(`nr+1`) rectangular matrix.
+ * @param[in,out] D       Array of dimension (`n = nl+nr+1`).
+ *                        On entry `D[0:nl-1]` contains the singular values of the
+ *                        upper block; and `D[nl+1:n-1]` contains the singular values of
+ *                        the lower block. On exit `D[0:n-1]` contains the singular values
+ *                        of the modified matrix.
  * @param[in,out] alpha   Contains the diagonal element associated with the added row.
  * @param[in,out] beta    Contains the off-diagonal element associated with the added
  *                        row.
- * @param[in,out] U       Array of dimension (ldu, n).
- *                        On entry U[0:nl-1, 0:nl-1] contains the left singular
- *                        vectors of the upper block; U[nl+1:n-1, nl+1:n-1] contains
- *                        the left singular vectors of the lower block. On exit U
- *                        contains the left singular vectors of the bidiagonal
- *                        matrix.
- * @param[in]     ldu     The leading dimension of the array U.  ldu >= max( 1, n ).
- * @param[in,out] VT      Array of dimension (ldvt, m)
- *                        where m = n + sqre.
- *                        On entry VT[0:nl, 0:nl]**T contains the right singular
- *                        vectors of the upper block; VT[nl+1:m-1, nl+1:m-1]**T
- *                        contains the right singular vectors of the lower block.
- *                        On exit VT**T contains the right singular vectors of the
+ * @param[in,out] U       Array of dimension (`ldu`, `n`).
+ *                        On entry `U[0:nl-1, 0:nl-1]` contains the left singular vectors of
+ *                        the upper block; `U[nl+1:n-1, nl+1:n-1]` contains the left singular
+ *                        vectors of the lower block. On exit `U` contains the left
+ *                        singular vectors of the bidiagonal matrix.
+ * @param[in]     ldu     The leading dimension of the array `U`.  `ldu>=max(1,n)`.
+ * @param[in,out] VT      Array of dimension (`ldvt`, `m`)
+ *                        where `m = n + sqre`.
+ *                        On entry `VT[0:nl, 0:nl]**T` contains the right singular
+ *                        vectors of the upper block; `VT[nl+1:m-1, nl+1:m-1]**T` contains
+ *                        the right singular vectors of the lower block. On exit
+ *                        `VT**T` contains the right singular vectors of the
  *                        bidiagonal matrix.
- * @param[in]     ldvt    The leading dimension of the array VT.  ldvt >= max( 1, m ).
- * @param[in,out] IDXQ    Array of dimension (n).
+ * @param[in]     ldvt    The leading dimension of the array `VT`.  `ldvt>=max(1,m)`.
+ * @param[in,out] IDXQ    Array of dimension (`n`).
  *                        This contains the permutation which will reintegrate the
  *                        subproblem just solved back into sorted order, i.e.
- *                        D[ IDXQ[ i = 0, n-1 ] ] will be in ascending order.
- * @param[out]    IWORK   Array of dimension (4*n).
- * @param[out]    work    Array of dimension (3*m**2 + 2*m).
+ *                        `D[IDXQ[i]]`, `i = 0, ..., n-1`, will be in ascending order.
+ * @param[out]    IWORK   Workspace array of dimension (`4*n`).
+ * @param[out]    work    Workspace array of dimension (`3*m**2 + 2*m`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: if info = 1, a singular value did not converge
- *
- * @par Contributors:
- * @rst
- * Ming Gu and Huan Ren, Computer Science Division, University of
- * California at Berkeley, USA
- * @endrst
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if `info=1`, a singular value did not converge
  */
 void dlasd1(const INT nl, const INT nr, const INT sqre,
             f64* restrict D, f64* alpha, f64* beta,

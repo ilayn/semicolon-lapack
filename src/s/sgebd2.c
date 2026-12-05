@@ -7,47 +7,101 @@
 
 /**
  * SGEBD2 reduces a real general m by n matrix A to upper or lower
- * bidiagonal form B by an orthogonal transformation: Q**T * A * P = B.
+ * bidiagonal form B by an orthogonal transformation: `Q**T * A * P = B`.
  *
- * If m >= n, B is upper bidiagonal; if m < n, B is lower bidiagonal.
+ * If `m>=n`, B is upper bidiagonal; if `m<n`, B is lower bidiagonal.
  *
- * @param[in]     m     The number of rows in the matrix A. m >= 0.
- * @param[in]     n     The number of columns in the matrix A. n >= 0.
- * @param[in,out] A     Array of dimension (lda, n).
+ * @param[in]     m     The number of rows in the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns in the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
  *                      On entry, the m by n general matrix to be reduced.
  *                      On exit,
- *                      if m >= n, the diagonal and the first superdiagonal are
- *                        overwritten with the upper bidiagonal matrix B; the
- *                        elements below the diagonal, with the array TAUQ, represent
- *                        the orthogonal matrix Q as a product of elementary
- *                        reflectors, and the elements above the first superdiagonal,
- *                        with the array TAUP, represent the orthogonal matrix P as
- *                        a product of elementary reflectors;
- *                      if m < n, the diagonal and the first subdiagonal are
- *                        overwritten with the lower bidiagonal matrix B; the
- *                        elements below the first subdiagonal, with the array TAUQ,
- *                        represent the orthogonal matrix Q as a product of
- *                        elementary reflectors, and the elements above the diagonal,
- *                        with the array TAUP, represent the orthogonal matrix P as
- *                        a product of elementary reflectors.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1,m).
- * @param[out]    D     Array of dimension (min(m,n)).
+ *                      if `m>=n`, the diagonal and the first superdiagonal are
+ *                      overwritten with the upper bidiagonal matrix B; the
+ *                      elements below the diagonal, with the array `tauq`, represent
+ *                      the orthogonal matrix Q as a product of elementary
+ *                      reflectors, and the elements above the first superdiagonal,
+ *                      with the array `taup`, represent the orthogonal matrix P as
+ *                      a product of elementary reflectors;
+ *                      if `m<n`, the diagonal and the first subdiagonal are
+ *                      overwritten with the lower bidiagonal matrix B; the
+ *                      elements below the first subdiagonal, with the array `tauq`,
+ *                      represent the orthogonal matrix Q as a product of
+ *                      elementary reflectors, and the elements above the diagonal,
+ *                      with the array `taup`, represent the orthogonal matrix P as
+ *                      a product of elementary reflectors.
+ *                      See Further Details.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    D     Array of dimension (`min(m,n)`).
  *                      The diagonal elements of the bidiagonal matrix B:
- *                      D[i] = A[i,i].
- * @param[out]    E     Array of dimension (min(m,n)-1).
+ *                      `D[i] = A(i,i)`.
+ * @param[out]    E     Array of dimension (`min(m,n)-1`).
  *                      The off-diagonal elements of the bidiagonal matrix B:
- *                      if m >= n, E[i] = A[i,i+1] for i = 0,1,...,n-2;
- *                      if m < n, E[i] = A[i+1,i] for i = 0,1,...,m-2.
- * @param[out]    tauq  Array of dimension (min(m,n)).
+ *                      if `m>=n`, `E[i] = A(i,i+1)` for i = 0,1,...,n-2;
+ *                      if `m<n`, `E[i] = A(i+1,i)` for i = 0,1,...,m-2.
+ * @param[out]    tauq  Array of dimension (`min(m,n)`).
  *                      The scalar factors of the elementary reflectors which
- *                      represent the orthogonal matrix Q.
- * @param[out]    taup  Array of dimension (min(m,n)).
+ *                      represent the orthogonal matrix Q. See Further Details.
+ * @param[out]    taup  Array of dimension (`min(m,n)`).
  *                      The scalar factors of the elementary reflectors which
- *                      represent the orthogonal matrix P.
- * @param[out]    work  Array of dimension (max(m,n)).
+ *                      represent the orthogonal matrix P. See Further Details.
+ * @param[out]    work  Array of dimension (`max(m,n)`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * The matrices Q and P are represented as products of elementary
+ * reflectors:
+ *
+ * If m >= n,
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(n-1)  and  P = G(0) G(1) . . . G(n-2)
+ *
+ *     Each H(i) and G(i) has the form:
+ *
+ *     H(i) = I - tauq * v * v**T  and G(i) = I - taup * u * u**T
+ *
+ *     where tauq and taup are real scalars, and v and u are real vectors;
+ *     v[0:i-1] = 0, v[i] = 1, and v[i+1:m-1] is stored on exit in A[i+1:m-1, i];
+ *     u[0:i] = 0, u[i+1] = 1, and u[i+2:n-1] is stored on exit in A[i, i+2:n-1];
+ *     tauq is stored in tauq[i] and taup in taup[i].
+ *
+ * If m < n,
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(m-2)  and  P = G(0) G(1) . . . G(m-1)
+ *
+ *     Each H(i) and G(i) has the form:
+ *
+ *     H(i) = I - tauq * v * v**T  and G(i) = I - taup * u * u**T
+ *
+ *     where tauq and taup are real scalars, and v and u are real vectors;
+ *     v[0:i] = 0, v[i+1] = 1, and v[i+2:m-1] is stored on exit in A[i+2:m-1, i];
+ *     u[0:i-1] = 0, u[i] = 1, and u[i+1:n-1] is stored on exit in A[i, i+1:n-1];
+ *     tauq is stored in tauq[i] and taup in taup[i].
+ *
+ * The contents of A on exit are illustrated by the following examples:
+ *
+ * .. code-block:: text
+ *
+ *     m = 6 and n = 5 (m > n):          m = 5 and n = 6 (m < n):
+ *
+ *       (  d   e   u0  u0  u0 )           (  d   u0  u0  u0  u0  u0 )
+ *       (  v0  d   e   u1  u1 )           (  e   d   u1  u1  u1  u1 )
+ *       (  v0  v1  d   e   u2 )           (  v0  e   d   u2  u2  u2 )
+ *       (  v0  v1  v2  d   e  )           (  v0  v1  e   d   u3  u3 )
+ *       (  v0  v1  v2  v3  d  )           (  v0  v1  v2  e   d   u4 )
+ *       (  v0  v1  v2  v3  v4 )
+ *
+ * where d and e denote diagonal and off-diagonal elements of B, vi
+ * denotes an element of the vector defining H(i), and ui an element of
+ * the vector defining G(i).
+ * @endrst
  */
 void sgebd2(const INT m, const INT n, f32* restrict A, const INT lda,
             f32* restrict D, f32* restrict E,

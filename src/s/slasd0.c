@@ -1,8 +1,7 @@
 /**
  * @file slasd0.c
  * @brief SLASD0 computes the singular values of a real upper bidiagonal
- *        n-by-m matrix B with diagonal d and off-diagonal e using
- *        divide and conquer.
+ *        n-by-m matrix B with diagonal d and off-diagonal e. Used by SBDSDC.
  */
 
 #include "semicolon_lapack_single.h"
@@ -10,31 +9,42 @@
 
 /**
  * Using a divide and conquer approach, SLASD0 computes the singular
- * value decomposition (SVD) of a real upper bidiagonal N-by-M
- * matrix B with diagonal D and offdiagonal E, where M = N + SQRE.
+ * value decomposition (SVD) of a real upper bidiagonal `n`-by-`m`
+ * matrix B with diagonal `D` and offdiagonal `E`, where `m = n + sqre`.
  * The algorithm computes orthogonal matrices U and VT such that
- * B = U * S * VT. The singular values S are overwritten on D.
+ * B = U * S * VT. The singular values S are overwritten on `D`.
  *
  * A related subroutine, SLASDA, computes only the singular values,
  * and optionally, the singular vectors in compact form.
  *
- * @param[in]     n       Row dimension of upper bidiagonal matrix.
- * @param[in]     sqre    = 0: bidiagonal matrix has column dimension M = N.
- *                         = 1: bidiagonal matrix has column dimension M = N+1.
- * @param[in,out] D       Array of dimension n. Main diagonal on entry,
- *                        singular values on exit.
- * @param[in,out] E       Array of dimension m-1. Offdiagonal entries.
- * @param[in,out] U       Array (ldu, n). Left singular vectors if U passed
- *                        in as N-by-N identity.
- * @param[in]     ldu     Leading dimension of U.
- * @param[in,out] VT      Array (ldvt, m). Right singular vectors transposed
- *                        if VT passed in as M-by-M identity.
- * @param[in]     ldvt    Leading dimension of VT.
- * @param[in]     smlsiz  Maximum size of subproblems at bottom of tree.
- * @param[out]    IWORK   Array of dimension 8*n.
- * @param[out]    work    Double array of dimension 3*m^2 + 2*m.
+ * @param[in]     n       On entry, the row dimension of the upper bidiagonal matrix.
+ *                        This is also the dimension of the main diagonal array `D`.
+ * @param[in]     sqre    Specifies the column dimension of the bidiagonal matrix.
+ *                        - `sqre=0`: The bidiagonal matrix has column dimension `m = n`;
+ *                        - `sqre=1`: The bidiagonal matrix has column dimension `m = n+1`;
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry `D` contains the main diagonal of the bidiagonal
+ *                        matrix.
+ *                        On exit `D`, if `info=0`, contains its singular values.
+ * @param[in,out] E       Array of dimension (`m-1`).
+ *                        Contains the subdiagonal entries of the bidiagonal matrix.
+ *                        On exit, `E` has been destroyed.
+ * @param[in,out] U       Array of dimension (`ldu`, `n`).
+ *                        On exit, `U` contains the left singular vectors,
+ *                        if `U` passed in as (`n`, `n`) Identity.
+ * @param[in]     ldu     On entry, leading dimension of `U`.
+ * @param[in,out] VT      Array of dimension (`ldvt`, `m`).
+ *                        On exit, `VT**T` contains the right singular vectors,
+ *                        if `VT` passed in as (`m`, `m`) Identity.
+ * @param[in]     ldvt    On entry, leading dimension of `VT`.
+ * @param[in]     smlsiz  On entry, maximum size of the subproblems at the
+ *                        bottom of the computation tree.
+ * @param[out]    IWORK   Workspace array of dimension (`8*n`).
+ * @param[out]    work    Workspace array of dimension (`3*m**2+2*m`).
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: not converged.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if `info=1`, a singular value did not converge
  */
 void slasd0(const INT n, const INT sqre, f32* restrict D,
             f32* restrict E, f32* restrict U, const INT ldu,

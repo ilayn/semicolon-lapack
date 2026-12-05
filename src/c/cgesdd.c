@@ -17,46 +17,107 @@ static const c64 CONE = CMPLXF(1.0f, 0.0f);
 
 /**
  * CGESDD computes the singular value decomposition (SVD) of a complex
- * M-by-N matrix A, optionally computing the left and/or right singular
+ * `m`-by-`n` matrix `A`, optionally computing the left and/or right singular
  * vectors, by using divide-and-conquer method. The SVD is written
+ * @rst
+ * .. code-block:: text
  *
- *      A = U * SIGMA * conjugate-transpose(V)
+ *     A = U * SIGMA * conjugate-transpose(V)
+ * @endrst
+ * where SIGMA is an `m`-by-`n` matrix which is zero except for its
+ * `min(m,n)` diagonal elements, U is an `m`-by-`m` unitary matrix, and
+ * V is an `n`-by-`n` unitary matrix. The diagonal elements of SIGMA
+ * are the singular values of `A`; they are real and non-negative, and
+ * are returned in descending order. The first `min(m,n)` columns of
+ * U and V are the left and right singular vectors of `A`.
  *
- * where SIGMA is an M-by-N matrix which is zero except for its
- * min(m,n) diagonal elements, U is an M-by-M unitary matrix, and
- * V is an N-by-N unitary matrix.  The diagonal elements of SIGMA
- * are the singular values of A; they are real and non-negative, and
- * are returned in descending order.  The first min(m,n) columns of
- * U and V are the left and right singular vectors of A.
+ * Note that the routine returns `VT = V**H`, not V.
  *
- * Note that the routine returns VT = V**H, not V.
+ * @param[in]     jobz    Specifies options for computing all or part of the matrix U:
+ *                        - `'A'`: all `m` columns of U and all `n` rows of `V**H` are
+ *                          returned in the arrays `U` and `VT`;
+ *                        - `'S'`: the first `min(m,n)` columns of U and the first
+ *                          `min(m,n)` rows of `V**H` are returned in the arrays `U`
+ *                          and `VT`;
+ *                        - `'O'`: If `m>=n`, the first `n` columns of U are overwritten
+ *                          in the array `A` and all rows of `V**H` are returned in
+ *                          the array `VT`;
+ *                          otherwise, all columns of U are returned in the
+ *                          array `U` and the first `m` rows of `V**H` are overwritten
+ *                          in the array `A`;
+ *                        - `'N'`: no columns of U or rows of `V**H` are computed.
+ * @param[in]     m       The number of rows of the input matrix `A`. `m>=0`.
+ * @param[in]     n       The number of columns of the input matrix `A`. `n>=0`.
+ * @param[in,out] A       Array of dimension `(lda,n)`.
+ *                        On entry, the `m`-by-`n` matrix `A`.
+ *                        On exit,
+ *                        if `jobz='O'`, `A` is overwritten with the first `n` columns
+ *                        of U (the left singular vectors, stored
+ *                        columnwise) if `m>=n`;
+ *                        `A` is overwritten with the first `m` rows
+ *                        of `V**H` (the right singular vectors, stored
+ *                        rowwise) otherwise.
+ *                        If `jobz!='O'`, the contents of `A` are destroyed.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    S       Array of dimension `min(m,n)`.
+ *                        The singular values of `A`, sorted so that `S[i]>=S[i+1]`.
+ * @param[out]    U       Array of dimension `(ldu,UCOL)`.
+ *                        UCOL = `m` if `jobz='A'` or `jobz='O'` and `m<n`;
+ *                        UCOL = `min(m,n)` if `jobz='S'`.
+ *                        If `jobz='A'` or `jobz='O'` and `m<n`, `U` contains the
+ *                        `m`-by-`m` unitary matrix U;
+ *                        if `jobz='S'`, `U` contains the first `min(m,n)` columns of U
+ *                        (the left singular vectors, stored columnwise);
+ *                        if `jobz='O'` and `m>=n`, or `jobz='N'`, `U` is not referenced.
+ * @param[in]     ldu     The leading dimension of the array `U`. `ldu>=1`;
+ *                        if `jobz='S'` or `'A'` or `jobz='O'` and `m<n`, `ldu>=m`.
+ * @param[out]    VT      Array of dimension `(ldvt,n)`.
+ *                        If `jobz='A'` or `jobz='O'` and `m>=n`, `VT` contains the
+ *                        `n`-by-`n` unitary matrix `V**H`;
+ *                        if `jobz='S'`, `VT` contains the first `min(m,n)` rows of
+ *                        `V**H` (the right singular vectors, stored rowwise);
+ *                        if `jobz='O'` and `m<n`, or `jobz='N'`, `VT` is not referenced.
+ * @param[in]     ldvt    The leading dimension of the array `VT`. `ldvt>=1`;
+ *                        if `jobz='A'` or `jobz='O'` and `m>=n`, `ldvt>=n`;
+ *                        if `jobz='S'`, `ldvt>=min(m,n)`.
+ * @param[out]    work    Array of dimension `max(1,lwork)`.
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=1`.
+ *                        If `lwork=-1`, a workspace query is assumed. The optimal
+ *                        size for the `work` array is calculated and stored in `work[0]`,
+ *                        and no other work except argument checking is performed.
+ *                        @rst
+ *                        Let ``mx = max(m,n)`` and ``mn = min(m,n)``.
  *
- * @param[in]     jobz    = 'A': all M columns of U and all N rows of V**H returned.
- *                         = 'S': first min(M,N) columns of U and rows of V**H returned.
- *                         = 'O': If M >= N, first N columns of U overwritten on A and
- *                                all rows of V**H returned; otherwise all columns of U
- *                                returned and first M rows of V**H overwritten on A.
- *                         = 'N': no columns of U or rows of V**H computed.
- * @param[in]     m       Number of rows of A. m >= 0.
- * @param[in]     n       Number of columns of A. n >= 0.
- * @param[in,out] A       Array of dimension (lda, n). On entry, M-by-N matrix A.
- *                        On exit, contents depend on jobz.
- * @param[in]     lda     Leading dimension of A. lda >= max(1, m).
- * @param[out]    S       Array of dimension min(m,n). Singular values in descending order.
- * @param[out]    U       Array of dimension (ldu, ucol). Left singular vectors if requested.
- * @param[in]     ldu     Leading dimension of U.
- * @param[out]    VT      Array of dimension (ldvt, n). Right singular vectors conjugate-transposed.
- * @param[in]     ldvt    Leading dimension of VT.
- * @param[out]    work    Array of dimension max(1, lwork).
- * @param[in]     lwork   Dimension of work. If lwork=-1, workspace query.
- * @param[out]    rwork   Array.
- * @param[out]    iwork   Array of dimension 8*min(m,n).
+ *                        .. code-block:: text
+ *
+ *                            If jobz = 'N', lwork >= 2*mn + mx.
+ *                            If jobz = 'O', lwork >= 2*mn*mn + 2*mn + mx.
+ *                            If jobz = 'S', lwork >=   mn*mn + 3*mn.
+ *                            If jobz = 'A', lwork >=   mn*mn + 2*mn + mx.
+ *
+ *                        These are not tight minimums in all cases; see comments inside code.
+ *                        @endrst
+ *                        For good performance, `lwork` should generally be larger;
+ *                        a query is recommended.
+ * @param[out]    rwork   Array of dimension `max(1,lrwork)`.
+ *                        @rst
+ *                        Let ``mx = max(m,n)`` and ``mn = min(m,n)``.
+ *
+ *                        .. code-block:: text
+ *
+ *                            If jobz = 'N',    lrwork >= 5*mn (LAPACK <= 3.6 needs 7*mn);
+ *                            else if mx >> mn, lrwork >= 5*mn*mn + 5*mn;
+ *                            else              lrwork >= max( 5*mn*mn + 5*mn,
+ *                                                             2*mx*mn + 2*mn*mn + mn ).
+ *                        @endrst
+ * @param[out]    iwork   Array of dimension `8*min(m,n)`.
  * @param[out]    info
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - = -4: if A had a NaN or an infinite entry, or an entry
- *                           whose absolute value overflows.
- *                         - > 0: The updating process of SBDSDC did not converge.
- *                         - = 0: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info=-4`: if `A` had a NaN or an infinite entry, or an entry
+ *                          whose absolute value overflows.
+ *                        - `info>0`: The updating process of SBDSDC did not converge.
+ *                        - `info=0`: successful exit.
  */
 void cgesdd(const char* jobz, const INT m, const INT n,
             c64* restrict A, const INT lda,

@@ -1,6 +1,7 @@
 /**
  * @file slasq1.c
  * @brief SLASQ1 computes the singular values of a real square bidiagonal matrix.
+ *        Used by SBDSQR.
  */
 
 #include "semicolon_lapack_single.h"
@@ -8,39 +9,42 @@
 #include <math.h>
 
 /**
- * SLASQ1 computes the singular values of a real N-by-N bidiagonal
- * matrix with diagonal D and off-diagonal E. The singular values
+ * SLASQ1 computes the singular values of a real `n`-by-`n` bidiagonal
+ * matrix with diagonal `D` and off-diagonal `E`. The singular values
  * are computed to high relative accuracy, in the absence of
- * denormalization, underflow and overflow.
+ * denormalization, underflow and overflow. The algorithm was first
+ * presented in
  *
- * The algorithm was first presented in
  * "Accurate singular values and differential qd algorithms" by K. V.
  * Fernando and B. N. Parlett, Numer. Math., Vol-67, No. 2, pp. 191-230,
- * 1994.
+ * 1994,
  *
- * @param[in]     n     The number of rows and columns in the matrix. n >= 0.
- * @param[in,out] D     Array of dimension (n).
- *                      On entry, D contains the diagonal elements of the
+ * and the present implementation is described in "An implementation of
+ * the dqds Algorithm (Positive Case)", LAPACK Working Note.
+ *
+ * @param[in]     n     The number of rows and columns in the matrix. `n>=0`.
+ * @param[in,out] D     Array of dimension (`n`).
+ *                      On entry, `D` contains the diagonal elements of the
  *                      bidiagonal matrix whose SVD is desired. On normal exit,
- *                      D contains the singular values in decreasing order.
- * @param[in,out] E     Array of dimension (n).
- *                      On entry, elements E[0:n-2] contain the off-diagonal elements
+ *                      `D` contains the singular values in decreasing order.
+ * @param[in,out] E     Array of dimension (`n`).
+ *                      On entry, elements `E[0:n-2]` contain the off-diagonal elements
  *                      of the bidiagonal matrix whose SVD is desired.
- *                      On exit, E is overwritten.
- * @param[out]    work  Array of dimension (4*n).
+ *                      On exit, `E` is overwritten.
+ * @param[out]    work  Workspace array of dimension (`4*n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: the algorithm failed
- *                         - = 1, a split was marked by a positive value in E, or
- *                           the input contains a NaN
- *                         - = 2, current block of Z not diagonalized after 100*N
- *                           iterations (in inner while loop). On exit D and E
- *                           represent a matrix with the same singular values
- *                           which the calling subroutine could use to finish the
- *                           computation, or even feed back into SLASQ1
- *                         - = 3, termination criterion of outer while loop not met
- *                           (program created more than N unreduced blocks)
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                      - `info>0`: the algorithm failed
+ *                        - `info=1`: a split was marked by a positive value in `E`, or
+ *                          the input contains a NaN
+ *                        - `info=2`: current block of Z not diagonalized after `100*n`
+ *                          iterations (in inner while loop)  On exit `D` and `E`
+ *                          represent a matrix with the same singular values
+ *                          which the calling subroutine could use to finish the
+ *                          computation, or even feed back into SLASQ1
+ *                        - `info=3`: termination criterion of outer while loop not met
+ *                          (program created more than `n` unreduced blocks)
  */
 void slasq1(const INT n, f32* restrict D, f32* restrict E,
             f32* restrict work, INT* info)

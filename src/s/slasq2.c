@@ -1,6 +1,8 @@
 /**
  * @file slasq2.c
- * @brief SLASQ2 computes all eigenvalues of a symmetric positive definite tridiagonal matrix.
+ * @brief SLASQ2 computes all the eigenvalues of the symmetric positive definite
+ *        tridiagonal matrix associated with the qd Array Z to high relative
+ *        accuracy. Used by SBDSQR and SSTEGR.
  */
 
 #include <math.h>
@@ -25,28 +27,26 @@
  * is passed to SLASQ3.
  *
  * @param[in]     n     The number of rows and columns in the matrix. `n>=0`.
- * @param[in,out] Z     Array of dimension (4*n).
- *                      On entry `Z` holds the qd array. On exit, entries `0` to
- *                      `n-1` hold the eigenvalues in decreasing order, `Z[2*n]`
- *                      holds the trace, and `Z[2*n+1]` holds the sum of the
- *                      eigenvalues. If `n>2`, then `Z[2*n+2]` holds the iteration
- *                      count, `Z[2*n+3]` holds NDIVS/NIN^2, and `Z[2*n+4]` holds
- *                      the percentage of shifts that failed.
+ * @param[in,out] Z     Array of dimension (`4*n`).
+ *                      On entry `Z` holds the qd array. On exit, entries `Z[0:n-1]`
+ *                      hold the eigenvalues in decreasing order, `Z[2*n]` holds the
+ *                      trace, and `Z[2*n+1]` holds the sum of the eigenvalues. If
+ *                      `n>2`, then `Z[2*n+2]` holds the iteration count, `Z[2*n+3]`
+ *                      holds NDIVS/NIN^2, and `Z[2*n+4]` holds the percentage of
+ *                      shifts that failed.
  * @param[out]    info
- *                         - `info=0`: successful exit
- *                         - `info<0`: if the i-th argument is a scalar and had an
- *                           illegal value, then `info=-i`, if the i-th argument is
- *                           an array and the j-entry had an illegal value, then
- *                           `info=-(i*100+j)`
- *                         - `info>0`: the algorithm failed
- *                         - `info=1`, a split was marked by a positive value in E
- *                         - `info=2`, current block of `Z` not diagonalized after
- *                           `100*n` iterations (in inner while loop). On exit `Z`
- *                           holds a qd array with the same eigenvalues as the
- *                           given `Z`.
- *                         - `info=3`, termination criterion of outer while loop
- *                           not met (program created more than `n` unreduced
- *                           blocks)
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if the i-th argument is a scalar and had an illegal
+ *                        value, then `info=-i`, if the i-th argument is an
+ *                        array and the j-entry had an illegal value, then
+ *                        `info=-(i*100+j)`
+ *                      - `info>0`: the algorithm failed
+ *                        - `info=1`: a split was marked by a positive value in E
+ *                        - `info=2`: current block of `Z` not diagonalized after `100*n`
+ *                          iterations (in inner while loop).  On exit `Z` holds
+ *                          a qd array with the same eigenvalues as the given `Z`.
+ *                        - `info=3`: termination criterion of outer while loop not met
+ *                          (program created more than `n` unreduced blocks)
  *
  * @par Further Details:
  * @rst

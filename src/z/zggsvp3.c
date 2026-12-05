@@ -10,60 +10,109 @@
 
 /**
  * ZGGSVP3 computes unitary matrices U, V and Q such that
+ * @rst
+ * .. code-block:: text
  *
- *                    N-K-L  K    L
- *  U**H*A*Q =     K ( 0    A12  A13 )  if M-K-L >= 0;
- *                 L ( 0     0   A23 )
- *             M-K-L ( 0     0    0  )
+ *                        N-K-L  K    L
+ *      U**H*A*Q =     K ( 0    A12  A13 )  if M-K-L >= 0;
+ *                     L ( 0     0   A23 )
+ *                 M-K-L ( 0     0    0  )
  *
- *                  N-K-L  K    L
- *         =     K ( 0    A12  A13 )  if M-K-L < 0;
- *             M-K ( 0     0   A23 )
+ *                      N-K-L  K    L
+ *             =     K ( 0    A12  A13 )  if M-K-L < 0;
+ *                 M-K ( 0     0   A23 )
  *
- *                  N-K-L  K    L
- *  V**H*B*Q =   L ( 0     0   B13 )
- *             P-L ( 0     0    0  )
+ *                      N-K-L  K    L
+ *      V**H*B*Q =   L ( 0     0   B13 )
+ *                 P-L ( 0     0    0  )
+ * @endrst
+ * where the `k`-by-`k` matrix A12 and `l`-by-`l` matrix B13 are nonsingular
+ * upper triangular; A23 is `l`-by-`l` upper triangular if `m-k-l >= 0`,
+ * otherwise A23 is (`m-k`)-by-`l` upper trapezoidal.  `k+l` = the effective
+ * numerical rank of the (`m+p`)-by-`n` matrix (A**H,B**H)**H.
  *
- * where the K-by-K matrix A12 and L-by-L matrix B13 are nonsingular
- * upper triangular. K+L = the effective numerical rank of (A**H,B**H)**H.
+ * This decomposition is the preprocessing step for computing the
+ * Generalized Singular Value Decomposition (GSVD), see subroutine
+ * ZGGSVD3.
  *
- * @param[in]     jobu    = 'U': Unitary matrix U is computed;
- *                        = 'N': U is not computed.
- * @param[in]     jobv    = 'V': Unitary matrix V is computed;
- *                        = 'N': V is not computed.
- * @param[in]     jobq    = 'Q': Unitary matrix Q is computed;
- *                        = 'N': Q is not computed.
- * @param[in]     m       The number of rows of matrix A. m >= 0.
- * @param[in]     p       The number of rows of matrix B. p >= 0.
- * @param[in]     n       The number of columns of A and B. n >= 0.
- * @param[in,out] A       On entry, the M-by-N matrix A.
- *                        On exit, triangular (or trapezoidal) matrix.
- * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
- * @param[in,out] B       On entry, the P-by-N matrix B.
- *                        On exit, triangular matrix.
- * @param[in]     ldb     Leading dimension of B. ldb >= max(1,p).
- * @param[in]     tola    Threshold for rank determination of A.
- * @param[in]     tolb    Threshold for rank determination of B.
- * @param[out]    k       Subblock dimension.
- * @param[out]    l       Subblock dimension.
- * @param[out]    U       Unitary matrix U (dimension ldu,m).
- * @param[in]     ldu     Leading dimension of U.
- * @param[out]    V       Unitary matrix V (dimension ldv,p).
- * @param[in]     ldv     Leading dimension of V.
- * @param[out]    Q       Unitary matrix Q (dimension ldq,n).
- * @param[in]     ldq     Leading dimension of Q.
- * @param[out]    iwork   Workspace array of dimension n.
- * @param[out]    rwork   Workspace array of dimension 2*n.
- * @param[out]    tau     Workspace array of dimension n.
- * @param[out]    work    Workspace array of dimension lwork.
- * @param[in]     lwork   Dimension of work.
- *                        If n > 0 and max(m,p) > 0, lwork >= max(m,p,n+1) if
- *                        jobv = 'V', and lwork >= max(m,n+1) otherwise.
- *                        lwork >= 1 if n = 0 or max(m,p) = 0.
- *                        If lwork = -1, workspace query.
+ * @param[in]     jobu
+ *                        - `'U'`: Unitary matrix U is computed;
+ *                        - `'N'`: U is not computed.
+ * @param[in]     jobv
+ *                        - `'V'`: Unitary matrix V is computed;
+ *                        - `'N'`: V is not computed.
+ * @param[in]     jobq
+ *                        - `'Q'`: Unitary matrix Q is computed;
+ *                        - `'N'`: Q is not computed.
+ * @param[in]     m       The number of rows of the matrix `A`.  `m>=0`.
+ * @param[in]     p       The number of rows of the matrix `B`.  `p>=0`.
+ * @param[in]     n       The number of columns of the matrices `A` and `B`.  `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the `m`-by-`n` matrix `A`.
+ *                        On exit, `A` contains the triangular (or trapezoidal) matrix
+ *                        described in the Purpose section.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the `p`-by-`n` matrix `B`.
+ *                        On exit, `B` contains the triangular matrix described in
+ *                        the Purpose section.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,p)`.
+ * @param[in]     tola
+ * @param[in]     tolb    `tola` and `tolb` are the thresholds to determine the effective
+ *                        numerical rank of matrix `B` and a subblock of `A`. Generally,
+ *                        they are set to
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            tola = max(m,n)*norm(A)*MACHEPS,
+ *                            tolb = max(p,n)*norm(B)*MACHEPS.
+ *                        @endrst
+ *                        The size of `tola` and `tolb` may affect the size of backward
+ *                        errors of the decomposition.
+ * @param[out]    k
+ * @param[out]    l       On exit, `k` and `l` specify the dimension of the subblocks
+ *                        described in Purpose section.
+ *                        `k + l` = effective numerical rank of (A**H,B**H)**H.
+ * @param[out]    U       Array of dimension (`ldu`, `m`).
+ *                        If `jobu='U'`, `U` contains the unitary matrix U.
+ *                        If `jobu='N'`, `U` is not referenced.
+ * @param[in]     ldu     The leading dimension of the array `U`. `ldu>=max(1,m)` if
+ *                        `jobu='U'`; `ldu>=1` otherwise.
+ * @param[out]    V       Array of dimension (`ldv`, `p`).
+ *                        If `jobv='V'`, `V` contains the unitary matrix V.
+ *                        If `jobv='N'`, `V` is not referenced.
+ * @param[in]     ldv     The leading dimension of the array `V`. `ldv>=max(1,p)` if
+ *                        `jobv='V'`; `ldv>=1` otherwise.
+ * @param[out]    Q       Array of dimension (`ldq`, `n`).
+ *                        If `jobq='Q'`, `Q` contains the unitary matrix Q.
+ *                        If `jobq='N'`, `Q` is not referenced.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=max(1,n)` if
+ *                        `jobq='Q'`; `ldq>=1` otherwise.
+ * @param[out]    iwork   Workspace array of dimension (`n`).
+ * @param[out]    rwork   Workspace array of dimension (`2*n`).
+ * @param[out]    tau     Array of dimension (`n`).
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`.
+ *                        If `n>0` and `max(m,p)>0`, `lwork>=max(m,p,n+1)` if
+ *                        `jobv='V'`, and `lwork>=max(m,n+1)` otherwise.
+ *                        `lwork>=1` if `n=0` or `max(m,p)=0`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * The subroutine uses LAPACK subroutine ZGEQP3 for the QR factorization
+ * with column pivoting to detect the effective numerical rank of the
+ * a matrix. It may be replaced by a better rank determination strategy.
+ *
+ * ZGGSVP3 replaces the deprecated subroutine ZGGSVP.
+ * @endrst
  */
 void zggsvp3(const char* jobu, const char* jobv, const char* jobq,
              const INT m, const INT p, const INT n,

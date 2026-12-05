@@ -77,11 +77,6 @@
  *
  * Array elements marked * are not used by the routine.
  * @endrst
- *
- * @par Contributors:
- * @rst
- * Peter Mayes and Giuseppe Radicati, IBM ECSEC, Rome, March 23, 1989
- * @endrst
  */
 void zpbtrf(
     const char* uplo,

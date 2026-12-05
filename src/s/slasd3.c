@@ -1,7 +1,8 @@
 /**
  * @file slasd3.c
  * @brief SLASD3 finds all square roots of the roots of the secular equation,
- *        then updates singular vectors by matrix multiplication.
+ *        as defined by the values in D and Z, and then updates the singular
+ *        vectors by matrix multiplication. Used by SBDSDC.
  */
 
 #include "semicolon_lapack_single.h"
@@ -10,34 +11,65 @@
 
 /**
  * SLASD3 finds all the square roots of the roots of the secular
- * equation, as defined by the values in D and Z. It makes the
+ * equation, as defined by the values in `D` and `Z`.  It makes the
  * appropriate calls to SLASD4 and then updates the singular
  * vectors by matrix multiplication.
  *
  * SLASD3 is called from SLASD1.
  *
- * @param[in]     nl      Row dimension of upper block. nl >= 1.
- * @param[in]     nr      Row dimension of lower block. nr >= 1.
- * @param[in]     sqre    = 0: lower block is nr-by-nr square.
- *                         = 1: lower block is nr-by-(nr+1) rectangular.
- * @param[in]     k       Size of the secular equation. 1 <= k <= n.
- * @param[out]    D       Array of dimension k. Square roots of secular roots.
- * @param[out]    Q       Array (ldq, k). Workspace.
- * @param[in]     ldq     Leading dimension of Q. ldq >= k.
- * @param[in]     DSIGMA  Array of dimension k. Poles of secular equation.
- * @param[out]    U       Array (ldu, n). Left singular vectors.
- * @param[in]     ldu     Leading dimension of U. ldu >= n.
- * @param[in]     U2      Array (ldu2, n). Non-deflated left singular vectors.
- * @param[in]     ldu2    Leading dimension of U2. ldu2 >= n.
- * @param[out]    VT      Array (ldvt, m). Right singular vectors transposed.
- * @param[in]     ldvt    Leading dimension of VT. ldvt >= m.
- * @param[in,out] VT2     Array (ldvt2, n). Non-deflated right singular vectors.
- * @param[in]     ldvt2   Leading dimension of VT2. ldvt2 >= m.
- * @param[in]     IDXC    Array of dimension n. Column permutation.
- * @param[in]     CTOT    Array of dimension 4. Column type counts.
- * @param[in,out] Z       Array of dimension k. Deflation-adjusted updating row.
+ * @param[in]     nl      The row dimension of the upper block.  `nl>=1`.
+ * @param[in]     nr      The row dimension of the lower block.  `nr>=1`.
+ * @param[in]     sqre    The bidiagonal matrix has `n = nl + nr + 1` rows and
+ *                        `m = n + sqre >= n` columns.
+ *                        - `sqre=0`: the lower block is an `nr`-by-`nr` square matrix.
+ *                        - `sqre=1`: the lower block is an `nr`-by-(`nr+1`) rectangular matrix.
+ * @param[in]     k       The size of the secular equation, `1<=k<=n`.
+ * @param[out]    D       Array of dimension (`k`).
+ *                        On exit the square roots of the roots of the secular equation,
+ *                        in ascending order.
+ * @param[out]    Q       Array of dimension (`ldq`, `k`).
+ * @param[in]     ldq     The leading dimension of the array `Q`.  `ldq>=k`.
+ * @param[in]     DSIGMA  Array of dimension (`k`).
+ *                        The first `k` elements of this array contain the old roots
+ *                        of the deflated updating problem.  These are the poles
+ *                        of the secular equation.
+ * @param[out]    U       Array of dimension (`ldu`, `n`).
+ *                        The last `n - k` columns of this matrix contain the deflated
+ *                        left singular vectors.
+ * @param[in]     ldu     The leading dimension of the array `U`.  `ldu>=n`.
+ * @param[in]     U2      Array of dimension (`ldu2`, `n`).
+ *                        The first `k` columns of this matrix contain the non-deflated
+ *                        left singular vectors for the split problem.
+ * @param[in]     ldu2    The leading dimension of the array `U2`.  `ldu2>=n`.
+ * @param[out]    VT      Array of dimension (`ldvt`, `m`).
+ *                        The last `m - k` columns of `VT**T` contain the deflated
+ *                        right singular vectors.
+ * @param[in]     ldvt    The leading dimension of the array `VT`.  `ldvt>=m`.
+ * @param[in,out] VT2     Array of dimension (`ldvt2`, `m`).
+ *                        The first `k` columns of `VT2**T` contain the non-deflated
+ *                        right singular vectors for the split problem.
+ * @param[in]     ldvt2   The leading dimension of the array `VT2`.  `ldvt2>=m`.
+ * @param[in]     IDXC    Array of dimension (`n`).
+ *                        The permutation used to arrange the columns of `U` (and rows of
+ *                        `VT`) into three groups:  the first group contains non-zero
+ *                        entries only at and above (or before) `nl`; the second
+ *                        contains non-zero entries only at and below (or after) `nl+1`;
+ *                        and the third is dense. The first column of `U` and the row of
+ *                        `VT` are treated separately, however.
+ *                        The rows of the singular vectors found by SLASD4
+ *                        must be likewise permuted before the matrix multiplies can
+ *                        take place.
+ * @param[in]     CTOT    Array of dimension (4).
+ *                        A count of the total number of the various types of columns
+ *                        in `U` (or rows in `VT`), as described in `IDXC`. The fourth column
+ *                        type is any column which has been deflated.
+ * @param[in,out] Z       Array of dimension (`k`).
+ *                        The first `k` elements of this array contain the components
+ *                        of the deflation-adjusted updating row vector.
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: not converged.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if `info=1`, a singular value did not converge
  */
 void slasd3(const INT nl, const INT nr, const INT sqre, const INT k,
             f32* restrict D, f32* restrict Q, const INT ldq,

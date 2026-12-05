@@ -1,21 +1,28 @@
 /**
  * @file slasdt.c
  * @brief SLASDT creates a tree of subproblems for bidiagonal divide and conquer.
+ *        Used by SBDSDC.
  */
 
 #include "semicolon_lapack_single.h"
 #include <math.h>
 
 /**
- * SLASDT creates a tree of subproblems for bidiagonal divide and conquer.
+ * SLASDT creates a tree of subproblems for bidiagonal divide and
+ * conquer.
  *
- * @param[in]     n      The number of diagonal elements of the bidiagonal matrix.
- * @param[out]    lvl    The number of levels on the computation tree.
- * @param[out]    nd     The number of nodes on the tree.
- * @param[out]    inode  Array of dimension (n). On exit, centers of subproblems.
- * @param[out]    ndiml  Array of dimension (n). On exit, row dimensions of left children.
- * @param[out]    ndimr  Array of dimension (n). On exit, row dimensions of right children.
- * @param[in]     msub   The maximum row dimension each subproblem at the bottom of the tree can be of.
+ * @param[in]     n      On entry, the number of diagonal elements of the
+ *                       bidiagonal matrix.
+ * @param[out]    lvl    On exit, the number of levels on the computation tree.
+ * @param[out]    nd     On exit, the number of nodes on the tree.
+ * @param[out]    inode  Array of dimension (`n`).
+ *                       On exit, centers of subproblems.
+ * @param[out]    ndiml  Array of dimension (`n`).
+ *                       On exit, row dimensions of left children.
+ * @param[out]    ndimr  Array of dimension (`n`).
+ *                       On exit, row dimensions of right children.
+ * @param[in]     msub   On entry, the maximum row dimension each subproblem at the
+ *                       bottom of the tree can be of.
  */
 void slasdt(const INT n, INT* lvl, INT* nd,
             INT* restrict inode, INT* restrict ndiml, INT* restrict ndimr,

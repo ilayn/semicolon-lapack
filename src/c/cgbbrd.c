@@ -13,55 +13,55 @@
 
 /**
  * CGBBRD reduces a complex general m-by-n band matrix A to real upper
- * bidiagonal form B by a unitary transformation: Q**H * A * P = B.
+ * bidiagonal form B by a unitary transformation: `Q**H * A * P = B`.
  *
- * The routine computes B, and optionally forms Q or P**H, or computes
- * Q**H*C for a given matrix C.
+ * The routine computes B, and optionally forms Q or `P**H`, or computes
+ * `Q**H*C` for a given matrix C.
  *
- * @param[in]     vect  Specifies whether or not the matrices Q and P**H are to be
+ * @param[in]     vect  Specifies whether or not the matrices Q and `P**H` are to be
  *                      formed.
- *                      = 'N': do not form Q or P**H;
- *                      = 'Q': form Q only;
- *                      = 'P': form P**H only;
- *                      = 'B': form both.
- * @param[in]     m     The number of rows of the matrix A. m >= 0.
- * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in]     ncc   The number of columns of the matrix C. ncc >= 0.
- * @param[in]     kl    The number of subdiagonals of the matrix A. kl >= 0.
- * @param[in]     ku    The number of superdiagonals of the matrix A. ku >= 0.
- * @param[in,out] AB    Array of dimension (ldab, n).
+ *                      - `'N'`: do not form Q or `P**H`;
+ *                      - `'Q'`: form Q only;
+ *                      - `'P'`: form `P**H` only;
+ *                      - `'B'`: form both.
+ * @param[in]     m     The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in]     ncc   The number of columns of the matrix C. `ncc>=0`.
+ * @param[in]     kl    The number of subdiagonals of the matrix A. `kl>=0`.
+ * @param[in]     ku    The number of superdiagonals of the matrix A. `ku>=0`.
+ * @param[in,out] AB    Array of dimension (`ldab`, `n`).
  *                      On entry, the m-by-n band matrix A, stored in rows 0 to
- *                      kl+ku. The j-th column of A is stored in the j-th column of
- *                      the array AB as follows:
- *                      AB[ku+i-j + j*ldab] = A(i,j) for max(0,j-ku)<=i<=min(m-1,j+kl).
+ *                      `kl+ku`. The j-th column of A is stored in the j-th column of
+ *                      the array `AB` as follows:
+ *                      `AB[ku+i-j + j*ldab] = A(i,j)` for `max(0,j-ku)<=i<=min(m-1,j+kl)`.
  *                      On exit, A is overwritten by values generated during the
  *                      reduction.
- * @param[in]     ldab  The leading dimension of the array A. ldab >= kl+ku+1.
- * @param[out]    D     Array of dimension (min(m,n)).
+ * @param[in]     ldab  The leading dimension of the array `AB`. `ldab>=kl+ku+1`.
+ * @param[out]    D     Array of dimension (`min(m,n)`).
  *                      The diagonal elements of the bidiagonal matrix B.
- * @param[out]    E     Array of dimension (min(m,n)-1).
+ * @param[out]    E     Array of dimension (`min(m,n)-1`).
  *                      The superdiagonal elements of the bidiagonal matrix B.
- * @param[out]    Q     Array of dimension (ldq, m).
- *                      If vect = 'Q' or 'B', the m-by-m unitary matrix Q.
- *                      If vect = 'N' or 'P', the array Q is not referenced.
- * @param[in]     ldq   The leading dimension of the array Q.
- *                      ldq >= max(1,m) if vect = 'Q' or 'B'; ldq >= 1 otherwise.
- * @param[out]    PT    Array of dimension (ldpt, n).
- *                      If vect = 'P' or 'B', the n-by-n unitary matrix P'.
- *                      If vect = 'N' or 'Q', the array PT is not referenced.
- * @param[in]     ldpt  The leading dimension of the array PT.
- *                      ldpt >= max(1,n) if vect = 'P' or 'B'; ldpt >= 1 otherwise.
- * @param[in,out] C     Array of dimension (ldc, ncc).
+ * @param[out]    Q     Array of dimension (`ldq`, `m`).
+ *                      If `vect='Q'` or `'B'`, the m-by-m unitary matrix Q.
+ *                      If `vect='N'` or `'P'`, the array `Q` is not referenced.
+ * @param[in]     ldq   The leading dimension of the array `Q`.
+ *                      `ldq>=max(1,m)` if `vect='Q'` or `'B'`; `ldq>=1` otherwise.
+ * @param[out]    PT    Array of dimension (`ldpt`, `n`).
+ *                      If `vect='P'` or `'B'`, the n-by-n unitary matrix P'.
+ *                      If `vect='N'` or `'Q'`, the array `PT` is not referenced.
+ * @param[in]     ldpt  The leading dimension of the array `PT`.
+ *                      `ldpt>=max(1,n)` if `vect='P'` or `'B'`; `ldpt>=1` otherwise.
+ * @param[in,out] C     Array of dimension (`ldc`, `ncc`).
  *                      On entry, an m-by-ncc matrix C.
- *                      On exit, C is overwritten by Q**H*C.
- *                      C is not referenced if ncc = 0.
- * @param[in]     ldc   The leading dimension of the array C.
- *                      ldc >= max(1,m) if ncc > 0; ldc >= 1 if ncc = 0.
- * @param[out]    work  Array of dimension (max(m,n)).
- * @param[out]    rwork Array of dimension (max(m,n)).
+ *                      On exit, C is overwritten by `Q**H*C`.
+ *                      `C` is not referenced if `ncc=0`.
+ * @param[in]     ldc   The leading dimension of the array `C`.
+ *                      `ldc>=max(1,m)` if `ncc>0`; `ldc>=1` if `ncc=0`.
+ * @param[out]    work  Array of dimension (`max(m,n)`).
+ * @param[out]    rwork Array of dimension (`max(m,n)`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void cgbbrd(const char* vect, const INT m, const INT n, const INT ncc,
             const INT kl, const INT ku,

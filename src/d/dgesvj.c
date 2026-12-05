@@ -3,186 +3,6 @@
  * @brief DGESVJ computes the SVD of a real M-by-N matrix using Jacobi rotations.
  */
 
-/**
- * DGESVJ computes the singular value decomposition (SVD) of a real
- * M-by-N matrix A, where M >= N. The SVD of A is written as
- *
- *              A = U * SIGMA * V^t,
- *
- * where SIGMA is an N-by-N diagonal matrix, U is an M-by-N orthonormal
- * matrix, and V is an N-by-N orthogonal matrix. The diagonal elements
- * of SIGMA are the singular values of A. The columns of U and V are the
- * left and the right singular vectors of A, respectively.
- * DGESVJ can sometimes compute tiny singular values and their singular
- * vectors much more accurately than other SVD routines, see below under
- * Further Details.
- *
- * @param[in] joba
- *          Specifies the structure of A.
- *          = 'L': The input matrix A is lower triangular;
- *          = 'U': The input matrix A is upper triangular;
- *          = 'G': The input matrix A is general M-by-N matrix, M >= N.
- *
- * @param[in] jobu
- *          Specifies whether to compute the left singular vectors
- *          (columns of U):
- *          = 'U': The left singular vectors corresponding to the nonzero
- *                 singular values are computed and returned in the leading
- *                 columns of A. See more details in the description of A.
- *                 The default numerical orthogonality threshold is set to
- *                 approximately TOL=CTOL*EPS, CTOL=SQRT(M), EPS=DLAMCH('E').
- *          = 'C': Analogous to JOBU='U', except that user can control the
- *                 level of numerical orthogonality of the computed left
- *                 singular vectors. TOL can be set to TOL = CTOL*EPS, where
- *                 CTOL is given on input in the array WORK.
- *                 No CTOL smaller than ONE is allowed. CTOL greater
- *                 than 1 / EPS is meaningless. The option 'C'
- *                 can be used if M*EPS is satisfactory orthogonality
- *                 of the computed left singular vectors, so CTOL=M could
- *                 save few sweeps of Jacobi rotations.
- *                 See the descriptions of A and WORK(1).
- *          = 'N': The matrix U is not computed. However, see the
- *                 description of A.
- *
- * @param[in] jobv
- *          Specifies whether to compute the right singular vectors, that
- *          is, the matrix V:
- *          = 'V': the matrix V is computed and returned in the array V
- *          = 'A': the Jacobi rotations are applied to the MV-by-N
- *                 array V. In other words, the right singular vector
- *                 matrix V is not computed explicitly, instead it is
- *                 applied to an MV-by-N matrix initially stored in the
- *                 first MV rows of V.
- *          = 'N': the matrix V is not computed and the array V is not
- *                 referenced
- *
- * @param[in] m
- *          The number of rows of the input matrix A. 1/DLAMCH('E') > M >= 0.
- *
- * @param[in] n
- *          The number of columns of the input matrix A.
- *          M >= N >= 0.
- *
- * @param[in,out] A
- *          Array of dimension (lda, n).
- *          On entry, the M-by-N matrix A.
- *          On exit:
- *          If JOBU = 'U' or JOBU = 'C':
- *                 If INFO = 0:
- *                 RANKA orthonormal columns of U are returned in the
- *                 leading RANKA columns of the array A. Here RANKA <= N
- *                 is the number of computed singular values of A that are
- *                 above the underflow threshold DLAMCH('S'). The singular
- *                 vectors corresponding to underflowed or zero singular
- *                 values are not computed. The value of RANKA is returned
- *                 in the array WORK as RANKA=NINT(WORK(2)). Also see the
- *                 descriptions of SVA and WORK. The computed columns of U
- *                 are mutually numerically orthogonal up to approximately
- *                 TOL=SQRT(M)*EPS (default); or TOL=CTOL*EPS (JOBU = 'C'),
- *                 see the description of JOBU.
- *                 If INFO > 0:
- *                 the procedure DGESVJ did not converge in the given number
- *                 of iterations (sweeps). In that case, the computed
- *                 columns of U may not be orthogonal up to TOL. The output
- *                 U (stored in A), SIGMA (given by the computed singular
- *                 values in SVA(1:N)) and V is still a decomposition of the
- *                 input matrix A in the sense that the residual
- *                 ||A-SCALE*U*SIGMA*V^T||_2 / ||A||_2 is small.
- *          If JOBU = 'N':
- *                 If INFO = 0:
- *                 Note that the left singular vectors are 'for free' in the
- *                 one-sided Jacobi SVD algorithm. However, if only the
- *                 singular values are needed, the level of numerical
- *                 orthogonality of U is not an issue and iterations are
- *                 stopped when the columns of the iterated matrix are
- *                 numerically orthogonal up to approximately M*EPS. Thus,
- *                 on exit, A contains the columns of U scaled with the
- *                 corresponding singular values.
- *                 If INFO > 0:
- *                 the procedure DGESVJ did not converge in the given number
- *                 of iterations (sweeps).
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @param[out] SVA
- *          Array of dimension (n).
- *          On exit:
- *          If INFO = 0:
- *          depending on the value SCALE = WORK(1), we have:
- *                 If SCALE = ONE:
- *                 SVA(1:N) contains the computed singular values of A.
- *                 During the computation SVA contains the Euclidean column
- *                 norms of the iterated matrices in the array A.
- *                 If SCALE /= ONE:
- *                 The singular values of A are SCALE*SVA(1:N), and this
- *                 factored representation is due to the fact that some of the
- *                 singular values of A might underflow or overflow.
- *          If INFO > 0:
- *          the procedure DGESVJ did not converge in the given number of
- *          iterations (sweeps) and SCALE*SVA(1:N) may not be accurate.
- *
- * @param[in] mv
- *          If JOBV = 'A', then the product of Jacobi rotations in DGESVJ
- *          is applied to the first MV rows of V. See the description of JOBV.
- *
- * @param[in,out] V
- *          Array of dimension (ldv, n).
- *          If JOBV = 'V', then V contains on exit the N-by-N matrix of
- *                         the right singular vectors;
- *          If JOBV = 'A', then V contains the product of the computed right
- *                         singular vector matrix and the initial matrix in
- *                         the array V.
- *          If JOBV = 'N', then V is not referenced.
- *
- * @param[in] ldv
- *          The leading dimension of the array V, ldv >= 1.
- *          If JOBV = 'V', then ldv >= max(1, n).
- *          If JOBV = 'A', then ldv >= max(1, mv).
- *
- * @param[in,out] work
- *          Array of dimension (max(1, lwork)).
- *          On entry:
- *          If JOBU = 'C':
- *          work[0] = CTOL, where CTOL defines the threshold for convergence.
- *                    The process stops if all columns of A are mutually
- *                    orthogonal up to CTOL*EPS, EPS=DLAMCH('E').
- *                    It is required that CTOL >= ONE, i.e. it is not
- *                    allowed to force the routine to obtain orthogonality
- *                    below EPS.
- *          On exit:
- *          work[0] = SCALE is the scaling factor such that SCALE*SVA(1:N)
- *                    are the computed singular values of A.
- *                    (See description of SVA.)
- *          work[1] = NINT(work[1]) is the number of the computed nonzero
- *                    singular values.
- *          work[2] = NINT(work[2]) is the number of the computed singular
- *                    values that are larger than the underflow threshold.
- *          work[3] = NINT(work[3]) is the number of sweeps of Jacobi
- *                    rotations needed for numerical convergence.
- *          work[4] = max_{i/=j} |COS(A(:,i),A(:,j))| in the last sweep.
- *                    This is useful information in cases when DGESVJ did
- *                    not converge, as it can be used to estimate whether
- *                    the output is still useful and for post festum analysis.
- *          work[5] = the largest absolute value over all sines of the
- *                    Jacobi rotation angles in the last sweep. It can be
- *                    useful for a post festum analysis.
- *
- * @param[in] lwork
- *          The length of the array work.
- *          lwork >= 1, if min(m,n) = 0, and lwork >= max(6, m+n), otherwise.
- *          If on entry lwork = -1, then a workspace query is assumed and
- *          no computation is done; work[0] is set to the minimal (and optimal)
- *          length of work.
- *
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, then the i-th argument had an illegal value
- *                         - > 0: DGESVJ did not converge in the maximal allowed number (30)
- *                           of sweeps. The output may still be useful. See the
- *                           description of work.
- */
-
 #include "semicolon_lapack_double.h"
 #include <math.h>
 #include "semicolon_cblas.h"
@@ -192,6 +12,213 @@ static const f64 HALF = 0.5;
 static const f64 ONE = 1.0;
 static const INT NSWEEP = 30;
 
+/**
+ * DGESVJ computes the singular value decomposition (SVD) of a real
+ * M-by-N matrix A, where `m>=n`. The SVD of A is written as
+ * @rst
+ * .. code-block:: text
+ *
+ *                                       [++]   [xx]   [x0]   [xx]
+ *                 A = U * SIGMA * V^t,  [++] = [xx] * [ox] * [xx]
+ *                                       [++]   [xx]
+ * @endrst
+ * where SIGMA is an N-by-N diagonal matrix, U is an M-by-N orthonormal
+ * matrix, and V is an N-by-N orthogonal matrix. The diagonal elements
+ * of SIGMA are the singular values of A. The columns of U and V are the
+ * left and the right singular vectors of A, respectively.
+ * DGESVJ can sometimes compute tiny singular values and their singular vectors much
+ * more accurately than other SVD routines, see below under Further Details.
+ *
+ * @param[in]     joba  Specifies the structure of A.
+ *                      - `'L'`: The input matrix A is lower triangular;
+ *                      - `'U'`: The input matrix A is upper triangular;
+ *                      - `'G'`: The input matrix A is general M-by-N matrix, `m>=n`.
+ * @param[in]     jobu  Specifies whether to compute the left singular vectors
+ *                      (columns of U):
+ *                      - `'U'`: The left singular vectors corresponding to the nonzero
+ *                        singular values are computed and returned in the leading
+ *                        columns of A. See more details in the description of `A`.
+ *                        The default numerical orthogonality threshold is set to
+ *                        approximately `TOL=CTOL*EPS`, `CTOL=sqrt(m)`, `EPS=DLAMCH('E')`.
+ *                      - `'C'`: Analogous to `jobu='U'`, except that user can control the
+ *                        level of numerical orthogonality of the computed left
+ *                        singular vectors. TOL can be set to `TOL=CTOL*EPS`, where
+ *                        CTOL is given on input in the array `work`.
+ *                        No CTOL smaller than or equal to ONE is allowed. CTOL greater
+ *                        than 1 / EPS is meaningless. The option `'C'`
+ *                        can be used if `m*EPS` is satisfactory orthogonality
+ *                        of the computed left singular vectors, so `CTOL=m` could
+ *                        save few sweeps of Jacobi rotations.
+ *                        See the descriptions of `A` and `work[0]`.
+ *                      - `'N'`: The matrix U is not computed. However, see the
+ *                        description of `A`.
+ * @param[in]     jobv  Specifies whether to compute the right singular vectors, that
+ *                      is, the matrix V:
+ *                      - `'V'`: the matrix V is computed and returned in the array `V`
+ *                      - `'A'`: the Jacobi rotations are applied to the MV-by-N
+ *                        array `V`. In other words, the right singular vector
+ *                        matrix V is not computed explicitly, instead it is
+ *                        applied to an MV-by-N matrix initially stored in the
+ *                        first `mv` rows of `V`.
+ *                      - `'N'`: the matrix V is not computed and the array `V` is not
+ *                        referenced
+ * @param[in]     m     The number of rows of the input matrix A. `1/DLAMCH('E')>m>=0`.
+ * @param[in]     n     The number of columns of the input matrix A.
+ *                      `m>=n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the M-by-N matrix A.
+ *                      On exit:
+ *                      - If `jobu='U'` or `jobu='C'`:
+ *                        - If `info=0`:
+ *                          RANKA orthonormal columns of U are returned in the
+ *                          leading RANKA columns of the array `A`. Here `RANKA<=n`
+ *                          is the number of computed singular values of A that are
+ *                          above the underflow threshold `DLAMCH('S')`. The singular
+ *                          vectors corresponding to underflowed or zero singular
+ *                          values are not computed. The value of RANKA is returned
+ *                          in the array `work` as `RANKA=NINT(work[1])`. Also see the
+ *                          descriptions of `SVA` and `work`. The computed columns of U
+ *                          are mutually numerically orthogonal up to approximately
+ *                          `TOL=sqrt(m)*EPS` (default); or `TOL=CTOL*EPS` (`jobu='C'`),
+ *                          see the description of `jobu`.
+ *                        - If `info>0`:
+ *                          the procedure DGESVJ did not converge in the given number
+ *                          of iterations (sweeps). In that case, the computed
+ *                          columns of U may not be orthogonal up to TOL. The output
+ *                          U (stored in `A`), SIGMA (given by the computed singular
+ *                          values in `SVA[0:n-1]`) and V is still a decomposition of the
+ *                          input matrix A in the sense that the residual
+ *                          `||A-SCALE*U*SIGMA*V^T||_2 / ||A||_2` is small.
+ *                      - If `jobu='N'`:
+ *                        - If `info=0`:
+ *                          Note that the left singular vectors are 'for free' in the
+ *                          one-sided Jacobi SVD algorithm. However, if only the
+ *                          singular values are needed, the level of numerical
+ *                          orthogonality of U is not an issue and iterations are
+ *                          stopped when the columns of the iterated matrix are
+ *                          numerically orthogonal up to approximately `m*EPS`. Thus,
+ *                          on exit, `A` contains the columns of U scaled with the
+ *                          corresponding singular values.
+ *                        - If `info>0`:
+ *                          the procedure DGESVJ did not converge in the given number
+ *                          of iterations (sweeps).
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    SVA   Array of dimension (`n`).
+ *                      On exit:
+ *                      - If `info=0`:
+ *                        depending on the value `SCALE=work[0]`, we have:
+ *                        - If `SCALE=ONE`:
+ *                          `SVA[0:n-1]` contains the computed singular values of A.
+ *                          During the computation `SVA` contains the Euclidean column
+ *                          norms of the iterated matrices in the array `A`.
+ *                        - If `SCALE!=ONE`:
+ *                          The singular values of A are `SCALE*SVA[0:n-1]`, and this
+ *                          factored representation is due to the fact that some of the
+ *                          singular values of A might underflow or overflow.
+ *                      - If `info>0`:
+ *                        the procedure DGESVJ did not converge in the given number of
+ *                        iterations (sweeps) and `SCALE*SVA[0:n-1]` may not be accurate.
+ * @param[in]     mv    If `jobv='A'`, then the product of Jacobi rotations in DGESVJ
+ *                      is applied to the first `mv` rows of `V`. See the description of `jobv`.
+ * @param[in,out] V     Array of dimension (`ldv`, `n`).
+ *                      - If `jobv='V'`, then `V` contains on exit the N-by-N matrix of
+ *                        the right singular vectors;
+ *                      - If `jobv='A'`, then `V` contains the product of the computed right
+ *                        singular vector matrix and the initial matrix in
+ *                        the array `V`.
+ *                      - If `jobv='N'`, then `V` is not referenced.
+ * @param[in]     ldv   The leading dimension of the array `V`, `ldv>=1`.
+ *                      If `jobv='V'`, then `ldv>=max(1,n)`.
+ *                      If `jobv='A'`, then `ldv>=max(1,mv)`.
+ * @param[in,out] work  Array of dimension (`max(1,lwork)`).
+ *                      - On entry:
+ *                        If `jobu='C'`:
+ *                        `work[0]=CTOL`, where CTOL defines the threshold for convergence.
+ *                        The process stops if all columns of A are mutually
+ *                        orthogonal up to `CTOL*EPS`, `EPS=DLAMCH('E')`.
+ *                        It is required that `CTOL>=ONE`, i.e. it is not
+ *                        allowed to force the routine to obtain orthogonality
+ *                        below EPS.
+ *                      - On exit:
+ *                        - `work[0]=SCALE` is the scaling factor such that `SCALE*SVA[0:n-1]`
+ *                          are the computed singular values of A.
+ *                          (See description of `SVA`.)
+ *                        - `work[1]=NINT(work[1])` is the number of the computed nonzero
+ *                          singular values.
+ *                        - `work[2]=NINT(work[2])` is the number of the computed singular
+ *                          values that are larger than the underflow threshold.
+ *                        - `work[3]=NINT(work[3])` is the number of sweeps of Jacobi
+ *                          rotations needed for numerical convergence.
+ *                        - `work[4]=max_{i!=j} |COS(A(:,i),A(:,j))|` in the last sweep.
+ *                          This is useful information in cases when DGESVJ did
+ *                          not converge, as it can be used to estimate whether
+ *                          the output is still useful and for post festum analysis.
+ *                        - `work[5]` = the largest absolute value over all sines of the
+ *                          Jacobi rotation angles in the last sweep. It can be
+ *                          useful for a post festum analysis.
+ * @param[in]     lwork The length of the array `work`.
+ *                      `lwork>=1`, if `min(m,n)=0`, and `lwork>=max(6,m+n)`, otherwise.
+ *                      If on entry `lwork=-1`, then a workspace query is assumed and
+ *                      no computation is done; `work[0]` is set to the minimal (and optimal)
+ *                      length of `work`.
+ * @param[out]    info
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, then the i-th argument had an illegal value
+ *                      - `info>0`: DGESVJ did not converge in the maximal allowed number (30)
+ *                        of sweeps. The output may still be useful. See the
+ *                        description of `work`.
+ *
+ * @par Further Details:
+ * @rst
+ * The orthogonal N-by-N matrix V is obtained as a product of Jacobi plane
+ * rotations. The rotations are implemented as fast scaled rotations of
+ * Anda and Park [1]. In the case of underflow of the Jacobi angle, a
+ * modified Jacobi transformation of Drmac [4] is used. Pivot strategy uses
+ * column interchanges of de Rijk [2]. The relative accuracy of the computed
+ * singular values and the accuracy of the computed singular vectors (in
+ * angle metric) is as guaranteed by the theory of Demmel and Veselic [3].
+ * The condition number that determines the accuracy in the full rank case
+ * is essentially min_{D=diag} kappa(A*D), where kappa(.) is the
+ * spectral condition number. The best performance of this Jacobi SVD
+ * procedure is achieved if used in an accelerated version of Drmac and
+ * Veselic [5,6], and it is the kernel routine in the SIGMA library [7].
+ * Some tuning parameters (marked with [TP]) are available for the
+ * implementer.
+ *
+ * The computational range for the nonzero singular values is the machine
+ * number interval ( UNDERFLOW , OVERFLOW ). In extreme cases, even
+ * denormalized singular values can be computed with the corresponding
+ * gradual loss of accurate digits.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * [1] A. A. Anda and H. Park: Fast plane rotations with dynamic scaling.
+ * SIAM J. matrix Anal. Appl., Vol. 15 (1994), pp. 162-174.
+ *
+ * [2] P. P. M. De Rijk: A one-sided Jacobi algorithm for computing the
+ * singular value decomposition on a vector computer.
+ * SIAM J. Sci. Stat. Comp., Vol. 10 (1998), pp. 359-371.
+ *
+ * [3] J. Demmel and K. Veselic: Jacobi method is more accurate than QR.
+ *
+ * [4] Z. Drmac: Implementation of Jacobi rotations for accurate singular
+ * value computation in floating point arithmetic.
+ * SIAM J. Sci. Comp., Vol. 18 (1997), pp. 1200-1222.
+ *
+ * [5] Z. Drmac and K. Veselic: New fast and accurate Jacobi SVD algorithm I.
+ * SIAM J. Matrix Anal. Appl. Vol. 35, No. 2 (2008), pp. 1322-1342.
+ * LAPACK Working note 169.
+ *
+ * [6] Z. Drmac and K. Veselic: New fast and accurate Jacobi SVD algorithm II.
+ * SIAM J. Matrix Anal. Appl. Vol. 35, No. 2 (2008), pp. 1343-1362.
+ * LAPACK Working note 170.
+ *
+ * [7] Z. Drmac: SIGMA - mathematical software library for accurate SVD, PSV,
+ * QSVD, (H,K)-SVD computations.
+ * Department of Mathematics, University of Zagreb, 2008.
+ * @endrst
+ */
 void dgesvj(const char* joba, const char* jobu, const char* jobv,
             const INT m, const INT n, f64* restrict A, const INT lda,
             f64* restrict SVA, const INT mv,

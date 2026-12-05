@@ -12,11 +12,13 @@
  * Golub-Reinsch-style implicit QR iteration for the bidiagonal SVD
  * problem. X and Y are the top-row entries, and SIGMA is the shift.
  * The computed CS and SN define a plane rotation satisfying
+ * @rst
+ * .. code-block:: text
  *
- *    [  CS  SN  ]  .  [ X^2 - SIGMA ]  =  [ R ],
- *    [ -SN  CS  ]     [    X * Y    ]     [ 0 ]
- *
- * with R nonnegative. If X^2 - SIGMA and X * Y are 0, then the
+ *     [  CS  SN  ]  .  [ X^2 - SIGMA ]  =  [ R ],
+ *     [ -SN  CS  ]     [    X * Y    ]     [ 0 ]
+ * @endrst
+ * with R nonnegative. If `X^2 - SIGMA` and `X * Y` are 0, then the
  * rotation is by PI/2.
  *
  * @param[in]  x      The (1,1) entry of an upper bidiagonal matrix.

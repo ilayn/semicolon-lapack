@@ -1,6 +1,7 @@
 /**
  * @file dlasq5.c
- * @brief DLASQ5 computes one dqds transform in ping-pong form.
+ * @brief DLASQ5 computes one dqds transform in ping-pong form. Used by DBDSQR
+ *        and DSTEGR.
  */
 
 #include <math.h>
@@ -12,19 +13,21 @@
  *
  * @param[in]     i0     First index.
  * @param[in]     n0     Last index.
- * @param[in,out] Z      Array of dimension (4*N).
- *                        Z holds the qd array. EMIN is stored in Z(4*N0)
- *                        to avoid an extra argument.
- * @param[in]     pp     PP=0 for ping, PP=1 for pong.
- * @param[in]     tau    This is the shift.
+ * @param[in,out] Z      Array of dimension (`4*(n0+1)`).
+ *                       `Z` holds the qd array. EMIN is stored in `Z[4*n0+3]` to avoid
+ *                       an extra argument.
+ * @param[in]     pp
+ *                       - `pp=0`: for ping.
+ *                       - `pp=1`: for pong.
+ * @param[in,out] tau    This is the shift.
  * @param[in]     sigma  This is the accumulated shift up to this step.
  * @param[out]    dmin   Minimum value of d.
- * @param[out]    dmin1  Minimum value of d, excluding D(N0).
- * @param[out]    dmin2  Minimum value of d, excluding D(N0) and D(N0-1).
- * @param[out]    dn     d(N0), the last value of d.
- * @param[out]    dnm1   d(N0-1).
- * @param[out]    dnm2   d(N0-2).
- * @param[in]     ieee   Flag for IEEE or non IEEE arithmetic (1=IEEE, 0=non-IEEE).
+ * @param[out]    dmin1  Minimum value of d, excluding `d[n0]`.
+ * @param[out]    dmin2  Minimum value of d, excluding `d[n0]` and `d[n0-1]`.
+ * @param[out]    dn     `d[n0]`, the last value of d.
+ * @param[out]    dnm1   `d[n0-1]`.
+ * @param[out]    dnm2   `d[n0-2]`.
+ * @param[in]     ieee   Flag for IEEE or non IEEE arithmetic.
  * @param[in]     eps    This is the value of epsilon used.
  */
 void dlasq5(const INT i0, const INT n0, f64* restrict Z,

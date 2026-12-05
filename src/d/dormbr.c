@@ -7,69 +7,90 @@
 #include "lapack_tuning.h"
 
 /**
- * If VECT = 'Q', DORMBR overwrites the general real M-by-N matrix C
+ * If `vect='Q'`, DORMBR overwrites the general real M-by-N matrix C
  * with
- *                 SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':      Q * C          C * Q
- * TRANS = 'T':      Q**T * C       C * Q**T
+ * @rst
+ * .. code-block:: text
  *
- * If VECT = 'P', DORMBR overwrites the general real M-by-N matrix C
+ *                     side = 'L'     side = 'R'
+ *     trans = 'N':      Q * C          C * Q
+ *     trans = 'T':      Q**T * C       C * Q**T
+ * @endrst
+ *
+ * If `vect='P'`, DORMBR overwrites the general real M-by-N matrix C
  * with
- *                 SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':      P * C          C * P
- * TRANS = 'T':      P**T * C       C * P**T
+ * @rst
+ * .. code-block:: text
  *
- * Here Q and P**T are the orthogonal matrices determined by DGEBRD when
- * reducing a real matrix A to bidiagonal form: A = Q * B * P**T. Q and
- * P**T are defined as products of elementary reflectors H(i) and G(i)
+ *                     side = 'L'     side = 'R'
+ *     trans = 'N':      P * C          C * P
+ *     trans = 'T':      P**T * C       C * P**T
+ * @endrst
+ *
+ * Here Q and `P**T` are the orthogonal matrices determined by DGEBRD when
+ * reducing a real matrix A to bidiagonal form: `A = Q * B * P**T`. Q and
+ * `P**T` are defined as products of elementary reflectors H(i) and G(i)
  * respectively.
  *
- * @param[in]     vect  = 'Q': apply Q or Q**T;
- *                      = 'P': apply P or P**T.
- * @param[in]     side  = 'L': apply Q, Q**T, P or P**T from the Left;
- *                      = 'R': apply Q, Q**T, P or P**T from the Right.
- * @param[in]     trans = 'N': No transpose, apply Q or P;
- *                      = 'T': Transpose, apply Q**T or P**T.
- * @param[in]     m     The number of rows of the matrix C. m >= 0.
- * @param[in]     n     The number of columns of the matrix C. n >= 0.
- * @param[in]     k     If vect = 'Q', the number of columns in the original
+ * Let `nq=m` if `side='L'` and `nq=n` if `side='R'`. Thus nq is the
+ * order of the orthogonal matrix Q or `P**T` that is applied.
+ *
+ * If `vect='Q'`, A is assumed to have been an NQ-by-K matrix:
+ * - if `nq>=k`, Q = H(0) H(1) . . . H(k-1);
+ * - if `nq<k`, Q = H(0) H(1) . . . H(nq-2).
+ *
+ * If `vect='P'`, A is assumed to have been a K-by-NQ matrix:
+ * - if `k<nq`, P = G(0) G(1) . . . G(k-1);
+ * - if `k>=nq`, P = G(0) G(1) . . . G(nq-2).
+ *
+ * @param[in]     vect
+ *                      - `'Q'`: apply Q or `Q**T`;
+ *                      - `'P'`: apply P or `P**T`.
+ * @param[in]     side
+ *                      - `'L'`: apply Q, `Q**T`, P or `P**T` from the Left;
+ *                      - `'R'`: apply Q, `Q**T`, P or `P**T` from the Right.
+ * @param[in]     trans
+ *                      - `'N'`: No transpose, apply Q or P;
+ *                      - `'T'`: Transpose, apply `Q**T` or `P**T`.
+ * @param[in]     m     The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix C. `n>=0`.
+ * @param[in]     k     If `vect='Q'`, the number of columns in the original
  *                      matrix reduced by DGEBRD.
- *                      If vect = 'P', the number of rows in the original
+ *                      If `vect='P'`, the number of rows in the original
  *                      matrix reduced by DGEBRD.
- *                      k >= 0.
- * @param[in]     A     Array of dimension
- *                      (lda, min(nq,k)) if vect = 'Q'
- *                      (lda, nq)        if vect = 'P'
+ *                      `k>=0`.
+ * @param[in]     A     Array of dimension (`lda`, `min(nq,k)`) if `vect='Q'`, or
+ *                      (`lda`, `nq`) if `vect='P'`.
  *                      The vectors which define the elementary reflectors H(i) and
  *                      G(i), whose products determine the matrices Q and P, as
  *                      returned by DGEBRD.
- * @param[in]     lda   The leading dimension of the array A.
- *                      If vect = 'Q', lda >= max(1,nq);
- *                      if vect = 'P', lda >= max(1,min(nq,k)).
- * @param[in]     tau   Array of dimension (min(nq,k)).
- *                      tau[i] must contain the scalar factor of the elementary
+ * @param[in]     lda   The leading dimension of the array `A`.
+ *                      If `vect='Q'`, `lda>=max(1,nq)`;
+ *                      if `vect='P'`, `lda>=max(1,min(nq,k))`.
+ * @param[in]     tau   Array of dimension (`min(nq,k)`).
+ *                      `tau[i]` must contain the scalar factor of the elementary
  *                      reflector H(i) or G(i) which determines Q or P, as returned
- *                      by DGEBRD in the array argument TAUQ or TAUP.
- * @param[in,out] C     Array of dimension (ldc, n).
+ *                      by DGEBRD in the array argument `tauq` or `taup`.
+ * @param[in,out] C     Array of dimension (`ldc`, `n`).
  *                      On entry, the M-by-N matrix C.
- *                      On exit, C is overwritten by Q*C or Q**T*C or C*Q**T or C*Q
- *                      or P*C or P**T*C or C*P or C*P**T.
- * @param[in]     ldc   The leading dimension of the array C. ldc >= max(1,m).
- * @param[out]    work  Array of dimension (max(1,lwork)).
- *                      On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork The dimension of the array work.
- *                      If side = 'L', lwork >= max(1,n);
- *                      if side = 'R', lwork >= max(1,m).
- *                      For optimum performance lwork >= N*NB if side = 'L', and
- *                      lwork >= M*NB if side = 'R', where NB is the optimal
+ *                      On exit, C is overwritten by `Q*C` or `Q**T*C` or `C*Q**T` or `C*Q`
+ *                      or `P*C` or `P**T*C` or `C*P` or `C*P**T`.
+ * @param[in]     ldc   The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`.
+ *                      If `side='L'`, `lwork>=max(1,n)`;
+ *                      if `side='R'`, `lwork>=max(1,m)`.
+ *                      For optimum performance `lwork>=n*NB` if `side='L'`, and
+ *                      `lwork>=m*NB` if `side='R'`, where NB is the optimal
  *                      blocksize.
- *                      If lwork = -1, then a workspace query is assumed; the routine
- *                      only calculates the optimal size of the work array, returns
- *                      this value as the first entry of the work array, and no error
- *                      message related to lwork is issued by xerbla.
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void dormbr(const char* vect, const char* side, const char* trans,
             const INT m, const INT n, const INT k,
