@@ -10,73 +10,176 @@
  * Level 3 BLAS like routine for A in RFP Format.
  *
  * DTFSM solves the matrix equation
+ * @rst
+ * .. code-block:: text
  *
- *    op( A )*X = alpha*B  or  X*op( A ) = alpha*B
- *
+ *     op( A )*X = alpha*B  or  X*op( A ) = alpha*B
+ * @endrst
  * where alpha is a scalar, X and B are m by n matrices, A is a unit, or
  * non-unit, upper or lower triangular matrix and op( A ) is one of
+ * @rst
+ * .. code-block:: text
  *
- *    op( A ) = A   or   op( A ) = A**T.
- *
+ *     op( A ) = A   or   op( A ) = A**T.
+ * @endrst
  * A is in Rectangular Full Packed (RFP) Format.
  *
  * The matrix X is overwritten on B.
  *
- * @param[in] transr
- *          = 'N':  The Normal Form of RFP A is stored;
- *          = 'T':  The Transpose Form of RFP A is stored.
+ * @param[in]     transr
+ *                       - `'N'`: The Normal Form of RFP A is stored;
+ *                       - `'T'`: The Transpose Form of RFP A is stored.
+ * @param[in]     side   On entry, `side` specifies whether op( A ) appears on the left
+ *                       or right of X as follows:
+ *                       - `side='L'` or `'l'`: `op( A )*X = alpha*B`.
+ *                       - `side='R'` or `'r'`: `X*op( A ) = alpha*B`.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     uplo   On entry, `uplo` specifies whether the RFP matrix A came from
+ *                       an upper or lower triangular matrix as follows:
+ *                       - `uplo='U'` or `'u'`: RFP A came from an upper triangular matrix
+ *                       - `uplo='L'` or `'l'`: RFP A came from a lower triangular matrix
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     trans  On entry, `trans` specifies the form of op( A ) to be used
+ *                       in the matrix multiplication as follows:
+ *                       - `trans='N'` or `'n'`: `op( A ) = A`.
+ *                       - `trans='T'` or `'t'`: `op( A ) = A'`.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     diag   On entry, `diag` specifies whether or not RFP A is unit
+ *                       triangular as follows:
+ *                       - `diag='U'` or `'u'`: A is assumed to be unit triangular.
+ *                       - `diag='N'` or `'n'`: A is not assumed to be unit
+ *                         triangular.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     m      On entry, `m` specifies the number of rows of B. `m` must be at
+ *                       least zero.
+ *                       Unchanged on exit.
+ * @param[in]     n      On entry, `n` specifies the number of columns of B. `n` must be
+ *                       at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     alpha  On entry, `alpha` specifies the scalar alpha. When alpha is
+ *                       zero then A is not referenced and B need not be set before
+ *                       entry.
+ *                       Unchanged on exit.
+ * @param[in]     A      Array of dimension (nt), nt = `n*(n+1)/2` if `side='R'` and
+ *                       nt = `m*(m+1)/2` otherwise.
+ *                       On entry, the matrix A in RFP Format.
+ *                       RFP Format is described by `transr`, `uplo` and `n` as follows:
+ *                       If `transr='N'` then RFP A is `(0:n,0:k-1)` when n is even;
+ *                       `k=n/2`. RFP A is `(0:n-1,0:k)` when n is odd; `k=n/2`. If
+ *                       `transr='T'` then RFP is the transpose of RFP A as
+ *                       defined when `transr='N'`. The contents of RFP A are defined
+ *                       by `uplo` as follows: If `uplo='U'` the RFP A contains the nt
+ *                       elements of upper packed A either in normal or
+ *                       transpose Format. If `uplo='L'` the RFP A contains
+ *                       the nt elements of lower packed A either in normal or
+ *                       transpose Format. The LDA of RFP A is `(n+1)/2` when
+ *                       `transr='T'`. When `transr` is `'N'` the LDA is `n+1` when n is
+ *                       even and is `n` when n is odd.
+ *                       See below for further details. Unchanged on exit.
+ * @param[in,out] B      Array of dimension (`ldb`, `n`).
+ *                       Before entry, the leading m by n part of the array B must
+ *                       contain the right-hand side matrix B, and on exit is
+ *                       overwritten by the solution matrix X.
+ * @param[in]     ldb    On entry, `ldb` specifies the first dimension of B as declared
+ *                       in the calling (sub) program. `ldb` must be at least
+ *                       `max(1,m)`.
+ *                       Unchanged on exit.
  *
- * @param[in] side
- *          On entry, SIDE specifies whether op( A ) appears on the left
- *          or right of X as follows:
- *             SIDE = 'L' or 'l'   op( A )*X = alpha*B.
- *             SIDE = 'R' or 'r'   X*op( A ) = alpha*B.
+ * @par Further Details:
+ * @rst
+ * We first consider Rectangular Full Packed (RFP) Format when ``n`` is
+ * even. We give an example where ``n=6``.
  *
- * @param[in] uplo
- *          On entry, UPLO specifies whether the RFP matrix A came from
- *          an upper or lower triangular matrix as follows:
- *          UPLO = 'U' or 'u' RFP A came from an upper triangular matrix
- *          UPLO = 'L' or 'l' RFP A came from a lower triangular matrix
+ * .. code-block:: text
  *
- * @param[in] trans
- *          On entry, TRANS specifies the form of op( A ) to be used
- *          in the matrix multiplication as follows:
- *             TRANS = 'N' or 'n'   op( A ) = A.
- *             TRANS = 'T' or 't'   op( A ) = A'.
+ *      AP is Upper             AP is Lower
  *
- * @param[in] diag
- *          On entry, DIAG specifies whether or not RFP A is unit
- *          triangular as follows:
- *             DIAG = 'U' or 'u'   A is assumed to be unit triangular.
- *             DIAG = 'N' or 'n'   A is not assumed to be unit triangular.
+ *   00 01 02 03 04 05       00
+ *      11 12 13 14 15       10 11
+ *         22 23 24 25       20 21 22
+ *            33 34 35       30 31 32 33
+ *               44 45       40 41 42 43 44
+ *                  55       50 51 52 53 54 55
  *
- * @param[in] m
- *          On entry, M specifies the number of rows of B. M must be at
- *          least zero.
+ * Let ``transr='N'``. RFP holds AP as follows:
+ * For ``uplo='U'`` the upper trapezoid A(0:5,0:2) consists of the last
+ * three columns of AP upper. The lower triangle A(4:6,0:2) consists of
+ * the transpose of the first three columns of AP upper.
+ * For ``uplo='L'`` the lower trapezoid A(1:6,0:2) consists of the first
+ * three columns of AP lower. The upper triangle A(0:2,0:2) consists of
+ * the transpose of the last three columns of AP lower.
+ * This covers the case n even and ``transr='N'``.
  *
- * @param[in] n
- *          On entry, N specifies the number of columns of B. N must be
- *          at least zero.
+ * .. code-block:: text
  *
- * @param[in] alpha
- *          On entry, ALPHA specifies the scalar alpha. When alpha is
- *          zero then A is not referenced and B need not be set before
- *          entry.
+ *          RFP A                   RFP A
  *
- * @param[in] A
- *          Array of dimension (NT)
- *          NT = N*(N+1)/2 if SIDE='R' and NT = M*(M+1)/2 otherwise.
- *          On entry, the matrix A in RFP Format.
+ *         03 04 05                33 43 53
+ *         13 14 15                00 44 54
+ *         23 24 25                10 11 55
+ *         33 34 35                20 21 22
+ *         00 44 45                30 31 32
+ *         01 11 55                40 41 42
+ *         02 12 22                50 51 52
  *
- * @param[in,out] B
- *          Array of dimension (LDB,N)
- *          Before entry, the leading m by n part of the array B must
- *          contain the right-hand side matrix B, and on exit is
- *          overwritten by the solution matrix X.
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
+ * transpose of RFP A above. One therefore gets:
  *
- * @param[in] ldb
- *          On entry, LDB specifies the first dimension of B as declared
- *          in the calling (sub) program. LDB must be at least max( 1, m ).
+ * .. code-block:: text
+ *
+ *            RFP A                   RFP A
+ *
+ *      03 13 23 33 00 01 02    33 00 10 20 30 40 50
+ *      04 14 24 34 44 11 12    43 44 11 21 31 41 51
+ *      05 15 25 35 45 55 22    53 54 55 22 32 42 52
+ *
+ * We then consider Rectangular Full Packed (RFP) Format when ``n`` is
+ * odd. We give an example where ``n=5``.
+ *
+ * .. code-block:: text
+ *
+ *     AP is Upper                 AP is Lower
+ *
+ *   00 01 02 03 04              00
+ *      11 12 13 14              10 11
+ *         22 23 24              20 21 22
+ *            33 34              30 31 32 33
+ *               44              40 41 42 43 44
+ *
+ * Let ``transr='N'``. RFP holds AP as follows:
+ * For ``uplo='U'`` the upper trapezoid A(0:4,0:2) consists of the last
+ * three columns of AP upper. The lower triangle A(3:4,0:1) consists of
+ * the transpose of the first two columns of AP upper.
+ * For ``uplo='L'`` the lower trapezoid A(0:4,0:2) consists of the first
+ * three columns of AP lower. The upper triangle A(0:1,1:2) consists of
+ * the transpose of the last two columns of AP lower.
+ * This covers the case n odd and ``transr='N'``.
+ *
+ * .. code-block:: text
+ *
+ *          RFP A                   RFP A
+ *
+ *         02 03 04                00 33 43
+ *         12 13 14                10 11 44
+ *         22 23 24                20 21 22
+ *         00 33 34                30 31 32
+ *         01 11 44                40 41 42
+ *
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
+ * transpose of RFP A above. One therefore gets:
+ *
+ * .. code-block:: text
+ *
+ *            RFP A                   RFP A
+ *
+ *      02 12 22 00 01             00 10 20 30 40 50
+ *      03 13 23 33 11             33 11 21 31 41 51
+ *      04 14 24 34 44             43 44 22 32 42 52
+ * @endrst
  */
 void dtfsm(
     const char* transr,

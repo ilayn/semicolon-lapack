@@ -9,25 +9,29 @@
 
 /**
  * ZLACRM performs a very simple matrix-matrix multiplication:
- *          C := A * B,
+ * @rst
+ * .. code-block:: text
+ *
+ *     C := A * B,
+ * @endrst
  * where A is M by N and complex; B is N by N and real;
  * C is M by N and complex.
  *
- * @param[in]     m       The number of rows of the matrix A and of the matrix C.
- *                        m >= 0.
- * @param[in]     n       The number of columns and rows of the matrix B and
- *                        the number of columns of the matrix C.
- *                        n >= 0.
- * @param[in]     A       Array of dimension (lda, n).
- *                        On entry, A contains the M by N matrix A.
- * @param[in]     lda     The leading dimension of the array A. lda >= max(1,m).
- * @param[in]     B       Array of dimension (ldb, n).
- *                        On entry, B contains the N by N matrix B.
- * @param[in]     ldb     The leading dimension of the array B. ldb >= max(1,n).
- * @param[out]    C       Array of dimension (ldc, n).
- *                        On exit, C contains the M by N matrix C.
- * @param[in]     ldc     The leading dimension of the array C. ldc >= max(1,m).
- * @param[out]    rwork   Array of dimension (2*m*n).
+ * @param[in]     m      The number of rows of the matrix A and of the matrix C.
+ *                       `m>=0`.
+ * @param[in]     n      The number of columns and rows of the matrix B and
+ *                       the number of columns of the matrix C.
+ *                       `n>=0`.
+ * @param[in]     A      Array of dimension (`lda`, `n`).
+ *                       On entry, A contains the M by N matrix A.
+ * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[in]     B      Array of dimension (`ldb`, `n`).
+ *                       On entry, B contains the N by N matrix B.
+ * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.
+ * @param[out]    C      Array of dimension (`ldc`, `n`).
+ *                       On exit, C contains the M by N matrix C.
+ * @param[in]     ldc    The leading dimension of the array C. `ldc>=max(1,m)`.
+ * @param[out]    rwork  Workspace array of dimension (`2*m*n`).
  */
 void zlacrm(
     const INT m,

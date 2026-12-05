@@ -10,19 +10,19 @@
  * matrix B.
  *
  * @param[in]     uplo    Specifies the part of the matrix A to be copied to B.
- *                        = 'U': Upper triangular part
- *                        = 'L': Lower triangular part
- *                        Otherwise: All of the matrix A
- * @param[in]     m       The number of rows of the matrix A. m >= 0.
- * @param[in]     n       The number of columns of the matrix A. n >= 0.
- * @param[in]     A       The m by n matrix A. If uplo = "U", only the upper
- *                        triangle or trapezoid is accessed; if uplo = "L",
- *                        only the lower triangle or trapezoid is accessed.
- *                        Array of dimension (lda, n).
- * @param[in]     lda     The leading dimension of the array A. lda >= max(1,m).
- * @param[out]    B       On exit, B = A in the locations specified by uplo.
- *                        Array of dimension (ldb, n).
- * @param[in]     ldb     The leading dimension of the array B. ldb >= max(1,m).
+ *                        - `'U'`: Upper triangular part
+ *                        - `'L'`: Lower triangular part
+ *                        - Otherwise: All of the matrix A
+ * @param[in]     m       The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix A. `n>=0`.
+ * @param[in]     A       Array of dimension `(lda,n)`.
+ *                        The m by n matrix A. If `uplo='U'`, only the upper
+ *                        triangle or trapezoid is accessed; if `uplo='L'`, only
+ *                        the lower triangle or trapezoid is accessed.
+ * @param[in]     lda     The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[out]    B       Array of dimension `(ldb,n)`.
+ *                        On exit, `B = A` in the locations specified by `uplo`.
+ * @param[in]     ldb     The leading dimension of the array B. `ldb>=max(1,m)`.
  */
 void slacpy(
     const char* uplo,

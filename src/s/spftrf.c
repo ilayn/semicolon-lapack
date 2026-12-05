@@ -86,7 +86,7 @@
  *         01 11 55                40 41 42
  *         02 12 22                50 51 52
  *
- * Now let ``transr='T'``. RFP A in both `uplo` cases is just the
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
  * transpose of RFP A above. One therefore gets:
  *
  * .. code-block:: text
@@ -129,7 +129,7 @@
  *         00 33 34                30 31 32
  *         01 11 44                40 41 42
  *
- * Now let ``transr='T'``. RFP A in both `uplo` cases is just the
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
  * transpose of RFP A above. One therefore gets:
  *
  * .. code-block:: text

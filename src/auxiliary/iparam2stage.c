@@ -12,32 +12,32 @@
  * useful for xHETRD_2STAGE, xHETRD_HE2HB, xHETRD_HB2ST,
  * xGEBRD_2STAGE, xGEBRD_GE2GB, xGEBRD_GB2BD
  * and related subroutines for eigenvalue problems.
- *
  * It is called whenever ILAENV is called with `17<=ispec<=21`.
  * It is called whenever ILAENV2STAGE is called with `1<=ispec<=5`
  * with a direct conversion `ispec+16`.
  *
- * @param[in] ispec `ispec` specifies which tunable parameter IPARAM2STAGE should
- *                  return.
- *                  `ispec=17`: the optimal blocksize nb for the reduction to BAND.
- *                  `ispec=18`: the optimal blocksize ib for the eigenvectors
- *                  singular vectors update routine.
- *                  `ispec=19`: The length of the array that store the Housholder
- *                  representation for the second stage Band to Tridiagonal or
- *                  Bidiagonal.
- *                  `ispec=20`: The workspace needed for the routine in input.
- *                  `ispec=21`: For future release.
- * @param[in] name  Name of the calling subroutine.
- * @param[in] opts  The character options to the subroutine `name`, concatenated
- *                  into a single character string. For example, `uplo='U'`,
- *                  `trans='T'`, and `diag='N'` for a triangular routine would
- *                  be specified as `opts="UTN"`.
- * @param[in] ni    The size of the matrix.
- * @param[in] nbi   Used in the reduction, (e.g., the size of the band), needed to
- *                  compute workspace and LHOUS2.
- * @param[in] ibi   Represents the IB of the reduction, needed to compute workspace
- *                  and LHOUS2.
- * @param[in] nxi   Needed in the future release.
+ * @param[in]     ispec  `ispec` specifies which tunable parameter IPARAM2STAGE should
+ *                       return.
+ *                       - `ispec=17`: the optimal blocksize nb for the reduction to
+ *                         BAND
+ *                       - `ispec=18`: the optimal blocksize ib for the eigenvectors
+ *                         singular vectors update routine
+ *                       - `ispec=19`: The length of the array that store the Householder
+ *                         representation for the second stage
+ *                         Band to Tridiagonal or Bidiagonal
+ *                       - `ispec=20`: The workspace needed for the routine in input.
+ *                       - `ispec=21`: For future release.
+ * @param[in]     name   Name of the calling subroutine.
+ * @param[in]     opts   The character options to the subroutine `name`, concatenated
+ *                       into a single character string. For example, `uplo='U'`,
+ *                       `trans='T'`, and `diag='N'` for a triangular routine would
+ *                       be specified as `opts="UTN"`.
+ * @param[in]     ni     The size of the matrix.
+ * @param[in]     nbi    Used in the reduction, (e.g., the size of the band), needed
+ *                       to compute workspace and LHOUS2.
+ * @param[in]     ibi    Represents the IB of the reduction, needed to compute
+ *                       workspace and LHOUS2.
+ * @param[in]     nxi    Needed in the future release.
  *
  * @return The value of the tunable parameter selected by `ispec`, or `-1` if
  *         `ispec` is out of range or the precision prefix of `name` is not one

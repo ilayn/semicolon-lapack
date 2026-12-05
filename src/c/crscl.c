@@ -11,16 +11,16 @@
 
 /**
  * CRSCL multiplies an n-element complex vector x by the complex scalar
- * 1/a.  This is done without overflow or underflow as long as
+ * 1/a. This is done without overflow or underflow as long as
  * the final result x/a does not overflow or underflow.
  *
- * @param[in]     n     The number of components of the vector x.
- * @param[in]     a     The scalar a which is used to divide each component of x.
- *                      a must not be 0, or the subroutine will divide by zero.
- * @param[in,out] x     Array of dimension (1+(n-1)*abs(incx)).
- *                      The n-element vector x.
- * @param[in]     incx  The increment between successive values of the vector x.
- *                      incx > 0.
+ * @param[in]     n      The number of components of the vector x.
+ * @param[in]     a      The scalar a which is used to divide each component of x.
+ *                       `a` must not be 0, or the subroutine will divide by zero.
+ * @param[in,out] x      Array of dimension `1+(n-1)*abs(incx)`.
+ *                       The n-element vector x.
+ * @param[in]     incx   The increment between successive values of the vector `x`.
+ *                       `incx>0`: `x[0]` = x(0) and `x[i*incx]` = x(i), `0<i<=n-1`.
  */
 void crscl(
     const INT n,

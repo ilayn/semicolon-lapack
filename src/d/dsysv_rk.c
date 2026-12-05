@@ -51,7 +51,7 @@
  *                        of A. If `uplo='L'`: factor L in the subdiagonal
  *                        part of A.
  *
- *                      For more info see the description of `dsytrf_rk`.
+ *                      For more info see the description of DSYTRF_RK routine.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[out]    E     Array of dimension `n`.
  *                      On exit, contains the output computed by the
@@ -67,12 +67,12 @@
  *                      `E[k]` is set to 0 in both `uplo='U'` or `uplo='L'`
  *                      cases.
  *
- *                      For more info see the description of `dsytrf_rk`.
+ *                      For more info see the description of DSYTRF_RK routine.
  * @param[out]    ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D, as determined by `dsytrf_rk`.
  *
- *                      For more info see the description of `dsytrf_rk`.
+ *                      For more info see the description of DSYTRF_RK routine.
  * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the `n`-by-`nrhs` right hand side matrix B.
  *                      On exit, if `info=0`, the `n`-by-`nrhs` solution

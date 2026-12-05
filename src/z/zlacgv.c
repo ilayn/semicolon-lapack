@@ -9,11 +9,11 @@
 /**
  * ZLACGV conjugates a complex vector of length N.
  *
- * @param[in]     n     The length of the vector X. n >= 0.
- * @param[in,out] X     Array of dimension (1+(n-1)*abs(incx)).
- *                      On entry, the vector of length n to be conjugated.
- *                      On exit, X is overwritten with conjg(X).
- * @param[in]     incx  The spacing between successive elements of X.
+ * @param[in]     n      The length of the vector `X`. `n>=0`.
+ * @param[in,out] X      Array of dimension `1+(n-1)*abs(incx)`.
+ *                       On entry, the vector of length n to be conjugated.
+ *                       On exit, `X` is overwritten with conjg(X).
+ * @param[in]     incx   The spacing between successive elements of `X`.
  */
 void zlacgv(
     const INT n,

@@ -1,32 +1,6 @@
 /**
  * @file dlaruv.c
- * @brief DLARUV returns a vector of n random real numbers from a uniform (0,1) distribution.
- */
-
-/**
- * DLARUV returns a vector of n random real numbers from a uniform (0,1)
- * distribution (n <= 128).
- *
- * This is an auxiliary routine called by DLARNV and ZLARNV.
- *
- * This routine uses a multiplicative congruential method with modulus
- * 2^48 and multiplier 33952834046453 (see G.S.Fishman,
- * 'Multiplicative congruential random number generators with modulus
- * 2^b: an exhaustive analysis for b = 32 and a partial analysis for
- * b = 48', Math. Comp. 189, pp 331-344, 1990).
- *
- * 48-bit integers are stored in 4 integer array elements with 12 bits
- * per element. Hence the routine is portable across machines with
- * integers of 32 bits or more.
- *
- * @param[in,out] iseed  Array of dimension (4).
- *                       On entry, the seed of the random number generator;
- *                       the array elements must be between 0 and 4095, and
- *                       iseed[3] must be odd.
- *                       On exit, the seed is updated.
- * @param[in]     n      The number of random numbers to be generated. n <= 128.
- * @param[out]    X      Array of dimension (n).
- *                       The generated random numbers.
+ * @brief DLARUV returns a vector of n random real numbers from a uniform distribution.
  */
 
 #include "semicolon_lapack_double.h"
@@ -174,6 +148,34 @@ static const INT MM[128][4] = {
     {  545, 2366, 3801, 1537}
 };
 
+/**
+ * DLARUV returns a vector of n random real numbers from a uniform (0,1)
+ * distribution (`n<=128`).
+ *
+ * This is an auxiliary routine called by DLARNV and ZLARNV.
+ *
+ * @param[in,out] iseed  Array of dimension (4).
+ *                       On entry, the seed of the random number generator; the array
+ *                       elements must be between 0 and 4095, and `iseed[3]` must be
+ *                       odd.
+ *                       On exit, the seed is updated.
+ * @param[in]     n      The number of random numbers to be generated. `n<=128`.
+ * @param[out]    X      Array of dimension (`n`).
+ *                       The generated random numbers.
+ *
+ * @par Further Details:
+ * @rst
+ * This routine uses a multiplicative congruential method with modulus
+ * 2**48 and multiplier 33952834046453 (see G.S.Fishman,
+ * 'Multiplicative congruential random number generators with modulus
+ * 2**b: an exhaustive analysis for b = 32 and a partial analysis for
+ * b = 48', Math. Comp. 189, pp 331-344, 1990).
+ *
+ * 48-bit integers are stored in 4 integer array elements with 12 bits
+ * per element. Hence the routine is portable across machines with
+ * integers of 32 bits or more.
+ * @endrst
+ */
 void dlaruv(INT* restrict iseed, const INT n, f64* restrict X)
 {
     INT i, it1, it2, it3, it4;

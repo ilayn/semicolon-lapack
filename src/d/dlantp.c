@@ -1,29 +1,51 @@
 /**
  * @file dlantp.c
- * @brief DLANTP returns the value of the 1-norm, Frobenius norm, infinity norm, or max element of a packed triangular matrix.
+ * @brief DLANTP returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a
+ *        triangular matrix supplied in packed form.
  */
 
 #include <math.h>
 #include "semicolon_lapack_double.h"
 
 /**
- * DLANTP returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * triangular matrix A, supplied in packed form.
+ * DLANTP returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a triangular
+ * matrix A, supplied in packed form.
  *
- * @param[in]     norm   = 'M': max(abs(A(i,j)))
- *                        = '1', 'O': norm1(A) (maximum column sum)
- *                        = 'I': normI(A) (maximum row sum)
- *                        = 'F', 'E': normF(A) (Frobenius norm)
- * @param[in]     uplo   = 'U': Upper triangular
- *                        = 'L': Lower triangular
- * @param[in]     diag   = 'N': Non-unit triangular
- *                        = 'U': Unit triangular
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     AP     The packed triangular matrix A. Array of dimension (n*(n+1)/2).
- * @param[out]    work   Workspace array of dimension (n) when norm = 'I'.
+ * @param[in]     norm Specifies the value to be returned in DLANTP:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     uplo Specifies whether the matrix A is upper or lower
+ *                     triangular.
+ *                     - `'U'`: Upper triangular
+ *                     - `'L'`: Lower triangular
+ * @param[in]     diag Specifies whether or not the matrix A is unit triangular.
+ *                     - `'N'`: Non-unit triangular
+ *                     - `'U'`: Unit triangular
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, DLANTP is
+ *                     set to zero.
+ * @param[in]     AP   Array of dimension (`n*(n+1)/2`). The upper or lower
+ *                     triangular matrix A, packed columnwise in a linear array.
+ *                     The j-th column of A is stored in the array AP as
+ *                     follows: if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for
+ *                     `0<=i<=j`; if `uplo='L'`,
+ *                     `AP[i + j*(2*n-j-1)/2] = A(i,j)` for `j<=i<=n-1`. Note
+ *                     that when `diag='U'`, the elements of the array AP
+ *                     corresponding to the diagonal elements of the matrix A
+ *                     are not referenced, but are assumed to be one.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                     when `norm='I'`; otherwise, `work` is not referenced.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f64 dlantp(
     const char* norm,

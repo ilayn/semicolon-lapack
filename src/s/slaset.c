@@ -7,23 +7,31 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * SLASET initializes an m-by-n matrix A to BETA on the diagonal and
- * ALPHA on the offdiagonals.
+ * SLASET initializes an m-by-n matrix A to `beta` on the diagonal and
+ * `alpha` on the offdiagonals.
  *
- * @param[in]  uplo   Specifies the part of A to be set.
- *                    = 'U': Upper triangular part is set; the strictly lower
- *                           triangular part of A is not changed.
- *                    = 'L': Lower triangular part is set; the strictly upper
- *                           triangular part of A is not changed.
- *                    Otherwise: All of the matrix A is set.
- * @param[in]  m      The number of rows of A. m >= 0.
- * @param[in]  n      The number of columns of A. n >= 0.
- * @param[in]  alpha  The constant to which the offdiagonal elements are set.
- * @param[in]  beta   The constant to which the diagonal elements are set.
- * @param[out] A      Array of dimension (lda, n).
- *                    On exit, the leading m-by-n submatrix of A is set as
- *                    described above.
- * @param[in]  lda    The leading dimension of A. lda >= max(1, m).
+ * @param[in]  uplo   Specifies the part of the matrix A to be set.
+ *                    - `'U'`: Upper triangular part is set; the strictly lower
+ *                      triangular part of A is not changed.
+ *                    - `'L'`: Lower triangular part is set; the strictly upper
+ *                      triangular part of A is not changed.
+ *                    - Otherwise: All of the matrix A is set.
+ * @param[in]  m      The number of rows of the matrix A. `m>=0`.
+ * @param[in]  n      The number of columns of the matrix A. `n>=0`.
+ * @param[in]  alpha  The constant to which the offdiagonal elements are to be set.
+ * @param[in]  beta   The constant to which the diagonal elements are to be set.
+ * @param[out] A      Array of dimension `(lda,n)`.
+ *                    On exit, the leading m-by-n submatrix of A is set as follows:
+ *                    @rst
+ *                    .. code-block:: text
+ *
+ *                        if uplo = 'U', A(i,j) = alpha, 0<=i<=j-1, 0<=j<=n-1,
+ *                        if uplo = 'L', A(i,j) = alpha, j+1<=i<=m-1, 0<=j<=n-1,
+ *                        otherwise,     A(i,j) = alpha, 0<=i<=m-1, 0<=j<=n-1, i != j,
+ *
+ *                        and, for all uplo, A(i,i) = beta, 0<=i<=min(m,n)-1.
+ *                    @endrst
+ * @param[in]  lda    The leading dimension of the array A. `lda>=max(1,m)`.
  */
 void slaset(const char* uplo, const INT m, const INT n,
             const f32 alpha, const f32 beta,

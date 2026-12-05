@@ -1,6 +1,7 @@
 /**
  * @file zlat2c.c
- * @brief ZLAT2C converts a double complex triangular matrix to a complex triangular matrix.
+ * @brief ZLAT2C converts a double complex triangular matrix to a complex
+ *        triangular matrix.
  */
 
 #include "semicolon_lapack_complex_double.h"
@@ -17,27 +18,23 @@
  *
  * This is an auxiliary routine so there is no argument checking.
  *
- * @param[in]     uplo    Specifies whether the matrix A is upper or lower
- *                        triangular.
- *                        = 'U': Upper triangular
- *                        = 'L': Lower triangular
- * @param[in]     n       The number of rows and columns of the matrix A.
- *                        n >= 0.
- * @param[in]     A       Complex*16 array, dimension (lda, n).
- *                        On entry, the N-by-N triangular coefficient matrix A.
- * @param[in]     lda     The leading dimension of the array A. lda >= max(1, n).
- * @param[out]    SA      Complex (single precision) array, dimension (ldsa, n).
- *                        Only the UPLO part of SA is referenced. On exit, if
- *                        info=0, the N-by-N coefficient matrix SA; if info>0,
- *                        the content of the UPLO part of SA is unspecified.
- * @param[in]     ldsa    The leading dimension of the array SA. ldsa >= max(1, n).
+ * @param[in]     uplo
+ *                      - `'U'`: A is upper triangular;
+ *                      - `'L'`: A is lower triangular.
+ * @param[in]     n     The number of rows and columns of the matrix A. `n>=0`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
+ *                      On entry, the n-by-n triangular coefficient matrix A.
+ * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
+ * @param[out]    SA    Array of dimension `(ldsa,n)`.
+ *                      Only the `uplo` part of SA is referenced. On exit, if `info=0`,
+ *                      the n-by-n coefficient matrix SA; if `info>0`, the content of
+ *                      the `uplo` part of SA is unspecified.
+ * @param[in]     ldsa  The leading dimension of the array SA. `ldsa>=max(1,n)`.
  * @param[out]    info
- *                             Exit status:
- *                             - = 0: successful exit.
- *                             - = 1: an entry of the matrix A is greater
- *                             than the SINGLE PRECISION overflow threshold,
- *                             in this case, the content of the UPLO part of
- *                             SA in exit is unspecified.
+ *                      - `info=0`: successful exit.
+ *                      - `info=1`: an entry of the matrix A is greater than the SINGLE
+ *                        PRECISION overflow threshold, in this case, the content
+ *                        of the `uplo` part of SA in exit is unspecified.
  */
 void zlat2c(
     const char* uplo,

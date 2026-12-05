@@ -6,20 +6,23 @@
 #include "semicolon_lapack_auxiliary.h"
 
 /**
- * This subroutine translated from a character string specifying an
+ * This subroutine translates from a character string specifying an
  * intermediate precision to the relevant BLAST-specified integer
  * constant.
  *
- * @param[in] prec `prec='S'`: single precision.
- *                 `prec='D'`: double precision.
- *                 `prec='I'`: indigenous precision.
- *                 `prec='X'` or `prec='E'`: extra precision.
+ * @param[in]     prec
+ *                       - `'S'`: single precision.
+ *                       - `'D'`: double precision.
+ *                       - `'I'`: indigenous precision.
+ *                       - `'X'` or `'E'`: extra precision.
  *
- * @return An integer. If the returned value `<0`, then the input is not a
+ * @return An integer. If the returned value is `<0`, then the input is not a
  *         character indicating a supported intermediate precision. Otherwise the
  *         constant value corresponding to `prec` is returned:
- *         `211` (BLAS_PREC_SINGLE), `212` (BLAS_PREC_DOUBLE),
- *         `213` (BLAS_PREC_INDIGENOUS), `214` (BLAS_PREC_EXTRA).
+ *         - `211` (BLAS_PREC_SINGLE) for `prec='S'`;
+ *         - `212` (BLAS_PREC_DOUBLE) for `prec='D'`;
+ *         - `213` (BLAS_PREC_INDIGENOUS) for `prec='I'`;
+ *         - `214` (BLAS_PREC_EXTRA) for `prec='X'` or `'E'`.
  */
 INT ilaprec(const char* prec)
 {

@@ -19,34 +19,46 @@
 
 /**
  * DLASSQ returns the values scale_out and sumsq_out such that
+ * @rst
+ * .. code-block:: text
  *
- *    (scale_out**2)*sumsq_out = x(1)**2 +...+ x(n)**2 + (scale**2)*sumsq,
+ *     (scale_out**2)*sumsq_out = x(0)**2 +...+ x(n-1)**2 + (scale**2)*sumsq,
+ * @endrst
+ * where `x(i) = X[i*incx]`. The value of sumsq is assumed to be
+ * non-negative.
  *
- * where x(i) = X[incx * i] for 0 <= i < n.
- * The value of sumsq is assumed to be non-negative.
+ * scale and sumsq must be supplied in `scale` and `sumsq` and scale_out and
+ * sumsq_out are overwritten on `scale` and `sumsq` respectively.
  *
- * scale and sumsq must be supplied in SCALE and SUMSQ and
- * scale_out and sumsq_out are overwritten on SCALE and SUMSQ respectively.
+ * @param[in]     n     The number of elements to be used from the vector x.
+ * @param[in]     X     Array of dimension (`1+(n-1)*abs(incx)`). The vector for
+ *                      which a scaled sum of squares is computed:
+ *                      `x(i) = X[i*incx]`, `0<=i<=n-1`.
+ * @param[in]     incx  The increment between successive values of the vector x.
+ *                      - `incx>0`: `X[i*incx] = x(i)` for `0<=i<=n-1`
+ *                      - `incx<0`: `X[-(n-1-i)*incx] = x(i)` for `0<=i<=n-1`
+ *                      - `incx=0`: x isn't a vector so there is no need to call
+ *                        this subroutine. If you call it anyway, it will count
+ *                        x(0) in the vector norm n times.
+ * @param[in,out] scale On entry, the value scale in the equation above. On
+ *                      exit, `scale` is overwritten by scale_out, the scaling
+ *                      factor for the sum of squares.
+ * @param[in,out] sumsq On entry, the value sumsq in the equation above. On
+ *                      exit, `sumsq` is overwritten by sumsq_out, the basic sum
+ *                      of squares from which scale_out has been factored out.
  *
- * This routine uses the "Blue" algorithm for safe scaling, as described in:
- *   Anderson E. (2017) Algorithm 978: Safe Scaling in the Level 1 BLAS
- *   ACM Trans Math Softw 44:1--28
+ * @par Further Details:
+ * @rst
+ * Anderson E. (2017)
+ * Algorithm 978: Safe Scaling in the Level 1 BLAS
+ * ACM Trans Math Softw 44:1--28
+ * https://doi.org/10.1145/3061665
  *
- * @param[in]     n       The number of elements to be used from the vector x.
- * @param[in]     X       The vector for which a scaled sum of squares is computed.
- *                        Array of dimension (1 + (n-1)*abs(incx)).
- * @param[in]     incx    The increment between successive values of the vector x.
- *                        If incx > 0, X[incx * i] = x(i) for 0 <= i < n.
- *                        If incx < 0, X[incx * (n-1-i)] = x(i) for 0 <= i < n.
- *                        If incx = 0, x isn't a vector so there is no need to call
- *                        this subroutine. If you call it anyway, it will count x(0)
- *                        in the vector norm n times.
- * @param[in,out] scale   On entry, the value scale in the equation above.
- *                        On exit, SCALE is overwritten by scale_out, the scaling
- *                        factor for the sum of squares.
- * @param[in,out] sumsq   On entry, the value sumsq in the equation above.
- *                        On exit, SUMSQ is overwritten by sumsq_out, the basic sum
- *                        of squares from which scale_out has been factored out.
+ * Blue, James L. (1978)
+ * A Portable Fortran Program to Find the Euclidean Norm of a Vector
+ * ACM Trans Math Softw 4:15--23
+ * https://doi.org/10.1145/355769.355771
+ * @endrst
  */
 void dlassq(
     const INT n,

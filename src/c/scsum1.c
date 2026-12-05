@@ -1,7 +1,6 @@
 /**
  * @file scsum1.c
- * @brief SCSUM1 takes the sum of the absolute values of a complex
- *        vector and returns a single precision result.
+ * @brief SCSUM1 forms the 1-norm of the complex vector using the true absolute value.
  */
 
 #include <complex.h>
@@ -15,10 +14,10 @@
  * Based on SCASUM from the Level 1 BLAS.
  * The change is to use the 'genuine' absolute value.
  *
- * @param[in] n     The number of elements in the vector CX.
- * @param[in] CX    Array of dimension (n).
- *                   The vector whose elements will be summed.
- * @param[in] incx  The spacing between successive values of CX. incx > 0.
+ * @param[in]     n      The number of elements in the vector `CX`.
+ * @param[in]     CX     Array of dimension `1+(n-1)*incx`.
+ *                       The vector whose elements will be summed.
+ * @param[in]     incx   The spacing between successive values of `CX`. `incx>0`.
  */
 f32 scsum1(const INT n, const c64* restrict CX, const INT incx)
 {

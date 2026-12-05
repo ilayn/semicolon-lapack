@@ -1,38 +1,49 @@
 /**
  * @file dlansy.c
- * @brief DLANSY returns the value of the 1-norm, Frobenius norm,
- *        infinity-norm, or the largest absolute value of any element of
- *        a real symmetric matrix.
+ * @brief DLANSY returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a real
+ *        symmetric matrix.
  */
 
 #include <math.h>
 #include "semicolon_lapack_double.h"
 
 /**
- * DLANSY returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * real symmetric matrix A.
+ * DLANSY returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a real symmetric
+ * matrix A.
  *
- * @param[in] norm  Specifies the value to be returned:
- *                  = 'M' or 'm': max(abs(A(i,j)))
- *                  = "1", 'O' or 'o': norm1(A) (max column sum)
- *                  = 'I' or 'i': normI(A) (max row sum)
- *                  = "F", "f", 'E' or 'e': normF(A) (Frobenius norm)
- *                  Note: norm1(A) = normI(A) since A is symmetric.
- * @param[in] uplo  Specifies whether the upper or lower triangular part
- *                  of A is referenced:
- *                  = 'U': Upper triangular part of A is referenced
- *                  = 'L': Lower triangular part of A is referenced
- * @param[in] n     The order of the matrix A. n >= 0.
- *                  When n = 0, dlansy returns zero.
- * @param[in] A     Array of dimension (lda, n).
- *                  The symmetric matrix A.
- * @param[in] lda   The leading dimension of A. lda >= max(n, 1).
- * @param[out] work Array of dimension (max(1, lwork)).
- *                  where lwork >= n when norm = 'I' or '1' or 'O';
- *                  otherwise, work is not referenced.
+ * @param[in]     norm Specifies the value to be returned in DLANSY:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     uplo Specifies whether the upper or lower triangular part of
+ *                     the symmetric matrix A is to be referenced.
+ *                     - `'U'`: Upper triangular part of A is referenced
+ *                     - `'L'`: Lower triangular part of A is referenced
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, DLANSY is
+ *                     set to zero.
+ * @param[in]     A    Array of dimension (`lda`, `n`). The symmetric matrix A.
+ *                     If `uplo='U'`, the leading n by n upper triangular part
+ *                     of A contains the upper triangular part of the matrix A,
+ *                     and the strictly lower triangular part of A is not
+ *                     referenced. If `uplo='L'`, the leading n by n lower
+ *                     triangular part of A contains the lower triangular part
+ *                     of the matrix A, and the strictly upper triangular part
+ *                     of A is not referenced.
+ * @param[in]     lda  The leading dimension of the array A. `lda>=max(n,1)`.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                     when `norm='I'` or `'1'` or `'O'`; otherwise, `work` is
+ *                     not referenced.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f64 dlansy(
     const char* norm,

@@ -1,8 +1,7 @@
 /**
  * @file clangb.c
- * @brief CLANGB returns the value of the 1-norm, Frobenius norm,
- *        infinity-norm, or the largest absolute value of any element of
- *        a general band matrix.
+ * @brief CLANGB returns the value of the 1-norm, Frobenius norm, infinity-norm,
+ *        or the largest absolute value of any element of a general band matrix.
  */
 
 #include <math.h>
@@ -10,30 +9,35 @@
 #include "semicolon_lapack_complex_single.h"
 
 /**
- * CLANGB returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of an
- * n by n band matrix A, with kl sub-diagonals and ku super-diagonals.
+ * CLANGB returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of an n by n band
+ * matrix A, with kl sub-diagonals and ku super-diagonals.
  *
- * @param[in] norm  Specifies the value to be returned:
- *                  = 'M' or 'm': max(abs(A(i,j)))
- *                  = "1", 'O' or 'o': norm1(A) (max column sum)
- *                  = 'I' or 'i': normI(A) (max row sum)
- *                  = "F", "f", 'E' or 'e': normF(A) (Frobenius norm)
- * @param[in] n     The order of the matrix A. n >= 0.
- *                  When n = 0, clangb returns zero.
- * @param[in] kl    The number of sub-diagonals of the matrix A. kl >= 0.
- * @param[in] ku    The number of super-diagonals of the matrix A. ku >= 0.
- * @param[in] AB    Array of dimension (ldab, n).
- *                  The band matrix A, stored in rows 0 to kl+ku.
- *                  The j-th column of A is stored in the j-th column of
- *                  the array AB as follows:
- *                  AB[ku+i-j + j*ldab] = A(i,j) for max(0,j-ku) <= i <= min(n-1,j+kl).
- * @param[in] ldab  The leading dimension of the array AB. ldab >= kl+ku+1.
- * @param[out] work Array of dimension (max(1, lwork)).
- *                  where lwork >= n when norm = 'I'; otherwise, work is
- *                  not referenced.
+ * @param[in]     norm Specifies the value to be returned in CLANGB:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, CLANGB is
+ *                     set to zero.
+ * @param[in]     kl   The number of sub-diagonals of the matrix A. `kl>=0`.
+ * @param[in]     ku   The number of super-diagonals of the matrix A. `ku>=0`.
+ * @param[in]     AB   Array of dimension (`ldab`, `n`). The band matrix A,
+ *                     stored in rows 0 to `kl+ku`. The j-th column of A is
+ *                     stored in the j-th column of the array AB as follows:
+ *                     `AB[ku+i-j + j*ldab] = A(i,j)` for
+ *                     `max(0,j-ku)<=i<=min(n-1,j+kl)`.
+ * @param[in]     ldab The leading dimension of the array AB. `ldab>=kl+ku+1`.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                     when `norm='I'`; otherwise, `work` is not referenced.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f32 clangb(
     const char* norm,

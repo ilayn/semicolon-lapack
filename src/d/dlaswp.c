@@ -27,14 +27,6 @@
  *                      If `incx>0`, pivots are applied from `k1` to `k2`.
  *                      If `incx<0`, pivots are applied from `k2` to `k1`.
  *                      If `incx=0`, returns immediately.
- *
- * @rst
- * .. note::
- *
- *    This function is typically called after :c:func:`dgetrf` or
- *    :c:func:`dgetrf2` to apply the same row permutations to other matrices
- *    (e.g., the right-hand side matrix B when solving Ax = B).
- * @endrst
  */
 void dlaswp(
     const INT n,

@@ -9,25 +9,29 @@
 
 /**
  * CLARCM performs a very simple matrix-matrix multiplication:
- *          C := A * B,
+ * @rst
+ * .. code-block:: text
+ *
+ *     C := A * B,
+ * @endrst
  * where A is M by M and real; B is M by N and complex;
  * C is M by N and complex.
  *
- * @param[in]     m       The number of rows of the matrix A and of the matrix C.
- *                        M >= 0.
- * @param[in]     n       The number of columns and rows of the matrix B and
- *                        the number of columns of the matrix C.
- *                        N >= 0.
- * @param[in]     A       Array of dimension (LDA, M).
- *                        On entry, A contains the M by M matrix A.
- * @param[in]     lda     The leading dimension of the array A. LDA >= max(1,M).
- * @param[in]     B       Array of dimension (LDB, N).
- *                        On entry, B contains the M by N matrix B.
- * @param[in]     ldb     The leading dimension of the array B. LDB >= max(1,M).
- * @param[out]    C       Array of dimension (LDC, N).
- *                        On exit, C contains the M by N matrix C.
- * @param[in]     ldc     The leading dimension of the array C. LDC >= max(1,M).
- * @param[out]    rwork   Array of dimension (2*M*N).
+ * @param[in]     m      The number of rows of the matrix A and of the matrix C.
+ *                       `m>=0`.
+ * @param[in]     n      The number of columns and rows of the matrix B and
+ *                       the number of columns of the matrix C.
+ *                       `n>=0`.
+ * @param[in]     A      Array of dimension (`lda`, `m`).
+ *                       On entry, A contains the M by M matrix A.
+ * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[in]     B      Array of dimension (`ldb`, `n`).
+ *                       On entry, B contains the M by N matrix B.
+ * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,m)`.
+ * @param[out]    C      Array of dimension (`ldc`, `n`).
+ *                       On exit, C contains the M by N matrix C.
+ * @param[in]     ldc    The leading dimension of the array C. `ldc>=max(1,m)`.
+ * @param[out]    rwork  Workspace array of dimension (`2*m*n`).
  */
 void clarcm(
     const INT m,

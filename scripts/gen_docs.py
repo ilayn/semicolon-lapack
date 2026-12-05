@@ -71,6 +71,7 @@ SPECIAL_SOURCES = {
     "sum1":        {"z": ["dzsum1"], "c": ["scsum1"]},
     "max1":        {"z": ["izmax1"], "c": ["icmax1"]},
     "lag2c":       {"z": ["zlag2c"]},
+    "lag2z":       {"c": ["clag2z"]},
     "lat2c":       {"z": ["zlat2c"]},
     "drscl":       {"c": ["csrscl"], "z": ["zdrscl"]},
 }
@@ -428,7 +429,7 @@ HIERARCHY = {
     }),
     "blas-like": ("BLAS-like Extensions", {
         "initialize-copy": ("Initialize, Copy, Convert", [
-            "_lag2_", "_lat2_", "lag2d", "lag2c", "lat2c",
+            "_lag2_", "_lat2_", "lag2d", "lag2c", "lag2z", "lat2c",
             "lacpy", "lacp2", "larnv", "laruv", "laset",
             "tfttp", "tfttr", "tpttf", "tpttr", "trttf", "trttp",
         ]),

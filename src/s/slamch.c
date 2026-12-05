@@ -10,19 +10,29 @@
 /**
  * SLAMCH determines single precision machine parameters.
  *
- * @param[in] cmach Specifies the value to be returned by slamch:
- *                  `cmach='E'`: eps (relative machine precision).
- *                  `cmach='S'`: sfmin (safe minimum, such that `1/sfmin` does not
- *                  overflow).
- *                  `cmach='B'`: base (base of the machine).
- *                  `cmach='P'`: eps*base.
- *                  `cmach='N'`: t (number of digits in the mantissa).
- *                  `cmach='R'`: rnd (1.0 when rounding occurs in addition, 0.0
- *                  otherwise).
- *                  `cmach='M'`: emin (minimum exponent before underflow).
- *                  `cmach='U'`: rmin (underflow threshold).
- *                  `cmach='L'`: emax (largest exponent before overflow).
- *                  `cmach='O'`: rmax (overflow threshold).
+ * @param[in] cmach Specifies the value to be returned by SLAMCH:
+ *                  - `'E'` or `'e'`: SLAMCH := eps
+ *                  - `'S'` or `'s'`: SLAMCH := sfmin
+ *                  - `'B'` or `'b'`: SLAMCH := base
+ *                  - `'P'` or `'p'`: SLAMCH := eps*base
+ *                  - `'N'` or `'n'`: SLAMCH := t
+ *                  - `'R'` or `'r'`: SLAMCH := rnd
+ *                  - `'M'` or `'m'`: SLAMCH := emin
+ *                  - `'U'` or `'u'`: SLAMCH := rmin
+ *                  - `'L'` or `'l'`: SLAMCH := emax
+ *                  - `'O'` or `'o'`: SLAMCH := rmax
+ *                  .
+ *                  where
+ *                  - eps = relative machine precision
+ *                  - sfmin = safe minimum, such that `1/sfmin` does not overflow
+ *                  - base = base of the machine
+ *                  - prec = `eps*base`
+ *                  - t = number of (base) digits in the mantissa
+ *                  - rnd = 1.0 when rounding occurs in addition, 0.0 otherwise
+ *                  - emin = minimum exponent before (gradual) underflow
+ *                  - rmin = underflow threshold - `base**(emin-1)`
+ *                  - emax = largest exponent before overflow
+ *                  - rmax = overflow threshold - `(base**emax)*(1-eps)`
  *
  * @return The requested machine parameter.
  */
