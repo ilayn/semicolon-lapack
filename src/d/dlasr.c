@@ -10,31 +10,128 @@
  * DLASR applies a sequence of plane rotations to a real matrix A,
  * from either the left or the right.
  *
- * When SIDE = 'L', the transformation takes the form
- *    A := P*A
- * and when SIDE = 'R', the transformation takes the form
- *    A := A*P**T
+ * When `side='L'`, the transformation takes the form
+ * @rst
+ * .. code-block:: text
  *
+ *     A := P*A
+ * @endrst
+ * and when `side='R'`, the transformation takes the form
+ * @rst
+ * .. code-block:: text
+ *
+ *     A := A*P**T
+ * @endrst
  * where P is an orthogonal matrix consisting of a sequence of z plane
- * rotations, with z = M when SIDE = 'L' and z = N when SIDE = 'R',
+ * rotations, with z = m when `side='L'` and z = n when `side='R'`,
  * and P**T is the transpose of P.
  *
- * @param[in]     side    'L': Left, compute A := P*A
- *                        'R': Right, compute A := A*P**T
- * @param[in]     pivot   'V': Variable pivot, the plane (k,k+1)
- *                        'T': Top pivot, the plane (1,k+1)
- *                        'B': Bottom pivot, the plane (k,z)
- * @param[in]     direct  'F': Forward, P = P(z-1)*...*P(2)*P(1)
- *                        'B': Backward, P = P(1)*P(2)*...*P(z-1)
- * @param[in]     m       The number of rows of the matrix A.
- * @param[in]     n       The number of columns of the matrix A.
- * @param[in]     C_rot   The cosines c(k) of the plane rotations.
- *                        Dimension (m-1) if SIDE='L', (n-1) if SIDE='R'.
- * @param[in]     S_rot   The sines s(k) of the plane rotations.
- *                        Dimension (m-1) if SIDE='L', (n-1) if SIDE='R'.
- * @param[in,out] A       Array of dimension (lda, n).
- *                        On exit, A is overwritten by P*A or A*P**T.
- * @param[in]     lda     The leading dimension of A. lda >= max(1,m).
+ * When `direct='F'` (Forward sequence), then
+ * @rst
+ * .. code-block:: text
+ *
+ *     P = P(z-2) * ... * P(1) * P(0)
+ * @endrst
+ * and when `direct='B'` (Backward sequence), then
+ * @rst
+ * .. code-block:: text
+ *
+ *     P = P(0) * P(1) * ... * P(z-2)
+ * @endrst
+ * where P(k) is a plane rotation matrix defined by the 2-by-2 rotation
+ * @rst
+ * .. code-block:: text
+ *
+ *     R(k) = (  c(k)  s(k) )
+ *          = ( -s(k)  c(k) ).
+ * @endrst
+ *
+ * When `pivot='V'` (Variable pivot), the rotation is performed
+ * for the plane (k,k+1), i.e., P(k) has the form
+ * @rst
+ * .. code-block:: text
+ *
+ *     P(k) = (  1                                            )
+ *            (       ...                                     )
+ *            (              1                                )
+ *            (                   c(k)  s(k)                  )
+ *            (                  -s(k)  c(k)                  )
+ *            (                                1              )
+ *            (                                     ...       )
+ *            (                                            1  )
+ * @endrst
+ * where R(k) appears as a rank-2 modification to the identity matrix in
+ * rows and columns k and k+1.
+ *
+ * When `pivot='T'` (Top pivot), the rotation is performed for the
+ * plane (0,k+1), so P(k) has the form
+ * @rst
+ * .. code-block:: text
+ *
+ *     P(k) = (  c(k)                    s(k)                 )
+ *            (         1                                     )
+ *            (              ...                              )
+ *            (                     1                         )
+ *            ( -s(k)                    c(k)                 )
+ *            (                                 1             )
+ *            (                                      ...      )
+ *            (                                             1 )
+ * @endrst
+ * where R(k) appears in rows and columns 0 and k+1.
+ *
+ * Similarly, when `pivot='B'` (Bottom pivot), the rotation is
+ * performed for the plane (k,z-1), giving P(k) the form
+ * @rst
+ * .. code-block:: text
+ *
+ *     P(k) = ( 1                                             )
+ *            (      ...                                      )
+ *            (             1                                 )
+ *            (                  c(k)                    s(k) )
+ *            (                         1                     )
+ *            (                              ...              )
+ *            (                                     1         )
+ *            (                 -s(k)                    c(k) )
+ * @endrst
+ * where R(k) appears in rows and columns k and z-1. The rotations are
+ * performed without ever forming P(k) explicitly.
+ *
+ * @param[in]     side    Specifies whether the plane rotation matrix P is applied to
+ *                        A on the left or the right.
+ *                        - `'L'`: Left, compute A := P*A
+ *                        - `'R'`: Right, compute A := A*P**T
+ * @param[in]     pivot   Specifies the plane for which P(k) is a plane rotation
+ *                        matrix.
+ *                        - `'V'`: Variable pivot, the plane (k,k+1)
+ *                        - `'T'`: Top pivot, the plane (0,k+1)
+ *                        - `'B'`: Bottom pivot, the plane (k,z-1)
+ * @param[in]     direct  Specifies whether P is a forward or backward sequence of
+ *                        plane rotations.
+ *                        - `'F'`: Forward, P = P(z-2)*...*P(1)*P(0)
+ *                        - `'B'`: Backward, P = P(0)*P(1)*...*P(z-2)
+ * @param[in]     m       The number of rows of the matrix A. If `m=0`, an immediate
+ *                        return is effected.
+ * @param[in]     n       The number of columns of the matrix A. If `n=0`, an
+ *                        immediate return is effected.
+ * @param[in]     C_rot   Array of dimension
+ *                        (`m-1`) if `side='L'`,
+ *                        (`n-1`) if `side='R'`.
+ *                        The cosines c(k) of the plane rotations.
+ * @param[in]     S_rot   Array of dimension
+ *                        (`m-1`) if `side='L'`,
+ *                        (`n-1`) if `side='R'`.
+ *                        The sines s(k) of the plane rotations. The 2-by-2 plane
+ *                        rotation part of the matrix P(k), R(k), has the form
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            R(k) = (  c(k)  s(k) )
+ *                                   ( -s(k)  c(k) ).
+ *                        @endrst
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        The m-by-n matrix A. On exit, A is overwritten by P*A if
+ *                        `side='L'` or by A*P**T if `side='R'`.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
  */
 void dlasr(const char* side, const char* pivot, const char* direct,
            const INT m, const INT n,

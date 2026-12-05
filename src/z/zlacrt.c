@@ -8,26 +8,31 @@
 
 /**
  * ZLACRT performs the operation
+ * @rst
+ * .. code-block:: text
  *
- *    (  c  s )( x )  ==> ( x )
- *    ( -s  c )( y )      ( y )
- *
+ *     (  c  s )( x )  ==> ( x )
+ *     ( -s  c )( y )      ( y )
+ * @endrst
  * where c and s are complex and the vectors x and y are complex.
  *
- * @param[in]     n     The number of elements in the vectors CX and CY.
- * @param[in,out] cx    Array of dimension (N).
+ * @param[in]     n     The number of elements in the vectors `cx` and `cy`.
+ * @param[in,out] cx    Array of dimension (`n`).
  *                      On input, the vector x.
- *                      On output, CX is overwritten with c*x + s*y.
- * @param[in]     incx  The increment between successive values of CX. incx <> 0.
- * @param[in,out] cy    Array of dimension (N).
+ *                      On output, `cx` is overwritten with c*x + s*y.
+ * @param[in]     incx  The increment between successive values of `cx`. `incx!=0`.
+ * @param[in,out] cy    Array of dimension (`n`).
  *                      On input, the vector y.
- *                      On output, CY is overwritten with -s*x + c*y.
- * @param[in]     incy  The increment between successive values of CY. incy <> 0.
- * @param[in]     c     Complex scalar.
- * @param[in]     s     Complex scalar.
- *                      C and S define the matrix
- *                         [  C   S  ].
- *                         [ -S   C  ]
+ *                      On output, `cy` is overwritten with -s*x + c*y.
+ * @param[in]     incy  The increment between successive values of `cy`. `incy!=0`.
+ * @param[in]     c
+ * @param[in]     s     `c` and `s` define the matrix
+ *                      @rst
+ *                      .. code-block:: text
+ *
+ *                          [  C   S  ].
+ *                          [ -S   C  ]
+ *                      @endrst
  */
 void zlacrt(
     const INT n,

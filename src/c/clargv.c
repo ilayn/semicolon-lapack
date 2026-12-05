@@ -23,29 +23,32 @@ static inline f32 abssq(c64 ff) {
  * CLARGV generates a vector of complex plane rotations with real
  * cosines, determined by elements of the complex vectors x and y.
  * For i = 0,1,...,n-1
+ * @rst
+ * .. code-block:: text
  *
- *    (        c(i)   s(i) ) ( x(i) ) = ( r(i) )
- *    ( -conjg(s(i))  c(i) ) ( y(i) ) = (   0  )
+ *     (        c(i)   s(i) ) ( x(i) ) = ( r(i) )
+ *     ( -conjg(s(i))  c(i) ) ( y(i) ) = (   0  )
  *
- *    where c(i)**2 + ABS(s(i))**2 = 1
+ *     where c(i)**2 + ABS(s(i))**2 = 1
+ * @endrst
  *
  * The following conventions are used (these are the same as in CLARTG,
  * but differ from the BLAS1 routine CROTG):
- *    If y(i)=0, then c(i)=1 and s(i)=0.
- *    If x(i)=0, then c(i)=0 and s(i) is chosen so that r(i) is real.
+ * - If y(i)=0, then c(i)=1 and s(i)=0.
+ * - If x(i)=0, then c(i)=0 and s(i) is chosen so that r(i) is real.
  *
  * @param[in]     n     The number of plane rotations to be generated.
- * @param[in,out] X     Array of dimension (1+(n-1)*incx).
+ * @param[in,out] X     Array of dimension (`1+(n-1)*incx`).
  *                      On entry, the vector x.
  *                      On exit, x(i) is overwritten by r(i), for i = 0,...,n-1.
- * @param[in]     incx  The increment between elements of X. incx > 0.
- * @param[in,out] Y     Array of dimension (1+(n-1)*incy).
+ * @param[in]     incx  The increment between elements of `X`. `incx>0`.
+ * @param[in,out] Y     Array of dimension (`1+(n-1)*incy`).
  *                      On entry, the vector y.
  *                      On exit, the sines of the plane rotations.
- * @param[in]     incy  The increment between elements of Y. incy > 0.
- * @param[out]    C     Array of dimension (1+(n-1)*incc).
+ * @param[in]     incy  The increment between elements of `Y`. `incy>0`.
+ * @param[out]    C     Array of dimension (`1+(n-1)*incc`).
  *                      The cosines of the plane rotations.
- * @param[in]     incc  The increment between elements of C. incc > 0.
+ * @param[in]     incc  The increment between elements of `C`. `incc>0`.
  */
 void clargv(const INT n, c64* restrict X, const INT incx,
             c64* restrict Y, const INT incy,

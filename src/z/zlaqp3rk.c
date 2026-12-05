@@ -10,94 +10,203 @@
 
 /**
  * ZLAQP3RK computes a step of truncated QR factorization with column
- * pivoting of a complex M-by-N matrix block A(IOFFSET+1:M,1:N)
+ * pivoting of a complex `m`-by-`n` matrix A block `A[ioffset:m-1, 0:n-1]`
  * by using Level 3 BLAS as
+ * @rst
+ * .. code-block:: text
  *
- *   A * P(KB) = Q(KB) * R(KB).
- *
- * The routine tries to factorize NB columns from A starting from
- * the row IOFFSET+1 and updates the residual matrix with BLAS 3
+ *     A * P(KB) = Q(KB) * R(KB).
+ * @endrst
+ * The routine tries to factorize `nb` columns from A starting from
+ * the row `ioffset` and updates the residual matrix with BLAS 3
  * xGEMM. The number of actually factorized columns is returned
- * is smaller than NB.
+ * is smaller than `nb`.
  *
- * Block A(1:IOFFSET,1:N) is accordingly pivoted, but not factorized.
+ * Block `A[0:ioffset-1, 0:n-1]` is accordingly pivoted, but not factorized.
  *
  * The routine also overwrites the right-hand-sides B matrix stored
- * in A(IOFFSET+1:M,N+1:N+NRHS) with Q(KB)**H * B.
+ * in `A[ioffset:m-1, n:n+nrhs-1]` with `Q(KB)**H * B`.
  *
- * @param[in] m
- *          The number of rows of the matrix A. m >= 0.
+ * Cases when the number of factorized columns `KB<nb`:
  *
- * @param[in] n
- *          The number of columns of the matrix A. n >= 0.
+ * (1) In some cases, due to catastrophic cancellations, it cannot
+ * factorize all `nb` columns and need to update the residual matrix.
+ * Hence, the actual number of factorized columns in the block returned
+ * in `KB` is smaller than `nb`. The logical `done` is returned as FALSE.
+ * The factorization of the whole original matrix A_orig must proceed
+ * with the next block.
  *
- * @param[in] nrhs
- *          The number of right hand sides. nrhs >= 0.
+ * (2) Whenever the stopping criterion `abstol` or `reltol` is satisfied,
+ * the factorization of the whole original matrix A_orig is stopped,
+ * the logical `done` is returned as TRUE. The number of factorized
+ * columns which is smaller than `nb` is returned in `KB`.
  *
- * @param[in] ioffset
- *          The number of rows that must be pivoted but not factorized.
+ * (3) In case both stopping criteria `abstol` or `reltol` are not used,
+ * and when the residual matrix is a zero matrix in some factorization
+ * step KB, the factorization of the whole original matrix A_orig is
+ * stopped, the logical `done` is returned as TRUE. The number of
+ * factorized columns which is smaller than `nb` is returned in `KB`.
  *
- * @param[in,out] nb
- *          On entry, the factorization block size. On exit, possibly reduced.
+ * (4) Whenever NaN is detected in the matrix A or in the array `tau`,
+ * the factorization of the whole original matrix A_orig is stopped,
+ * the logical `done` is returned as TRUE. The number of factorized
+ * columns which is smaller than `nb` is returned in `KB`. The `info`
+ * parameter is set to the column index of the first NaN occurrence.
  *
- * @param[in] abstol
- *          The absolute tolerance for maximum column 2-norm.
+ * @param[in]     m            The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n            The number of columns of the matrix A. `n>=0`.
+ * @param[in]     nrhs         The number of right hand sides, i.e., the number of
+ *                             columns of the matrix B. `nrhs>=0`.
+ * @param[in]     ioffset      The number of rows of the matrix A that must be pivoted
+ *                             but not factorized. `ioffset>=0`.
+ *                             `ioffset` also represents the number of columns of the whole
+ *                             original matrix A_orig that have been factorized
+ *                             in the previous steps.
+ * @param[in,out] nb           Factorization block size, i.e. the number of columns
+ *                             to factorize in the matrix A. `0<=nb`.
+ *                             If `nb=0`, then the routine exits immediately.
+ *                             This means that the factorization is not performed,
+ *                             the matrices A and B and the arrays `tau`, `jpiv`
+ *                             are not modified.
+ * @param[in]     abstol       Cannot be NaN.
+ *                             The absolute tolerance (stopping threshold) for
+ *                             maximum column 2-norm of the residual matrix.
+ *                             The algorithm converges (stops the factorization) when
+ *                             the maximum column 2-norm of the residual matrix
+ *                             is less than or equal to `abstol`.
+ *                             - If `abstol<0.0`, then this stopping criterion is not
+ *                               used, the routine factorizes columns depending
+ *                               on `nb` and `reltol`.
+ *                               This includes the case `abstol=-Inf`.
+ *                             - If `0.0<=abstol` then the input value
+ *                               of `abstol` is used.
+ * @param[in]     reltol       Cannot be NaN.
+ *                             The tolerance (stopping threshold) for the ratio of the
+ *                             maximum column 2-norm of the residual matrix to the maximum
+ *                             column 2-norm of the original matrix A_orig. The algorithm
+ *                             converges (stops the factorization), when this ratio is
+ *                             less than or equal to `reltol`.
+ *                             - If `reltol<0.0`, then this stopping criterion is not
+ *                               used, the routine factorizes columns depending
+ *                               on `nb` and `abstol`.
+ *                               This includes the case `reltol=-Inf`.
+ *                             - If `0.0<=reltol` then the input value of `reltol`
+ *                               is used.
+ * @param[in]     kp1          The index of the column with the maximum 2-norm in
+ *                             the whole original matrix A_orig determined in the
+ *                             main routine ZGEQP3RK. `0<=kp1<=N_orig-1`.
+ * @param[in]     maxc2nrm     The maximum column 2-norm of the whole original
+ *                             matrix A_orig computed in the main routine ZGEQP3RK.
+ *                             `maxc2nrm>=0`.
+ * @param[in,out] A            Array of dimension `(lda,n+nrhs)`.
+ *                             On entry:
+ *                             the `m`-by-`n` matrix A and `m`-by-`nrhs` matrix B, as in
+ *                             @rst
+ *                             .. code-block:: text
  *
- * @param[in] reltol
- *          The relative tolerance for maximum column 2-norm.
+ *                                                     N     NRHS
+ *                                 array_A   =   M  [ mat_A, mat_B ]
+ *                             @endrst
+ *                             On exit:
+ *                             1. The elements in block `A[ioffset:m-1, 0:KB-1]` below
+ *                                the diagonal together with the array `tau` represent
+ *                                the unitary matrix Q(KB) as a product of elementary
+ *                                reflectors.
+ *                             2. The upper triangular block of the matrix A stored
+ *                                in `A[ioffset:m-1, 0:KB-1]` is the triangular factor obtained.
+ *                             3. The block of the matrix A stored in `A[0:ioffset-1, 0:n-1]`
+ *                                has been accordingly pivoted, but not factorized.
+ *                             4. The rest of the array A, block `A[ioffset:m-1, KB:n+nrhs-1]`.
+ *                                The left part `A[ioffset:m-1, KB:n-1]` of this block
+ *                                contains the residual of the matrix A, and,
+ *                                if `nrhs>0`, the right part of the block
+ *                                `A[ioffset:m-1, n:n+nrhs-1]` contains the block of
+ *                                the right-hand-side matrix B. Both these blocks have been
+ *                                updated by multiplication from the left by `Q(KB)**H`.
+ * @param[in]     lda          The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[out]    done
+ *                             - TRUE (`1`):
+ *                               - if the factorization completed before processing
+ *                                 all `min(m-ioffset,nb,n)` columns due to `abstol`
+ *                                 or `reltol` criterion,
+ *                               - if the factorization completed before processing
+ *                                 all `min(m-ioffset,nb,n)` columns due to the
+ *                                 residual matrix being a ZERO matrix.
+ *                               - when NaN was detected in the matrix A
+ *                                 or in the array `tau`.
+ *                             - FALSE (`0`): otherwise.
+ * @param[out]    KB           Factorization rank of the matrix A, i.e. the rank of
+ *                             the factor R, which is the same as the number of non-zero
+ *                             rows of the factor R. `0<=KB<=min(m-ioffset,nb,n)`.
+ *                             KB also represents the number of non-zero Householder
+ *                             vectors.
+ * @param[out]    maxc2nrmk    The maximum column 2-norm of the residual matrix,
+ *                             when the factorization stopped at rank KB. `maxc2nrmk>=0`.
+ * @param[out]    relmaxc2nrmk The ratio `maxc2nrmk/maxc2nrm` of the maximum column
+ *                             2-norm of the residual matrix (when the factorization
+ *                             stopped at rank KB) to the maximum column 2-norm of the
+ *                             original matrix A_orig. `relmaxc2nrmk>=0`.
+ * @param[in,out] jpiv         Array of dimension `n`.
+ *                             Column pivot indices, for `0<=j<=n-1`, column j
+ *                             of the matrix A was interchanged with column `jpiv[j]`.
+ * @param[out]    tau          Array of dimension `min(m-ioffset,n)`.
+ *                             The scalar factors of the elementary reflectors.
+ * @param[in,out] vn1          Array of dimension `n`.
+ *                             The vector with the partial column norms.
+ * @param[in,out] vn2          Array of dimension `n`.
+ *                             The vector with the exact column norms.
+ * @param[out]    auxv         Array of dimension `nb`.
+ *                             Auxiliary vector.
+ * @param[out]    F            Array of dimension `(ldf,nb)`.
+ *                             Matrix `F**H = L*(Y**H)*A`.
+ * @param[in]     ldf          The leading dimension of the array F. `ldf>=max(1,n+nrhs)`.
+ * @param[out]    iwork        Array of dimension `n-1`.
+ *                             Is a work array. ( `iwork` is used to store indices
+ *                             of "bad" columns for norm downdating in the residual
+ *                             matrix ).
+ * @param[out]    info
+ *                             - `info=0`: successful exit.
+ *                             - If `info=j_1`, where `1<=j_1<=n`, then NaN was
+ *                               detected and the routine stops the computation.
+ *                               The j_1-th column of the matrix A or the j_1-th
+ *                               element of array `tau` contains the first occurrence
+ *                               of NaN in the factorization step KB+1 ( when KB columns
+ *                               have been factorized ).
+ *                               On exit: `KB` is set to the number of
+ *                               factorized columns without exception;
+ *                               `maxc2nrmk` is set to NaN;
+ *                               `relmaxc2nrmk` is set to NaN;
+ *                               `tau[KB:min(m,n)-1]` is not set and contains undefined
+ *                               elements. If `j_1=KB+1`, `tau[KB]` may contain NaN.
+ *                             - If `info=j_2`, where `n+1<=j_2<=2*n`, then no NaN
+ *                               was detected, but +Inf (or -Inf) was detected and
+ *                               the routine continues the computation until completion.
+ *                               The (j_2-n)-th column of the matrix A contains the first
+ *                               occurrence of +Inf (or -Inf) in the factorization
+ *                               step KB+1 ( when KB columns have been factorized ).
  *
- * @param[in] kp1
- *          The index of the column with the maximum 2-norm.
+ * @par References:
+ * @rst
+ * [1] A Level 3 BLAS QR factorization algorithm with column pivoting developed in 1996.
+ * G. Quintana-Orti, Depto. de Informatica, Universidad Jaime I, Spain.
+ * X. Sun, Computer Science Dept., Duke University, USA.
+ * C. H. Bischof, Math. and Comp. Sci. Div., Argonne National Lab, USA.
+ * A BLAS-3 version of the QR factorization with column pivoting.
+ * LAPACK Working Note 114
+ * https://www.netlib.org/lapack/lawnspdf/lawn114.pdf
+ * and in
+ * SIAM J. Sci. Comput., 19(5):1486-1494, Sept. 1998.
+ * https://doi.org/10.1137/S1064827595296732
  *
- * @param[in] maxc2nrm
- *          The maximum column 2-norm of the original matrix.
- *
- * @param[in,out] A
- *          Array of dimension (lda, n+nrhs).
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @param[out] done
- *          1 if factorization is complete, 0 otherwise.
- *
- * @param[out] KB
- *          The number of factorized columns.
- *
- * @param[out] maxc2nrmk
- *          The maximum column 2-norm of the residual matrix.
- *
- * @param[out] relmaxc2nrmk
- *          The ratio maxc2nrmk / maxc2nrm.
- *
- * @param[out] jpiv
- *          Array of dimension (n). Column pivot indices.
- *
- * @param[out] tau
- *          Array of dimension (min(m-ioffset, n)).
- *
- * @param[in,out] vn1
- *          Array of dimension (n). Partial column norms.
- *
- * @param[in,out] vn2
- *          Array of dimension (n). Exact column norms.
- *
- * @param[out] auxv
- *          Array of dimension (nb). Auxiliary vector.
- *
- * @param[out] F
- *          Array of dimension (ldf, nb). Matrix F.
- *
- * @param[in] ldf
- *          The leading dimension of the array F. ldf >= max(1, n+nrhs).
- *
- * @param[out] iwork
- *          Array of dimension (n-1).
- *
- * @param[out] info
- *                         - = 0: successful exit
- *                         - = j (1 <= j <= n): NaN detected in column j
- *                         - = j (n+1 <= j <= 2*n): Inf detected in column j-n
+ * [2] A partial column norm updating strategy developed in 2006.
+ * Z. Drmac and Z. Bujanovic, Dept. of Math., University of Zagreb, Croatia.
+ * On the failure of rank revealing QR factorization software -- a case study.
+ * LAPACK Working Note 176.
+ * https://www.netlib.org/lapack/lawnspdf/lawn176.pdf
+ * and in
+ * ACM Trans. Math. Softw. 35, 2, Article 12 (July 2008), 28 pages.
+ * https://doi.org/10.1145/1377612.1377616
+ * @endrst
  */
 void zlaqp3rk(
     const INT m,

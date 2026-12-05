@@ -11,52 +11,58 @@
 
 /**
  * CGEQP3 computes a QR factorization with column pivoting of a
- * matrix A:  A*P = Q*R  using Level 3 BLAS.
+ * matrix A:  `A*P = Q*R`  using Level 3 BLAS.
  *
+ * @param[in]     m     The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
+ *                      On entry, the `m`-by-`n` matrix A.
+ *                      On exit, the upper triangle of the array contains the
+ *                      `min(m,n)`-by-`n` upper trapezoidal matrix R; the elements below
+ *                      the diagonal, together with the array `tau`, represent the
+ *                      unitary matrix Q as a product of `min(m,n)` elementary
+ *                      reflectors.
+ * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[in,out] jpvt  Array of dimension `n`.
+ *                      On entry, if `jpvt[j]!=0`, column j of A is permuted
+ *                      to the front of `A*P` (a leading column); if `jpvt[j]=0`,
+ *                      column j of A is a free column.
+ *                      On exit, if `jpvt[j]=k`, then column j of `A*P` was
+ *                      column k of A.
+ * @param[out]    tau   Array of dimension `min(m,n)`.
+ *                      The scalar factors of the elementary reflectors.
+ * @param[out]    work  Array of dimension `max(1,lwork)`.
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`. `lwork>=n+1`.
+ *                      For optimal performance `lwork>=(n+1)*nb`, where `nb`
+ *                      is the optimal blocksize.
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork Array of dimension `2*n`.
+ * @param[out]    info
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
  * The matrix Q is represented as a product of elementary reflectors
  *
- *    Q = H(1) H(2) . . . H(k), where k = min(m,n).
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(k-1), where k = min(m,n).
  *
  * Each H(i) has the form
  *
- *    H(i) = I - tau * v * v**H
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**H
  *
  * where tau is a complex scalar, and v is a real/complex vector
- * with v(0:i-2) = 0 and v(i-1) = 1; v(i:m-1) is stored on exit in
- * A(i:m-1, i-1), and tau in TAU(i-1).
- *
- * @param[in]     m     The number of rows of the matrix A. m >= 0.
- * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in,out] A     Array of dimension (lda, n).
- *                      On entry, the M-by-N matrix A.
- *                      On exit, the upper triangle of the array contains the
- *                      min(M,N)-by-N upper trapezoidal matrix R; the elements
- *                      below the diagonal, together with the array TAU,
- *                      represent the unitary matrix Q as a product of
- *                      min(M,N) elementary reflectors.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[in,out] jpvt  Array of dimension (n).
- *                      On entry, if jpvt[j] != 0, the j-th column of A is
- *                      permuted to the front of A*P (a leading column);
- *                      if jpvt[j] = 0, the j-th column of A is a free column.
- *                      On exit, if jpvt[j] = k, then the j-th column of A*P
- *                      was the k-th column of A.
- * @param[out]    tau   Array of dimension (min(m,n)).
- *                      The scalar factors of the elementary reflectors.
- * @param[out]    work  Array of dimension (max(1, lwork)).
- *                      On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork The dimension of the array work. lwork >= n+1.
- *                      For optimal performance lwork >= (n+1)*nb, where nb
- *                      is the optimal blocksize.
- *                      If lwork = -1, then a workspace query is assumed; the
- *                      routine only calculates the optimal size of the work
- *                      array, returns this value as the first entry of the work
- *                      array, and no error message related to lwork is issued
- *                      by xerbla.
- * @param[out]    rwork Array of dimension (2*n).
- * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ * with v[0:i-1] = 0 and v[i] = 1; v[i+1:m-1] is stored on exit in
+ * A[i+1:m-1, i], and tau in ``tau[i]``.
+ * @endrst
  */
 void cgeqp3(const INT m, const INT n,
             c64* restrict A, const INT lda,

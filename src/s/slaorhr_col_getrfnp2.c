@@ -9,55 +9,89 @@
 
 /**
  * SLAORHR_COL_GETRFNP2 computes the modified LU factorization without
- * pivoting of a real general M-by-N matrix A. The factorization has
+ * pivoting of a real general `m`-by-`n` matrix A. The factorization has
  * the form:
+ * @rst
+ * .. code-block:: text
  *
  *     A - S = L * U,
- *
+ * @endrst
  * where:
- *    S is a m-by-n diagonal sign matrix with the diagonal D, so that
- *    D(i) = S(i,i), 1 <= i <= min(M,N). The diagonal D is constructed
- *    as D(i)=-SIGN(A(i,i)), where A(i,i) is the value after performing
- *    i-1 steps of Gaussian elimination. This means that the diagonal
- *    element at each step of "modified" Gaussian elimination is at
- *    least one in absolute value (so that division-by-zero not
- *    possible during the division by the diagonal element);
  *
- *    L is a M-by-N lower triangular matrix with unit diagonal elements
- *    (lower trapezoidal if M > N);
+ * S is a `m`-by-`n` diagonal sign matrix with the diagonal D, so that
+ * `D[i] = S(i,i)`, `0<=i<=min(m,n)-1`. The diagonal D is constructed
+ * as `D[i]=-SIGN(A(i,i))`, where A(i,i) is the value after performing
+ * i steps of Gaussian elimination. This means that the diagonal
+ * element at each step of "modified" Gaussian elimination is at
+ * least one in absolute value (so that division-by-zero is not
+ * possible during the division by the diagonal element);
  *
- *    and U is a M-by-N upper triangular matrix
- *    (upper trapezoidal if M < N).
+ * L is a `m`-by-`n` lower triangular matrix with unit diagonal elements
+ * (lower trapezoidal if `m>n`);
+ *
+ * and U is a `m`-by-`n` upper triangular matrix
+ * (upper trapezoidal if `m<n`).
  *
  * This routine is an auxiliary routine used in the Householder
- * reconstruction routine SORHR_COL.
+ * reconstruction routine SORHR_COL. In SORHR_COL, this routine is
+ * applied to an `m`-by-`n` matrix A with orthonormal columns, where each
+ * element is bounded by one in absolute value. With the choice of
+ * the matrix S above, one can show that the diagonal element at each
+ * step of Gaussian elimination is the largest (in absolute value) in
+ * the column on or below the diagonal, so that no pivoting is required
+ * for numerical stability [1].
+ *
+ * For more details on the Householder reconstruction algorithm,
+ * including the modified LU factorization, see [1].
  *
  * This is the recursive version of the LU factorization algorithm.
+ * Denote A - S by B. The algorithm divides the matrix B into four
+ * submatrices:
+ * @rst
+ * .. code-block:: text
  *
- * @param[in] m
- *          The number of rows of the matrix A. m >= 0.
+ *            [  B11 | B12  ]  where B11 is n1 by n1,
+ *        B = [ -----|----- ]        B21 is (m-n1) by n1,
+ *            [  B21 | B22  ]        B12 is n1 by n2,
+ *                                   B22 is (m-n1) by n2,
+ *                                   with n1 = min(m,n)/2, n2 = n-n1.
+ * @endrst
+ * The subroutine calls itself to factor B11, solves for B21,
+ * solves for B12, updates B22, then calls itself to factor B22.
  *
- * @param[in] n
- *          The number of columns of the matrix A. n >= 0.
+ * For more details on the recursive LU algorithm, see [2].
  *
- * @param[in,out] A
- *          Array of dimension (lda, n).
- *          On entry, the M-by-N matrix to be factored.
- *          On exit, the factors L and U from the factorization
- *          A-S=L*U; the unit diagonal elements of L are not stored.
+ * SLAORHR_COL_GETRFNP2 is called to factorize a block by the blocked
+ * routine SLAORHR_COL_GETRFNP, which uses blocked code calling
+ * Level 3 BLAS to update the submatrix. However, SLAORHR_COL_GETRFNP2
+ * is self-sufficient and can be used without SLAORHR_COL_GETRFNP.
  *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
+ * @param[in]     m      The number of rows of the matrix A.  `m>=0`.
+ * @param[in]     n      The number of columns of the matrix A.  `n>=0`.
+ * @param[in,out] A      Array of dimension `(lda,n)`.
+ *                       On entry, the `m`-by-`n` matrix to be factored.
+ *                       On exit, the factors L and U from the factorization
+ *                       `A-S=L*U`; the unit diagonal elements of L are not stored.
+ * @param[in]     lda    The leading dimension of the array A.  `lda>=max(1,m)`.
+ * @param[out]    D      Array of dimension `min(m,n)`.
+ *                       The diagonal elements of the diagonal `m`-by-`n` sign matrix S,
+ *                       `D[i] = S(i,i)`, where `0<=i<=min(m,n)-1`. The elements can
+ *                       be only plus or minus one.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  *
- * @param[out] D
- *          Array of dimension min(m, n).
- *          The diagonal elements of the diagonal M-by-N sign matrix S,
- *          D(i) = S(i,i), where 1 <= i <= min(M,N). The elements can
- *          be only plus or minus one.
+ * @par References:
+ * @rst
+ * [1] "Reconstructing Householder vectors from tall-skinny QR",
+ * G. Ballard, J. Demmel, L. Grigori, M. Jacquelin, H.D. Nguyen,
+ * E. Solomonik, J. Parallel Distrib. Comput.,
+ * vol. 85, pp. 3-31, 2015.
  *
- * @param[out] info
- *                         - = 0:  successful exit
- *                         - < 0:  if info = -i, the i-th argument had an illegal value
+ * [2] "Recursion leads to automatic variable blocking for dense linear
+ * algebra algorithms", F. Gustavson, IBM J. of Res. and Dev.,
+ * vol. 41, no. 6, pp. 737-755, 1997.
+ * @endrst
  */
 void slaorhr_col_getrfnp2(
     const INT m,

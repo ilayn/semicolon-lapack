@@ -10,29 +10,35 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * SLARFGP generates a real elementary reflector H of order n, such that
+ * SLARFGP generates a real elementary reflector H of order n, such
+ * that
+ * @rst
+ * .. code-block:: text
  *
- *       H * ( alpha ) = ( beta ),   H**T * H = I.
- *           (   x   )   (   0  )
- *
+ *     H * ( alpha ) = ( beta ),   H**T * H = I.
+ *         (   x   )   (   0  )
+ * @endrst
  * where alpha and beta are scalars, beta is non-negative, and x is
  * an (n-1)-element real vector. H is represented in the form
+ * @rst
+ * .. code-block:: text
  *
- *       H = I - tau * ( 1 ) * ( 1 v**T ),
- *                     ( v )
+ *     H = I - tau * ( 1 ) * ( 1 v**T ) ,
+ *                   ( v )
+ * @endrst
+ * where tau is a real scalar and v is a real (n-1)-element
+ * vector.
  *
- * where tau is a real scalar and v is a real (n-1)-element vector.
- *
- * If the elements of x are all zero, then tau = 0 and H is taken to be
+ * If the elements of x are all zero, then `tau=0` and H is taken to be
  * the unit matrix.
  *
  * @param[in]     n      The order of the elementary reflector.
  * @param[in,out] alpha  On entry, the value alpha.
  *                       On exit, it is overwritten with the value beta.
- * @param[in,out] x      Array of dimension (1+(n-2)*abs(incx)).
+ * @param[in,out] x      Array of dimension (`1+(n-2)*abs(incx)`).
  *                       On entry, the vector x.
  *                       On exit, it is overwritten with the vector v.
- * @param[in]     incx   The increment between elements of x. incx > 0.
+ * @param[in]     incx   The increment between elements of `x`. `incx>0`.
  * @param[out]    tau    The value tau.
  */
 void slarfgp(const INT n, f32* alpha, f32* restrict x,

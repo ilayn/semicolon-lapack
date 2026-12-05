@@ -7,44 +7,103 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * SLAMTSQR overwrites the general real M-by-N matrix C with
+ * SLAMTSQR overwrites the general real `m`-by-`n` matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *              SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':   Q * C          C * Q
- * TRANS = 'T':   Q^T * C        C * Q^T
- *
+ *                     SIDE = 'L'     SIDE = 'R'
+ *     TRANS = 'N':      Q * C          C * Q
+ *     TRANS = 'T':      Q**T * C       C * Q**T
+ * @endrst
  * where Q is a real orthogonal matrix defined as the product
  * of blocked elementary reflectors computed by tall skinny
  * QR factorization (SLATSQR)
  *
- * @param[in]     side   'L': apply Q or Q^T from the Left;
- *                       'R': apply Q or Q^T from the Right.
- * @param[in]     trans  'N': No transpose, apply Q;
- *                       'T': Transpose, apply Q^T.
- * @param[in]     m      The number of rows of the matrix C. m >= 0.
- * @param[in]     n      The number of columns of the matrix C. n >= 0.
- * @param[in]     k      The number of elementary reflectors. m >= k >= 0.
- * @param[in]     mb     The row block size used in the blocked QR. mb > n.
- * @param[in]     nb     The column block size. n >= nb >= 1.
- * @param[in]     A      Array of dimension (lda, k).
- *                       The blocked elementary reflectors as returned by SLATSQR.
- * @param[in]     lda    The leading dimension of A.
- *                       If SIDE = 'L', lda >= max(1, m);
- *                       if SIDE = 'R', lda >= max(1, n).
- * @param[in]     T      Array containing the block reflectors.
- * @param[in]     ldt    The leading dimension of T. ldt >= nb.
- * @param[in,out] C      Array of dimension (ldc, n).
- *                       On entry, the M-by-N matrix C.
- *                       On exit, C is overwritten by Q*C, Q^T*C, C*Q^T, or C*Q.
- * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Workspace array, dimension (max(1, lwork)).
- * @param[in]     lwork  The dimension of work.
- *                       If SIDE = 'L', lwork >= max(1, n*nb).
- *                       If SIDE = 'R', lwork >= max(1, m*nb).
- *                       If lwork = -1, workspace query is assumed.
+ * @param[in]     side
+ *                       - `'L'`: apply Q or `Q**T` from the Left;
+ *                       - `'R'`: apply Q or `Q**T` from the Right.
+ * @param[in]     trans
+ *                       - `'N'`: No transpose, apply Q;
+ *                       - `'T'`: Transpose, apply `Q**T`.
+ * @param[in]     m      The number of rows of the matrix C.  `m>=0`.
+ * @param[in]     n      The number of columns of the matrix C. `n>=0`.
+ * @param[in]     k      The number of elementary reflectors whose product defines
+ *                       the matrix Q. `m>=k>=0`;
+ * @param[in]     mb     The block size to be used in the blocked QR.
+ *                       `mb>n`. (must be the same as SLATSQR)
+ * @param[in]     nb     The column block size to be used in the blocked QR.
+ *                       `k>=nb>=1`.
+ * @param[in]     A      Array of dimension `(lda,k)`.
+ *                       The i-th column must contain the vector which defines the
+ *                       blocked elementary reflector H(i), for i = 0,1,...,k-1, as
+ *                       returned by SLATSQR in the first k columns of
+ *                       its array argument `A`.
+ * @param[in]     lda    The leading dimension of the array A.
+ *                       If `side='L'`, `lda>=max(1,m)`;
+ *                       if `side='R'`, `lda>=max(1,n)`.
+ * @param[in]     T      Array of dimension
+ *                       `(ldt, k*Number of blocks(CEIL((m-k)/(mb-k))))`.
+ *                       The blocked upper triangular block reflectors stored in compact form
+ *                       as a sequence of upper triangular blocks.  See below
+ *                       for further details.
+ * @param[in]     ldt    The leading dimension of the array T.  `ldt>=nb`.
+ * @param[in,out] C      Array of dimension `(ldc,n)`.
+ *                       On entry, the `m`-by-`n` matrix C.
+ *                       On exit, C is overwritten by `Q*C` or `Q**T*C` or `C*Q**T` or `C*Q`.
+ * @param[in]     ldc    The leading dimension of the array C. `ldc>=max(1,m)`.
+ * @param[out]    work   Workspace array of dimension `max(1,lwork)`.
+ *                       On exit, if `info=0`, `work[0]` returns the minimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `min(m,n,k)=0`, `lwork>=1`.
+ *                       If `side='L'`, `lwork>=max(1,n*nb)`.
+ *                       If `side='R'`, `lwork>=max(1,m*nb)`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the minimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * Tall-Skinny QR (TSQR) performs QR by a sequence of orthogonal transformations,
+ * representing Q as a product of other orthogonal matrices
+ *
+ * .. code-block:: text
+ *
+ *     Q = Q(0) * Q(1) * . . . * Q(k-1)
+ *
+ * where each Q(i) zeros out subdiagonal entries of a block of mb rows of A:
+ *
+ * .. code-block:: text
+ *
+ *     Q(0) zeros out the subdiagonal entries of rows 0:mb-1 of A
+ *     Q(1) zeros out the bottom mb-n rows of rows [0:n-1, mb:2*mb-n-1] of A
+ *     Q(2) zeros out the bottom mb-n rows of rows [0:n-1, 2*mb-n:3*mb-2*n-1] of A
+ *     . . .
+ *
+ * Q(0) is computed by GEQRT, which represents Q(0) by Householder vectors
+ * stored under the diagonal of rows 0:mb-1 of A, and by upper triangular
+ * block reflectors, stored in array T[0:ldt-1, 0:n-1].
+ * For more information see Further Details in GEQRT.
+ *
+ * Q(i) for i>0 is computed by TPQRT, which represents Q(i) by Householder vectors
+ * stored in rows [i*(mb-n)+n : (i+1)*(mb-n)+n-1] of A, and by upper triangular
+ * block reflectors, stored in array T[0:ldt-1, i*n:(i+1)*n-1].
+ * The last Q(k-1) may use fewer rows.
+ * For more information see Further Details in TPQRT.
+ *
+ * For more details of the overall algorithm, see the description of
+ * Sequential TSQR in Section 2.2 of [1].
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * [1] "Communication-Optimal Parallel and Sequential QR and LU Factorizations,"
+ * J. Demmel, L. Grigori, M. Hoemmen, J. Langou,
+ * SIAM J. Sci. Comput, vol. 34, no. 1, 2012
+ * @endrst
  */
 void slamtsqr(const char* side, const char* trans,
               const INT m, const INT n, const INT k, const INT mb, const INT nb,

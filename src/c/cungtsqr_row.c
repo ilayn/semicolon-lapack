@@ -7,64 +7,80 @@
 #include <complex.h>
 
 /**
- * CUNGTSQR_ROW generates an M-by-N complex matrix Q_out with
- * orthonormal columns from the output of CLATSQR. These N orthonormal
- * columns are the first N columns of a product of complex unitary
- * matrices Q(k)_in of order M, which are returned by CLATSQR in
+ * CUNGTSQR_ROW generates an `m`-by-`n` complex matrix Q_out with
+ * orthonormal columns from the output of CLATSQR. These `n` orthonormal
+ * columns are the first `n` columns of a product of complex unitary
+ * matrices Q(k)_in of order `m`, which are returned by CLATSQR in
  * a special format.
+ * @rst
+ * .. code-block:: text
  *
- *      Q_out = first_N_columns_of( Q(1)_in * Q(2)_in * ... * Q(k)_in ).
- *
+ *     Q_out = first_N_columns_of( Q(0)_in * Q(1)_in * ... * Q(k-1)_in ).
+ * @endrst
  * The input matrices Q(k)_in are stored in row and column blocks in A.
  * See the documentation of CLATSQR for more details on the format of
  * Q(k)_in, where each Q(k)_in is represented by block Householder
  * transformations. This routine calls an auxiliary routine CLARFB_GETT,
  * where the computation is performed on each individual block. The
- * algorithm first sweeps NB-sized column blocks from the right to left
+ * algorithm first sweeps `nb`-sized column blocks from the right to left
  * starting in the bottom row block and continues to the top row block
  * (hence _ROW in the routine name). This sweep is in reverse order of
  * the order in which CLATSQR generates the output blocks.
  *
- * @param[in] m
- *          The number of rows of the matrix A. m >= 0.
+ * @param[in]     m      The number of rows of the matrix A.  `m>=0`.
+ * @param[in]     n      The number of columns of the matrix A. `m>=n>=0`.
+ * @param[in]     mb     The row block size used by CLATSQR to return
+ *                       arrays `A` and `T`. `mb>n`.
+ *                       (Note that if `mb>m`, then `m` is used instead of `mb`
+ *                       as the row block size).
+ * @param[in]     nb     The column block size used by CLATSQR to return
+ *                       arrays `A` and `T`. `nb>=1`.
+ *                       (Note that if `nb>n`, then `n` is used instead of `nb`
+ *                       as the column block size).
+ * @param[in,out] A      Array of dimension `(lda,n)`.
+ *                       On entry:
+ *                       The elements on and above the diagonal are not used as
+ *                       input. The elements below the diagonal represent the unit
+ *                       lower-trapezoidal blocked matrix V computed by CLATSQR
+ *                       that defines the input matrices Q_in(k) (ones on the
+ *                       diagonal are not stored). See CLATSQR for more details.
+ *                       On exit:
+ *                       The array `A` contains an `m`-by-`n` orthonormal matrix Q_out,
+ *                       i.e. the columns of A are orthogonal unit vectors.
+ * @param[in]     lda    The leading dimension of the array A.  `lda>=max(1,m)`.
+ * @param[in]     T      Array of
+ *                       dimension `(ldt,n*NIRB)`
+ *                       @rst
+ *                       .. code-block:: text
  *
- * @param[in] n
- *          The number of columns of the matrix A. m >= n >= 0.
- *
- * @param[in] mb
- *          The row block size used by CLATSQR. mb > n.
- *
- * @param[in] nb
- *          The column block size used by CLATSQR. nb >= 1.
- *
- * @param[in,out] A
- *          Array of dimension (lda, n).
- *          On entry, the elements below the diagonal represent the unit
- *          lower-trapezoidal blocked matrix V computed by CLATSQR.
- *          On exit, the M-by-N orthonormal matrix Q_out.
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @param[in] T
- *          Array of dimension (ldt, n * NIRB).
- *          The upper-triangular block reflectors from CLATSQR.
- *
- * @param[in] ldt
- *          The leading dimension of the array T. ldt >= max(1, min(nb, n)).
- *
- * @param[out] work
- *          Workspace array of size (max(1, lwork)).
- *          On exit, work[0] returns the optimal lwork.
- *
- * @param[in] lwork
- *          The dimension of the array work.
- *          lwork >= nblocal * max(nblocal, (n-nblocal)), where nblocal=min(nb,n).
- *          If lwork = -1, then a workspace query is assumed.
- *
- * @param[out] info
- *                         - = 0:  successful exit
- *                         - < 0:  if info = -i, the i-th argument had an illegal value
+ *                           where NIRB = Number_of_input_row_blocks
+ *                                      = max( 1, CEIL((m-n)/(mb-n)) )
+ *                           Let NICB = Number_of_input_col_blocks
+ *                                    = CEIL(n/nb)
+ *                       @endrst
+ *                       The upper-triangular block reflectors used to define the
+ *                       input matrices Q_in(k), k=(0:NIRB*NICB-1). The block
+ *                       reflectors are stored in compact form in NIRB block
+ *                       reflector sequences. Each of the NIRB block reflector
+ *                       sequences is stored in a larger `nb`-by-`n` column block of T
+ *                       and consists of NICB smaller `nb`-by-`nb` upper-triangular
+ *                       column blocks. See CLATSQR for more details on the format
+ *                       of T.
+ * @param[in]     ldt    The leading dimension of the array T.
+ *                       `ldt>=max(1,min(nb,n))`.
+ * @param[out]    work   Workspace array of dimension `max(1,lwork)`.
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       `lwork>=NBLOCAL*max(NBLOCAL,(n-NBLOCAL))`,
+ *                       where `NBLOCAL=min(nb,n)`.
+ *                       If `lwork=-1`, then a workspace query is assumed.
+ *                       The routine only calculates the optimal size of the `work`
+ *                       array, returns this value as the first entry of the `work`
+ *                       array, and no error message related to `lwork` is issued
+ *                       by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void cungtsqr_row(
     const INT m,

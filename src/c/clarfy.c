@@ -9,30 +9,33 @@
 
 /**
  * CLARFY applies an elementary reflector, or Householder matrix, H,
- * to an N-by-N Hermitian matrix C, from both the left and the right.
+ * to an n x n Hermitian matrix C, from both the left and the right.
  *
  * H is represented in the form
- *    H = I - tau * v * v'
+ * @rst
+ * .. code-block:: text
  *
+ *     H = I - tau * v * v'
+ * @endrst
  * where tau is a scalar and v is a vector.
  *
  * If tau is zero, then H is taken to be the unit matrix.
  *
  * @param[in]     uplo   Specifies whether the upper or lower triangular part of the
  *                       Hermitian matrix C is stored.
- *                       = 'U': Upper triangle.
- *                       = 'L': Lower triangle.
- * @param[in]     n      The number of rows and columns of the matrix C. N >= 0.
- * @param[in]     V      Array of dimension (1 + (N-1)*abs(INCV)).
+ *                       - `'U'`: Upper triangle
+ *                       - `'L'`: Lower triangle
+ * @param[in]     n      The number of rows and columns of the matrix C. `n>=0`.
+ * @param[in]     V      Array of dimension (`1+(n-1)*abs(incv)`).
  *                       The vector v as described above.
- * @param[in]     incv   The increment between successive elements of v. INCV must
- *                       not be zero.
+ * @param[in]     incv   The increment between successive elements of v. `incv`
+ *                       must not be zero.
  * @param[in]     tau    The value tau as described above.
- * @param[in,out] C      Array of dimension (ldc, N).
+ * @param[in,out] C      Array of dimension (`ldc`, `n`).
  *                       On entry, the matrix C.
  *                       On exit, C is overwritten by H * C * H'.
- * @param[in]     ldc    The leading dimension of the array C. LDC >= max(1, N).
- * @param[out]    work   Array of dimension (N).
+ * @param[in]     ldc    The leading dimension of the array `C`. `ldc>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`n`).
  */
 void clarfy(const char* uplo, const INT n,
             const c64* restrict V,

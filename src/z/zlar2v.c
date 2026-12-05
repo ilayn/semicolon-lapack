@@ -10,26 +10,30 @@
 /**
  * ZLAR2V applies a vector of complex plane rotations with real cosines
  * from both sides to a sequence of 2-by-2 complex Hermitian matrices,
- * defined by the elements of the vectors x, y and z. For i = 1,2,...,n
+ * defined by the elements of the vectors x, y and z. For i = 0,1,...,n-1
+ * @rst
+ * .. code-block:: text
  *
- *    (       x(i)  z(i) ) :=
- *    ( conjg(z(i)) y(i) )
+ *     (       x(i)  z(i) ) :=
+ *     ( conjg(z(i)) y(i) )
  *
- *      (  c(i) conjg(s(i)) ) (       x(i)  z(i) ) ( c(i) -conjg(s(i)) )
- *      ( -s(i)       c(i)  ) ( conjg(z(i)) y(i) ) ( s(i)        c(i)  )
+ *       (  c(i) conjg(s(i)) ) (       x(i)  z(i) ) ( c(i) -conjg(s(i)) )
+ *       ( -s(i)       c(i)  ) ( conjg(z(i)) y(i) ) ( s(i)        c(i)  )
+ * @endrst
  *
  * @param[in]     n      The number of plane rotations to be applied.
- * @param[in,out] X      The vector x; the elements of x are assumed to be real.
- *                        Array of dimension (1+(n-1)*incx).
- * @param[in,out] Y      The vector y; the elements of y are assumed to be real.
- *                        Array of dimension (1+(n-1)*incx).
- * @param[in,out] Z      The vector z. Array of dimension (1+(n-1)*incx).
- * @param[in]     incx   The increment between elements of X, Y and Z. incx > 0.
- * @param[in]     C      The cosines of the plane rotations.
- *                        Array of dimension (1+(n-1)*incc).
- * @param[in]     S      The sines of the plane rotations.
- *                        Array of dimension (1+(n-1)*incc).
- * @param[in]     incc   The increment between elements of C and S. incc > 0.
+ * @param[in,out] X      Array of dimension (`1+(n-1)*incx`).
+ *                       The vector x; the elements of x are assumed to be real.
+ * @param[in,out] Y      Array of dimension (`1+(n-1)*incx`).
+ *                       The vector y; the elements of y are assumed to be real.
+ * @param[in,out] Z      Array of dimension (`1+(n-1)*incx`).
+ *                       The vector z.
+ * @param[in]     incx   The increment between elements of `X`, `Y` and `Z`. `incx>0`.
+ * @param[in]     C      Array of dimension (`1+(n-1)*incc`).
+ *                       The cosines of the plane rotations.
+ * @param[in]     S      Array of dimension (`1+(n-1)*incc`).
+ *                       The sines of the plane rotations.
+ * @param[in]     incc   The increment between elements of `C` and `S`. `incc>0`.
  */
 void zlar2v(
     const INT n,

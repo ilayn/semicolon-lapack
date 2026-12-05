@@ -17,15 +17,21 @@
  *
  * If `storev='C'`, the vector which defines the elementary reflector
  * H(i) is stored in column `i` of the array `V`, and
+ * @rst
+ * .. code-block:: text
  *
- *    H  =  I - V * T * V**H
+ *     H  =  I - V * T * V**H
+ * @endrst
  *
  * If `storev='R'`, the vector which defines the elementary reflector
  * H(i) is stored in row `i` of the array `V`, and
+ * @rst
+ * .. code-block:: text
  *
- *    H  =  I - V**H * T * V
+ *     H  =  I - V**H * T * V
+ * @endrst
  *
- * If `direct` or `storev` = `'T'`, see Further Details for the shape of T
+ * If `direct` or `storev` = `'T'`, see Further Details for the shape of T.
  *
  * @param[in]  direct  Specifies the order in which the elementary reflectors are
  *                     multiplied to form the block reflector:
@@ -83,9 +89,11 @@
  *
  * In addition, the shape of T is determined by these same flags as
  * in the below table.
- * 'U' denotes upper triangular
- * 'L' denotes lower triangular
- * 'X' denotes no current implementation
+ *
+ * - ``'U'`` denotes upper triangular
+ * - ``'L'`` denotes lower triangular
+ * - ``'X'`` denotes no current implementation
+ *
  * We also provide the logical variable that represents the case
  * in the code if it is implemented
  *

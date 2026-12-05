@@ -9,19 +9,38 @@
  * SGEQRT computes a blocked QR factorization of a real M-by-N matrix A
  * using the compact WY representation of Q.
  *
- * The factorization has the form
- *    A = Q * R
- * where Q is represented in the compact WY form as a product of elementary
- * reflectors stored with their triangular block reflector factors T.
+ * @param[in]     m     The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in]     nb    The block size to be used in the blocked QR. `min(m,n)>=nb>=1`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the M-by-N matrix A.
+ *                      On exit, the elements on and above the diagonal of the array
+ *                      contain the min(M,N)-by-N upper trapezoidal matrix R (R is
+ *                      upper triangular if `m>=n`); the elements below the diagonal
+ *                      are the columns of V.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    T     Array of dimension (`ldt`, `min(m,n)`).
+ *                      The upper triangular block reflectors stored in compact form
+ *                      as a sequence of upper triangular blocks. See below
+ *                      for further details.
+ * @param[in]     ldt   The leading dimension of the array `T`. `ldt>=nb`.
+ * @param[out]    work  Array of dimension (`nb*n`).
+ * @param[out]    info
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  *
- * The matrix V stores the elementary reflectors H(i) in the i-th column
+ * @par Further Details:
+ * @rst
+ * The matrix V stores the elementary reflectors H(i) in column i
  * below the diagonal. For example, if M=5 and N=3, the matrix V is
  *
- *              V = (  1       )
- *                  ( v1  1    )
- *                  ( v1 v2  1 )
- *                  ( v1 v2 v3 )
- *                  ( v1 v2 v3 )
+ * .. code-block:: text
+ *
+ *     V = (  1       )
+ *         ( v0  1    )
+ *         ( v0 v1  1 )
+ *         ( v0 v1 v2 )
+ *         ( v0 v1 v2 )
  *
  * where the vi's represent the vectors which define H(i), which are returned
  * in the matrix A. The 1's along the diagonal of V are not stored in A.
@@ -32,27 +51,10 @@
  * reflector factor is computed: T1, T2, ..., TB. The NB-by-NB (and IB-by-IB
  * for the last block) T's are stored in the NB-by-K matrix T as
  *
- *              T = (T1 T2 ... TB).
+ * .. code-block:: text
  *
- * @param[in]     m     The number of rows of the matrix A. m >= 0.
- * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in]     nb    The block size to be used in the blocked QR.
- *                      min(m,n) >= nb >= 1.
- * @param[in,out] A     Array of dimension (lda, n).
- *                      On entry, the M-by-N matrix A.
- *                      On exit, the elements on and above the diagonal of the
- *                      array contain the min(M,N)-by-N upper trapezoidal matrix R
- *                      (R is upper triangular if M >= N); the elements below the
- *                      diagonal are the columns of V.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T     Array of dimension (ldt, min(m,n)).
- *                      The upper triangular block reflectors stored in compact form
- *                      as a sequence of upper triangular blocks.
- * @param[in]     ldt   The leading dimension of the array T. ldt >= nb.
- * @param[out]    work  Array of dimension (nb*n).
- * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *     T = (T1 T2 ... TB).
+ * @endrst
  */
 void sgeqrt(const INT m, const INT n, const INT nb,
             f32* restrict A, const INT lda,

@@ -9,58 +9,71 @@
 #include "semicolon_lapack_complex_single.h"
 
 /**
- * CGETSQRHRT computes a NB2-sized column blocked QR-factorization
- * of a complex M-by-N matrix A with M >= N,
+ * CGETSQRHRT computes a `nb2`-sized column blocked QR-factorization
+ * of a complex `m`-by-`n` matrix A with `m>=n`,
+ * @rst
+ * .. code-block:: text
  *
- *    A = Q * R.
- *
- * The routine uses internally a NB1-sized column blocked and MB1-sized
+ *     A = Q * R.
+ * @endrst
+ * The routine uses internally a `nb1`-sized column blocked and `mb1`-sized
  * row blocked TSQR-factorization and performs the reconstruction
- * of the Householder vectors from the TSQR output.
+ * of the Householder vectors from the TSQR output. The routine also
+ * converts the R_tsqr factor from the TSQR-factorization output into
+ * the R factor that corresponds to the Householder QR-factorization,
+ * @rst
+ * .. code-block:: text
  *
- * @param[in] m
- *          The number of rows of the matrix A. m >= 0.
+ *     A = Q_tsqr * R_tsqr = Q * R.
+ * @endrst
+ * The output Q and R factors are stored in the same format as in CGEQRT
+ * (Q is in blocked compact WY-representation). See the documentation
+ * of CGEQRT for more details on the format.
  *
- * @param[in] n
- *          The number of columns of the matrix A. m >= n >= 0.
+ * @param[in]     m      The number of rows of the matrix A.  `m>=0`.
+ * @param[in]     n      The number of columns of the matrix A. `m>=n>=0`.
+ * @param[in]     mb1    The row block size to be used in the blocked TSQR.
+ *                       `mb1>n`.
+ * @param[in]     nb1    The column block size to be used in the blocked TSQR.
+ *                       `n>=nb1>=1`.
+ * @param[in]     nb2    The block size to be used in the blocked QR that is
+ *                       output. `nb2>=1`.
+ * @param[in,out] A      Array of dimension `(lda,n)`.
+ *                       On entry: an `m`-by-`n` matrix A.
+ *                       On exit:
+ *                       - the elements on and above the diagonal
+ *                         of the array contain the `n`-by-`n` upper-triangular
+ *                         matrix R corresponding to the Householder QR;
+ *                       - the elements below the diagonal represent Q by
+ *                         the columns of blocked V (compact WY-representation).
+ * @param[in]     lda    The leading dimension of the array A.  `lda>=max(1,m)`.
+ * @param[out]    T      Array of dimension `(ldt,n)`.
+ *                       The upper triangular block reflectors stored in compact form
+ *                       as a sequence of upper triangular blocks.
+ * @param[in]     ldt    The leading dimension of the array T.  `ldt>=max(1,min(nb2,n))`.
+ * @param[out]    work   Workspace array of dimension `max(1,lwork)`.
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `min(m,n)=0`, `lwork>=1`, else
+ *                       @rst
+ *                       .. code-block:: text
  *
- * @param[in] mb1
- *          The row block size to be used in the blocked TSQR. mb1 > n.
- *
- * @param[in] nb1
- *          The column block size to be used in the blocked TSQR.
- *          n >= nb1 >= 1.
- *
- * @param[in] nb2
- *          The block size to be used in the blocked QR output. nb2 >= 1.
- *
- * @param[in,out] A
- *          Array of dimension (lda, n).
- *          On entry, the M-by-N matrix A.
- *          On exit, the upper triangular R factor and the Householder
- *          vectors V below the diagonal (compact WY representation).
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @param[out] T
- *          Array of dimension (ldt, n).
- *          The upper triangular block reflectors.
- *
- * @param[in] ldt
- *          The leading dimension of the array T. ldt >= nb2.
- *
- * @param[out] work
- *          Workspace array of size (max(1, lwork)).
- *          On exit, work[0] returns the optimal lwork.
- *
- * @param[in] lwork
- *          The dimension of the array work.
- *          If lwork = -1, then a workspace query is assumed.
- *
- * @param[out] info
- *                         - = 0:  successful exit
- *                         - < 0:  if info = -i, the i-th argument had an illegal value
+ *                           lwork >= max( 1, LWT + LW1, max( LWT+n*n+LW2, LWT+n*n+n ) ),
+ *                           where
+ *                              NUM_ALL_ROW_BLOCKS = CEIL((m-n)/(mb1-n)),
+ *                              NB1LOCAL = min(nb1,n).
+ *                              LWT = NUM_ALL_ROW_BLOCKS * n * NB1LOCAL,
+ *                              LW1 = NB1LOCAL * n,
+ *                              LW2 = NB1LOCAL * max( NB1LOCAL, ( n - NB1LOCAL ) ).
+ *                       @endrst
+ *                       If `lwork=-1`, then a workspace query is assumed.
+ *                       The routine only calculates the optimal size of the `work`
+ *                       array, returns this value as the first entry of the `work`
+ *                       array, and no error message related to `lwork` is issued
+ *                       by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void cgetsqrhrt(
     const INT m,

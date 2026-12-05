@@ -14,48 +14,86 @@
  * "triangular-pentagonal" complex block reflector H to a general
  * complex matrix C, which consists of two blocks A and B.
  *
- * @param[in]     side    'L': apply Q or Q**H from the Left;
- *                        'R': apply Q or Q**H from the Right.
- * @param[in]     trans   'N': No transpose, apply Q;
- *                        'C': Conjugate transpose, apply Q**H.
- * @param[in]     m       The number of rows of the matrix B. m >= 0.
- * @param[in]     n       The number of columns of the matrix B. n >= 0.
- * @param[in]     k       The number of elementary reflectors whose product
- *                        defines the matrix Q.
+ * @param[in]     side
+ *                        - `'L'`: apply Q or Q**H from the Left;
+ *                        - `'R'`: apply Q or Q**H from the Right.
+ * @param[in]     trans
+ *                        - `'N'`: No transpose, apply Q;
+ *                        - `'C'`: Conjugate transpose, apply Q**H.
+ * @param[in]     m       The number of rows of the matrix B. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix B. `n>=0`.
+ * @param[in]     k       The number of elementary reflectors whose product defines
+ *                        the matrix Q.
  * @param[in]     l       The order of the trapezoidal part of V.
- *                        k >= l >= 0. See Further Details.
- * @param[in]     nb      The block size used for the storage of T. k >= nb >= 1.
- *                        This must be the same value of nb used to generate T
+ *                        `k>=l>=0`. See Further Details.
+ * @param[in]     nb      The block size used for the storage of T. `k>=nb>=1`.
+ *                        This must be the same value of `nb` used to generate T
  *                        in ZTPQRT.
- * @param[in]     V       Array of dimension (ldv,k).
- *                        The i-th column must contain the vector which defines
- *                        the elementary reflector H(i), as returned by ZTPQRT
- *                        in B.
- * @param[in]     ldv     The leading dimension of V.
- *                        If side = 'L', ldv >= max(1,m);
- *                        if side = 'R', ldv >= max(1,n).
- * @param[in]     T       Array of dimension (ldt,k).
+ * @param[in]     V       Array of dimension (`ldv`, `k`).
+ *                        Column i must contain the vector which defines the
+ *                        elementary reflector H(i), for i = 0,1,...,k-1, as returned by
+ *                        ZTPQRT in B. See Further Details.
+ * @param[in]     ldv     The leading dimension of the array `V`.
+ *                        If `side='L'`, `ldv>=max(1,m)`;
+ *                        if `side='R'`, `ldv>=max(1,n)`.
+ * @param[in]     T       Array of dimension (`ldt`, `k`).
  *                        The upper triangular factors of the block reflectors
  *                        as returned by ZTPQRT, stored as a nb-by-k matrix.
- * @param[in]     ldt     The leading dimension of T. ldt >= nb.
- * @param[in,out] A       Array of dimension (lda,n) if side='L'
- *                        or (lda,k) if side='R'.
+ * @param[in]     ldt     The leading dimension of the array `T`. `ldt>=nb`.
+ * @param[in,out] A       Array of dimension
+ *                        (`lda`, `n`) if `side='L'` or
+ *                        (`lda`, `k`) if `side='R'`.
  *                        On entry, the k-by-n or m-by-k matrix A.
- *                        On exit, A is overwritten by the corresponding block
- *                        of Q*C or Q**H*C or C*Q or C*Q**H.
- * @param[in]     lda     The leading dimension of A.
- *                        If side = 'L', lda >= max(1,k);
- *                        if side = 'R', lda >= max(1,m).
- * @param[in,out] B       Array of dimension (ldb,n).
+ *                        On exit, A is overwritten by the corresponding block of
+ *                        Q*C or Q**H*C or C*Q or C*Q**H. See Further Details.
+ * @param[in]     lda     The leading dimension of the array `A`.
+ *                        If `side='L'`, `lda>=max(1,k)`;
+ *                        If `side='R'`, `lda>=max(1,m)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
  *                        On entry, the m-by-n matrix B.
- *                        On exit, B is overwritten by the corresponding block
- *                        of Q*C or Q**H*C or C*Q or C*Q**H.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1,m).
- * @param[out]    work    Array. Dimension is n*nb if side='L',
- *                        or m*nb if side='R'.
+ *                        On exit, B is overwritten by the corresponding block of
+ *                        Q*C or Q**H*C or C*Q or C*Q**H. See Further Details.
+ * @param[in]     ldb     The leading dimension of the array `B`.
+ *                        `ldb>=max(1,m)`.
+ * @param[out]    work    Array of dimension `n*nb` if `side='L'`, or `m*nb` if
+ *                        `side='R'`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The columns of the pentagonal matrix V contain the elementary reflectors
+ * H(0), H(1), ..., H(k-1); V is composed of a rectangular block V1 and a
+ * trapezoidal block V2:
+ *
+ * .. code-block:: text
+ *
+ *     V = [V1]
+ *         [V2].
+ *
+ * The size of the trapezoidal block V2 is determined by the parameter l,
+ * where 0 <= l <= k; V2 is upper trapezoidal, consisting of the first l
+ * rows of a k-by-k upper triangular matrix. If l=k, V2 is upper triangular;
+ * if l=0, there is no trapezoidal block, hence V = V1 is rectangular.
+ *
+ * .. code-block:: text
+ *
+ *     If SIDE = 'L':  C = [A]  where A is K-by-N,  B is M-by-N and V is M-by-K.
+ *                         [B]
+ *
+ *     If SIDE = 'R':  C = [A B]  where A is M-by-K, B is M-by-N and V is N-by-K.
+ *
+ * The complex orthogonal matrix Q is formed from V and T.
+ *
+ * If ``trans='N'`` and ``side='L'``, C is on exit replaced with Q * C.
+ *
+ * If ``trans='C'`` and ``side='L'``, C is on exit replaced with Q**H * C.
+ *
+ * If ``trans='N'`` and ``side='R'``, C is on exit replaced with C * Q.
+ *
+ * If ``trans='C'`` and ``side='R'``, C is on exit replaced with C * Q**H.
+ * @endrst
  */
 void ztpmqrt(const char* side, const char* trans, const INT m, const INT n,
              const INT k, const INT l, const INT nb,

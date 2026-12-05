@@ -15,39 +15,49 @@
  * Based on the algorithm of Elmroth and Gustavson,
  * IBM J. Res. Develop. Vol 44 No. 4 July 2000.
  *
- * The matrix V stores the elementary reflectors H(i) in the i-th column
+ * @param[in]     m     The number of rows of the matrix A. `m>=n`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the complex M-by-N matrix A. On exit, the elements on
+ *                      and above the diagonal contain the N-by-N upper triangular
+ *                      matrix R; the elements below the diagonal are the columns of V.
+ *                      See below for further details.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    T     Array of dimension (`ldt`, `n`).
+ *                      The N-by-N upper triangular factor of the block reflector.
+ *                      The elements on and above the diagonal contain the block
+ *                      reflector T; the elements below the diagonal are not used.
+ *                      See below for further details.
+ * @param[in]     ldt   The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[out]    info
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix V stores the elementary reflectors H(i) in column i
  * below the diagonal. For example, if M=5 and N=3, the matrix V is
  *
- *              V = (  1       )
- *                  ( v1  1    )
- *                  ( v1 v2  1 )
- *                  ( v1 v2 v3 )
- *                  ( v1 v2 v3 )
+ * .. code-block:: text
+ *
+ *     V = (  1       )
+ *         ( v0  1    )
+ *         ( v0 v1  1 )
+ *         ( v0 v1 v2 )
+ *         ( v0 v1 v2 )
  *
  * where the vi's represent the vectors which define H(i), which are returned
  * in the matrix A. The 1's along the diagonal of V are not stored in A. The
  * block reflector H is then given by
  *
- *              H = I - V * T * V**H
+ * .. code-block:: text
+ *
+ *     H = I - V * T * V**H
  *
  * where V**H is the conjugate transpose of V.
  *
- * @param[in]     m     The number of rows of the matrix A. m >= n.
- * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in,out] A     Array of dimension (lda, n).
- *                      On entry, the complex M-by-N matrix A. On exit, the elements
- *                      on and above the diagonal contain the N-by-N upper
- *                      triangular matrix R; the elements below the diagonal are
- *                      the columns of V.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T     Array of dimension (ldt, n).
- *                      The N-by-N upper triangular factor of the block reflector.
- *                      The elements on and above the diagonal contain the block
- *                      reflector T; the elements below the diagonal are not used.
- * @param[in]     ldt   The leading dimension of the array T. ldt >= max(1, n).
- * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ * For details of the algorithm, see Elmroth and Gustavson (cited above).
+ * @endrst
  */
 void cgeqrt3(const INT m, const INT n,
              c64* restrict A, const INT lda,
