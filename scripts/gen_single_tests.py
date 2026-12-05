@@ -66,6 +66,9 @@ LITERAL_OVERRIDES = {
     "test_dlatrs_growth.c": [
         ("(float)scale, (int)finite, (float)resid", "(double)scale, (int)finite, (double)resid"),
     ],
+    "test_dlauum_variants.c": [
+        ("(float)ratio", "(double)ratio"),
+    ],
     "test_dorcsd_work.c": [
         ("(float)work[0], (float)wquery", "(double)work[0], (double)wquery"),
     ],

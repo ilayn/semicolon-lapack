@@ -184,7 +184,7 @@ HIERARCHY = {
         "triangular": ("Triangular", [
             "trtrs", "trtri", "trti2", "trcon", "trrfs",
             "latrs", "latrs3",
-            "lauu2", "lauum",
+            "lauu2", "lauum", "lauum_blocked", "lauum_recursive",
         ]),
         "triangular-band": ("Triangular Band", [
             "tbtrs", "tbcon", "tbrfs",

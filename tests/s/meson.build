@@ -42,6 +42,7 @@ lapack_tests_s = {
   'schktp': ['test_schktp.c', 'triangular'],
   'schktb': ['test_schktb.c', 'triangular'],
   'slatrs_growth': ['test_slatrs_growth.c', 'triangular'],
+  'slauum_variants': ['test_slauum_variants.c', 'triangular'],
   'schkeq': ['test_schkeq.c', 'condition'],
   'schkrfp': ['test_schkrfp.c', 'rfp'],
   'schkbl': ['test_schkbl.c', 'eigen'],

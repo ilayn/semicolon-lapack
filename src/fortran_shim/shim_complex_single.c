@@ -314,6 +314,8 @@ void claunhr_col_getrfnp_(INT* m, INT* n, c64* A, INT* lda, c64* D, INT* info);
 void claunhr_col_getrfnp2_(INT* m, INT* n, c64* A, INT* lda, c64* D, INT* info);
 void clauu2_(char* uplo, INT* n, c64* A, INT* lda, INT* info);
 void clauum_(char* uplo, INT* n, c64* A, INT* lda, INT* info);
+void clauum_blocked_(char* uplo, INT* n, c64* A, INT* lda, INT* info);
+void clauum_recursive_(char* uplo, INT* n, c64* A, INT* lda, INT* info);
 void cpbcon_(char* uplo, INT* n, INT* kd, c64* AB, INT* ldab, f32* anorm, f32* rcond, c64* work, f32* rwork, INT* info);
 void cpbequ_(char* uplo, INT* n, INT* kd, c64* AB, INT* ldab, f32* S, f32* scond, f32* amax, INT* info);
 void cpbrfs_(char* uplo, INT* n, INT* kd, INT* nrhs, c64* AB, INT* ldab, c64* AFB, INT* ldafb, c64* B, INT* ldb, c64* X, INT* ldx, f32* ferr, f32* berr, c64* work, f32* rwork, INT* info);
@@ -2373,6 +2375,14 @@ void clauu2_(char* uplo, INT* n, c64* A, INT* lda, INT* info) {
 
 void clauum_(char* uplo, INT* n, c64* A, INT* lda, INT* info) {
     clauum(uplo, *n, A, *lda, info);
+}
+
+void clauum_blocked_(char* uplo, INT* n, c64* A, INT* lda, INT* info) {
+    clauum_blocked(uplo, *n, A, *lda, info);
+}
+
+void clauum_recursive_(char* uplo, INT* n, c64* A, INT* lda, INT* info) {
+    clauum_recursive(uplo, *n, A, *lda, info);
 }
 
 void cpbcon_(char* uplo, INT* n, INT* kd, c64* AB, INT* ldab, f32* anorm, f32* rcond, c64* work, f32* rwork, INT* info) {

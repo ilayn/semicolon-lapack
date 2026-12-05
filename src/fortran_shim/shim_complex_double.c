@@ -318,6 +318,8 @@ void zlaunhr_col_getrfnp_(INT* m, INT* n, c128* A, INT* lda, c128* D, INT* info)
 void zlaunhr_col_getrfnp2_(INT* m, INT* n, c128* A, INT* lda, c128* D, INT* info);
 void zlauu2_(char* uplo, INT* n, c128* A, INT* lda, INT* info);
 void zlauum_(char* uplo, INT* n, c128* A, INT* lda, INT* info);
+void zlauum_blocked_(char* uplo, INT* n, c128* A, INT* lda, INT* info);
+void zlauum_recursive_(char* uplo, INT* n, c128* A, INT* lda, INT* info);
 void zpbcon_(char* uplo, INT* n, INT* kd, c128* AB, INT* ldab, f64* anorm, f64* rcond, c128* work, f64* rwork, INT* info);
 void zpbequ_(char* uplo, INT* n, INT* kd, c128* AB, INT* ldab, f64* S, f64* scond, f64* amax, INT* info);
 void zpbrfs_(char* uplo, INT* n, INT* kd, INT* nrhs, c128* AB, INT* ldab, c128* AFB, INT* ldafb, c128* B, INT* ldb, c128* X, INT* ldx, f64* ferr, f64* berr, c128* work, f64* rwork, INT* info);
@@ -2393,6 +2395,14 @@ void zlauu2_(char* uplo, INT* n, c128* A, INT* lda, INT* info) {
 
 void zlauum_(char* uplo, INT* n, c128* A, INT* lda, INT* info) {
     zlauum(uplo, *n, A, *lda, info);
+}
+
+void zlauum_blocked_(char* uplo, INT* n, c128* A, INT* lda, INT* info) {
+    zlauum_blocked(uplo, *n, A, *lda, info);
+}
+
+void zlauum_recursive_(char* uplo, INT* n, c128* A, INT* lda, INT* info) {
+    zlauum_recursive(uplo, *n, A, *lda, info);
 }
 
 void zpbcon_(char* uplo, INT* n, INT* kd, c128* AB, INT* ldab, f64* anorm, f64* rcond, c128* work, f64* rwork, INT* info) {

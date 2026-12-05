@@ -56,6 +56,7 @@ lapack_tests_z = {
   'zchksy_rook': ['test_zchksy_rook.c', 'symmetric'],
   'zchktb': ['test_zchktb.c', 'triangular'],
   'zlatrs_growth': ['test_zlatrs_growth.c', 'triangular'],
+  'zlauum_variants': ['test_zlauum_variants.c', 'triangular'],
   'zchktp': ['test_zchktp.c', 'triangular'],
   'zchktr': ['test_zchktr.c', 'triangular'],
   'zchktsqr': ['test_zchktsqr.c', 'qr'],

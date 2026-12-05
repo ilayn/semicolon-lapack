@@ -291,6 +291,8 @@ SEMICOLON_API void slatrz(const INT m, const INT n, const INT l, f32* restrict A
 SEMICOLON_API void slatsqr(const INT m, const INT n, const INT mb, const INT nb, f32* restrict A, const INT lda, f32* restrict T, const INT ldt, f32* restrict work, const INT lwork, INT* info);
 SEMICOLON_API void slauu2(const char* uplo, const INT n, f32* restrict A, const INT lda, INT* info);
 SEMICOLON_API void slauum(const char* uplo, const INT n, f32* restrict A, const INT lda, INT* info);
+SEMICOLON_API void slauum_blocked(const char* uplo, const INT n, f32* restrict A, const INT lda, INT* info);
+SEMICOLON_API void slauum_recursive(const char* uplo, const INT n, f32* restrict A, const INT lda, INT* info);
 SEMICOLON_API void sopgtr(const char* uplo, const INT n, const f32* restrict AP, const f32* restrict tau, f32* restrict Q, const INT ldq, f32* restrict work, INT* info);
 SEMICOLON_API void sopmtr(const char* side, const char* uplo, const char* trans, const INT m, const INT n, f32* restrict AP, const f32* restrict tau, f32* restrict C, const INT ldc, f32* restrict work, INT* info);
 SEMICOLON_API void sorbdb(const char* trans, const char* signs, const INT m, const INT p, const INT q, f32* restrict X11, const INT ldx11, f32* restrict X12, const INT ldx12, f32* restrict X21, const INT ldx21, f32* restrict X22, const INT ldx22, f32* restrict theta, f32* restrict phi, f32* restrict taup1, f32* restrict taup2, f32* restrict tauq1, f32* restrict tauq2, f32* restrict work, const INT lwork, INT* info);

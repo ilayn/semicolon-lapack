@@ -335,6 +335,8 @@ SEMICOLON_API void claunhr_col_getrfnp(const INT m, const INT n, c64* restrict A
 SEMICOLON_API void claunhr_col_getrfnp2(const INT m, const INT n, c64* restrict A, const INT lda, c64* restrict D, INT* info);
 SEMICOLON_API void clauu2(const char* uplo, const INT n, c64* restrict A, const INT lda, INT* info);
 SEMICOLON_API void clauum(const char* uplo, const INT n, c64* restrict A, const INT lda, INT* info);
+SEMICOLON_API void clauum_blocked(const char* uplo, const INT n, c64* restrict A, const INT lda, INT* info);
+SEMICOLON_API void clauum_recursive(const char* uplo, const INT n, c64* restrict A, const INT lda, INT* info);
 SEMICOLON_API void cpbcon(const char* uplo, const INT n, const INT kd, const c64* restrict AB, const INT ldab, const f32 anorm, f32* rcond, c64* restrict work, f32* restrict rwork, INT* info);
 SEMICOLON_API void cpbequ(const char* uplo, const INT n, const INT kd, const c64* restrict AB, const INT ldab, f32* restrict S, f32* scond, f32* amax, INT* info);
 SEMICOLON_API void cpbrfs(const char* uplo, const INT n, const INT kd, const INT nrhs, const c64* restrict AB, const INT ldab, const c64* restrict AFB, const INT ldafb, const c64* restrict B, const INT ldb, c64* restrict X, const INT ldx, f32* restrict ferr, f32* restrict berr, c64* restrict work, f32* restrict rwork, INT* info);

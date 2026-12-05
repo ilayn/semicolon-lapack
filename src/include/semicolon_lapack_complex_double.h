@@ -339,6 +339,8 @@ SEMICOLON_API void zlaunhr_col_getrfnp(const INT m, const INT n, c128* restrict 
 SEMICOLON_API void zlaunhr_col_getrfnp2(const INT m, const INT n, c128* restrict A, const INT lda, c128* restrict D, INT* info);
 SEMICOLON_API void zlauu2(const char* uplo, const INT n, c128* restrict A, const INT lda, INT* info);
 SEMICOLON_API void zlauum(const char* uplo, const INT n, c128* restrict A, const INT lda, INT* info);
+SEMICOLON_API void zlauum_blocked(const char* uplo, const INT n, c128* restrict A, const INT lda, INT* info);
+SEMICOLON_API void zlauum_recursive(const char* uplo, const INT n, c128* restrict A, const INT lda, INT* info);
 SEMICOLON_API void zpbcon(const char* uplo, const INT n, const INT kd, const c128* restrict AB, const INT ldab, const f64 anorm, f64* rcond, c128* restrict work, f64* restrict rwork, INT* info);
 SEMICOLON_API void zpbequ(const char* uplo, const INT n, const INT kd, const c128* restrict AB, const INT ldab, f64* restrict S, f64* scond, f64* amax, INT* info);
 SEMICOLON_API void zpbrfs(const char* uplo, const INT n, const INT kd, const INT nrhs, const c128* restrict AB, const INT ldab, const c128* restrict AFB, const INT ldafb, const c128* restrict B, const INT ldb, c128* restrict X, const INT ldx, f64* restrict ferr, f64* restrict berr, c128* restrict work, f64* restrict rwork, INT* info);
