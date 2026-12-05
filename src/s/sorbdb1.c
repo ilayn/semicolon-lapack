@@ -10,74 +10,81 @@
 /**
  * SORBDB1 simultaneously bidiagonalizes the blocks of a tall and skinny
  * matrix X with orthonormal columns:
+ * @rst
+ * .. code-block:: text
  *
- *                            [ B11 ]
- *      [ X11 ]   [ P1 |    ] [  0  ]
- *      [-----] = [---------] [-----] Q1**T .
- *      [ X21 ]   [    | P2 ] [ B21 ]
- *                            [  0  ]
+ *                                [ B11 ]
+ *          [ X11 ]   [ P1 |    ] [  0  ]
+ *          [-----] = [---------] [-----] Q1**T .
+ *          [ X21 ]   [    | P2 ] [ B21 ]
+ *                                [  0  ]
+ * @endrst
+ * X11 is `p`-by-`q`, and X21 is (`m-p`)-by-`q`. `q` must be no larger than `p`,
+ * `m-p`, or `m-q`. Routines SORBDB2, SORBDB3, and SORBDB4 handle cases in
+ * which `q` is not the minimum dimension.
  *
- * X11 is P-by-Q, and X21 is (M-P)-by-Q. Q must be no larger than P,
- * M-P, or M-Q.
+ * The orthogonal matrices P1, P2, and Q1 are `p`-by-`p`, (`m-p`)-by-(`m-p`),
+ * and (`m-q`)-by-(`m-q`), respectively. They are represented implicitly by
+ * Householder vectors.
  *
- * @param[in] m
- *          The number of rows X11 plus the number of rows in X21.
+ * B11 and B12 are `q`-by-`q` bidiagonal matrices represented implicitly by
+ * angles `theta`, `phi`.
  *
- * @param[in] p
- *          The number of rows in X11. 0 <= p <= m.
+ * @param[in]     m       The number of rows in X11 plus the number of rows in X21.
+ * @param[in]     p       The number of rows in X11. `0<=p<=m`.
+ * @param[in]     q       The number of columns in X11 and X21.
+ *                        `0<=q<=min(p,m-p,m-q)`.
+ * @param[in,out] X11     Array of dimension (`ldx11`,`q`).
+ *                        On entry, the top block of the matrix X to be reduced. On
+ *                        exit, the columns of tril(X11) specify reflectors for P1 and
+ *                        the rows of triu(X11,1) specify reflectors for Q1.
+ * @param[in]     ldx11   The leading dimension of `X11`. `ldx11>=max(1,p)`.
+ * @param[in,out] X21     Array of dimension (`ldx21`,`q`).
+ *                        On entry, the bottom block of the matrix X to be reduced. On
+ *                        exit, the columns of tril(X21) specify reflectors for P2.
+ * @param[in]     ldx21   The leading dimension of `X21`. `ldx21>=max(1,m-p)`.
+ * @param[out]    theta   Array of dimension (`q`).
+ *                        The entries of the bidiagonal blocks B11, B21 are defined by
+ *                        `theta` and `phi`. See Further Details.
+ * @param[out]    phi     Array of dimension (`q-1`).
+ *                        The entries of the bidiagonal blocks B11, B21 are defined by
+ *                        `theta` and `phi`. See Further Details.
+ * @param[out]    taup1   Array of dimension (`p`).
+ *                        The scalar factors of the elementary reflectors that define
+ *                        P1.
+ * @param[out]    taup2   Array of dimension (`m-p`).
+ *                        The scalar factors of the elementary reflectors that define
+ *                        P2.
+ * @param[out]    tauq1   Array of dimension (`q`).
+ *                        The scalar factors of the elementary reflectors that define
+ *                        Q1.
+ * @param[out]    work    Array of dimension (`lwork`).
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=max(p,m-p,q)`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  *
- * @param[in] q
- *          The number of columns in X11 and X21. 0 <= q <= min(p, m-p, m-q).
+ * @par Further Details:
+ * @rst
+ * The upper-bidiagonal blocks B11, B21 are represented implicitly by
+ * angles ``theta[0]``, ..., ``theta[q-1]`` and ``phi[0]``, ..., ``phi[q-2]``. Every
+ * entry in each bidiagonal band is a product of a sine or cosine of a ``theta``
+ * with a sine or cosine of a ``phi``. See [1] or SORCSD for details.
  *
- * @param[in,out] X11
- *          Array of dimension (ldx11, q).
- *          On entry, the top block of the matrix X to be reduced.
- *          On exit, the columns of tril(X11) specify reflectors for P1
- *          and the rows of triu(X11,1) specify reflectors for Q1.
+ * P1, P2, and Q1 are represented as products of elementary reflectors.
+ * See SORCSD2BY1 for details on generating P1, P2, and Q1 using SORGQR
+ * and SORGLQ.
+ * @endrst
  *
- * @param[in] ldx11
- *          The leading dimension of X11. ldx11 >= p.
- *
- * @param[in,out] X21
- *          Array of dimension (ldx21, q).
- *          On entry, the bottom block of the matrix X to be reduced.
- *          On exit, the columns of tril(X21) specify reflectors for P2.
- *
- * @param[in] ldx21
- *          The leading dimension of X21. ldx21 >= m-p.
- *
- * @param[out] theta
- *          Array of dimension (q).
- *          The entries of the bidiagonal blocks B11, B21 are defined by
- *          theta and phi.
- *
- * @param[out] phi
- *          Array of dimension (q-1).
- *          The entries of the bidiagonal blocks B11, B21 are defined by
- *          theta and phi.
- *
- * @param[out] taup1
- *          Array of dimension (p).
- *          The scalar factors of the elementary reflectors that define P1.
- *
- * @param[out] taup2
- *          Array of dimension (m-p).
- *          The scalar factors of the elementary reflectors that define P2.
- *
- * @param[out] tauq1
- *          Array of dimension (q).
- *          The scalar factors of the elementary reflectors that define Q1.
- *
- * @param[out] work
- *          Array of dimension (lwork).
- *
- * @param[in] lwork
- *          The dimension of the array work. lwork >= m-q.
- *          If lwork = -1, then a workspace query is assumed.
- *
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ * @par References:
+ * @rst
+ * [1] Brian D. Sutton. Computing the complete CS decomposition. Numer.
+ * Algorithms, 50(1):33-65, 2009.
+ * @endrst
  */
 void sorbdb1(
     const INT m,

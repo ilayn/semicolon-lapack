@@ -9,103 +9,151 @@
 
 /**
  * ZBBCSD computes the CS decomposition of a unitary matrix in
- * bidiagonal-block form.
+ * bidiagonal-block form,
+ * @rst
+ * .. code-block:: text
  *
- * X is M-by-M, its top-left block is P-by-Q, and Q must be no larger
- * than P, M-P, or M-Q.
+ *         [ B11 | B12 0  0 ]
+ *         [  0  |  0 -I  0 ]
+ *     X = [----------------]
+ *         [ B21 | B22 0  0 ]
+ *         [  0  |  0  0  I ]
  *
- * @param[in] jobu1
- *          = 'Y': U1 is updated; otherwise: U1 is not updated.
+ *                                   [  C | -S  0  0 ]
+ *                       [ U1 |    ] [  0 |  0 -I  0 ] [ V1 |    ]**H
+ *                     = [---------] [---------------] [---------]   .
+ *                       [    | U2 ] [  S |  C  0  0 ] [    | V2 ]
+ *                                   [  0 |  0  0  I ]
+ * @endrst
+ * X is `m`-by-`m`, its top-left block is `p`-by-`q`, and `q` must be no larger
+ * than `p`, `m-p`, or `m-q`. (If `q` is not the smallest index, then X must be
+ * transposed and/or permuted. This can be done in constant time using
+ * the TRANS and SIGNS options. See ZUNCSD for details.)
  *
- * @param[in] jobu2
- *          = 'Y': U2 is updated; otherwise: U2 is not updated.
+ * The bidiagonal matrices B11, B12, B21, and B22 are represented
+ * implicitly by angles `theta[0:q-1]` and `phi[0:q-2]`.
  *
- * @param[in] jobv1t
- *          = 'Y': V1T is updated; otherwise: V1T is not updated.
+ * The unitary matrices U1, U2, V1T, and V2T are input/output.
+ * The input matrices are pre- or post-multiplied by the appropriate
+ * singular vector matrices.
  *
- * @param[in] jobv2t
- *          = 'Y': V2T is updated; otherwise: V2T is not updated.
+ * @param[in]     jobu1
+ *                        - `'Y'`: U1 is updated;
+ *                        - otherwise: U1 is not updated.
+ * @param[in]     jobu2
+ *                        - `'Y'`: U2 is updated;
+ *                        - otherwise: U2 is not updated.
+ * @param[in]     jobv1t
+ *                        - `'Y'`: V1T is updated;
+ *                        - otherwise: V1T is not updated.
+ * @param[in]     jobv2t
+ *                        - `'Y'`: V2T is updated;
+ *                        - otherwise: V2T is not updated.
+ * @param[in]     trans
+ *                        - `'T'`: X, U1, U2, V1T, and V2T are stored in row-major
+ *                          order;
+ *                        - otherwise: X, U1, U2, V1T, and V2T are stored in
+ *                          column-major order.
+ * @param[in]     m       The number of rows and columns in X, the unitary matrix in
+ *                        bidiagonal-block form.
+ * @param[in]     p       The number of rows in the top-left block of X. `0<=p<=m`.
+ * @param[in]     q       The number of columns in the top-left block of X.
+ *                        `0<=q<=min(p,m-p,m-q)`.
+ * @param[in,out] theta   Array of dimension (`q`).
+ *                        On entry, the angles `theta[0]`, ..., `theta[q-1]` that, along
+ *                        with `phi[0]`, ..., `phi[q-2]`, define the matrix in
+ *                        bidiagonal-block form. On exit, the angles whose cosines and
+ *                        sines define the diagonal blocks in the CS decomposition.
+ * @param[in,out] phi     Array of dimension (`q-1`).
+ *                        The angles `phi[0]`, ..., `phi[q-2]` that, along with
+ *                        `theta[0]`, ..., `theta[q-1]`, define the matrix in
+ *                        bidiagonal-block form.
+ * @param[in,out] U1      Array of dimension (`ldu1`,`p`).
+ *                        On entry, a `p`-by-`p` matrix. On exit, `U1` is postmultiplied
+ *                        by the left singular vector matrix common to `[ B11 ; 0 ]` and
+ *                        `[ B12 0 0 ; 0 -I 0 0 ]`.
+ * @param[in]     ldu1    The leading dimension of the array `U1`, `ldu1>=max(1,p)`.
+ * @param[in,out] U2      Array of dimension (`ldu2`,`m-p`).
+ *                        On entry, an (`m-p`)-by-(`m-p`) matrix. On exit, `U2` is
+ *                        postmultiplied by the left singular vector matrix common to
+ *                        `[ B21 ; 0 ]` and `[ B22 0 0 ; 0 0 I ]`.
+ * @param[in]     ldu2    The leading dimension of the array `U2`, `ldu2>=max(1,m-p)`.
+ * @param[in,out] V1T     Array of dimension (`ldv1t`,`q`).
+ *                        On entry, a `q`-by-`q` matrix. On exit, `V1T` is premultiplied
+ *                        by the conjugate transpose of the right singular vector
+ *                        matrix common to `[ B11 ; 0 ]` and `[ B21 ; 0 ]`.
+ * @param[in]     ldv1t   The leading dimension of the array `V1T`, `ldv1t>=max(1,q)`.
+ * @param[in,out] V2T     Array of dimension (`ldv2t`,`m-q`).
+ *                        On entry, an (`m-q`)-by-(`m-q`) matrix. On exit, `V2T` is
+ *                        premultiplied by the conjugate transpose of the right
+ *                        singular vector matrix common to `[ B12 0 0 ; 0 -I 0 ]` and
+ *                        `[ B22 0 0 ; 0 0 I ]`.
+ * @param[in]     ldv2t   The leading dimension of the array `V2T`, `ldv2t>=max(1,m-q)`.
+ * @param[out]    B11D    Array of dimension (`q`).
+ *                        When ZBBCSD converges, `B11D` contains the cosines of
+ *                        `theta[0]`, ..., `theta[q-1]`. If ZBBCSD fails to converge,
+ *                        then `B11D` contains the diagonal of the partially reduced
+ *                        top-left block.
+ * @param[out]    B11E    Array of dimension (`q-1`).
+ *                        When ZBBCSD converges, `B11E` contains zeros. If ZBBCSD fails
+ *                        to converge, then `B11E` contains the superdiagonal of the
+ *                        partially reduced top-left block.
+ * @param[out]    B12D    Array of dimension (`q`).
+ *                        When ZBBCSD converges, `B12D` contains the negative sines of
+ *                        `theta[0]`, ..., `theta[q-1]`. If ZBBCSD fails to converge,
+ *                        then `B12D` contains the diagonal of the partially reduced
+ *                        top-right block.
+ * @param[out]    B12E    Array of dimension (`q-1`).
+ *                        When ZBBCSD converges, `B12E` contains zeros. If ZBBCSD fails
+ *                        to converge, then `B12E` contains the subdiagonal of the
+ *                        partially reduced top-right block.
+ * @param[out]    B21D    Array of dimension (`q`).
+ *                        When ZBBCSD converges, `B21D` contains the negative sines of
+ *                        `theta[0]`, ..., `theta[q-1]`. If ZBBCSD fails to converge,
+ *                        then `B21D` contains the diagonal of the partially reduced
+ *                        bottom-left block.
+ * @param[out]    B21E    Array of dimension (`q-1`).
+ *                        When ZBBCSD converges, `B21E` contains zeros. If ZBBCSD fails
+ *                        to converge, then `B21E` contains the subdiagonal of the
+ *                        partially reduced bottom-left block.
+ * @param[out]    B22D    Array of dimension (`q`).
+ *                        When ZBBCSD converges, `B22D` contains the negative sines of
+ *                        `theta[0]`, ..., `theta[q-1]`. If ZBBCSD fails to converge,
+ *                        then `B22D` contains the diagonal of the partially reduced
+ *                        bottom-right block.
+ * @param[out]    B22E    Array of dimension (`q-1`).
+ *                        When ZBBCSD converges, `B22E` contains zeros. If ZBBCSD fails
+ *                        to converge, then `B22E` contains the subdiagonal of the
+ *                        partially reduced bottom-right block.
+ * @param[out]    rwork   Array of dimension (`max(1,lrwork)`).
+ *                        On exit, if `info=0`, `rwork[0]` returns the optimal `lrwork`.
+ * @param[in]     lrwork  The dimension of the array `rwork`. `lrwork>=max(1,8*q)`.
+ *                        If `lrwork=-1`, then a workspace query is assumed; the
+ *                        routine only calculates the optimal size of the `rwork` array,
+ *                        returns this value as the first entry of the `rwork` array, and
+ *                        no error message related to `lrwork` is issued by XERBLA.
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if ZBBCSD did not converge, `info` specifies the
+ *                          number of nonzero entries in `phi`, and `B11D`, `B11E`, etc.,
+ *                          contain the partially reduced matrix.
  *
- * @param[in] trans
- *          = 'T': X, U1, U2, V1T, and V2T are stored in row-major order;
- *          otherwise: they are stored in column-major order.
+ * @par Internal Parameters:
+ * @rst
+ * .. code-block:: text
  *
- * @param[in] m
- *          The number of rows and columns in X.
+ *     TOLMUL  default = max(10,min(100,EPS**(-1/8)))
+ *             TOLMUL controls the convergence criterion of the QR loop.
+ *             Angles theta[i], phi[i] are rounded to 0 or PI/2 when they
+ *             are within TOLMUL*EPS of either bound.
+ * @endrst
  *
- * @param[in] p
- *          The number of rows in the top-left block of X. 0 <= p <= m.
- *
- * @param[in] q
- *          The number of columns in the top-left block of X.
- *          0 <= q <= min(p, m-p, m-q).
- *
- * @param[in,out] theta
- *          Array of dimension (q).
- *
- * @param[in,out] phi
- *          Array of dimension (q-1).
- *
- * @param[in,out] U1
- *          Array of dimension (ldu1, p).
- *
- * @param[in] ldu1
- *          The leading dimension of U1. ldu1 >= max(1, p).
- *
- * @param[in,out] U2
- *          Array of dimension (ldu2, m-p).
- *
- * @param[in] ldu2
- *          The leading dimension of U2. ldu2 >= max(1, m-p).
- *
- * @param[in,out] V1T
- *          Array of dimension (ldv1t, q).
- *
- * @param[in] ldv1t
- *          The leading dimension of V1T. ldv1t >= max(1, q).
- *
- * @param[in,out] V2T
- *          Array of dimension (ldv2t, m-q).
- *
- * @param[in] ldv2t
- *          The leading dimension of V2T. ldv2t >= max(1, m-q).
- *
- * @param[out] B11D
- *          Array of dimension (q).
- *
- * @param[out] B11E
- *          Array of dimension (q-1).
- *
- * @param[out] B12D
- *          Array of dimension (q).
- *
- * @param[out] B12E
- *          Array of dimension (q-1).
- *
- * @param[out] B21D
- *          Array of dimension (q).
- *
- * @param[out] B21E
- *          Array of dimension (q-1).
- *
- * @param[out] B22D
- *          Array of dimension (q).
- *
- * @param[out] B22E
- *          Array of dimension (q-1).
- *
- * @param[out] rwork
- *          Array of dimension (lrwork).
- *
- * @param[in] lrwork
- *          The dimension of the array rwork. lrwork >= max(1, 8*q).
- *          If lrwork = -1, then a workspace query is assumed.
- *
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if ZBBCSD did not converge, info specifies the number
- *                           of nonzero entries in PHI.
+ * @par References:
+ * @rst
+ * [1] Brian D. Sutton. Computing the complete CS decomposition. Numer.
+ * Algorithms, 50(1):33-65, 2009.
+ * @endrst
  */
 void zbbcsd(
     const char* jobu1,

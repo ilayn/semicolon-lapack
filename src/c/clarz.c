@@ -9,42 +9,44 @@
 #include "semicolon_lapack_complex_single.h"
 
 /**
- * CLARZ applies a complex elementary reflector H to a complex M-by-N
- * matrix C, from either the left or the right. H is represented in the
- * form
+ * CLARZ applies a complex elementary reflector H to a complex
+ * M-by-N matrix C, from either the left or the right. H is represented
+ * in the form
+ * @rst
+ * .. code-block:: text
  *
- *       H = I - tau * v * v**H
- *
+ *     H = I - tau * v * v**H
+ * @endrst
  * where tau is a complex scalar and v is a complex vector.
  *
- * If tau = 0, then H is taken to be the unit matrix.
+ * If `tau=0`, then H is taken to be the unit matrix.
  *
- * To apply H**H (the conjugate transpose of H), supply conjg(tau) instead
+ * To apply `H**H` (the conjugate transpose of H), supply conjg(tau) instead of
  * tau.
  *
  * H is a product of k elementary reflectors as returned by CTZRZF.
  *
  * @param[in]     side
- *                      = 'L': form  H * C
- *                      = 'R': form  C * H
+ *                      - `'L'`: form  `H * C`
+ *                      - `'R'`: form  `C * H`
  * @param[in]     m     The number of rows of the matrix C.
  * @param[in]     n     The number of columns of the matrix C.
- * @param[in]     l     The number of entries of the vector V containing
+ * @param[in]     l     The number of entries of the vector `v` containing
  *                      the meaningful part of the Householder vectors.
- *                      If side = "L", m >= l >= 0, if side = "R", n >= l >= 0.
- * @param[in]     v     Array of dimension (1+(l-1)*abs(incv)).
+ *                      If `side='L'`, `m>=l>=0`, if `side='R'`, `n>=l>=0`.
+ * @param[in]     v     Array of dimension (`1+(l-1)*abs(incv)`).
  *                      The vector v in the representation of H as returned by
- *                      CTZRZF. V is not used if tau = 0.
- * @param[in]     incv  The increment between elements of v. incv != 0.
+ *                      CTZRZF. `v` is not used if `tau=0`.
+ * @param[in]     incv  The increment between elements of `v`. `incv!=0`.
  * @param[in]     tau   The value tau in the representation of H.
- * @param[in,out] C     Array of dimension (ldc, n).
+ * @param[in,out] C     Array of dimension (`ldc`, `n`).
  *                      On entry, the M-by-N matrix C.
- *                      On exit, C is overwritten by the matrix H * C if side = "L",
- *                      or C * H if side = 'R'.
- * @param[in]     ldc   The leading dimension of the array C. ldc >= max(1, m).
+ *                      On exit, C is overwritten by the matrix `H * C` if `side='L'`,
+ *                      or `C * H` if `side='R'`.
+ * @param[in]     ldc   The leading dimension of the array `C`. `ldc>=max(1,m)`.
  * @param[out]    work  Array of dimension
- *                      (n) if side = 'L'
- *                      or (m) if side = 'R'.
+ *                      (`n`) if `side='L'`
+ *                      or (`m`) if `side='R'`.
  */
 void clarz(const char* side, const INT m, const INT n, const INT l,
            const c64* restrict v, const INT incv,

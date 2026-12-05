@@ -11,28 +11,30 @@
  * SORGL2 generates an m by n real matrix Q with orthonormal rows,
  * which is defined as the first m rows of a product of k elementary
  * reflectors of order n
+ * @rst
+ * .. code-block:: text
  *
- *    Q = H(k-1) . . . H(1) H(0)
- *
+ *     Q  =  H(k-1) . . . H(1) H(0)
+ * @endrst
  * as returned by SGELQF.
  *
- * @param[in]     m     The number of rows of Q. m >= 0.
- * @param[in]     n     The number of columns of Q. n >= m.
- * @param[in]     k     The number of elementary reflectors whose product
- *                      defines Q. m >= k >= 0.
- * @param[in,out] A     On entry, the i-th row must contain the vector which
- *                      defines the elementary reflector H(i), for
- *                      i = 0,1,...,k-1, as returned by SGELQF in the first
- *                      k rows of its array argument A.
+ * @param[in]     m     The number of rows of the matrix Q. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix Q. `n>=m`.
+ * @param[in]     k     The number of elementary reflectors whose product defines the
+ *                      matrix Q. `m>=k>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, row i must contain the vector which defines
+ *                      the elementary reflector H(i), for i = 0,1,...,k-1, as returned
+ *                      by SGELQF in the first k rows of its array argument `A`.
  *                      On exit, the m-by-n matrix Q.
- * @param[in]     lda   The leading dimension of A. lda >= max(1, m).
- * @param[in]     tau   Array of dimension (k). TAU(i) must contain the scalar
- *                      factor of the elementary reflector H(i), as returned
- *                      by SGELQF.
- * @param[out]    work  Workspace, dimension (m).
+ * @param[in]     lda   The first dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in]     tau   Array of dimension (`k`).
+ *                      `tau[i]` must contain the scalar factor of the elementary
+ *                      reflector H(i), as returned by SGELQF.
+ * @param[out]    work  Array of dimension (`m`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument has an illegal value
  */
 void sorgl2(const INT m, const INT n, const INT k,
             f32* restrict A, const INT lda,

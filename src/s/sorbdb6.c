@@ -9,65 +9,52 @@
 
 /**
  * SORBDB6 orthogonalizes the column vector
- *      X = [ X1 ]
- *          [ X2 ]
+ * @rst
+ * .. code-block:: text
+ *
+ *     X = [ X1 ]
+ *         [ X2 ]
+ * @endrst
  * with respect to the columns of
- *      Q = [ Q1 ] .
- *          [ Q2 ]
+ * @rst
+ * .. code-block:: text
+ *
+ *     Q = [ Q1 ] .
+ *         [ Q2 ]
+ * @endrst
  * The columns of Q must be orthonormal. The orthogonalized vector will
  * be zero if and only if it lies entirely in the range of Q.
  *
  * The projection is computed with at most two iterations of the
- * classical Gram-Schmidt algorithm.
+ * classical Gram-Schmidt algorithm, see
+ * - L. Giraud, J. Langou, M. Rozložník. "On the round-off error
+ *   analysis of the Gram-Schmidt algorithm with reorthogonalization." 2002.
+ *   CERFACS Technical Report No. TR/PA/02/33. URL:
+ *   https://www.cerfacs.fr/algor/reports/2002/TR_PA_02_33.pdf
  *
- * @param[in] m1
- *          The dimension of X1 and the number of rows in Q1. 0 <= m1.
- *
- * @param[in] m2
- *          The dimension of X2 and the number of rows in Q2. 0 <= m2.
- *
- * @param[in] n
- *          The number of columns in Q1 and Q2. 0 <= n.
- *
- * @param[in,out] X1
- *          Array of dimension (m1).
- *          On entry, the top part of the vector to be orthogonalized.
- *          On exit, the top part of the projected vector.
- *
- * @param[in] incx1
- *          Increment for entries of X1.
- *
- * @param[in,out] X2
- *          Array of dimension (m2).
- *          On entry, the bottom part of the vector to be orthogonalized.
- *          On exit, the bottom part of the projected vector.
- *
- * @param[in] incx2
- *          Increment for entries of X2.
- *
- * @param[in] Q1
- *          Array of dimension (ldq1, n).
- *          The top part of the orthonormal basis matrix.
- *
- * @param[in] ldq1
- *          The leading dimension of Q1. ldq1 >= m1.
- *
- * @param[in] Q2
- *          Array of dimension (ldq2, n).
- *          The bottom part of the orthonormal basis matrix.
- *
- * @param[in] ldq2
- *          The leading dimension of Q2. ldq2 >= m2.
- *
- * @param[out] work
- *          Array of dimension (lwork).
- *
- * @param[in] lwork
- *          The dimension of the array work. lwork >= n.
- *
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     m1      The dimension of `X1` and the number of rows in `Q1`. `0<=m1`.
+ * @param[in]     m2      The dimension of `X2` and the number of rows in `Q2`. `0<=m2`.
+ * @param[in]     n       The number of columns in `Q1` and `Q2`. `0<=n`.
+ * @param[in,out] X1      Array of dimension (`m1`).
+ *                        On entry, the top part of the vector to be orthogonalized.
+ *                        On exit, the top part of the projected vector.
+ * @param[in]     incx1   Increment for entries of `X1`.
+ * @param[in,out] X2      Array of dimension (`m2`).
+ *                        On entry, the bottom part of the vector to be
+ *                        orthogonalized. On exit, the bottom part of the projected
+ *                        vector.
+ * @param[in]     incx2   Increment for entries of `X2`.
+ * @param[in]     Q1      Array of dimension (`ldq1`,`n`).
+ *                        The top part of the orthonormal basis matrix.
+ * @param[in]     ldq1    The leading dimension of `Q1`. `ldq1>=max(1,m1)`.
+ * @param[in]     Q2      Array of dimension (`ldq2`,`n`).
+ *                        The bottom part of the orthonormal basis matrix.
+ * @param[in]     ldq2    The leading dimension of `Q2`. `ldq2>=max(1,m2)`.
+ * @param[out]    work    Array of dimension (`lwork`).
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=n`.
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void sorbdb6(
     const INT m1,

@@ -9,26 +9,55 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * SGERQF computes an RQ factorization of a real m by n matrix A:
- *    A = R * Q.
+ * SGERQF computes an RQ factorization of a real M-by-N matrix A:
+ * `A = R * Q`.
  *
- * This is the blocked Level 3 BLAS version of the algorithm.
- *
- * @param[in]     m      The number of rows of A. m >= 0.
- * @param[in]     n      The number of columns of A. n >= 0.
- * @param[in,out] A      On entry, the m-by-n matrix A.
- *                       On exit, if m <= n, the upper triangle of the subarray
- *                       A(0:m-1, n-m:n-1) contains the m-by-m upper triangular
- *                       matrix R; the remaining elements, with TAU, represent Q.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, m).
- * @param[out]    tau    Array of dimension min(m, n).
- * @param[out]    work   Workspace, dimension (max(1, lwork)).
- *                       On exit, work[0] contains the optimal lwork.
- * @param[in]     lwork  Dimension of work. lwork >= max(1, m).
- *                       For optimal performance, lwork >= m*nb.
- *                       If lwork == -1, workspace query only.
+ * @param[in]     m     The number of rows of the matrix `A`. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix `A`. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the M-by-N matrix A.
+ *                      On exit,
+ *                      if `m<=n`, the upper triangle of the subarray
+ *                      `A[0:m-1, n-m:n-1]` contains the M-by-M upper triangular matrix R;
+ *                      if `m>=n`, the elements on and above the (m-n)-th subdiagonal
+ *                      contain the M-by-N upper trapezoidal matrix R;
+ *                      the remaining elements, with the array `tau`, represent the
+ *                      orthogonal matrix Q as a product of `min(m,n)` elementary
+ *                      reflectors (see Further Details).
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    tau   Array of dimension (`min(m,n)`).
+ *                      The scalar factors of the elementary reflectors (see Further
+ *                      Details).
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`.
+ *                      `lwork>=1`, if `min(m,n)=0`, and `lwork>=m`, otherwise.
+ *                      For optimum performance `lwork>=m*NB`, where NB is
+ *                      the optimal blocksize.
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: success; < 0: -i means i-th argument was illegal.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix Q is represented as a product of elementary reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(k-1), where k = min(m,n).
+ *
+ *     Each H(i) has the form
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ *     where tau is a real scalar, and v is a real vector with
+ *     v[n-k+i+1:n-1] = 0 and v[n-k+i] = 1; v[0:n-k+i-1] is stored on exit in
+ *     A[m-k+i, 0:n-k+i-1], and tau in tau[i].
+ * @endrst
  */
 void sgerqf(const INT m, const INT n,
             f32* restrict A, const INT lda,

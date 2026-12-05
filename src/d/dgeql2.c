@@ -9,33 +9,44 @@
 
 /**
  * DGEQL2 computes a QL factorization of a real m by n matrix A:
- *    A = Q * L.
+ * `A = Q * L`.
  *
- * The matrix Q is represented as a product of elementary reflectors
- *    Q = H(k) . . . H(2) H(1),   where k = min(m, n).
- *
- * Each H(i) has the form
- *    H(i) = I - tau * v * v**T
- * where tau is a real scalar, and v is a real vector with
- * v(m-k+i+1:m-1) = 0 and v(m-k+i) = 1; v(0:m-k+i-1) is stored on exit
- * in A(0:m-k+i-1, n-k+i), and tau in TAU(i).
- *
- * @param[in]     m     The number of rows of A. m >= 0.
- * @param[in]     n     The number of columns of A. n >= 0.
- * @param[in,out] A     On entry, the m-by-n matrix A.
- *                      On exit, if m >= n, the lower triangle of the subarray
- *                      A(m-n:m-1, 0:n-1) contains the n-by-n lower triangular
- *                      matrix L; if m <= n, the elements on and below the
- *                      (n-m)-th superdiagonal contain the m-by-n lower
- *                      trapezoidal matrix L; the remaining elements, with TAU,
- *                      represent Q as a product of elementary reflectors.
- * @param[in]     lda   The leading dimension of A. lda >= max(1, m).
- * @param[out]    tau   Array of dimension min(m, n). The scalar factors of the
- *                      elementary reflectors.
- * @param[out]    work  Workspace, dimension (n).
+ * @param[in]     m     The number of rows of the matrix `A`. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix `A`. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the m by n matrix A.
+ *                      On exit, if `m>=n`, the lower triangle of the subarray
+ *                      `A[m-n:m-1, 0:n-1]` contains the n by n lower triangular matrix L;
+ *                      if `m<=n`, the elements on and below the (n-m)-th
+ *                      superdiagonal contain the m by n lower trapezoidal matrix L;
+ *                      the remaining elements, with the array `tau`, represent the
+ *                      orthogonal matrix Q as a product of elementary reflectors
+ *                      (see Further Details).
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    tau   Array of dimension (`min(m,n)`).
+ *                      The scalar factors of the elementary reflectors (see Further
+ *                      Details).
+ * @param[out]    work  Array of dimension (`n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix Q is represented as a product of elementary reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(k-1) . . . H(1) H(0), where k = min(m,n).
+ *
+ *     Each H(i) has the form
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ *     where tau is a real scalar, and v is a real vector with
+ *     v[m-k+i+1:m-1] = 0 and v[m-k+i] = 1; v[0:m-k+i-1] is stored on exit in
+ *     A[0:m-k+i-1, n-k+i], and tau in tau[i].
+ * @endrst
  */
 void dgeql2(const INT m, const INT n,
             f64* restrict A, const INT lda,

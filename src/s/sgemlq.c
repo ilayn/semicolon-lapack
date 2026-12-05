@@ -8,46 +8,80 @@
 
 /**
  * SGEMLQ overwrites the general real M-by-N matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *              SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':   Q * C          C * Q
- * TRANS = 'T':   Q^T * C        C * Q^T
+ *                     side = 'L'     side = 'R'
+ *     trans = 'N':      Q * C          C * Q
+ *     trans = 'T':      Q**T * C       C * Q**T
+ * @endrst
+ * where Q is a real orthogonal matrix defined as the product
+ * of blocked elementary reflectors computed by short wide LQ
+ * factorization (SGELQ)
  *
- * where Q is a real orthogonal matrix defined as the product of blocked
- * elementary reflectors computed by short wide LQ factorization (SGELQ)
- *
- * @param[in]     side   'L': apply Q or Q^T from the Left;
- *                       'R': apply Q or Q^T from the Right.
- * @param[in]     trans  'N': No transpose, apply Q;
- *                       'T': Transpose, apply Q^T.
- * @param[in]     m      The number of rows of the matrix A. m >= 0.
- * @param[in]     n      The number of columns of the matrix C. n >= 0.
- * @param[in]     k      The number of elementary reflectors whose product
- *                       defines the matrix Q.
- *                       If SIDE = 'L', m >= k >= 0;
- *                       if SIDE = 'R', n >= k >= 0.
- * @param[in]     A      Array of dimension (lda, m) if SIDE='L',
- *                       (lda, n) if SIDE='R'.
- *                       Part of the data structure to represent Q as returned by SGELQ.
- * @param[in]     lda    The leading dimension of the array A. lda >= max(1, k).
- * @param[in]     T      Array of dimension (max(5, tsize)).
- *                       Part of the data structure to represent Q as returned by SGELQ.
- * @param[in]     tsize  The dimension of the array T. tsize >= 5.
- * @param[in,out] C      Array of dimension (ldc, n).
- *                       On entry, the M-by-N matrix C.
- *                       On exit, C is overwritten by Q*C, Q^T*C, C*Q^T, or C*Q.
- * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Workspace array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the minimal lwork.
- * @param[in]     lwork  The dimension of the array work.
- *                       If min(m,n,k) = 0, lwork >= 1.
- *                       If SIDE = 'L', lwork >= max(1, n*mb).
- *                       If SIDE = 'R', lwork >= max(1, m*mb).
- *                       mb = (INT)T[1] is the block size stored in T by SGELQ.
- *                       If lwork = -1, then a workspace query is assumed.
+ * @param[in]     side
+ *                      - `'L'`: apply Q or `Q**T` from the Left;
+ *                      - `'R'`: apply Q or `Q**T` from the Right.
+ * @param[in]     trans
+ *                      - `'N'`: No transpose, apply Q;
+ *                      - `'T'`: Transpose, apply `Q**T`.
+ * @param[in]     m     The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix C. `n>=0`.
+ * @param[in]     k     The number of elementary reflectors whose product defines
+ *                      the matrix Q.
+ *                      If `side='L'`, `m>=k>=0`;
+ *                      if `side='R'`, `n>=k>=0`.
+ * @param[in]     A     Array of dimension
+ *                      (`lda`, `m`) if `side='L'`,
+ *                      (`lda`, `n`) if `side='R'`.
+ *                      Part of the data structure to represent Q as returned by SGELQ.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,k)`.
+ * @param[in]     T     Array of dimension (`max(5,tsize)`).
+ *                      Part of the data structure to represent Q as returned by SGELQ.
+ * @param[in]     tsize The dimension of the array `T`. `tsize>=5`.
+ * @param[in,out] C     Array of dimension (`ldc`, `n`).
+ *                      On entry, the M-by-N matrix C.
+ *                      On exit, C is overwritten by `Q*C` or `Q**T*C` or `C*Q**T` or `C*Q`.
+ * @param[in]     ldc   The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work  Workspace array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the minimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`.
+ *                      If `min(m,n,k)=0`, `lwork>=1`.
+ *                      If `side='L'`, `lwork>=max(1,n*MB)`.
+ *                      If `side='R'`, `lwork>=max(1,m*MB)`.
+ *                      MB = `(INT)T[1]` is the block size stored in `T` by SGELQ.
+ *                      If `lwork=-1`, then a workspace query is assumed. The routine
+ *                      only calculates the size of the `work` array, returns this
+ *                      value as `work[0]`, and no error message related to `work`
+ *                      is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * These details are particular for this LAPACK implementation. Users should not
+ * take them for granted. These details may change in the future, and are not
+ * likely true for another LAPACK implementation. These details are relevant if one
+ * wants to try to understand the code. They are not part of the interface.
+ *
+ * In this version,
+ *
+ * .. code-block:: text
+ *
+ *     T[1]: row block size (MB)
+ *     T[2]: column block size (NB)
+ *     T[5:tsize-1]: data structure needed for Q, computed by
+ *                   SLASWLQ or SGELQT
+ *
+ * Depending on the matrix dimensions M and N, and row and column
+ * block sizes MB and NB returned by ILAENV, SGELQ will use either
+ * SLASWLQ (if the matrix is wide-and-short) or SGELQT to compute
+ * the LQ factorization.
+ * This version of SGEMLQ will use either SLAMSWLQ or SGEMLQT to
+ * multiply matrix Q by another matrix.
+ * Further Details in SLAMSWLQ or SGEMLQT.
+ * @endrst
  */
 void sgemlq(const char* side, const char* trans,
             const INT m, const INT n, const INT k,

@@ -10,109 +10,132 @@
 #include <math.h>
 
 /**
- * ZUNBDB simultaneously bidiagonalizes the blocks of an M-by-M
+ * ZUNBDB simultaneously bidiagonalizes the blocks of an `m`-by-`m`
  * partitioned unitary matrix X:
+ * @rst
+ * .. code-block:: text
  *
- *                                 [ B11 | B12 0  0 ]
- *     [ X11 | X12 ]   [ P1 |    ] [  0  |  0 -I  0 ] [ Q1 |    ]**H
- * X = [-----------] = [---------] [----------------] [---------]   .
- *     [ X21 | X22 ]   [    | P2 ] [ B21 | B22 0  0 ] [    | Q2 ]
- *                                 [  0  |  0  0  I ]
- *
- * X11 is P-by-Q. Q must be no larger than P, M-P, or M-Q. (If this is
+ *                                     [ B11 | B12 0  0 ]
+ *         [ X11 | X12 ]   [ P1 |    ] [  0  |  0 -I  0 ] [ Q1 |    ]**H
+ *     X = [-----------] = [---------] [----------------] [---------]   .
+ *         [ X21 | X22 ]   [    | P2 ] [ B21 | B22 0  0 ] [    | Q2 ]
+ *                                     [  0  |  0  0  I ]
+ * @endrst
+ * X11 is `p`-by-`q`. `q` must be no larger than `p`, `m-p`, or `m-q`. (If this is
  * not the case, then X must be transposed and/or permuted. This can be
- * done in constant time using the TRANS and SIGNS options. See ZUNCSD
+ * done in constant time using the `trans` and `signs` options. See ZUNCSD
  * for details.)
  *
- * The unitary matrices P1, P2, Q1, and Q2 are P-by-P, (M-P)-by-
- * (M-P), Q-by-Q, and (M-Q)-by-(M-Q), respectively. They are
+ * The unitary matrices P1, P2, Q1, and Q2 are `p`-by-`p`, (`m-p`)-by-(`m-p`),
+ * `q`-by-`q`, and (`m-q`)-by-(`m-q`), respectively. They are
  * represented implicitly by Householder vectors.
  *
- * B11, B12, B21, and B22 are Q-by-Q bidiagonal matrices represented
- * implicitly by angles THETA, PHI.
+ * B11, B12, B21, and B22 are `q`-by-`q` bidiagonal matrices represented
+ * implicitly by angles `theta`, `phi`.
  *
- * @param[in]     trans   = 'T': X, U1, U2, V1T, and V2T are stored in row-major
+ * @param[in]     trans
+ *                        - `'T'`: X, U1, U2, V1T, and V2T are stored in row-major
  *                          order;
- *                        otherwise: X, U1, U2, V1T, and V2T are stored in column-
- *                          major order.
- * @param[in]     signs   = 'O': The lower-left block is made nonpositive (the
+ *                        - otherwise: X, U1, U2, V1T, and V2T are stored in
+ *                          column-major order.
+ * @param[in]     signs
+ *                        - `'O'`: The lower-left block is made nonpositive (the
  *                          "other" convention);
- *                        otherwise: The upper-right block is made nonpositive (the
+ *                        - otherwise: The upper-right block is made nonpositive (the
  *                          "default" convention).
  * @param[in]     m       The number of rows and columns in X.
- * @param[in]     p       The number of rows in X11 and X12. 0 <= P <= M.
- * @param[in]     q       The number of columns in X11 and X21. 0 <= Q <=
- *                        MIN(P,M-P,M-Q).
- * @param[in,out] X11     Array of dimension (LDX11,Q).
+ * @param[in]     p       The number of rows in X11 and X12. `0<=p<=m`.
+ * @param[in]     q       The number of columns in X11 and X21.
+ *                        `0<=q<=min(p,m-p,m-q)`.
+ * @param[in,out] X11     Array of dimension (`ldx11`,`q`).
  *                        On entry, the top-left block of the unitary matrix to be
- *                        reduced. On exit, the form depends on TRANS:
- *                        If TRANS = 'N', then
- *                           the columns of tril(X11) specify reflectors for P1,
- *                           the rows of triu(X11,1) specify reflectors for Q1;
- *                        else TRANS = 'T', and
- *                           the rows of triu(X11) specify reflectors for P1,
- *                           the columns of tril(X11,-1) specify reflectors for Q1.
- * @param[in]     ldx11   The leading dimension of X11. If TRANS = 'N', then
- *                        LDX11 >= P; else LDX11 >= Q.
- * @param[in,out] X12     Array of dimension (LDX12,M-Q).
+ *                        reduced. On exit, the form depends on `trans`:
+ *                        - If `trans='N'`, then the columns of tril(X11) specify
+ *                          reflectors for P1, the rows of triu(X11,1) specify
+ *                          reflectors for Q1;
+ *                        - else `trans='T'`, and the rows of triu(X11) specify
+ *                          reflectors for P1, the columns of tril(X11,-1) specify
+ *                          reflectors for Q1.
+ * @param[in]     ldx11   The leading dimension of `X11`. If `trans='N'`, then
+ *                        `ldx11>=max(1,p)`; else `ldx11>=max(1,q)`.
+ * @param[in,out] X12     Array of dimension (`ldx12`,`m-q`).
  *                        On entry, the top-right block of the unitary matrix to
- *                        be reduced. On exit, the form depends on TRANS:
- *                        If TRANS = 'N', then
- *                           the rows of triu(X12) specify the first P reflectors for
- *                           Q2;
- *                        else TRANS = 'T', and
- *                           the columns of tril(X12) specify the first P reflectors
- *                           for Q2.
- * @param[in]     ldx12   The leading dimension of X12. If TRANS = 'N', then
- *                        LDX12 >= P; else LDX12 >= M-Q.
- * @param[in,out] X21     Array of dimension (LDX21,Q).
+ *                        be reduced. On exit, the form depends on `trans`:
+ *                        - If `trans='N'`, then the rows of triu(X12) specify the
+ *                          first `p` reflectors for Q2;
+ *                        - else `trans='T'`, and the columns of tril(X12) specify the
+ *                          first `p` reflectors for Q2.
+ * @param[in]     ldx12   The leading dimension of `X12`. If `trans='N'`, then
+ *                        `ldx12>=max(1,p)`; else `ldx12>=max(1,m-q)`.
+ * @param[in,out] X21     Array of dimension (`ldx21`,`q`).
  *                        On entry, the bottom-left block of the unitary matrix to
- *                        be reduced. On exit, the form depends on TRANS:
- *                        If TRANS = 'N', then
- *                           the columns of tril(X21) specify reflectors for P2;
- *                        else TRANS = 'T', and
- *                           the rows of triu(X21) specify reflectors for P2.
- * @param[in]     ldx21   The leading dimension of X21. If TRANS = 'N', then
- *                        LDX21 >= M-P; else LDX21 >= Q.
- * @param[in,out] X22     Array of dimension (LDX22,M-Q).
+ *                        be reduced. On exit, the form depends on `trans`:
+ *                        - If `trans='N'`, then the columns of tril(X21) specify
+ *                          reflectors for P2;
+ *                        - else `trans='T'`, and the rows of triu(X21) specify
+ *                          reflectors for P2.
+ * @param[in]     ldx21   The leading dimension of `X21`. If `trans='N'`, then
+ *                        `ldx21>=max(1,m-p)`; else `ldx21>=max(1,q)`.
+ * @param[in,out] X22     Array of dimension (`ldx22`,`m-q`).
  *                        On entry, the bottom-right block of the unitary matrix to
- *                        be reduced. On exit, the form depends on TRANS:
- *                        If TRANS = 'N', then
- *                           the rows of triu(X22(Q+1:M-P,P+1:M-Q)) specify the last
- *                           M-P-Q reflectors for Q2,
- *                        else TRANS = 'T', and
- *                           the columns of tril(X22(P+1:M-Q,Q+1:M-P)) specify the last
- *                           M-P-Q reflectors for P2.
- * @param[in]     ldx22   The leading dimension of X22. If TRANS = 'N', then
- *                        LDX22 >= M-P; else LDX22 >= M-Q.
- * @param[out]    theta   Array of dimension (Q).
+ *                        be reduced. On exit, the form depends on `trans`:
+ *                        - If `trans='N'`, then the rows of
+ *                          `triu(X22[q:m-p-1, p:m-q-1])` specify the last `m-p-q`
+ *                          reflectors for Q2,
+ *                        - else `trans='T'`, and the columns of
+ *                          `tril(X22[p:m-q-1, q:m-p-1])` specify the last `m-p-q`
+ *                          reflectors for P2.
+ * @param[in]     ldx22   The leading dimension of `X22`. If `trans='N'`, then
+ *                        `ldx22>=max(1,m-p)`; else `ldx22>=max(1,m-q)`.
+ * @param[out]    theta   Array of dimension (`q`).
  *                        The entries of the bidiagonal blocks B11, B12, B21, B22 can
- *                        be computed from the angles THETA and PHI. See Further
+ *                        be computed from the angles `theta` and `phi`. See Further
  *                        Details.
- * @param[out]    phi     Array of dimension (Q-1).
+ * @param[out]    phi     Array of dimension (`q-1`).
  *                        The entries of the bidiagonal blocks B11, B12, B21, B22 can
- *                        be computed from the angles THETA and PHI. See Further
+ *                        be computed from the angles `theta` and `phi`. See Further
  *                        Details.
- * @param[out]    taup1   Array of dimension (P).
+ * @param[out]    taup1   Array of dimension (`p`).
  *                        The scalar factors of the elementary reflectors that define
  *                        P1.
- * @param[out]    taup2   Array of dimension (M-P).
+ * @param[out]    taup2   Array of dimension (`m-p`).
  *                        The scalar factors of the elementary reflectors that define
  *                        P2.
- * @param[out]    tauq1   Array of dimension (Q).
+ * @param[out]    tauq1   Array of dimension (`q`).
  *                        The scalar factors of the elementary reflectors that define
  *                        Q1.
- * @param[out]    tauq2   Array of dimension (M-Q).
+ * @param[out]    tauq2   Array of dimension (`m-q`).
  *                        The scalar factors of the elementary reflectors that define
  *                        Q2.
- * @param[out]    work    Array of dimension (LWORK).
- * @param[in]     lwork   The dimension of the array WORK. LWORK >= M-Q.
- *                        If LWORK = -1, then a workspace query is assumed; the routine
- *                        only calculates the optimal size of the WORK array, returns
- *                        this value as the first entry of the WORK array, and no error
- *                        message related to LWORK is issued by XERBLA.
- * @param[out]    info    = 0: successful exit.
- *                        < 0: if INFO = -i, the i-th argument had an illegal value.
+ * @param[out]    work    Array of dimension (`lwork`).
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=m-q`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * The bidiagonal blocks B11, B12, B21, and B22 are represented
+ * implicitly by angles ``theta[0]``, ..., ``theta[q-1]`` and ``phi[0]``, ...,
+ * ``phi[q-2]``. B11 and B21 are upper bidiagonal, while B21 and B22 are
+ * lower bidiagonal. Every entry in each bidiagonal band is a product
+ * of a sine or cosine of a ``theta`` with a sine or cosine of a ``phi``. See
+ * [1] or ZUNCSD for details.
+ *
+ * P1, P2, Q1, and Q2 are represented as products of elementary
+ * reflectors. See ZUNCSD for details on generating P1, P2, Q1, and Q2
+ * using ZUNGQR and ZUNGLQ.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * [1] Brian D. Sutton. Computing the complete CS decomposition. Numer.
+ * Algorithms, 50(1):33-65, 2009.
+ * @endrst
  */
 void zunbdb(const char* trans, const char* signs,
             const INT m, const INT p, const INT q,

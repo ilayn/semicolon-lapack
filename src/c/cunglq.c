@@ -12,30 +12,38 @@
  * CUNGLQ generates an M-by-N complex matrix Q with orthonormal rows,
  * which is defined as the first M rows of a product of K elementary
  * reflectors of order N
+ * @rst
+ * .. code-block:: text
  *
- *    Q = H(k-1)**H . . . H(1)**H H(0)**H
- *
+ *     Q  =  H(k-1)**H . . . H(1)**H H(0)**H
+ * @endrst
  * as returned by CGELQF.
  *
- * @param[in]     m      The number of rows of Q. m >= 0.
- * @param[in]     n      The number of columns of Q. n >= m.
- * @param[in]     k      The number of elementary reflectors whose product
- *                       defines Q. m >= k >= 0.
- * @param[in,out] A      On entry, the i-th row must contain the vector which
- *                       defines the elementary reflector H(i), for
- *                       i = 0,1,...,k-1, as returned by CGELQF.
- *                       On exit, the m-by-n matrix Q.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, m).
- * @param[in]     tau    Array of dimension (k). TAU(i) is the scalar factor
- *                       of H(i), as returned by CGELQF.
- * @param[out]    work   Workspace, dimension (max(1, lwork)).
- *                       On exit, work[0] contains the optimal lwork.
- * @param[in]     lwork  Dimension of work. lwork >= max(1, m).
- *                       For optimal performance, lwork >= m*nb.
- *                       If lwork == -1, workspace query only.
+ * @param[in]     m     The number of rows of the matrix Q. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix Q. `n>=m`.
+ * @param[in]     k     The number of elementary reflectors whose product defines the
+ *                      matrix Q. `m>=k>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, row i must contain the vector which defines
+ *                      the elementary reflector H(i), for i = 0,1,...,k-1, as returned
+ *                      by CGELQF in the first k rows of its array argument `A`.
+ *                      On exit, the M-by-N matrix Q.
+ * @param[in]     lda   The first dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in]     tau   Array of dimension (`k`).
+ *                      `tau[i]` must contain the scalar factor of the elementary
+ *                      reflector H(i), as returned by CGELQF.
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`. `lwork>=max(1,m)`.
+ *                      For optimum performance `lwork>=m*NB`, where NB is
+ *                      the optimal blocksize.
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument has an illegal value
  */
 void cunglq(const INT m, const INT n, const INT k,
             c64* restrict A, const INT lda,
