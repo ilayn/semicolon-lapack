@@ -27,15 +27,15 @@
  *                        = 'A': ("All") all eigenvalues will be found.
  *                        = 'V': ("Value") all eigenvalues in (VL, VU].
  *                        = 'I': ("Index") the IL-th through IU-th eigenvalues
- *                                (0-based) will be found.
+ *                                will be found.
  * @param[in]     n       The order of the matrix. N > 0.
  * @param[in,out] vl      If RANGE='V', the lower bound for eigenvalues.
  *                        If RANGE='I' or ='A', computed by the routine.
  * @param[in,out] vu      If RANGE='V', the upper bound for eigenvalues.
  *                        If RANGE='I' or ='A', computed by the routine.
- * @param[in]     il      If RANGE='I', the index (0-based) of the smallest
+ * @param[in]     il      If RANGE='I', the index of the smallest
  *                        eigenvalue to be returned. 0 <= il <= iu <= n-1.
- * @param[in]     iu      If RANGE='I', the index (0-based) of the largest
+ * @param[in]     iu      If RANGE='I', the index of the largest
  *                        eigenvalue to be returned. 0 <= il <= iu <= n-1.
  * @param[in,out] D       Array of dimension (N).
  *                        On entry, the N diagonal elements of T.
@@ -58,7 +58,7 @@
  * @param[in]     spltol  The threshold for splitting.
  * @param[out]    nsplit  The number of blocks T splits into. 1 <= NSPLIT <= N.
  * @param[out]    isplit  Array of dimension (N).
- *                        The splitting points (0-based last indices of each block).
+ *                        The splitting points (last indices of each block).
  * @param[out]    m       The total number of eigenvalues found.
  * @param[out]    W       Array of dimension (N).
  *                        The first M elements contain the eigenvalues.
@@ -67,9 +67,9 @@
  * @param[out]    wgap    Array of dimension (N).
  *                        The separation from the right neighbor eigenvalue in W.
  * @param[out]    iblock  Array of dimension (N).
- *                        Block indices (0-based) for each eigenvalue.
+ *                        Block indices for each eigenvalue.
  * @param[out]    indexw  Array of dimension (N).
- *                        Local index (0-based) within block for each eigenvalue.
+ *                        Local index within block for each eigenvalue.
  * @param[out]    gers    Array of dimension (2*N).
  *                        The N Gerschgorin intervals: (gers[2*i], gers[2*i+1]).
  * @param[out]    pivmin  The minimum pivot in the Sturm sequence for T.

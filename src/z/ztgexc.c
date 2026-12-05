@@ -33,8 +33,8 @@
  * @param[in,out] Z       Array of dimension (ldz, n). The unitary matrix Z.
  *                        Not referenced if wantz = 0.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in]     ifst    Index of block to move (0-based).
- * @param[in,out] ilst    On entry, target index (0-based). On exit, actual position.
+ * @param[in]     ifst    Index of block to move.
+ * @param[in,out] ilst    On entry, target index. On exit, actual position.
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

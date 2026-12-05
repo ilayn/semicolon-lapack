@@ -38,7 +38,6 @@
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[out]    piv   Array of dimension `n`.
  *                      PIV is such that the nonzero entries are P(PIV(k), k) = 1.
- *                      0-based indexing.
  * @param[out]    rank  The rank of A given by the number of steps the algorithm
  *                      completed.
  * @param[in]     tol   User defined tolerance. If `tol<0`, then `n*eps*max(A(k,k))`

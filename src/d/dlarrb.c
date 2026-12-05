@@ -21,8 +21,8 @@
  *                        The N diagonal elements of the diagonal matrix D.
  * @param[in]     lld     Array of dimension (N-1).
  *                        The (N-1) elements L(i)*L(i)*D(i).
- * @param[in]     ifirst  The index of the first eigenvalue to be computed (0-based).
- * @param[in]     ilast   The index of the last eigenvalue to be computed (0-based).
+ * @param[in]     ifirst  The index of the first eigenvalue to be computed.
+ * @param[in]     ilast   The index of the last eigenvalue to be computed.
  * @param[in]     rtol1   Tolerance for the convergence of the bisection intervals.
  * @param[in]     rtol2   Tolerance for the convergence of the bisection intervals.
  *                        An interval [LEFT,RIGHT] has converged if

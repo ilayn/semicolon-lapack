@@ -48,7 +48,7 @@
  *                      `E[n-1]` is set to 0.
  *                      For a 1-by-1 diagonal block `D(k)`, the element `E[k]`
  *                      is set to 0 in both `uplo='U'` and `uplo='L'` cases.
- * @param[out]    ipiv  Array of dimension `n`. Pivot indices (0-based).
+ * @param[out]    ipiv  Array of dimension `n`. Pivot indices.
  *                      If `uplo='U'`:
  *
  *                      - If `ipiv[k]>=0`, then rows and columns `k` and

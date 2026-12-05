@@ -23,8 +23,8 @@
  * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required;
  *                    if zero, Schur vectors are not required.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First row/column of the active submatrix (0-based).
- * @param[in] ihi     Last row/column of the active submatrix (0-based).
+ * @param[in] ilo     First row/column of the active submatrix.
+ * @param[in] ihi     Last row/column of the active submatrix.
  *                    It is assumed that H is already upper quasi-triangular
  *                    in rows and columns ihi+1:n-1.
  * @param[in,out] H   Array of dimension (ldh, n).

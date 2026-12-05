@@ -53,11 +53,11 @@
  *                       searched for eigenvalues. vl < vu.
  *                       Not referenced if range = 'A' or 'I'.
  * @param[in]     il     If range = 'I', the index of the smallest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  *                       0 <= il <= iu <= n-1, if n > 0.
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     iu     If range = 'I', the index of the largest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  *                       0 <= il <= iu <= n-1, if n > 0.
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     abstol Unused. Was the absolute error tolerance in previous versions.
@@ -82,7 +82,7 @@
  *                       The support of the eigenvectors in Z, i.e., the indices
  *                       indicating the nonzero elements in Z. The i-th computed
  *                       eigenvector is nonzero only in elements isuppz[2*i] through
- *                       isuppz[2*i+1] (0-based). This is relevant in the case when
+ *                       isuppz[2*i+1]. This is relevant in the case when
  *                       the matrix is split. isuppz is only accessed when jobz is
  *                       'V' and n > 0.
  * @param[out]    work   Array of dimension (lwork).

@@ -78,7 +78,7 @@
  *          Describes the permutation matrix P and the block structure of D.
  *          A non-negative `ipiv[k]` denotes a 1-by-1 block; a pair of
  *          consecutive negative values denotes a 2-by-2 block. For a
- *          negative entry, the exchanged 0-based index is `-ipiv[k]-1`.
+ *          negative entry, the exchanged index is `-ipiv[k]-1`.
  *          For `uplo='U'`, factorization proceeds from `n-1` to `0` and the
  *          recovered index is at most k. For `uplo='L'`, factorization
  *          proceeds from 0 to n-1 and the recovered index is at least k.

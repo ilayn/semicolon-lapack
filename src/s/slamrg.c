@@ -22,7 +22,7 @@
  * @param[in]     dtrd2  Stride through the second subset of A.
  *                       1 = ascending, -1 = descending.
  * @param[out]    index  Array of dimension (n1+n2).
- *                       On exit, a permutation with 0-based indices such that if
+ *                       On exit, a permutation such that if
  *                       B[i] = A[index[i]] for i=0,...,n1+n2-1,
  *                       then B is sorted in ascending order.
  */

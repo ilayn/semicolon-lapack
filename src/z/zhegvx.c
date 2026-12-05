@@ -28,8 +28,8 @@
  * @param[in]     ldb     Leading dimension of B. ldb >= max(1, n).
  * @param[in]     vl      Lower bound of interval (if range='V').
  * @param[in]     vu      Upper bound of interval (if range='V').
- * @param[in]     il      Index of smallest eigenvalue (if range='I', 0-based).
- * @param[in]     iu      Index of largest eigenvalue (if range='I', 0-based).
+ * @param[in]     il      Index of smallest eigenvalue (if range='I').
+ * @param[in]     iu      Index of largest eigenvalue (if range='I').
  * @param[in]     abstol  Absolute error tolerance for eigenvalues.
  * @param[out]    m       Total number of eigenvalues found.
  * @param[out]    W       Selected eigenvalues in ascending order.

@@ -17,8 +17,8 @@
  * @param[in]     wantq    'N': Q not computed; 'I': Q initialized; 'V': Q updated.
  * @param[in]     wantz    'N': Z not computed; 'I': Z initialized; 'V': Z updated.
  * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      Lower bound of active submatrix (0-based).
- * @param[in]     ihi      Upper bound of active submatrix (0-based).
+ * @param[in]     ilo      Lower bound of active submatrix.
+ * @param[in]     ihi      Upper bound of active submatrix.
  * @param[in,out] A        Upper Hessenberg matrix A.
  * @param[in]     lda      Leading dimension of A.
  * @param[in,out] B        Upper triangular matrix B.

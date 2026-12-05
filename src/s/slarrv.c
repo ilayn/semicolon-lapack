@@ -32,12 +32,12 @@
  *                        On exit, L is overwritten.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
  * @param[in]     isplit  Array of dimension (n).
- *                        The splitting points (0-based last indices of blocks).
+ *                        The splitting points (last indices of blocks).
  * @param[in]     m       The total number of input eigenvalues. 0 <= m <= n.
  * @param[in]     dol     If the user wants to compute only selected eigenvectors,
- *                        dol is the 0-based index of the first desired eigenvector.
+ *                        dol is the index of the first desired eigenvector.
  *                        Otherwise dol = 0.
- * @param[in]     dou     0-based index of the last desired eigenvector.
+ * @param[in]     dou     Index of the last desired eigenvector.
  *                        Otherwise dou = m-1.
  * @param[in]     minrgp  Minimum relative gap parameter.
  * @param[in]     rtol1   Tolerance for bisection convergence.
@@ -54,16 +54,16 @@
  * @param[in,out] wgap    Array of dimension (n).
  *                        The separation from the right neighbor eigenvalue in W.
  * @param[in]     iblock  Array of dimension (n).
- *                        The 0-based block indices for each eigenvalue.
+ *                        The block indices for each eigenvalue.
  * @param[in]     indexw  Array of dimension (n).
- *                        The 0-based local indices of eigenvalues within each block.
+ *                        The local indices of eigenvalues within each block.
  * @param[in]     gers    Array of dimension (2*n).
  *                        The n Gerschgorin intervals (gers[2*i], gers[2*i+1]).
  * @param[out]    Z       Array of dimension (ldz, max(1,m)).
  *                        The orthonormal eigenvectors of the matrix T.
  * @param[in]     ldz     The leading dimension of Z. ldz >= max(1,n).
  * @param[out]    isuppz  Array of dimension (2*max(1,m)).
- *                        The support of eigenvectors in Z (0-based indices).
+ *                        The support of eigenvectors in Z.
  *                        isuppz[2*i] through isuppz[2*i+1].
  * @param[out]    work    Array of dimension (12*n).
  * @param[out]    iwork   Array of dimension (7*n).

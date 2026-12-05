@@ -32,9 +32,9 @@
  * @param[in]     vl     If range='V', the lower bound of the interval.
  * @param[in]     vu     If range='V', the upper bound of the interval.
  * @param[in]     il     If range='I', the index of the smallest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  * @param[in]     iu     If range='I', the index of the largest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  * @param[in]     abstol The absolute error tolerance for the eigenvalues.
  * @param[out]    m      The total number of eigenvalues found.
  * @param[out]    W      Array of dimension (n). The first m

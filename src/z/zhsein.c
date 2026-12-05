@@ -59,11 +59,11 @@
  * @param[out]    work    Workspace array of dimension (n*n).
  * @param[out]    rwork   Array of dimension (n).
  * @param[out]    ifaill  Array of dimension (mm). Convergence status
- *                        for left eigenvectors (-1 if converged, k (0-based)
+ *                        for left eigenvectors (-1 if converged, k
  *                        if eigenvector corresponding to eigenvalue k failed).
  *                        Not referenced if side = 'R'.
  * @param[out]    ifailr  Array of dimension (mm). Convergence status
- *                        for right eigenvectors (-1 if converged, k (0-based)
+ *                        for right eigenvectors (-1 if converged, k
  *                        if eigenvector corresponding to eigenvalue k failed).
  *                        Not referenced if side = 'L'.
  * @param[out]    info

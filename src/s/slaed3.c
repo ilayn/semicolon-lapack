@@ -45,7 +45,7 @@
  *                        deflated Q matrix into three groups (see SLAED2).
  *                        The rows of the eigenvectors found by SLAED4 must be
  *                        likewise permuted before the matrix multiply can take
- *                        place. (0-based)
+ *                        place.
  * @param[in]     ctot    Array of dimension (4).
  *                        A count of the total number of the various types of
  *                        columns in Q, as described in INDX. The fourth column

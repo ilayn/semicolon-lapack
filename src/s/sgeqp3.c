@@ -39,7 +39,7 @@
  *                      permuted to the front of A*P (a leading column);
  *                      if jpvt[j] = 0, the j-th column of A is a free column.
  *                      On exit, if jpvt[j] = k, then the j-th column of A*P
- *                      was the k-th column of A (0-based).
+ *                      was the k-th column of A.
  * @param[out]    tau   Array of dimension (min(m,n)).
  *                      The scalar factors of the elementary reflectors.
  * @param[out]    work  Array of dimension (max(1, lwork)).

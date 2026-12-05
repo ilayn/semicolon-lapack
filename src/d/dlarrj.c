@@ -20,8 +20,8 @@
  *                        The N diagonal elements of T.
  * @param[in]     E2      Array of dimension (N-1).
  *                        The squares of the (N-1) subdiagonal elements of T.
- * @param[in]     ifirst  The index of the first eigenvalue to be computed (0-based).
- * @param[in]     ilast   The index of the last eigenvalue to be computed (0-based).
+ * @param[in]     ifirst  The index of the first eigenvalue to be computed.
+ * @param[in]     ilast   The index of the last eigenvalue to be computed.
  * @param[in]     rtol    Tolerance for the convergence of the bisection intervals.
  *                        An interval [LEFT,RIGHT] has converged if
  *                        RIGHT-LEFT < RTOL*MAX(|LEFT|,|RIGHT|).

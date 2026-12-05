@@ -33,8 +33,8 @@
  * @param[in]     ifst   Specify the reordering of the diagonal elements of T:
  *                       The element with row index IFST is moved to row ILST
  *                       by a sequence of transpositions between adjacent elements.
- *                       0 <= ifst < n (0-based).
- * @param[in]     ilst   0 <= ilst < n (0-based).
+ *                       0 <= ifst < n.
+ * @param[in]     ilst   0 <= ilst < n.
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

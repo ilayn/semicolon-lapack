@@ -13,8 +13,8 @@
  * @param[in]     ilq      Determines whether or not to update the matrix Q.
  * @param[in]     ilz      Determines whether or not to update the matrix Z.
  * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      Lower bound of active submatrix (0-based).
- * @param[in]     ihi      Upper bound of active submatrix (0-based).
+ * @param[in]     ilo      Lower bound of active submatrix.
+ * @param[in]     ihi      Upper bound of active submatrix.
  * @param[in]     nshifts  The desired number of shifts to use.
  * @param[in]     nblock_desired  The desired size of the computational windows.
  * @param[in,out] sr       Real parts of the shifts to use.

@@ -24,8 +24,8 @@
  * @param[in,out] E       Array of dimension (n). Subdiagonal elements.
  * @param[in]     vl      Lower bound of interval (if range='V').
  * @param[in]     vu      Upper bound of interval (if range='V').
- * @param[in]     il      Index of smallest eigenvalue (0-based, if range='I').
- * @param[in]     iu      Index of largest eigenvalue (0-based, if range='I').
+ * @param[in]     il      Index of smallest eigenvalue (if range='I').
+ * @param[in]     iu      Index of largest eigenvalue (if range='I').
  * @param[out]    m       Total number of eigenvalues found.
  * @param[out]    W       Array of dimension (n). Eigenvalues.
  * @param[out]    Z       Array of dimension (ldz, nzc). Eigenvectors.

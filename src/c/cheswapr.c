@@ -20,8 +20,8 @@
  *                      `i1` and `i2` and columns `i1` and `i2` are
  *                      interchanged. The unused triangle is not referenced.
  * @param[in]     lda   The leading dimension of A. `lda>=max(1,n)`.
- * @param[in]     i1    The 0-based index of the first row and column.
- * @param[in]     i2    The 0-based index of the second row and column.
+ * @param[in]     i1    The index of the first row and column.
+ * @param[in]     i2    The index of the second row and column.
  */
 void cheswapr(
     const char* uplo,

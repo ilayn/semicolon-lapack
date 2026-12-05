@@ -31,8 +31,8 @@
  * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required.
  *                    If zero, Schur vectors are not required.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First index of isolated block (0-based).
- * @param[in] ihi     Last index of isolated block (0-based).
+ * @param[in] ilo     First index of isolated block.
+ * @param[in] ihi     Last index of isolated block.
  *                    It is assumed that H is already upper triangular in rows
  *                    and columns 0:ilo-1 and ihi+1:n-1.
  * @param[in,out] H   Array of dimension (ldh, n).
@@ -45,8 +45,8 @@
  *                    Real parts of the computed eigenvalues.
  * @param[out] wi     Array of dimension (n).
  *                    Imaginary parts of the computed eigenvalues.
- * @param[in] iloz    First row of Z to update (0-based).
- * @param[in] ihiz    Last row of Z to update (0-based).
+ * @param[in] iloz    First row of Z to update.
+ * @param[in] ihiz    Last row of Z to update.
  * @param[in,out] Z   Array of dimension (ldz, n).
  *                    If wantz is nonzero, Z is updated with the orthogonal
  *                    Schur factor.

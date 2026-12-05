@@ -25,8 +25,8 @@
  *     the stationary and the bottom part of the progressive transform.
  *
  * @param[in]     n       The order of the matrix L D L^T. n >= 0.
- * @param[in]     b1      First index of the submatrix (0-based).
- * @param[in]     bn      Last index of the submatrix (0-based).
+ * @param[in]     b1      First index of the submatrix.
+ * @param[in]     bn      Last index of the submatrix.
  * @param[in]     lambda  The shift. Should be a good approximation to an
  *                        eigenvalue of L D L^T.
  * @param[in]     D       Array of dimension (n).
@@ -52,13 +52,13 @@
  * @param[out]    ztz     The square of the 2-norm of Z.
  * @param[out]    mingma  The reciprocal of the largest (in magnitude) diagonal
  *                        element of the inverse of L D L^T - sigma I.
- * @param[in,out] r       The twist index (0-based).
+ * @param[in,out] r       The twist index.
  *                        On input, if r < 0, r is set to the index where
  *                        (L D L^T - sigma I)^{-1} is largest in magnitude.
  *                        If 0 <= r < n, r is unchanged.
  *                        On output, contains the twist index used to compute Z.
  * @param[out]    isuppz  Array of dimension (2).
- *                        The support of the vector Z (0-based indices).
+ *                        The support of the vector Z.
  *                        Z is nonzero only in elements isuppz[0] through
  *                        isuppz[1].
  * @param[out]    nrminv  1/sqrt(ztz).

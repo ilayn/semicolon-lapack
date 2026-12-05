@@ -26,9 +26,9 @@
  * @param[in] opts    Concatenation of the string arguments to TTQRE.
  * @param[in] n       Order of the Hessenberg matrix H.
  * @param[in] ilo     It is assumed that H is already upper triangular
- *                    in rows and columns 0:ilo-1 (0-based).
+ *                    in rows and columns 0:ilo-1.
  * @param[in] ihi     It is assumed that H is already upper triangular
- *                    in rows and columns ihi+1:n-1 (0-based).
+ *                    in rows and columns ihi+1:n-1.
  * @param[in] lwork   The amount of workspace available.
  *
  * @return The requested parameter value, or -1 if ispec is invalid.

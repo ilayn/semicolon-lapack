@@ -27,9 +27,9 @@
  * @param[in,out] Z       Array of dimension (ldz, n). The orthogonal matrix Z.
  *                        Not referenced if wantz = 0.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in,out] ifst    On entry, index of block to move (0-based). On exit, adjusted
+ * @param[in,out] ifst    On entry, index of block to move. On exit, adjusted
  *                        to point to first row if it pointed to second row of 2x2 block.
- * @param[in,out] ilst    On entry, target index (0-based). On exit, actual position
+ * @param[in,out] ilst    On entry, target index. On exit, actual position
  *                        of the block.
  * @param[out]    work    Array of dimension (lwork).
  * @param[in]     lwork   The dimension of work. lwork >= 4*n+16 for n > 1, else >= 1.

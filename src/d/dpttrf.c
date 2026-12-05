@@ -30,7 +30,7 @@
  *                         - `info>0`: if `info=k`, the leading principal minor of
  *                           order k is not positive; if `k<n`, the factorization
  *                           could not be completed, while if `k=n`, the
- *                           factorization was completed, but `D(n-1)<=0` (0-based).
+ *                           factorization was completed, but `D(n-1)<=0`.
  */
 void dpttrf(
     const INT n,

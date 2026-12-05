@@ -74,7 +74,7 @@
  *                       If `fact='N'`, then AFP is an output argument and on
  *                       exit contains the block diagonal matrix D and the
  *                       multipliers used to obtain the factor U or L.
- * @param[in,out] ipiv   Array of dimension `n`. Pivot indices (0-based).
+ * @param[in,out] ipiv   Array of dimension `n`. Pivot indices.
  *                       If `fact='F'`, then ipiv is an input argument and on
  *                       entry contains details of the interchanges and the
  *                       block structure of D, as determined by `zhptrf`.

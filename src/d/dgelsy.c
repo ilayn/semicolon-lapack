@@ -49,7 +49,7 @@
  *                       On entry, if jpvt[i] != 0, the i-th column of A is
  *                       permuted to the front of AP; otherwise column i is free.
  *                       On exit, if jpvt[i] = k, then the i-th column of A*P
- *                       was the k-th column of A (0-based).
+ *                       was the k-th column of A.
  * @param[in]     rcond  Used to determine effective rank of A. Columns
  *                       whose condition number exceeds 1/rcond are treated
  *                       as zero.

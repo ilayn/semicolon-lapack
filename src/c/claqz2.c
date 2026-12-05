@@ -15,8 +15,8 @@
  * @param[in]     ilq      Determines whether or not to update the matrix Q.
  * @param[in]     ilz      Determines whether or not to update the matrix Z.
  * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      0-based lower bound of active submatrix.
- * @param[in]     ihi      0-based upper bound of active submatrix.
+ * @param[in]     ilo      Lower bound of active submatrix.
+ * @param[in]     ihi      Upper bound of active submatrix.
  * @param[in]     nw       The desired size of the deflation window.
  * @param[in,out] A        Array of dimension (lda, n).
  * @param[in]     lda      The leading dimension of A. lda >= max(1, n).

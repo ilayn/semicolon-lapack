@@ -43,7 +43,7 @@
  *                        unitary matrix Z. On exit, the updated matrix Z.
  *                        Not referenced if !wantz.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in]     j1      The index to the first block (A11, B11). 0-based.
+ * @param[in]     j1      The index to the first block (A11, B11).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - = 1: the transformed matrix pair (A, B) would be

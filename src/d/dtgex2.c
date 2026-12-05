@@ -31,7 +31,7 @@
  * @param[in,out] Z       Array of dimension (ldz, n). If wantz, the orthogonal matrix Z.
  *                        On exit, the updated matrix Z. Not referenced if !wantz.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in]     j1      The index to the first block (A11, B11). 0 <= j1 < n (0-based).
+ * @param[in]     j1      The index to the first block (A11, B11). 0 <= j1 < n.
  * @param[in]     n1      The order of the first block. n1 = 0, 1, or 2.
  * @param[in]     n2      The order of the second block. n2 = 0, 1, or 2.
  * @param[out]    work    Array of dimension (lwork).

@@ -48,7 +48,7 @@
  *                        If an interchange occurred at the k-th step of the
  *                        elimination, then in[k] = 1, otherwise in[k] = 0,
  *                        for 0 <= k < n-1.
- *                        The element in[n-1] returns the smallest 0-based
+ *                        The element in[n-1] returns the smallest
  *                        index j such that
  *                          |u(j,j)| <= norm((T - lambda*I)(j)) * tol,
  *                        where norm(A(j)) denotes the sum of absolute values of

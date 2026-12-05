@@ -23,7 +23,7 @@
  *
  *    (scale_out**2)*sumsq_out = x(1)**2 +...+ x(n)**2 + (scale**2)*sumsq,
  *
- * where x(i) = X[incx * i] for 0 <= i < n (0-based indexing).
+ * where x(i) = X[incx * i] for 0 <= i < n.
  * The value of sumsq is assumed to be non-negative.
  *
  * scale and sumsq must be supplied in SCALE and SUMSQ and

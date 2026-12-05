@@ -24,8 +24,8 @@
  * @param[in] compz   'N' no Schur vectors; 'I' initialize Z to identity;
  *                    'V' Z contains input unitary matrix Q.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First index of isolated block (0-based).
- * @param[in] ihi     Last index of isolated block (0-based).
+ * @param[in] ilo     First index of isolated block.
+ * @param[in] ihi     Last index of isolated block.
  * @param[in,out] H   Array of dimension (ldh, n).
  *                    On entry, the upper Hessenberg matrix H.
  *                    On exit, if info = 0 and job = 'S', then H contains

@@ -19,8 +19,8 @@
  * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required;
  *                    if zero, Schur vectors are not required.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First row/column of the active submatrix (0-based).
- * @param[in] ihi     Last row/column of the active submatrix (0-based).
+ * @param[in] ilo     First row/column of the active submatrix.
+ * @param[in] ihi     Last row/column of the active submatrix.
  * @param[in,out] H   Array of dimension (ldh, n).
  *                    On entry, the upper Hessenberg matrix H.
  *                    On exit, if info == 0 and wantt is nonzero, H is upper

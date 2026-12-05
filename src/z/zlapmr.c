@@ -37,7 +37,7 @@
  *
  * @param[in,out] K
  *          Array of dimension (m).
- *          On entry, K contains the permutation vector (0-based indices).
+ *          On entry, K contains the permutation vector.
  *          K is used as internal workspace, but reset to its original
  *          value on output.
  */

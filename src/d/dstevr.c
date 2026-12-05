@@ -54,8 +54,7 @@
  * @param[in]     range   = 'A': all eigenvalues will be found.
  *                          = 'V': all eigenvalues in the half-open interval (VL,VU]
  *                                 will be found.
- *                          = 'I': the IL-th through IU-th eigenvalues will be found
- *                                 (0-based indices).
+ *                          = 'I': the IL-th through IU-th eigenvalues will be found.
  * @param[in]     n       The order of the matrix. n >= 0.
  * @param[in,out] D       Array of dimension (n).
  *                        On entry, the n diagonal elements of the tridiagonal matrix.
@@ -73,10 +72,10 @@
  *                        be searched for eigenvalues. vl < vu.
  *                        Not referenced if range = 'A' or 'I'.
  * @param[in]     il      If range='I', the index of the smallest eigenvalue to be
- *                        returned (0-based). 0 <= il <= iu < n, if n > 0.
+ *                        returned. 0 <= il <= iu < n, if n > 0.
  *                        Not referenced if range = 'A' or 'V'.
  * @param[in]     iu      If range='I', the index of the largest eigenvalue to be
- *                        returned (0-based). 0 <= il <= iu < n, if n > 0.
+ *                        returned. 0 <= il <= iu < n, if n > 0.
  *                        Not referenced if range = 'A' or 'V'.
  * @param[in]     abstol  The absolute error tolerance for the eigenvalues.
  *                        An approximate eigenvalue is accepted as converged
@@ -98,7 +97,7 @@
  *                        jobz = 'V', ldz >= max(1,n).
  * @param[out]    isuppz  Array of dimension (2*max(1,m)).
  *                        The support of the eigenvectors in Z, i.e., the indices
- *                        indicating the nonzero elements in Z (0-based).
+ *                        indicating the nonzero elements in Z.
  * @param[out]    work    Array of dimension (max(1,lwork)).
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of the array work. lwork >= max(1,20*n).

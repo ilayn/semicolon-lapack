@@ -20,13 +20,13 @@
  * @param[in] wantt   If nonzero, the Hessenberg matrix H is fully updated.
  * @param[in] wantz   If nonzero, the unitary matrix Z is updated.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated block (0-based).
- * @param[in] kbot    Last row/column of isolated block (0-based).
+ * @param[in] ktop    First row/column of isolated block.
+ * @param[in] kbot    Last row/column of isolated block.
  * @param[in] nw      Deflation window size. 1 <= nw <= (kbot - ktop + 1).
  * @param[in,out] H   Array of dimension (ldh, n).
  * @param[in] ldh     Leading dimension of H. ldh >= n.
- * @param[in] iloz    First row of Z to update (0-based).
- * @param[in] ihiz    Last row of Z to update (0-based).
+ * @param[in] iloz    First row of Z to update.
+ * @param[in] ihiz    Last row of Z to update.
  * @param[in,out] Z   Array of dimension (ldz, n).
  * @param[in] ldz     Leading dimension of Z. ldz >= 1.
  * @param[out] ns     Number of unconverged eigenvalues (shifts).

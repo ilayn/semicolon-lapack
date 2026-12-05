@@ -26,11 +26,10 @@
  * @param[in]     n      The number of rows of the matrix V. N >= 0.
  * @param[in]     ilo    The integers ILO and IHI determined by CGEBAL.
  *                       0 <= ILO <= IHI <= N-1, if N > 0; ILO=0 and IHI=-1, if N=0.
- *                       Uses 0-based indexing.
- * @param[in]     ihi    See ILO. Uses 0-based indexing.
+ * @param[in]     ihi    See ILO.
  * @param[in]     scale  Array of dimension (N).
  *                       Details of the permutation and scaling factors, as returned
- *                       by CGEBAL. Permutation indices are 0-based.
+ *                       by CGEBAL.
  * @param[in]     m      The number of columns of the matrix V. M >= 0.
  * @param[in,out] V      Array of dimension (LDV,M).
  *                       On entry, the matrix of right or left eigenvectors to be

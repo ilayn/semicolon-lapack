@@ -36,7 +36,7 @@
  *                       used to obtain the factor U or L, stored as a packed
  *                       triangular matrix overwriting A (see below for further
  *                       details).
- * @param[out]    ipiv   Array of dimension `n`. Pivot indices (0-based).
+ * @param[out]    ipiv   Array of dimension `n`. Pivot indices.
  *                       If `ipiv[k]>=0`, then rows and columns `k` and `ipiv[k]`
  *                       were interchanged and `D(k,k)` is a 1-by-1 diagonal block.
  *                       If `uplo='U'` and `ipiv[k]=ipiv[k-1]<0`, then rows and

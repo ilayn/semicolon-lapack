@@ -33,10 +33,10 @@
  *                       If compq = 'N', Q is not referenced. Dimension (ldq, n).
  * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and if
  *                       compq = 'V', ldq >= max(1, n).
- * @param[in,out] ifst   On entry, the row index of the block to move (0-based).
+ * @param[in,out] ifst   On entry, the row index of the block to move.
  *                       On exit, if ifst pointed to the second row of a 2-by-2
  *                       block, it is changed to point to the first row.
- * @param[in,out] ilst   On entry, the target row index for the block (0-based).
+ * @param[in,out] ilst   On entry, the target row index for the block.
  *                       On exit, points to the first row of the block in its
  *                       final position.
  * @param[out]    work   Workspace array, dimension (n).

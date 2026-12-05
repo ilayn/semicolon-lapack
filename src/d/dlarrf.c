@@ -25,8 +25,8 @@
  *                        matrix L.
  * @param[in]     LD      Array of dimension (n-1).
  *                        The (n-1) elements L(i)*D(i).
- * @param[in]     clstrt  The index of the first eigenvalue in the cluster (0-based).
- * @param[in]     clend   The index of the last eigenvalue in the cluster (0-based).
+ * @param[in]     clstrt  The index of the first eigenvalue in the cluster.
+ * @param[in]     clend   The index of the last eigenvalue in the cluster.
  * @param[in]     W       Array.
  *                        The eigenvalue approximations of L D L^T in ascending order.
  *                        W(clstrt) through W(clend) form the cluster.

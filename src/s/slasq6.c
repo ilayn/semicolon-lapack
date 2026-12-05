@@ -10,8 +10,8 @@
  * SLASQ6 computes one dqd (shift equal to zero) transform in
  * ping-pong form, with protection against underflow and overflow.
  *
- * @param[in]     i0     First index (0-based).
- * @param[in]     n0     Last index (0-based).
+ * @param[in]     i0     First index.
+ * @param[in]     n0     Last index.
  * @param[in,out] Z      Array of dimension (4*N).
  *                        Z holds the qd array. EMIN is stored in Z(4*N0)
  *                        to avoid an extra argument.

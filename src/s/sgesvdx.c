@@ -47,8 +47,8 @@ static const f32 ONE = 1.0f;
  * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
  * @param[in]     vl      If range='V', lower bound of interval (exclusive).
  * @param[in]     vu      If range='V', upper bound of interval. vu > vl.
- * @param[in]     il      If range='I', index of smallest singular value (0-based).
- * @param[in]     iu      If range='I', index of largest singular value (0-based).
+ * @param[in]     il      If range='I', index of smallest singular value.
+ * @param[in]     iu      If range='I', index of largest singular value.
  * @param[out]    ns      Number of singular values found.
  * @param[out]    S       Array (min(m,n)+1). Singular values in descending order.
  *                        S[min(m,n)] may be used as workspace by SBDSVDX.

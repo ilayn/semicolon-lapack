@@ -33,8 +33,8 @@
  * @param[in]     n       The order of the tridiagonal matrix T. n >= 0.
  * @param[in]     vl      Lower bound of interval (if range='V').
  * @param[in]     vu      Upper bound of interval (if range='V'). vl < vu.
- * @param[in]     il      Index (0-based) of smallest eigenvalue to return (if range='I').
- * @param[in]     iu      Index (0-based) of largest eigenvalue to return (if range='I').
+ * @param[in]     il      Index of smallest eigenvalue to return (if range='I').
+ * @param[in]     iu      Index of largest eigenvalue to return (if range='I').
  * @param[in]     gers    Array of dimension (2*n).
  *                        The N Gerschgorin intervals: (gers[2*i], gers[2*i+1]).
  * @param[in]     reltol  The minimum relative width of an interval.
@@ -47,7 +47,7 @@
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
  * @param[in]     nsplit  The number of diagonal blocks in T.
  * @param[in]     isplit  Array of dimension (n).
- *                        The splitting points (0-based block boundaries).
+ *                        The splitting points.
  * @param[out]    m       The actual number of eigenvalues found.
  * @param[out]    W       Array of dimension (n).
  *                        The eigenvalue approximations.
@@ -56,9 +56,9 @@
  * @param[out]    wl      Lower bound of interval containing wanted eigenvalues.
  * @param[out]    wu      Upper bound of interval containing wanted eigenvalues.
  * @param[out]    iblock  Array of dimension (n).
- *                        Block number (0-based) for each eigenvalue.
+ *                        Block number for each eigenvalue.
  * @param[out]    indexw  Array of dimension (n).
- *                        Local index (0-based) within block for each eigenvalue.
+ *                        Local index within block for each eigenvalue.
  * @param[out]    work    Workspace array of dimension (4*n).
  * @param[out]    iwork   Workspace array of dimension (3*n).
  * @param[out]    info

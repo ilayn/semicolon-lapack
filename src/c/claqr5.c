@@ -16,14 +16,14 @@
  * @param[in] kacc22  Specifies the computation mode of far-from-diagonal
  *                    unitary updates (0, 1, or 2).
  * @param[in] n       The order of the Hessenberg matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated diagonal block (0-based).
- * @param[in] kbot    Last row/column of isolated diagonal block (0-based).
+ * @param[in] ktop    First row/column of isolated diagonal block.
+ * @param[in] kbot    Last row/column of isolated diagonal block.
  * @param[in] nshfts  Number of simultaneous shifts. Must be positive and even.
  * @param[in,out] S   Array of dimension (nshfts). The shifts.
  * @param[in,out] H   Array of dimension (ldh, n). The Hessenberg matrix.
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[in] iloz    First row of Z to which transformations must be applied (0-based).
- * @param[in] ihiz    Last row of Z to which transformations must be applied (0-based).
+ * @param[in] iloz    First row of Z to which transformations must be applied.
+ * @param[in] ihiz    Last row of Z to which transformations must be applied.
  * @param[in,out] Z   Array of dimension (ldz, n). The unitary matrix.
  * @param[in] ldz     Leading dimension of Z. ldz >= n.
  * @param[out] V      Array of dimension (ldv, nshfts/2).

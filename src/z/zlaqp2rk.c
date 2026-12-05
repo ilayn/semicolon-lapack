@@ -40,7 +40,7 @@
  *          The relative tolerance for maximum column 2-norm.
  *
  * @param[in] kp1
- *          The index of the column with the maximum 2-norm (0-based).
+ *          The index of the column with the maximum 2-norm.
  *
  * @param[in] maxc2nrm
  *          The maximum column 2-norm of the original matrix.

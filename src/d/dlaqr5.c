@@ -16,15 +16,15 @@
  *                    = 0: Does not accumulate reflections and does not use matrix-matrix multiply.
  *                    = 1 or 2: Accumulates reflections and uses matrix-matrix multiply.
  * @param[in] n       The order of the Hessenberg matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated diagonal block (0-based).
- * @param[in] kbot    Last row/column of isolated diagonal block (0-based).
+ * @param[in] ktop    First row/column of isolated diagonal block.
+ * @param[in] kbot    Last row/column of isolated diagonal block.
  * @param[in] nshfts  Number of simultaneous shifts. Must be positive and even.
  * @param[in,out] sr  Array of dimension (nshfts). Real parts of shifts.
  * @param[in,out] si  Array of dimension (nshfts). Imaginary parts of shifts.
  * @param[in,out] H   Array of dimension (ldh, n). The Hessenberg matrix.
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[in] iloz    First row of Z to which transformations must be applied (0-based).
- * @param[in] ihiz    Last row of Z to which transformations must be applied (0-based).
+ * @param[in] iloz    First row of Z to which transformations must be applied.
+ * @param[in] ihiz    Last row of Z to which transformations must be applied.
  * @param[in,out] Z   Array of dimension (ldz, n). The orthogonal matrix.
  * @param[in] ldz     Leading dimension of Z. ldz >= n.
  * @param[out] V      Array of dimension (ldv, nshfts/2).

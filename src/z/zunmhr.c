@@ -27,8 +27,8 @@
  * @param[in] trans   'N' for no transpose; 'C' for conjugate transpose.
  * @param[in] m       Number of rows of C. m >= 0.
  * @param[in] n       Number of columns of C. n >= 0.
- * @param[in] ilo     Index ilo from ZGEHRD (0-based).
- * @param[in] ihi     Index ihi from ZGEHRD (0-based).
+ * @param[in] ilo     Index ilo from ZGEHRD.
+ * @param[in] ihi     Index ihi from ZGEHRD.
  * @param[in] A       Array containing the elementary reflectors from ZGEHRD.
  * @param[in] lda     Leading dimension of A.
  * @param[in] tau     Array of scalar factors from ZGEHRD.

@@ -22,7 +22,7 @@
  * @param[in]     n       Number of columns of X. n >= 0.
  * @param[in,out] X       Array (ldx, n). On exit, the permuted matrix.
  * @param[in]     ldx     Leading dimension of X. ldx >= max(1,m).
- * @param[in,out] K       Array (n). Permutation indices (0-based in C).
+ * @param[in,out] K       Array (n). Permutation indices.
  *                        On exit, modified internally and then restored.
  */
 void clapmt(const INT forwrd, const INT m, const INT n,

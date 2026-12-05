@@ -11,24 +11,24 @@
  *
  * @param[in]     ilq      Determines whether or not to update Q.
  * @param[in]     ilz      Determines whether or not to update Z.
- * @param[in]     k        Index indicating the position of the bulge (0-based).
+ * @param[in]     k        Index indicating the position of the bulge.
  *                         On entry, the bulge is located in
  *                         (A(k+1:k+2,k:k+1),B(k+1:k+2,k:k+1)).
  *                         On exit, the bulge is located in
  *                         (A(k+2:k+3,k+1:k+2),B(k+2:k+3,k+1:k+2)).
- * @param[in]     istartm  Start row for updates (0-based).
- * @param[in]     istopm   Stop column for updates (0-based).
- * @param[in]     ihi      Upper bound of active submatrix (0-based).
+ * @param[in]     istartm  Start row for updates.
+ * @param[in]     istopm   Stop column for updates.
+ * @param[in]     ihi      Upper bound of active submatrix.
  * @param[in,out] A        Matrix A.
  * @param[in]     lda      Leading dimension of A.
  * @param[in,out] B        Matrix B.
  * @param[in]     ldb      Leading dimension of B.
  * @param[in]     nq       Order of matrix Q.
- * @param[in]     qstart   Start index of Q (0-based).
+ * @param[in]     qstart   Start index of Q.
  * @param[in,out] Q        Matrix Q.
  * @param[in]     ldq      Leading dimension of Q.
  * @param[in]     nz       Order of matrix Z.
- * @param[in]     zstart   Start index of Z (0-based).
+ * @param[in]     zstart   Start index of Z.
  * @param[in,out] Z        Matrix Z.
  * @param[in]     ldz      Leading dimension of Z.
  */

@@ -28,8 +28,8 @@
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
  * @param[in]     vl      If RANGE='V', lower bound of interval. Not referenced otherwise.
  * @param[in]     vu      If RANGE='V', upper bound of interval. VL < VU. Not referenced otherwise.
- * @param[in]     il      If RANGE='I', index of smallest eigenvalue (0-based). Not referenced otherwise.
- * @param[in]     iu      If RANGE='I', index of largest eigenvalue (0-based). Not referenced otherwise.
+ * @param[in]     il      If RANGE='I', index of smallest eigenvalue. Not referenced otherwise.
+ * @param[in]     iu      If RANGE='I', index of largest eigenvalue. Not referenced otherwise.
  * @param[in]     abstol  Absolute error tolerance for eigenvalues.
  * @param[out]    m       The total number of eigenvalues found.
  * @param[out]    W       Array of dimension (n). The first M elements contain

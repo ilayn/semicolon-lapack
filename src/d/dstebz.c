@@ -30,16 +30,16 @@
  * @param[in]     n       The order of the tridiagonal matrix T. n >= 0.
  * @param[in]     vl      If range='V', the lower bound of the interval.
  * @param[in]     vu      If range='V', the upper bound of the interval.
- * @param[in]     il      If range='I', the index of the smallest eigenvalue (0-based).
- * @param[in]     iu      If range='I', the index of the largest eigenvalue (0-based).
+ * @param[in]     il      If range='I', the index of the smallest eigenvalue.
+ * @param[in]     iu      If range='I', the index of the largest eigenvalue.
  * @param[in]     abstol  The absolute tolerance for the eigenvalues.
  * @param[in]     D       Array of dimension (n). The diagonal elements.
  * @param[in]     E       Array of dimension (n-1). The off-diagonal elements.
  * @param[out]    m       The actual number of eigenvalues found.
  * @param[out]    nsplit  The number of diagonal blocks in T.
  * @param[out]    W       Array of dimension (n). The eigenvalues.
- * @param[out]    iblock  Array of dimension (n). Block number (0-based) for each eigenvalue.
- * @param[out]    isplit  Array of dimension (n). The splitting points (0-based endpoints).
+ * @param[out]    iblock  Array of dimension (n). Block number for each eigenvalue.
+ * @param[out]    isplit  Array of dimension (n). The splitting points.
  * @param[out]    work    Array of dimension (4*n).
  * @param[out]    iwork   Array of dimension (3*n).
  * @param[out]    info

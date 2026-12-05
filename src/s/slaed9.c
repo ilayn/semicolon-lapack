@@ -16,8 +16,8 @@
  *
  * @param[in]     k       The number of terms in the rational function to be
  *                        solved by SLAED4. k >= 0.
- * @param[in]     kstart  The starting index (0-based) of eigenvalues to compute.
- * @param[in]     kstop   The stopping index (0-based, exclusive). The updated
+ * @param[in]     kstart  The starting index of eigenvalues to compute.
+ * @param[in]     kstop   The stopping index (exclusive). The updated
  *                        eigenvalues D(i), kstart <= i < kstop, are computed.
  *                        0 <= kstart < kstop <= k.
  * @param[in]     n       The number of rows and columns in the Q matrix.

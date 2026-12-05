@@ -22,9 +22,9 @@
  * @param[in] compz   'N' no Schur vectors; 'I' initialize Z to identity;
  *                    'V' Z contains input orthogonal matrix Q.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First index of isolated block (0-based).
+ * @param[in] ilo     First index of isolated block.
  *                    0 <= ilo <= ihi <= n-1, if n > 0; ilo=0 and ihi=-1, if n=0.
- * @param[in] ihi     Last index of isolated block (0-based).
+ * @param[in] ihi     Last index of isolated block.
  *                    It is assumed that H is already upper triangular in rows
  *                    and columns 0:ilo-1 and ihi+1:n-1.
  * @param[in,out] H   Array of dimension (ldh, n).

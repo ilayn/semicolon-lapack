@@ -35,11 +35,11 @@
  *                       be searched for eigenvalues. vl < vu.
  *                       Not referenced if range = 'A' or 'I'.
  * @param[in]     il     If range='I', the index of the smallest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  *                       0 <= il <= iu <= n-1, if n > 0.
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     iu     If range='I', the index of the largest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  *                       0 <= il <= iu <= n-1, if n > 0.
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     abstol The absolute error tolerance for the eigenvalues.

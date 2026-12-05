@@ -26,13 +26,13 @@
  * @param[in] wantt   If nonzero, the full Schur form T is required.
  * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First index of isolated block (0-based).
- * @param[in] ihi     Last index of isolated block (0-based).
+ * @param[in] ilo     First index of isolated block.
+ * @param[in] ihi     Last index of isolated block.
  * @param[in,out] H   Array of dimension (ldh, n).
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
  * @param[out] W      Array of dimension (n). The computed eigenvalues.
- * @param[in] iloz    First row of Z to update (0-based).
- * @param[in] ihiz    Last row of Z to update (0-based).
+ * @param[in] iloz    First row of Z to update.
+ * @param[in] ihiz    Last row of Z to update.
  * @param[in,out] Z   Array of dimension (ldz, n).
  * @param[in] ldz     Leading dimension of Z.
  * @param[out] work   Array of dimension (lwork).

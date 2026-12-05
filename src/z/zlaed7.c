@@ -20,7 +20,7 @@
  *   T = Q(in) ( D(in) + RHO * Z*Z**H ) Q**H(in) = Q(out) * D(out) * Q**H(out)
  *
  *    where Z = Q**Hu, u is a vector of length N with ones in the
- *    CUTPNT-1 and CUTPNT th elements and zeros elsewhere (0-based).
+ *    CUTPNT-1 and CUTPNT th elements and zeros elsewhere.
  *
  *    The eigenvectors of the original matrix are stored in Q, and the
  *    eigenvalues are in D.  The algorithm consists of three stages:
@@ -66,26 +66,26 @@
  * @param[out]    indxq   Array of dimension (N).
  *                        This contains the permutation which will reintegrate the
  *                        subproblem just solved back into sorted order,
- *                        i.e., D( INDXQ( I ) ) will be in ascending order (0-based).
+ *                        i.e., D( INDXQ( I ) ) will be in ascending order.
  * @param[in,out] qstore  Array of dimension (N**2+1).
  *                        Stores eigenvectors of submatrices encountered during
  *                        divide and conquer, packed together. QPTR points to
- *                        beginning of the submatrices (0-based offsets).
+ *                        beginning of the submatrices.
  * @param[in,out] qptr    Array of dimension (N+2).
- *                        List of indices (0-based) pointing to beginning of
+ *                        List of indices pointing to beginning of
  *                        submatrices stored in QSTORE.
  * @param[in]     prmptr  Array of dimension (N lg N).
- *                        Contains a list of pointers (0-based) which indicate
+ *                        Contains a list of pointers which indicate
  *                        where in PERM a level's permutation is stored.
  * @param[in]     perm    Array of dimension (N lg N).
  *                        Contains the permutations (from deflation and sorting)
- *                        to be applied to each eigenblock (0-based indices).
+ *                        to be applied to each eigenblock.
  * @param[in]     givptr  Array of dimension (N lg N).
- *                        Contains a list of pointers (0-based) which indicate
+ *                        Contains a list of pointers which indicate
  *                        where in GIVCOL a level's Givens rotations are stored.
  * @param[in]     givcol  Array of dimension (2 * N lg N).
  *                        Each pair of numbers indicates a pair of columns to
- *                        take place in a Givens rotation (0-based indices).
+ *                        take place in a Givens rotation.
  * @param[in]     givnum  Array of dimension (2 * N lg N).
  *                        Each number indicates the S value to be used in the
  *                        corresponding Givens rotation.

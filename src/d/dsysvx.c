@@ -72,7 +72,7 @@
  *                      exit returns the block diagonal matrix D and the
  *                      multipliers used to obtain the factor U or L.
  * @param[in]     ldaf  The leading dimension of the array AF. `ldaf>=max(1,n)`.
- * @param[in,out] ipiv  Array of dimension `n`. Pivot indices (0-based).
+ * @param[in,out] ipiv  Array of dimension `n`. Pivot indices.
  *                      If `fact='F'`, then ipiv is an input argument and on
  *                      entry contains details of the interchanges and the
  *                      block structure of D, as determined by `dsytrf`.

@@ -35,8 +35,8 @@
  *                        = 'I': Z is initialized to the unit matrix;
  *                        = 'V': Z must contain a unitary matrix Z1 on entry.
  * @param[in]     n       The order of the matrices H, T, Q, and Z. n >= 0.
- * @param[in]     ilo     0-based lower bound of active submatrix.
- * @param[in]     ihi     0-based upper bound of active submatrix.
+ * @param[in]     ilo     Lower bound of active submatrix.
+ * @param[in]     ihi     Upper bound of active submatrix.
  * @param[in,out] H       Array of dimension (ldh, n). Upper Hessenberg matrix.
  * @param[in]     ldh     Leading dimension of H. ldh >= max(1,n).
  * @param[in,out] T       Array of dimension (ldt, n). Upper triangular matrix.
