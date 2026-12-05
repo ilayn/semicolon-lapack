@@ -1,11 +1,9 @@
 /**
  * @file dlauum.c
- * @brief DLAUUM computes the product U * U**T or L**T * L (blocked algorithm).
+ * @brief DLAUUM computes the product U * U**T or L**T * L.
  */
 
-#include "semicolon_cblas.h"
 #include "semicolon_lapack_double.h"
-#include "lapack_tuning.h"
 
 /**
  * DLAUUM computes the product U * U**T or L**T * L, where the triangular
@@ -19,7 +17,9 @@
  * overwriting the factor L in A, and the strictly upper triangular part
  * of A is not referenced.
  *
- * This is the blocked form of the algorithm, calling Level 3 BLAS.
+ * This is the driver that dispatches to either the blocked version
+ * (DLAUUM_BLOCKED) or the recursive version (DLAUUM_RECURSIVE); it calls
+ * DLAUUM_RECURSIVE.
  *
  * @param[in]     uplo   Specifies whether the triangular factor stored in the array A
  *                       is upper or lower triangular:
@@ -47,8 +47,6 @@ void dlauum(
     const INT lda,
     INT* info)
 {
-    const f64 ONE = 1.0;
-
     // Test the input parameters
     *info = 0;
     INT upper = (uplo[0] == 'U' || uplo[0] == 'u');
@@ -64,66 +62,7 @@ void dlauum(
         return;
     }
 
-    // Quick return if possible
     if (n == 0) return;
 
-    // Determine the block size for this environment.
-    // NB = 64 from ilaenv for LAUUM.
-    INT nb = lapack_get_nb("LAUUM");
-
-    if (nb <= 1 || nb >= n) {
-        // Use unblocked code
-        dlauu2(uplo, n, A, lda, info);
-    } else {
-        // Use blocked code
-        if (upper) {
-            // Compute the product U * U**T
-            for (INT i = 0; i < n; i += nb) {
-                INT ib = nb < (n - i) ? nb : (n - i);
-
-                cblas_dtrmm(CblasColMajor, CblasRight, CblasUpper, CblasTrans,
-                            CblasNonUnit, i, ib, ONE,
-                            &A[i + i * lda], lda, &A[i * lda], lda);
-
-                dlauu2("U", ib, &A[i + i * lda], lda, info);
-
-                if (i + ib < n) {
-                    cblas_dgemm(CblasColMajor, CblasNoTrans, CblasTrans,
-                                i, ib, n - i - ib, ONE,
-                                &A[(i + ib) * lda], lda,
-                                &A[i + (i + ib) * lda], lda,
-                                ONE, &A[i * lda], lda);
-
-                    cblas_dsyrk(CblasColMajor, CblasUpper, CblasNoTrans,
-                                ib, n - i - ib, ONE,
-                                &A[i + (i + ib) * lda], lda,
-                                ONE, &A[i + i * lda], lda);
-                }
-            }
-        } else {
-            // Compute the product L**T * L
-            for (INT i = 0; i < n; i += nb) {
-                INT ib = nb < (n - i) ? nb : (n - i);
-
-                cblas_dtrmm(CblasColMajor, CblasLeft, CblasLower, CblasTrans,
-                            CblasNonUnit, ib, i, ONE,
-                            &A[i + i * lda], lda, &A[i], lda);
-
-                dlauu2("L", ib, &A[i + i * lda], lda, info);
-
-                if (i + ib < n) {
-                    cblas_dgemm(CblasColMajor, CblasTrans, CblasNoTrans,
-                                ib, i, n - i - ib, ONE,
-                                &A[(i + ib) + i * lda], lda,
-                                &A[(i + ib)], lda,
-                                ONE, &A[i], lda);
-
-                    cblas_dsyrk(CblasColMajor, CblasLower, CblasTrans,
-                                ib, n - i - ib, ONE,
-                                &A[(i + ib) + i * lda], lda,
-                                ONE, &A[i + i * lda], lda);
-                }
-            }
-        }
-    }
+    dlauum_recursive(uplo, n, A, lda, info);
 }

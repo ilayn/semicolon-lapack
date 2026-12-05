@@ -85,7 +85,7 @@ void cheev(const char* jobz, const char* uplo, const INT n,
 
     if (*info == 0) {
         nb = lapack_get_nb("HETRD");
-        lwkopt = (n > 1) ? (nb + 1) * n : 1;
+        lwkopt = ((nb + 1) * n > 1) ? (nb + 1) * n : 1;
         work[0] = CMPLXF(sroundup_lwork(lwkopt), 0.0f);
 
         if (lwork < (2 * n - 1 > 1 ? 2 * n - 1 : 1) && !lquery) {

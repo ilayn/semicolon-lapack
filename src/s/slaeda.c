@@ -85,7 +85,7 @@ void slaeda(const INT n, const INT tlvls, const INT curlvl, const INT curpbm,
 
     /* Determine location of lowest level subproblem in the full storage
      * scheme */
-    curr = ptr + curpbm * (1 << curlvl) + (1 << (curlvl - 1)) - 1;
+    curr = ptr + curpbm * (1 << curlvl) + (curlvl >= 1 ? (1 << (curlvl - 1)) : 0) - 1;
 
     /* Determine size of these matrices. We add 0.5 to the value of
      * the sqrt in case the machine underestimates one of these square

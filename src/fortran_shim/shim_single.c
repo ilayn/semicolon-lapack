@@ -285,6 +285,8 @@ void slatrz_(INT* m, INT* n, INT* l, f32* A, INT* lda, f32* tau, f32* work);
 void slatsqr_(INT* m, INT* n, INT* mb, INT* nb, f32* A, INT* lda, f32* T, INT* ldt, f32* work, INT* lwork, INT* info);
 void slauu2_(char* uplo, INT* n, f32* A, INT* lda, INT* info);
 void slauum_(char* uplo, INT* n, f32* A, INT* lda, INT* info);
+void slauum_blocked_(char* uplo, INT* n, f32* A, INT* lda, INT* info);
+void slauum_recursive_(char* uplo, INT* n, f32* A, INT* lda, INT* info);
 void sopgtr_(char* uplo, INT* n, f32* AP, f32* tau, f32* Q, INT* ldq, f32* work, INT* info);
 void sopmtr_(char* side, char* uplo, char* trans, INT* m, INT* n, f32* AP, f32* tau, f32* C, INT* ldc, f32* work, INT* info);
 void sorbdb_(char* trans, char* signs, INT* m, INT* p, INT* q, f32* X11, INT* ldx11, f32* X12, INT* ldx12, f32* X21, INT* ldx21, f32* X22, INT* ldx22, f32* theta, f32* phi, f32* taup1, f32* taup2, f32* tauq1, f32* tauq2, f32* work, INT* lwork, INT* info);
@@ -1940,6 +1942,14 @@ void slauu2_(char* uplo, INT* n, f32* A, INT* lda, INT* info) {
 
 void slauum_(char* uplo, INT* n, f32* A, INT* lda, INT* info) {
     slauum(uplo, *n, A, *lda, info);
+}
+
+void slauum_blocked_(char* uplo, INT* n, f32* A, INT* lda, INT* info) {
+    slauum_blocked(uplo, *n, A, *lda, info);
+}
+
+void slauum_recursive_(char* uplo, INT* n, f32* A, INT* lda, INT* info) {
+    slauum_recursive(uplo, *n, A, *lda, info);
 }
 
 void sopgtr_(char* uplo, INT* n, f32* AP, f32* tau, f32* Q, INT* ldq, f32* work, INT* info) {

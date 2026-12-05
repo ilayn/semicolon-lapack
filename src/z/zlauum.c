@@ -1,12 +1,9 @@
 /**
  * @file zlauum.c
- * @brief ZLAUUM computes the product U * U**H or L**H * L (blocked algorithm).
+ * @brief ZLAUUM computes the product U * U**H or L**H * L.
  */
 
-#include <complex.h>
-#include "semicolon_cblas.h"
 #include "semicolon_lapack_complex_double.h"
-#include "lapack_tuning.h"
 
 /**
  * ZLAUUM computes the product U * U**H or L**H * L, where the triangular
@@ -20,7 +17,9 @@
  * overwriting the factor L in A, and the strictly upper triangular part
  * of A is not referenced.
  *
- * This is the blocked form of the algorithm, calling Level 3 BLAS.
+ * This is the driver that dispatches to either the blocked version
+ * (ZLAUUM_BLOCKED) or the recursive version (ZLAUUM_RECURSIVE); it calls
+ * ZLAUUM_RECURSIVE.
  *
  * @param[in]     uplo   Specifies whether the triangular factor stored in the array A
  *                       is upper or lower triangular:
@@ -34,9 +33,7 @@
  *                       and the strictly lower triangular part of A is not referenced.
  *                       If `uplo='L'`, the lower triangle of A is overwritten with
  *                       the lower triangle of the product L**H * L, and the strictly
- *                       upper triangular part of A is not referenced. Regardless,
- *                       the imaginary parts of the diagonal elements are set to
- *                       zero before exit.
+ *                       upper triangular part of A is not referenced.
  * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[out]    info
  *                         - `info=0`: successful exit
@@ -50,9 +47,6 @@ void zlauum(
     const INT lda,
     INT* info)
 {
-    const c128 CONE = CMPLX(1.0, 0.0);
-    const f64 ONE = 1.0;
-
     // Test the input parameters
     *info = 0;
     INT upper = (uplo[0] == 'U' || uplo[0] == 'u');
@@ -68,66 +62,7 @@ void zlauum(
         return;
     }
 
-    // Quick return if possible
     if (n == 0) return;
 
-    // Determine the block size for this environment.
-    // NB = 64 from ilaenv for LAUUM.
-    INT nb = lapack_get_nb("LAUUM");
-
-    if (nb <= 1 || nb >= n) {
-        // Use unblocked code
-        zlauu2(uplo, n, A, lda, info);
-    } else {
-        // Use blocked code
-        if (upper) {
-            // Compute the product U * U**H
-            for (INT i = 0; i < n; i += nb) {
-                INT ib = nb < (n - i) ? nb : (n - i);
-
-                cblas_ztrmm(CblasColMajor, CblasRight, CblasUpper, CblasConjTrans,
-                            CblasNonUnit, i, ib, &CONE,
-                            &A[i + i * lda], lda, &A[i * lda], lda);
-
-                zlauu2("U", ib, &A[i + i * lda], lda, info);
-
-                if (i + ib < n) {
-                    cblas_zgemm(CblasColMajor, CblasNoTrans, CblasConjTrans,
-                                i, ib, n - i - ib, &CONE,
-                                &A[(i + ib) * lda], lda,
-                                &A[i + (i + ib) * lda], lda,
-                                &CONE, &A[i * lda], lda);
-
-                    cblas_zherk(CblasColMajor, CblasUpper, CblasNoTrans,
-                                ib, n - i - ib, ONE,
-                                &A[i + (i + ib) * lda], lda,
-                                ONE, &A[i + i * lda], lda);
-                }
-            }
-        } else {
-            // Compute the product L**H * L
-            for (INT i = 0; i < n; i += nb) {
-                INT ib = nb < (n - i) ? nb : (n - i);
-
-                cblas_ztrmm(CblasColMajor, CblasLeft, CblasLower, CblasConjTrans,
-                            CblasNonUnit, ib, i, &CONE,
-                            &A[i + i * lda], lda, &A[i], lda);
-
-                zlauu2("L", ib, &A[i + i * lda], lda, info);
-
-                if (i + ib < n) {
-                    cblas_zgemm(CblasColMajor, CblasConjTrans, CblasNoTrans,
-                                ib, i, n - i - ib, &CONE,
-                                &A[(i + ib) + i * lda], lda,
-                                &A[(i + ib)], lda,
-                                &CONE, &A[i], lda);
-
-                    cblas_zherk(CblasColMajor, CblasLower, CblasConjTrans,
-                                ib, n - i - ib, ONE,
-                                &A[(i + ib) + i * lda], lda,
-                                ONE, &A[i + i * lda], lda);
-                }
-            }
-        }
-    }
+    zlauum_recursive(uplo, n, A, lda, info);
 }

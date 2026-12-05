@@ -158,7 +158,7 @@ void ctpmqrt(const char* side, const char* trans, const INT m, const INT n,
         for (i = 0; i < k; i += nb) {
             ib = ((k - i) < nb) ? (k - i) : nb;
             mb = ((m - l + i + ib) < m) ? (m - l + i + ib) : m;
-            if (i >= l) {
+            if (i + 1 >= l) {
                 lb = 0;
             } else {
                 lb = mb - m + l - i;
@@ -172,7 +172,7 @@ void ctpmqrt(const char* side, const char* trans, const INT m, const INT n,
         for (i = 0; i < k; i += nb) {
             ib = ((k - i) < nb) ? (k - i) : nb;
             mb = ((n - l + i + ib) < n) ? (n - l + i + ib) : n;
-            if (i >= l) {
+            if (i + 1 >= l) {
                 lb = 0;
             } else {
                 lb = mb - n + l - i;
@@ -187,7 +187,7 @@ void ctpmqrt(const char* side, const char* trans, const INT m, const INT n,
         for (i = kf; i >= 0; i -= nb) {
             ib = ((k - i) < nb) ? (k - i) : nb;
             mb = ((m - l + i + ib) < m) ? (m - l + i + ib) : m;
-            if (i >= l) {
+            if (i + 1 >= l) {
                 lb = 0;
             } else {
                 lb = mb - m + l - i;
@@ -202,7 +202,7 @@ void ctpmqrt(const char* side, const char* trans, const INT m, const INT n,
         for (i = kf; i >= 0; i -= nb) {
             ib = ((k - i) < nb) ? (k - i) : nb;
             mb = ((n - l + i + ib) < n) ? (n - l + i + ib) : n;
-            if (i >= l) {
+            if (i + 1 >= l) {
                 lb = 0;
             } else {
                 lb = mb - n + l - i;

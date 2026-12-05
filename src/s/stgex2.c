@@ -139,7 +139,7 @@ void stgex2(
     if (n <= 1 || n1 <= 0 || n2 <= 0) {
         return;
     }
-    if (n1 > n || (j1 + n1) > n) {
+    if (n1 > n || (j1 + n1) >= n) {
         return;
     }
     m = n1 + n2;

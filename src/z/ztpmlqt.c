@@ -168,7 +168,7 @@ void ztpmlqt(const char* side, const char* trans, const INT m, const INT n,
         for (i = 0; i < k; i += mb) {
             ib = ((k - i) < mb) ? (k - i) : mb;
             nb = ((n - l + i + ib) < n) ? (n - l + i + ib) : n;
-            if (i >= l) {
+            if (i + 1 >= l) {
                 lb = 0;
             } else {
                 lb = nb - n + l - i;
@@ -198,7 +198,7 @@ void ztpmlqt(const char* side, const char* trans, const INT m, const INT n,
         for (i = kf; i >= 0; i -= mb) {
             ib = ((k - i) < mb) ? (k - i) : mb;
             nb = ((n - l + i + ib) < n) ? (n - l + i + ib) : n;
-            if (i >= l) {
+            if (i + 1 >= l) {
                 lb = 0;
             } else {
                 lb = nb - n + l - i;

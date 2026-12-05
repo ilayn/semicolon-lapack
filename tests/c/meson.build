@@ -54,6 +54,7 @@ lapack_tests_c = {
   'cchksy_rook': ['test_cchksy_rook.c', 'symmetric'],
   'cchktb': ['test_cchktb.c', 'triangular'],
   'clatrs_growth': ['test_clatrs_growth.c', 'triangular'],
+  'clauum_variants': ['test_clauum_variants.c', 'triangular'],
   'cchktp': ['test_cchktp.c', 'triangular'],
   'cchktr': ['test_cchktr.c', 'triangular'],
   'cchktsqr': ['test_cchktsqr.c', 'qr'],

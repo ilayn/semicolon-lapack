@@ -57,6 +57,9 @@ LITERAL_OVERRIDES = {
     "test_zchkdmd.c": [   # TESTING/EIG/cchkdmd.f90 line 197
         ("const f32 tol = M * eps;", "const f32 tol = 10.0f * M * eps;"),
     ],
+    "test_zlauum_variants.c": [
+        ("(float)ratio", "(double)ratio"),
+    ],
     "ztsqr01.c": [        # TESTING/LIN/ctsqr01.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],

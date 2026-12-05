@@ -81,7 +81,7 @@ void zsyr(
         info = 7;
     }
     if (info != 0) {
-        xerbla("ZSYR  ", -info);
+        xerbla("ZSYR  ", info);
         return;
     }
 

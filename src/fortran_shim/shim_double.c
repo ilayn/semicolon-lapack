@@ -286,6 +286,8 @@ void dlatrz_(INT* m, INT* n, INT* l, f64* A, INT* lda, f64* tau, f64* work);
 void dlatsqr_(INT* m, INT* n, INT* mb, INT* nb, f64* A, INT* lda, f64* T, INT* ldt, f64* work, INT* lwork, INT* info);
 void dlauu2_(char* uplo, INT* n, f64* A, INT* lda, INT* info);
 void dlauum_(char* uplo, INT* n, f64* A, INT* lda, INT* info);
+void dlauum_blocked_(char* uplo, INT* n, f64* A, INT* lda, INT* info);
+void dlauum_recursive_(char* uplo, INT* n, f64* A, INT* lda, INT* info);
 void dopgtr_(char* uplo, INT* n, f64* AP, f64* tau, f64* Q, INT* ldq, f64* work, INT* info);
 void dopmtr_(char* side, char* uplo, char* trans, INT* m, INT* n, f64* AP, f64* tau, f64* C, INT* ldc, f64* work, INT* info);
 void dorbdb_(char* trans, char* signs, INT* m, INT* p, INT* q, f64* X11, INT* ldx11, f64* X12, INT* ldx12, f64* X21, INT* ldx21, f64* X22, INT* ldx22, f64* theta, f64* phi, f64* taup1, f64* taup2, f64* tauq1, f64* tauq2, f64* work, INT* lwork, INT* info);
@@ -1947,6 +1949,14 @@ void dlauu2_(char* uplo, INT* n, f64* A, INT* lda, INT* info) {
 
 void dlauum_(char* uplo, INT* n, f64* A, INT* lda, INT* info) {
     dlauum(uplo, *n, A, *lda, info);
+}
+
+void dlauum_blocked_(char* uplo, INT* n, f64* A, INT* lda, INT* info) {
+    dlauum_blocked(uplo, *n, A, *lda, info);
+}
+
+void dlauum_recursive_(char* uplo, INT* n, f64* A, INT* lda, INT* info) {
+    dlauum_recursive(uplo, *n, A, *lda, info);
 }
 
 void dopgtr_(char* uplo, INT* n, f64* AP, f64* tau, f64* Q, INT* ldq, f64* work, INT* info) {

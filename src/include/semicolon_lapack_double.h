@@ -292,6 +292,8 @@ SEMICOLON_API void dlatrz(const INT m, const INT n, const INT l, f64* restrict A
 SEMICOLON_API void dlatsqr(const INT m, const INT n, const INT mb, const INT nb, f64* restrict A, const INT lda, f64* restrict T, const INT ldt, f64* restrict work, const INT lwork, INT* info);
 SEMICOLON_API void dlauu2(const char* uplo, const INT n, f64* restrict A, const INT lda, INT* info);
 SEMICOLON_API void dlauum(const char* uplo, const INT n, f64* restrict A, const INT lda, INT* info);
+SEMICOLON_API void dlauum_blocked(const char* uplo, const INT n, f64* restrict A, const INT lda, INT* info);
+SEMICOLON_API void dlauum_recursive(const char* uplo, const INT n, f64* restrict A, const INT lda, INT* info);
 SEMICOLON_API void dopgtr(const char* uplo, const INT n, const f64* restrict AP, const f64* restrict tau, f64* restrict Q, const INT ldq, f64* restrict work, INT* info);
 SEMICOLON_API void dopmtr(const char* side, const char* uplo, const char* trans, const INT m, const INT n, f64* restrict AP, const f64* restrict tau, f64* restrict C, const INT ldc, f64* restrict work, INT* info);
 SEMICOLON_API void dorbdb(const char* trans, const char* signs, const INT m, const INT p, const INT q, f64* restrict X11, const INT ldx11, f64* restrict X12, const INT ldx12, f64* restrict X21, const INT ldx21, f64* restrict X22, const INT ldx22, f64* restrict theta, f64* restrict phi, f64* restrict taup1, f64* restrict taup2, f64* restrict tauq1, f64* restrict tauq2, f64* restrict work, const INT lwork, INT* info);
