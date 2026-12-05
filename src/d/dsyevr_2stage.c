@@ -64,7 +64,7 @@
  * @endrst
  * Note 1 : DSYEVR_2STAGE calls DSTEMR when the full spectrum is requested
  * on machines which conform to the ieee-754 floating point standard.
- * DSYEVR_2STAGE calls DSTEBZ and SSTEIN on non-ieee machines and
+ * DSYEVR_2STAGE calls DSTEBZ and DSTEIN on non-ieee machines and
  * when partial spectrum requests are made.
  *
  * Normal execution of DSTEMR may create NaNs and infinities and

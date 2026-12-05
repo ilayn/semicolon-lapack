@@ -56,7 +56,6 @@
  *                        diagonal block.
  * @param[out]    work  Array of dimension `max(1,lwork)`.
  *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
- *
  * @param[in]     lwork The length of `work`. `lwork>=1`. For best performance
  *                      `lwork>=n*nb`, where `nb` is the block size returned by ILAENV.
  *                      If `lwork=-1`, then a workspace query is assumed; the routine

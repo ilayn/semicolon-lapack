@@ -26,7 +26,6 @@
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `ssytrf_rook`.
  * @param[in]     anorm The 1-norm of the original matrix A.
- *
  * @param[out]    rcond The reciprocal of the condition number of the matrix
  *                      A, computed as `rcond=1/(anorm*ainvnm)`, where
  *                      `ainvnm` is an estimate of the 1-norm of `inv(A)`
