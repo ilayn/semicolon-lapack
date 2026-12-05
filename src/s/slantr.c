@@ -1,41 +1,58 @@
 /**
  * @file slantr.c
- * @brief SLANTR returns the value of the 1-norm, Frobenius norm,
- *        infinity-norm, or the largest absolute value of any element of
- *        a trapezoidal or triangular matrix.
+ * @brief SLANTR returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a
+ *        trapezoidal or triangular matrix.
  */
 
 #include <math.h>
 #include "semicolon_lapack_single.h"
 
 /**
- * SLANTR returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * trapezoidal or triangular matrix A.
+ * SLANTR returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a trapezoidal or
+ * triangular matrix A.
  *
- * @param[in] norm  Specifies the value to be returned:
- *                  = 'M' or 'm': max(abs(A(i,j)))
- *                  = "1", 'O' or 'o': norm1(A) (max column sum)
- *                  = 'I' or 'i': normI(A) (max row sum)
- *                  = "F", "f", 'E' or 'e': normF(A) (Frobenius norm)
- * @param[in] uplo  Specifies whether the matrix A is upper or lower trapezoidal.
- *                  = 'U': Upper trapezoidal
- *                  = 'L': Lower trapezoidal
- *                  Note that A is triangular instead of trapezoidal if m = n.
- * @param[in] diag  Specifies whether or not the matrix A has unit diagonal.
- *                  = 'N': Non-unit diagonal
- *                  = 'U': Unit diagonal
- * @param[in] m     The number of rows of the matrix A. m >= 0.
- *                  When m = 0, slantr returns zero.
- * @param[in] n     The number of columns of the matrix A. n >= 0.
- *                  When n = 0, slantr returns zero.
- * @param[in] A     The trapezoidal matrix A (A is triangular if m = n).
- *                  Array of dimension (lda, n).
- * @param[in] lda   The leading dimension of the array A. lda >= max(m, 1).
- * @param[out] work Workspace array of dimension max(1, lwork), where
- *                  lwork >= m when norm = 'I'; otherwise, work is not referenced.
+ * @param[in]     norm Specifies the value to be returned in SLANTR:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     uplo Specifies whether the matrix A is upper or lower
+ *                     trapezoidal.
+ *                     - `'U'`: Upper trapezoidal
+ *                     - `'L'`: Lower trapezoidal
+ *                     .
+ *                     Note that A is triangular instead of trapezoidal if
+ *                     `m=n`.
+ * @param[in]     diag Specifies whether or not the matrix A has unit diagonal.
+ *                     - `'N'`: Non-unit diagonal
+ *                     - `'U'`: Unit diagonal
+ * @param[in]     m    The number of rows of the matrix A. `m>=0`, and if
+ *                     `uplo='U'`, `m<=n`. When `m=0`, SLANTR is set to zero.
+ * @param[in]     n    The number of columns of the matrix A. `n>=0`, and if
+ *                     `uplo='L'`, `n<=m`. When `n=0`, SLANTR is set to zero.
+ * @param[in]     A    Array of dimension (`lda`, `n`). The trapezoidal matrix A
+ *                     (A is triangular if `m=n`). If `uplo='U'`, the leading m
+ *                     by n upper trapezoidal part of the array A contains the
+ *                     upper trapezoidal matrix, and the strictly lower
+ *                     triangular part of A is not referenced. If `uplo='L'`,
+ *                     the leading m by n lower trapezoidal part of the array A
+ *                     contains the lower trapezoidal matrix, and the strictly
+ *                     upper triangular part of A is not referenced. Note that
+ *                     when `diag='U'`, the diagonal elements of A are not
+ *                     referenced and are assumed to be one.
+ * @param[in]     lda  The leading dimension of the array A. `lda>=max(m,1)`.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=m`
+ *                     when `norm='I'`; otherwise, `work` is not referenced.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f32 slantr(
     const char* norm,

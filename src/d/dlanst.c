@@ -1,30 +1,36 @@
 /**
  * @file dlanst.c
- * @brief DLANST returns the value of the 1-norm, Frobenius norm, infinity
- *        norm, or the element of largest absolute value of a real symmetric
- *        tridiagonal matrix.
+ * @brief DLANST returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a real
+ *        symmetric tridiagonal matrix.
  */
 
 #include <math.h>
 #include "semicolon_lapack_double.h"
 
 /**
- * DLANST returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * real symmetric tridiagonal matrix A.
+ * DLANST returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a real symmetric
+ * tridiagonal matrix A.
  *
- * @param[in] norm  Specifies the value to be returned:
- *                  = 'M' or 'm': max(abs(A(i,j)))
- *                  = '1', 'O' or 'o': norm1(A)
- *                  = 'I' or 'i': normI(A)
- *                  = 'F', 'f', 'E' or 'e': normF(A)
- * @param[in] n     The order of the matrix A. n >= 0.
- * @param[in] D     Array of dimension (n).
- *                  The diagonal elements of A.
- * @param[in] E     Array of dimension (n-1).
- *                  The (n-1) sub-diagonal or super-diagonal elements of A.
+ * @param[in]     norm Specifies the value to be returned in DLANST:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, DLANST is
+ *                     set to zero.
+ * @param[in]     D    Array of dimension (`n`). The diagonal elements of A.
+ * @param[in]     E    Array of dimension (`n-1`). The (n-1) sub-diagonal or
+ *                     super-diagonal elements of A.
  *
- * @return The norm value.
+ * @return The value specified by `norm`.
  */
 f64 dlanst(const char* norm, const INT n,
               const f64* restrict D, const f64* restrict E)

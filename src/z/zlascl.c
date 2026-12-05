@@ -11,48 +11,46 @@
 
 /**
  * ZLASCL multiplies the M by N complex matrix A by the real scalar
- * CTO/CFROM.  This is done without over/underflow as long as the final
- * result CTO*A(I,J)/CFROM does not over/underflow.  TYPE specifies that
+ * `cto`/`cfrom`. This is done without over/underflow as long as the final
+ * result `cto*A(i,j)/cfrom` does not over/underflow. `type` specifies that
  * A may be full, upper triangular, lower triangular, upper Hessenberg,
  * or banded.
  *
- * @param[in]     type   TYPE indices the storage type of the input matrix.
- *                       = 'G':  A is a full matrix.
- *                       = 'L':  A is a lower triangular matrix.
- *                       = 'U':  A is an upper triangular matrix.
- *                       = 'H':  A is an upper Hessenberg matrix.
- *                       = 'B':  A is a symmetric band matrix with lower
- *                               bandwidth KL and upper bandwidth KU and with
- *                               only the lower half stored.
- *                       = 'Q':  A is a symmetric band matrix with lower
- *                               bandwidth KL and upper bandwidth KU and with
- *                               only the upper half stored.
- *                       = 'Z':  A is a band matrix with lower bandwidth KL
- *                               and upper bandwidth KU. See ZGBTRF for
- *                               storage details.
- * @param[in]     kl     The lower bandwidth of A.  Referenced only if
- *                       TYPE = "B", 'Q' or 'Z'.
- * @param[in]     ku     The upper bandwidth of A.  Referenced only if
- *                       TYPE = "B", 'Q' or 'Z'.
- * @param[in]     cfrom  Must be nonzero.
- * @param[in]     cto    The matrix A is multiplied by CTO/CFROM. A(I,J) is
- *                       computed without over/underflow if the final result
- *                       CTO*A(I,J)/CFROM can be represented without
- *                       over/underflow.  CFROM must be nonzero.
- * @param[in]     m      The number of rows of the matrix A.  M >= 0.
- * @param[in]     n      The number of columns of the matrix A.  N >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       The matrix to be multiplied by CTO/CFROM.  See TYPE
- *                       for the storage type.
+ * @param[in]     type   `type` indicates the storage type of the input matrix.
+ *                       - `'G'`: A is a full matrix.
+ *                       - `'L'`: A is a lower triangular matrix.
+ *                       - `'U'`: A is an upper triangular matrix.
+ *                       - `'H'`: A is an upper Hessenberg matrix.
+ *                       - `'B'`: A is a symmetric band matrix with lower bandwidth `kl`
+ *                         and upper bandwidth `ku` and with only the lower
+ *                         half stored.
+ *                       - `'Q'`: A is a symmetric band matrix with lower bandwidth `kl`
+ *                         and upper bandwidth `ku` and with only the upper
+ *                         half stored.
+ *                       - `'Z'`: A is a band matrix with lower bandwidth `kl` and upper
+ *                         bandwidth `ku`. See ZGBTRF for storage details.
+ * @param[in]     kl     The lower bandwidth of A. Referenced only if `type='B'`,
+ *                       `'Q'` or `'Z'`.
+ * @param[in]     ku     The upper bandwidth of A. Referenced only if `type='B'`,
+ *                       `'Q'` or `'Z'`.
+ * @param[in]     cfrom
+ * @param[in]     cto    The matrix A is multiplied by `cto`/`cfrom`. A(i,j) is computed
+ *                       without over/underflow if the final result `cto*A(i,j)/cfrom`
+ *                       can be represented without over/underflow. `cfrom` must be
+ *                       nonzero.
+ * @param[in]     m      The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       The matrix to be multiplied by `cto`/`cfrom`. See `type` for the
+ *                       storage type.
  * @param[in]     lda    The leading dimension of the array A.
- *                       If TYPE = "G", "L", "U", "H", LDA >= max(1,M);
- *                          TYPE = "B", LDA >= KL+1;
- *                          TYPE = "Q", LDA >= KU+1;
- *                          TYPE = "Z", LDA >= 2*KL+KU+1.
+ *                       - `type='G'`, `'L'`, `'U'`, `'H'`: `lda>=max(1,m)`;
+ *                       - `type='B'`: `lda>=kl+1`;
+ *                       - `type='Q'`: `lda>=ku+1`;
+ *                       - `type='Z'`: `lda>=2*kl+ku+1`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal
- *                           value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void zlascl(const char* type, const INT kl, const INT ku,
             const f64 cfrom, const f64 cto,

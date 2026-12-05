@@ -1,8 +1,8 @@
 /**
  * @file clanhs.c
- * @brief CLANHS returns the value of the 1-norm, Frobenius norm,
- *        infinity-norm, or the largest absolute value of any element
- *        of an upper Hessenberg matrix.
+ * @brief CLANHS returns the value of the 1-norm, Frobenius norm, infinity-norm,
+ *        or the largest absolute value of any element of an upper Hessenberg
+ *        matrix.
  */
 
 #include <math.h>
@@ -10,26 +10,31 @@
 #include "semicolon_lapack_complex_single.h"
 
 /**
- * CLANHS returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * Hessenberg matrix A.
+ * CLANHS returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a Hessenberg
+ * matrix A.
  *
- * @param[in] norm    Specifies the value to be returned:
- *                    = 'M' or 'm': max(abs(A(i,j)))
- *                    = '1', 'O' or 'o': norm1(A) (max column sum)
- *                    = 'I' or 'i': normI(A) (max row sum)
- *                    = 'F', 'f', 'E' or 'e': normF(A) (Frobenius norm)
- * @param[in] n       The order of the matrix A. n >= 0. When n = 0,
- *                    clanhs returns zero.
- * @param[in] A       Array of dimension (lda, n).
- *                    The n by n upper Hessenberg matrix A; the part of A
- *                    below the first sub-diagonal is not referenced.
- * @param[in] lda     The leading dimension of the array A. lda >= max(n, 1).
- * @param[out] work   Array of dimension (max(1, lwork)).
- *                    where lwork >= n when norm = 'I'; otherwise, work is
- *                    not referenced.
+ * @param[in]     norm Specifies the value to be returned in CLANHS:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, CLANHS is
+ *                     set to zero.
+ * @param[in]     A    Array of dimension (`lda`, `n`). The n by n upper
+ *                     Hessenberg matrix A; the part of A below the first
+ *                     sub-diagonal is not referenced.
+ * @param[in]     lda  The leading dimension of the array A. `lda>=max(n,1)`.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                     when `norm='I'`; otherwise, `work` is not referenced.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f32 clanhs(
     const char* norm,

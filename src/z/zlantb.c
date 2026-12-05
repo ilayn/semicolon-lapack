@@ -1,8 +1,8 @@
 /**
  * @file zlantb.c
- * @brief ZLANTB returns the value of the 1-norm, Frobenius norm,
- *        infinity-norm, or the largest absolute value of any element of
- *        a triangular band matrix.
+ * @brief ZLANTB returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a
+ *        triangular band matrix.
  */
 
 #include <math.h>
@@ -10,41 +10,48 @@
 #include "semicolon_lapack_complex_double.h"
 
 /**
- * ZLANTB returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of an
- * n by n triangular band matrix A, with (k + 1) diagonals.
+ * ZLANTB returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of an n by n
+ * triangular band matrix A, with ( k + 1 ) diagonals.
  *
- * @param[in] norm  Specifies the value to be returned:
- *                  = 'M' or 'm': max(abs(A(i,j)))
- *                  = "1", 'O' or 'o': norm1(A) (max column sum)
- *                  = 'I' or 'i': normI(A) (max row sum)
- *                  = "F", "f", 'E' or 'e': normF(A) (Frobenius norm)
- * @param[in] uplo  Specifies whether the matrix A is upper or lower triangular.
- *                  = 'U': Upper triangular
- *                  = 'L': Lower triangular
- * @param[in] diag  Specifies whether or not the matrix A is unit triangular.
- *                  = 'N': Non-unit triangular
- *                  = 'U': Unit triangular
- * @param[in] n     The order of the matrix A. n >= 0.
- *                  When n = 0, zlantb returns zero.
- * @param[in] k     The number of super-diagonals of the matrix A if uplo = "U",
- *                  or the number of sub-diagonals of the matrix A if uplo = 'L'.
- *                  k >= 0.
- * @param[in] AB    Array of dimension (ldab, n).
- *                  The upper or lower triangular band matrix A, stored in the
- *                  first k+1 rows of AB. The j-th column of A is stored
- *                  in the j-th column of the array AB as follows:
- *                  if uplo = "U", AB[k+i-j + j*ldab] = A(i,j) for max(0,j-k) <= i <= j;
- *                  if uplo = "L", AB[i-j + j*ldab]   = A(i,j) for j <= i <= min(n-1,j+k).
- *                  Note that when diag = "U", the elements of the array AB
- *                  corresponding to the diagonal elements of the matrix A are
- *                  not referenced, but are assumed to be one.
- * @param[in] ldab  The leading dimension of the array AB. ldab >= k+1.
- * @param[out] work Array of dimension (max(1, lwork)).
- *                  where lwork >= n when norm = 'I'; otherwise, work is not
- *                  referenced.
+ * @param[in]     norm Specifies the value to be returned in ZLANTB:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     uplo Specifies whether the matrix A is upper or lower
+ *                     triangular.
+ *                     - `'U'`: Upper triangular
+ *                     - `'L'`: Lower triangular
+ * @param[in]     diag Specifies whether or not the matrix A is unit triangular.
+ *                     - `'N'`: Non-unit triangular
+ *                     - `'U'`: Unit triangular
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, ZLANTB is
+ *                     set to zero.
+ * @param[in]     k    The number of super-diagonals of the matrix A if
+ *                     `uplo='U'`, or the number of sub-diagonals of the matrix
+ *                     A if `uplo='L'`. `k>=0`.
+ * @param[in]     AB   Array of dimension (`ldab`, `n`). The upper or lower
+ *                     triangular band matrix A, stored in the first `k+1` rows
+ *                     of AB. The j-th column of A is stored in the j-th column
+ *                     of the array AB as follows: if `uplo='U'`,
+ *                     `AB[k+i-j + j*ldab] = A(i,j)` for `max(0,j-k)<=i<=j`; if
+ *                     `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                     `j<=i<=min(n-1,j+k)`. Note that when `diag='U'`, the
+ *                     elements of the array AB corresponding to the diagonal
+ *                     elements of the matrix A are not referenced, but are
+ *                     assumed to be one.
+ * @param[in]     ldab The leading dimension of the array AB. `ldab>=k+1`.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                     when `norm='I'`; otherwise, `work` is not referenced.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f64 zlantb(
     const char* norm,

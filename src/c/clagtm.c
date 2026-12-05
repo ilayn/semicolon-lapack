@@ -9,34 +9,40 @@
 
 /**
  * CLAGTM performs a matrix-matrix product of the form
+ * @rst
+ * .. code-block:: text
  *
- *    B := alpha * A * X + beta * B
- *
+ *     B := alpha * A * X + beta * B
+ * @endrst
  * where A is a tridiagonal matrix of order N, B and X are N by NRHS
  * matrices, and alpha and beta are real scalars, each of which may be
  * 0., 1., or -1.
  *
- * @param[in] trans   Specifies the operation applied to A.
- *                    = 'N': No transpose, B := alpha * A * X + beta * B
- *                    = 'T': Transpose,    B := alpha * A**T * X + beta * B
- *                    = 'C': Conjugate transpose, B := alpha * A**H * X + beta * B
- * @param[in] n       The order of the matrix A. n >= 0.
- * @param[in] nrhs    The number of right hand sides, i.e., the number of columns
- *                    of the matrices X and B.
- * @param[in] alpha   The scalar alpha. ALPHA must be 0., 1., or -1.; otherwise,
- *                    it is assumed to be 0.
- * @param[in] DL      The (n-1) sub-diagonal elements of T. Array of dimension (n-1).
- * @param[in] D       The diagonal elements of T. Array of dimension (n).
- * @param[in] DU      The (n-1) super-diagonal elements of T. Array of dimension (n-1).
- * @param[in] X       The N by NRHS matrix X. Array of dimension (ldx, nrhs).
- * @param[in] ldx     The leading dimension of the array X. ldx >= max(n, 1).
- * @param[in] beta    The scalar beta. BETA must be 0., 1., or -1.; otherwise,
- *                    it is assumed to be 1.
- * @param[in,out] B   On entry, the N by NRHS matrix B.
- *                    On exit, B is overwritten by the matrix expression
- *                    B := alpha * A * X + beta * B.
- *                    Array of dimension (ldb, nrhs).
- * @param[in] ldb     The leading dimension of the array B. ldb >= max(n, 1).
+ * @param[in]     trans  Specifies the operation applied to A.
+ *                       - `'N'`: No transpose, `B := alpha * A * X + beta * B`
+ *                       - `'T'`: Transpose, `B := alpha * A**T * X + beta * B`
+ *                       - `'C'`: Conjugate transpose, `B := alpha * A**H * X + beta * B`
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of columns
+ *                       of the matrices X and B.
+ * @param[in]     alpha  The scalar alpha. `alpha` must be 0., 1., or -1.; otherwise,
+ *                       it is assumed to be 0.
+ * @param[in]     DL     Array of dimension (`n-1`).
+ *                       The (n-1) sub-diagonal elements of A.
+ * @param[in]     D      Array of dimension (`n`).
+ *                       The diagonal elements of A.
+ * @param[in]     DU     Array of dimension (`n-1`).
+ *                       The (n-1) super-diagonal elements of A.
+ * @param[in]     X      Array of dimension (`ldx`, `nrhs`).
+ *                       The N by NRHS matrix X.
+ * @param[in]     ldx    The leading dimension of the array X. `ldx>=max(n,1)`.
+ * @param[in]     beta   The scalar beta. `beta` must be 0., 1., or -1.; otherwise,
+ *                       it is assumed to be 1.
+ * @param[in,out] B      Array of dimension (`ldb`, `nrhs`).
+ *                       On entry, the N by NRHS matrix B.
+ *                       On exit, B is overwritten by the matrix expression
+ *                       `B := alpha * A * X + beta * B`.
+ * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(n,1)`.
  */
 void clagtm(
     const char* trans,

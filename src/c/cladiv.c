@@ -9,7 +9,7 @@
 
 /**
  * CLADIV := X / Y, where X and Y are complex. The computation of X / Y
- * will not overflow on an intermediary step unless the results overflows.
+ * will not overflow on an intermediary step unless the result overflows.
  *
  * @param[in] X The complex scalar X.
  * @param[in] Y The complex scalar Y.

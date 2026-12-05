@@ -1,6 +1,6 @@
 /**
  * @file dlag2s.c
- * @brief Convert double precision matrix to single precision.
+ * @brief DLAG2S converts a double precision matrix to a single precision matrix.
  */
 
 #include <math.h>
@@ -17,21 +17,20 @@
  *
  * This is an auxiliary routine so there is no argument checking.
  *
- * @param[in]     m     The number of lines of the matrix A. m >= 0.
- * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in]     A     Double precision array, dimension (lda, n).
- *                      On entry, the M-by-N coefficient matrix A.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    SA    Real (single precision) array, dimension (ldsa, n).
- *                      On exit, if info=0, the M-by-N coefficient matrix SA;
- *                      if info>0, the content of SA is unspecified.
- * @param[in]     ldsa  The leading dimension of the array SA. ldsa >= max(1, m).
+ * @param[in]     m     The number of lines of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
+ *                      On entry, the m-by-n coefficient matrix A.
+ * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[out]    SA    Array of dimension `(ldsa,n)`.
+ *                      On exit, if `info=0`, the m-by-n coefficient matrix SA; if
+ *                      `info>0`, the content of SA is unspecified.
+ * @param[in]     ldsa  The leading dimension of the array SA. `ldsa>=max(1,m)`.
  * @param[out]    info
- *                           Exit status:
- *                           - = 0: successful exit.
- *                           - > 0: if info = 1, an entry of the matrix A is greater
- *                           than the SINGLE PRECISION overflow threshold,
- *                           in this case, the content of SA is unspecified.
+ *                      - `info=0`: successful exit.
+ *                      - `info=1`: an entry of the matrix A is greater than the SINGLE
+ *                        PRECISION overflow threshold, in this case, the content
+ *                        of SA in exit is unspecified.
  */
 void dlag2s(
     const INT m,

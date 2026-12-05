@@ -6,23 +6,24 @@
 #include "semicolon_lapack_double.h"
 
 /**
- * Sort the numbers in D in increasing order (if ID = 'I') or
- * in decreasing order (if ID = 'D').
+ * Sort the numbers in `D` in increasing order (if `id='I'`) or
+ * in decreasing order (if `id='D'`).
  *
- * Uses Quick Sort, reverting to Insertion sort on arrays of
+ * Use Quick Sort, reverting to Insertion sort on arrays of
  * size <= 20. Dimension of STACK limits N to about 2**32.
  *
- * @param[in]     id    = 'I': sort D in increasing order;
- *                       = 'D': sort D in decreasing order.
- * @param[in]     n     The length of the array D.
- * @param[in,out] D     Array of dimension (n).
- *                      On entry, the array to be sorted.
- *                      On exit, D has been sorted into increasing order
- *                      (D[0] <= ... <= D[n-1]) or into decreasing order
- *                      (D[0] >= ... >= D[n-1]), depending on ID.
+ * @param[in]     id
+ *                       - `'I'`: sort `D` in increasing order;
+ *                       - `'D'`: sort `D` in decreasing order.
+ * @param[in]     n      The length of the array `D`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry, the array to be sorted.
+ *                       On exit, `D` has been sorted into increasing order
+ *                       (`D[0] <= ... <= D[n-1]`) or into decreasing order
+ *                       (`D[0] >= ... >= D[n-1]`), depending on `id`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void dlasrt(const char* id, const INT n, f64* restrict D, INT* info)
 {

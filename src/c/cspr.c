@@ -8,28 +8,50 @@
 
 /**
  * CSPR performs the symmetric rank 1 operation
+ * @rst
+ * .. code-block:: text
  *
- *    A := alpha*x*x**T + A,
- *
+ *     A := alpha*x*x**T + A,
+ * @endrst
  * where alpha is a complex scalar, x is an n element vector and A is an
  * n by n symmetric matrix, supplied in packed form.
  *
- * @param[in]     uplo   On entry, UPLO specifies whether the upper or lower
+ * @param[in]     uplo   On entry, `uplo` specifies whether the upper or lower
  *                       triangular part of the matrix A is supplied in the packed
- *                       array AP as follows:
- *                         - = 'U' or 'u': The upper triangular part of A is
- *                                         supplied in AP.
- *                         - = 'L' or 'l': The lower triangular part of A is
- *                                         supplied in AP.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     alpha  The scalar alpha.
- * @param[in]     X      Array of dimension at least (1 + (n-1)*abs(incx)).
- *                       The n-element vector x.
- * @param[in]     incx   The increment for the elements of X. incx must not be zero.
- * @param[in,out] AP     Array of dimension at least (n*(n+1)/2).
- *                       On entry, the upper or lower triangular part of the
- *                       symmetric matrix packed sequentially, column by column.
- *                       On exit, overwritten by the updated matrix.
+ *                       array `AP` as follows:
+ *                       - `uplo='U'` or `'u'`: The upper triangular part of A is
+ *                         supplied in `AP`.
+ *                       - `uplo='L'` or `'l'`: The lower triangular part of A is
+ *                         supplied in `AP`.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     n      On entry, `n` specifies the order of the matrix A.
+ *                       `n` must be at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     alpha  On entry, `alpha` specifies the scalar alpha.
+ *                       Unchanged on exit.
+ * @param[in]     X      Array of dimension at least `1 + (n-1)*abs(incx)`.
+ *                       Before entry, the incremented array `X` must contain the
+ *                       n-element vector x.
+ *                       Unchanged on exit.
+ * @param[in]     incx   On entry, `incx` specifies the increment for the elements of
+ *                       `X`. `incx` must not be zero.
+ *                       Unchanged on exit.
+ * @param[in,out] AP     Array of dimension at least `(n*(n+1))/2`.
+ *                       Before entry, with `uplo='U'` or `'u'`, the array `AP` must
+ *                       contain the upper triangular part of the symmetric matrix
+ *                       packed sequentially, column by column, so that `AP[0]`
+ *                       contains a(0,0), `AP[1]` and `AP[2]` contain a(0,1)
+ *                       and a(1,1) respectively, and so on. On exit, the array
+ *                       `AP` is overwritten by the upper triangular part of the
+ *                       updated matrix.
+ *                       Before entry, with `uplo='L'` or `'l'`, the array `AP` must
+ *                       contain the lower triangular part of the symmetric matrix
+ *                       packed sequentially, column by column, so that `AP[0]`
+ *                       contains a(0,0), `AP[1]` and `AP[2]` contain a(1,0)
+ *                       and a(2,0) respectively, and so on. On exit, the array
+ *                       `AP` is overwritten by the lower triangular part of the
+ *                       updated matrix.
  */
 void cspr(
     const char* uplo,

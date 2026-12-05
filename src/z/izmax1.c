@@ -14,11 +14,14 @@
  * Based on IZAMAX from Level 1 BLAS.
  * The change is to use the 'genuine' absolute value.
  *
- * @param[in] n     The number of elements in the vector ZX.
- * @param[in] ZX    Array of dimension (n).
- *                   The vector ZX. The IZMAX1 function returns the index of its
- *                   first element of maximum absolute value.
- * @param[in] incx  The spacing between successive values of ZX. incx >= 1.
+ * @param[in]     n      The number of elements in the vector `ZX`.
+ * @param[in]     ZX     Array of dimension `1+(n-1)*incx`.
+ *                       The vector `ZX`. The IZMAX1 function returns the index of its first
+ *                       element of maximum absolute value.
+ * @param[in]     incx   The spacing between successive values of `ZX`. `incx>=1`.
+ *
+ * @return The index i of the first element of maximum absolute value, where
+ *         element i is `ZX[i*incx]`; 0 if `n<1` or `incx<=0`.
  */
 INT izmax1(const INT n, const c128* restrict ZX, const INT incx)
 {

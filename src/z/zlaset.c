@@ -8,23 +8,29 @@
 #include <complex.h>
 
 /**
- * ZLASET initializes an m-by-n matrix A to BETA on the diagonal and
- * ALPHA on the offdiagonals.
+ * ZLASET initializes a 2-D array A to `beta` on the diagonal and
+ * `alpha` on the offdiagonals.
  *
- * @param[in]  uplo   Specifies the part of A to be set.
- *                    = 'U': Upper triangular part is set; the strictly lower
- *                           triangular part of A is not changed.
- *                    = 'L': Lower triangular part is set; the strictly upper
- *                           triangular part of A is not changed.
- *                    Otherwise: All of the matrix A is set.
- * @param[in]  m      The number of rows of A. m >= 0.
- * @param[in]  n      The number of columns of A. n >= 0.
- * @param[in]  alpha  The constant to which the offdiagonal elements are set.
- * @param[in]  beta   The constant to which the diagonal elements are set.
- * @param[out] A      Array of dimension (lda, n).
- *                    On exit, the leading m-by-n submatrix of A is set as
- *                    described above.
- * @param[in]  lda    The leading dimension of A. lda >= max(1, m).
+ * @param[in]  uplo   Specifies the part of the matrix A to be set.
+ *                    - `'U'`: Upper triangular part is set. The lower triangle
+ *                      is unchanged.
+ *                    - `'L'`: Lower triangular part is set. The upper triangle
+ *                      is unchanged.
+ *                    - Otherwise: All of the matrix A is set.
+ * @param[in]  m      On entry, `m` specifies the number of rows of A.
+ * @param[in]  n      On entry, `n` specifies the number of columns of A.
+ * @param[in]  alpha  All the offdiagonal array elements are set to `alpha`.
+ * @param[in]  beta   All the diagonal array elements are set to `beta`.
+ * @param[out] A      Array of dimension `(lda,n)`.
+ *                    On entry, the m by n matrix A.
+ *                    On exit,
+ *                    @rst
+ *                    .. code-block:: text
+ *
+ *                        A(i,j) = alpha, 0 <= i <= m-1, 0 <= j <= n-1, i != j;
+ *                        A(i,i) = beta , 0 <= i <= min(m,n)-1
+ *                    @endrst
+ * @param[in]  lda    The leading dimension of the array A. `lda>=max(1,m)`.
  */
 void zlaset(const char* uplo, const INT m, const INT n,
             const c128 alpha, const c128 beta,

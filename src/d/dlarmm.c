@@ -22,7 +22,7 @@
  *
  * @return Scale factor s in (0, 1].
  *
- * @par Further Details:
+ * @par References:
  * @rst
  * C. C. Kjelgaard Mikkelsen and L. Karlsson, Blocked Algorithms for
  * Robust Solution of Triangular Linear Systems. In: International

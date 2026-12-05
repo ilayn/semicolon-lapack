@@ -80,7 +80,7 @@
  *
  *          RFP A                   RFP A
  *
- *                                -- -- --
+ *                                 -- -- --
  *         03 04 05                33 43 53
  *                                    -- --
  *         13 14 15                00 44 54
@@ -95,7 +95,7 @@
  *         -- -- --
  *         02 12 22                50 51 52
  *
- * Now let ``transr='C'``. RFP A in both `uplo` cases is just the conjugate-
+ * Now let ``transr='C'``. RFP A in both ``uplo`` cases is just the conjugate-
  * transpose of RFP A above. One therefore gets:
  *
  * .. code-block:: text
@@ -136,9 +136,9 @@
  *
  *          RFP A                   RFP A
  *
- *                                   -- --
+ *                                    -- --
  *         02 03 04                00 33 43
- *                                      --
+ *                                       --
  *         12 13 14                10 11 44
  *
  *         22 23 24                20 21 22
@@ -147,7 +147,7 @@
  *         -- --
  *         01 11 44                40 41 42
  *
- * Now let ``transr='C'``. RFP A in both `uplo` cases is just the conjugate-
+ * Now let ``transr='C'``. RFP A in both ``uplo`` cases is just the conjugate-
  * transpose of RFP A above. One therefore gets:
  *
  * .. code-block:: text

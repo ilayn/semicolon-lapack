@@ -10,17 +10,17 @@
 #include "semicolon_lapack_complex_double.h"
 
 /**
- * ZDRSCL multiplies an n-element complex vector x by the real scalar 1/a.
- * This is done without overflow or underflow as long as the final
- * result x/a does not overflow or underflow.
+ * ZDRSCL multiplies an n-element complex vector x by the real scalar
+ * 1/a. This is done without overflow or underflow as long as
+ * the final result x/a does not overflow or underflow.
  *
- * @param[in]     n     The number of components of the vector x.
- * @param[in]     sa    The scalar a which is used to divide each component of x.
- *                      sa must be >= 0, or the subroutine will divide by zero.
- * @param[in,out] sx    Array of dimension (1+(n-1)*abs(incx)).
- *                      The n-element vector x.
- * @param[in]     incx  The increment between successive values of the vector sx.
- *                      incx > 0.
+ * @param[in]     n      The number of components of the vector x.
+ * @param[in]     sa     The scalar a which is used to divide each component of x.
+ *                       `sa` must not be 0, or the subroutine will divide by zero.
+ * @param[in,out] sx     Array of dimension `1+(n-1)*abs(incx)`.
+ *                       The n-element vector x.
+ * @param[in]     incx   The increment between successive values of the vector `sx`.
+ *                       `incx>0`: `sx[0]` = x(0) and `sx[i*incx]` = x(i), `0<i<=n-1`.
  */
 void zdrscl(
     const INT n,

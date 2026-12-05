@@ -1,17 +1,17 @@
 /**
  * @file ilaver.c
- * @brief ILAVER returns the LAPACK version number.
+ * @brief ILAVER returns the LAPACK version.
  */
 
  #include "semicolon_lapack_auxiliary.h"
 
 
 /**
- * ILAVER returns the version number of LAPACK.
+ * This subroutine returns the LAPACK version.
  *
- * @param[out] major Major version number.
- * @param[out] minor Minor version number.
- * @param[out] patch Patch level.
+ * @param[out]    major  Return the LAPACK major version.
+ * @param[out]    minor  Return the LAPACK minor version from the major version.
+ * @param[out]    patch  Return the LAPACK patch version from the minor version.
  */
 void ilaver(INT* major, INT* minor, INT* patch)
 {

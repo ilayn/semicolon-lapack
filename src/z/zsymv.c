@@ -8,33 +8,59 @@
 
 /**
  * ZSYMV performs the matrix-vector operation
+ * @rst
+ * .. code-block:: text
  *
- *    y := alpha*A*x + beta*y,
- *
+ *     y := alpha*A*x + beta*y,
+ * @endrst
  * where alpha and beta are scalars, x and y are n element vectors and
  * A is an n by n symmetric matrix.
  *
- * @param[in]     uplo   Specifies whether the upper or lower triangular part
- *                       of the array A is to be referenced:
- *                       = 'U': Only the upper triangular part of A is referenced.
- *                       = 'L': Only the lower triangular part of A is referenced.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     alpha  Specifies the scalar alpha.
- * @param[in]     A      Array of dimension (lda, n).
- *                       The symmetric matrix A.
- * @param[in]     lda    The first dimension of A. lda >= max(1, n).
- * @param[in]     X      Array of dimension at least
- *                       (1 + (n-1)*abs(incx)).
- *                       The n-element vector x.
- * @param[in]     incx   The increment for the elements of X. incx must not
- *                       be zero.
- * @param[in]     beta   Specifies the scalar beta.
- * @param[in,out] Y      Array of dimension at least
- *                       (1 + (n-1)*abs(incy)).
- *                       On entry, the n-element vector y. On exit, the
- *                       updated vector y.
- * @param[in]     incy   The increment for the elements of Y. incy must not
- *                       be zero.
+ * @param[in]     uplo   On entry, `uplo` specifies whether the upper or lower
+ *                       triangular part of the array A is to be referenced as
+ *                       follows:
+ *                       - `uplo='U'` or `'u'`: Only the upper triangular part of A
+ *                         is to be referenced.
+ *                       - `uplo='L'` or `'l'`: Only the lower triangular part of A
+ *                         is to be referenced.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     n      On entry, `n` specifies the order of the matrix A.
+ *                       `n` must be at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     alpha  On entry, `alpha` specifies the scalar alpha.
+ *                       Unchanged on exit.
+ * @param[in]     A      Array of dimension (`lda`, `n`).
+ *                       Before entry, with `uplo='U'` or `'u'`, the leading n by n
+ *                       upper triangular part of the array A must contain the upper
+ *                       triangular part of the symmetric matrix and the strictly
+ *                       lower triangular part of A is not referenced.
+ *                       Before entry, with `uplo='L'` or `'l'`, the leading n by n
+ *                       lower triangular part of the array A must contain the lower
+ *                       triangular part of the symmetric matrix and the strictly
+ *                       upper triangular part of A is not referenced.
+ *                       Unchanged on exit.
+ * @param[in]     lda    On entry, `lda` specifies the first dimension of A as declared
+ *                       in the calling (sub) program. `lda` must be at least
+ *                       `max(1,n)`.
+ *                       Unchanged on exit.
+ * @param[in]     X      Array of dimension at least `1 + (n-1)*abs(incx)`.
+ *                       Before entry, the incremented array `X` must contain the
+ *                       n-element vector x.
+ *                       Unchanged on exit.
+ * @param[in]     incx   On entry, `incx` specifies the increment for the elements of
+ *                       `X`. `incx` must not be zero.
+ *                       Unchanged on exit.
+ * @param[in]     beta   On entry, `beta` specifies the scalar beta. When `beta` is
+ *                       supplied as zero then `Y` need not be set on input.
+ *                       Unchanged on exit.
+ * @param[in,out] Y      Array of dimension at least `1 + (n-1)*abs(incy)`.
+ *                       Before entry, the incremented array `Y` must contain the n
+ *                       element vector y. On exit, `Y` is overwritten by the updated
+ *                       vector y.
+ * @param[in]     incy   On entry, `incy` specifies the increment for the elements of
+ *                       `Y`. `incy` must not be zero.
+ *                       Unchanged on exit.
  */
 void zsymv(const char* uplo, const INT n,
            const c128 alpha,

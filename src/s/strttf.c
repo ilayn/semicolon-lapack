@@ -1,6 +1,7 @@
 /**
  * @file strttf.c
- * @brief STRTTF copies a triangular matrix from standard full format (TR) to rectangular full packed format (TF).
+ * @brief STRTTF copies a triangular matrix from the standard full format
+ *        (TR) to the rectangular full packed format (TF).
  */
 
 #include "semicolon_lapack_single.h"
@@ -9,37 +10,120 @@
  * STRTTF copies a triangular matrix A from standard full format (TR)
  * to rectangular full packed format (TF).
  *
- * @param[in] transr
- *          = 'N':  ARF in Normal form is wanted;
- *          = 'T':  ARF in Transpose form is wanted.
+ * @param[in]     transr
+ *                       - `'N'`: ARF in Normal form is wanted;
+ *                       - `'T'`: ARF in Transpose form is wanted.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     A      Array of dimension `(lda,n)`.
+ *                       On entry, the triangular matrix A. If `uplo='U'`, the
+ *                       leading n-by-n upper triangular part of the array A contains
+ *                       the upper triangular matrix, and the strictly lower
+ *                       triangular part of A is not referenced. If `uplo='L'`, the
+ *                       leading n-by-n lower triangular part of the array A contains
+ *                       the lower triangular matrix, and the strictly upper
+ *                       triangular part of A is not referenced.
+ * @param[in]     lda    The leading dimension of the matrix A. `lda>=max(1,n)`.
+ * @param[out]    ARF    Array of dimension (NT).
+ *                       NT=`n*(n+1)/2`. On exit, the triangular matrix A in RFP format.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                         value
  *
- * @param[in] uplo
- *          = 'U':  Upper triangle of A is stored;
- *          = 'L':  Lower triangle of A is stored.
+ * @par Further Details:
+ * @rst
+ * We first consider Rectangular Full Packed (RFP) Format when ``n`` is
+ * even. We give an example where ``n=6``.
  *
- * @param[in] n
- *          The order of the matrix A. n >= 0.
+ * .. code-block:: text
  *
- * @param[in] A
- *          Array of dimension (lda,n).
- *          On entry, the triangular matrix A.  If UPLO = 'U', the
- *          leading n-by-n upper triangular part of the array A contains
- *          the upper triangular matrix, and the strictly lower
- *          triangular part of A is not referenced.  If UPLO = 'L', the
- *          leading n-by-n lower triangular part of the array A contains
- *          the lower triangular matrix, and the strictly upper
- *          triangular part of A is not referenced.
+ *      AP is Upper             AP is Lower
  *
- * @param[in] lda
- *          The leading dimension of the matrix A.  lda >= max(1,n).
+ *   00 01 02 03 04 05       00
+ *      11 12 13 14 15       10 11
+ *         22 23 24 25       20 21 22
+ *            33 34 35       30 31 32 33
+ *               44 45       40 41 42 43 44
+ *                  55       50 51 52 53 54 55
  *
- * @param[out] ARF
- *          Array of dimension (n*(n+1)/2).
- *          On exit, the triangular matrix A in RFP format.
+ * Let ``transr='N'``. RFP holds AP as follows:
+ * For ``uplo='U'`` the upper trapezoid A(0:5,0:2) consists of the last
+ * three columns of AP upper. The lower triangle A(4:6,0:2) consists of
+ * the transpose of the first three columns of AP upper.
+ * For ``uplo='L'`` the lower trapezoid A(1:6,0:2) consists of the first
+ * three columns of AP lower. The upper triangle A(0:2,0:2) consists of
+ * the transpose of the last three columns of AP lower.
+ * This covers the case n even and ``transr='N'``.
  *
- * @param[out] info
- *                         - = 0:  successful exit
- *                         - < 0:  if info = -i, the i-th argument had an illegal value
+ * .. code-block:: text
+ *
+ *          RFP A                   RFP A
+ *
+ *         03 04 05                33 43 53
+ *         13 14 15                00 44 54
+ *         23 24 25                10 11 55
+ *         33 34 35                20 21 22
+ *         00 44 45                30 31 32
+ *         01 11 55                40 41 42
+ *         02 12 22                50 51 52
+ *
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
+ * transpose of RFP A above. One therefore gets:
+ *
+ * .. code-block:: text
+ *
+ *            RFP A                   RFP A
+ *
+ *      03 13 23 33 00 01 02    33 00 10 20 30 40 50
+ *      04 14 24 34 44 11 12    43 44 11 21 31 41 51
+ *      05 15 25 35 45 55 22    53 54 55 22 32 42 52
+ *
+ * We then consider Rectangular Full Packed (RFP) Format when ``n`` is
+ * odd. We give an example where ``n=5``.
+ *
+ * .. code-block:: text
+ *
+ *     AP is Upper                 AP is Lower
+ *
+ *   00 01 02 03 04              00
+ *      11 12 13 14              10 11
+ *         22 23 24              20 21 22
+ *            33 34              30 31 32 33
+ *               44              40 41 42 43 44
+ *
+ * Let ``transr='N'``. RFP holds AP as follows:
+ * For ``uplo='U'`` the upper trapezoid A(0:4,0:2) consists of the last
+ * three columns of AP upper. The lower triangle A(3:4,0:1) consists of
+ * the transpose of the first two columns of AP upper.
+ * For ``uplo='L'`` the lower trapezoid A(0:4,0:2) consists of the first
+ * three columns of AP lower. The upper triangle A(0:1,1:2) consists of
+ * the transpose of the last two columns of AP lower.
+ * This covers the case n odd and ``transr='N'``.
+ *
+ * .. code-block:: text
+ *
+ *          RFP A                   RFP A
+ *
+ *         02 03 04                00 33 43
+ *         12 13 14                10 11 44
+ *         22 23 24                20 21 22
+ *         00 33 34                30 31 32
+ *         01 11 44                40 41 42
+ *
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
+ * transpose of RFP A above. One therefore gets:
+ *
+ * .. code-block:: text
+ *
+ *            RFP A                   RFP A
+ *
+ *      02 12 22 00 01             00 10 20 30 40 50
+ *      03 13 23 33 11             33 11 21 31 41 51
+ *      04 14 24 34 44             43 44 22 32 42 52
+ * @endrst
  */
 void strttf(
     const char* transr,

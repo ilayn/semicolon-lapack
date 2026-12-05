@@ -1,47 +1,143 @@
 /**
  * @file slansf.c
- * @brief SLANSF returns the value of the 1-norm, or the Frobenius norm, or the infinity norm, or the element of largest absolute value of a symmetric matrix in RFP format.
+ * @brief SLANSF returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a symmetric
+ *        matrix in RFP format.
  */
 
 #include "semicolon_lapack_single.h"
 #include <math.h>
 
 /**
- * SLANSF returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * real symmetric matrix A in RFP format.
+ * SLANSF returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a real symmetric
+ * matrix A in RFP format.
  *
- * @param[in] norm
- *          Specifies the value to be returned in SLANSF as described
- *          above.
- *          = 'M' or 'm': max(abs(A(i,j)))
- *          = '1', 'O' or 'o': norm1(A)
- *          = 'I' or 'i': normI(A)
- *          = 'F', 'f', 'E' or 'e': normF(A)
+ * @param[in]     norm   Specifies the value to be returned in SLANSF:
+ *                       - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                       - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                       - `'I'` or `'i'`: `normI(A)`
+ *                       - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                       .
+ *                       where norm1 denotes the one norm of a matrix (maximum
+ *                       column sum), normI denotes the infinity norm of a
+ *                       matrix (maximum row sum) and normF denotes the
+ *                       Frobenius norm of a matrix (square root of sum of
+ *                       squares). Note that `max(abs(A(i,j)))` is not a matrix
+ *                       norm.
+ * @param[in]     transr Specifies whether the RFP format of A is normal or
+ *                       transposed format.
+ *                       - `'N'`: RFP format is Normal;
+ *                       - `'T'`: RFP format is Transpose.
+ * @param[in]     uplo   On entry, `uplo` specifies whether the RFP matrix A
+ *                       came from an upper or lower triangular matrix as
+ *                       follows:
+ *                       - `'U'`: RFP A came from an upper triangular matrix;
+ *                       - `'L'`: RFP A came from a lower triangular matrix.
+ * @param[in]     n      The order of the matrix A. `n>=0`. When `n=0`, SLANSF
+ *                       is set to zero.
+ * @param[in]     A      Array of dimension (`n*(n+1)/2`). On entry, the upper
+ *                       (if `uplo='U'`) or lower (if `uplo='L'`) part of the
+ *                       symmetric matrix A stored in RFP format. See the
+ *                       Further Details below for more details. Unchanged on
+ *                       exit.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                       when `norm='I'` or `'1'` or `'O'`; otherwise, `work` is
+ *                       not referenced.
  *
- * @param[in] transr
- *          = 'N':  RFP format is Normal;
- *          = 'T':  RFP format is Transpose.
+ * @return The value specified by `norm`.
  *
- * @param[in] uplo
- *          = 'U': RFP A came from an upper triangular matrix;
- *          = 'L': RFP A came from a lower triangular matrix.
+ * @par Further Details:
+ * @rst
+ * We first consider Rectangular Full Packed (RFP) Format when ``n`` is
+ * even. We give an example where ``n=6``.
  *
- * @param[in] n
- *          The order of the matrix A. n >= 0. When n = 0, SLANSF is
- *          set to zero.
+ * .. code-block:: text
  *
- * @param[in] A
- *          Array of dimension ( n*(n+1)/2 );
- *          On entry, the upper (if UPLO = 'U') or lower (if UPLO = 'L')
- *          part of the symmetric matrix A stored in RFP format.
+ *      AP is Upper             AP is Lower
  *
- * @param[out] work
- *          Array of dimension (MAX(1,LWORK)),
- *          where LWORK >= n when NORM = 'I' or '1' or 'O'; otherwise,
- *          WORK is not referenced.
+ *   00 01 02 03 04 05       00
+ *      11 12 13 14 15       10 11
+ *         22 23 24 25       20 21 22
+ *            33 34 35       30 31 32 33
+ *               44 45       40 41 42 43 44
+ *                  55       50 51 52 53 54 55
  *
- * @return The norm value.
+ * Let ``transr='N'``. RFP holds AP as follows:
+ * For ``uplo='U'`` the upper trapezoid A(0:5,0:2) consists of the last
+ * three columns of AP upper. The lower triangle A(4:6,0:2) consists of
+ * the transpose of the first three columns of AP upper.
+ * For ``uplo='L'`` the lower trapezoid A(1:6,0:2) consists of the first
+ * three columns of AP lower. The upper triangle A(0:2,0:2) consists of
+ * the transpose of the last three columns of AP lower.
+ * This covers the case n even and ``transr='N'``.
+ *
+ * .. code-block:: text
+ *
+ *          RFP A                   RFP A
+ *
+ *         03 04 05                33 43 53
+ *         13 14 15                00 44 54
+ *         23 24 25                10 11 55
+ *         33 34 35                20 21 22
+ *         00 44 45                30 31 32
+ *         01 11 55                40 41 42
+ *         02 12 22                50 51 52
+ *
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
+ * transpose of RFP A above. One therefore gets:
+ *
+ * .. code-block:: text
+ *
+ *            RFP A                   RFP A
+ *
+ *      03 13 23 33 00 01 02    33 00 10 20 30 40 50
+ *      04 14 24 34 44 11 12    43 44 11 21 31 41 51
+ *      05 15 25 35 45 55 22    53 54 55 22 32 42 52
+ *
+ * We then consider Rectangular Full Packed (RFP) Format when ``n`` is
+ * odd. We give an example where ``n=5``.
+ *
+ * .. code-block:: text
+ *
+ *     AP is Upper                 AP is Lower
+ *
+ *   00 01 02 03 04              00
+ *      11 12 13 14              10 11
+ *         22 23 24              20 21 22
+ *            33 34              30 31 32 33
+ *               44              40 41 42 43 44
+ *
+ * Let ``transr='N'``. RFP holds AP as follows:
+ * For ``uplo='U'`` the upper trapezoid A(0:4,0:2) consists of the last
+ * three columns of AP upper. The lower triangle A(3:4,0:1) consists of
+ * the transpose of the first two columns of AP upper.
+ * For ``uplo='L'`` the lower trapezoid A(0:4,0:2) consists of the first
+ * three columns of AP lower. The upper triangle A(0:1,1:2) consists of
+ * the transpose of the last two columns of AP lower.
+ * This covers the case n odd and ``transr='N'``.
+ *
+ * .. code-block:: text
+ *
+ *          RFP A                   RFP A
+ *
+ *         02 03 04                00 33 43
+ *         12 13 14                10 11 44
+ *         22 23 24                20 21 22
+ *         00 33 34                30 31 32
+ *         01 11 44                40 41 42
+ *
+ * Now let ``transr='T'``. RFP A in both ``uplo`` cases is just the
+ * transpose of RFP A above. One therefore gets:
+ *
+ * .. code-block:: text
+ *
+ *            RFP A                   RFP A
+ *
+ *      02 12 22 00 01             00 10 20 30 40 50
+ *      03 13 23 33 11             33 11 21 31 41 51
+ *      04 14 24 34 44             43 44 22 32 42 52
+ * @endrst
  */
 f32 slansf(
     const char* norm,

@@ -16,6 +16,9 @@
  *       p + i*q = ---------
  *                  c + i*d
  * @endrst
+ * The algorithm is due to Michael Baudin and Robert L. Smith
+ * and can be found in the paper "A Robust Complex Division in Scilab".
+ * https://doi.org/10.48550/arXiv.1210.4539
  *
  * @param[in]  a The scalar a in the above expression.
  * @param[in]  b The scalar b in the above expression.
@@ -23,13 +26,6 @@
  * @param[in]  d The scalar d in the above expression.
  * @param[out] p Receives the real part of the result.
  * @param[out] q Receives the imaginary part of the result.
- *
- * @par Further Details:
- * @rst
- * The algorithm is due to Michael Baudin and Robert L. Smith
- * and can be found in the paper "A Robust Complex Division in Scilab".
- * https://doi.org/10.48550/arXiv.1210.4539
- * @endrst
  */
 void dladiv(const f64 a, const f64 b, const f64 c, const f64 d,
             f64* p, f64* q)

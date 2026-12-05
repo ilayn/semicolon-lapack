@@ -8,21 +8,15 @@
 /**
  * ILADLC scans A for its last non-zero column.
  *
- * @param[in] m
- *          The number of rows of the matrix A.
+ * @param[in]     m      The number of rows of the matrix A.
+ * @param[in]     n      The number of columns of the matrix A.
+ * @param[in]     A      Array of dimension (`lda`, `n`).
+ *                       The m by n matrix A.
+ * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,m)`.
  *
- * @param[in] n
- *          The number of columns of the matrix A.
- *
- * @param[in] A
- *          Array of dimension (lda, n).
- *          The m by n matrix A.
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @return The column count up to and including the last non-zero column,
- *         or 0 if the matrix is empty or all zero.
+ * @return One plus the index of the last non-zero column of A, that is,
+ *         the number of leading columns up to and including it; 0 if `n=0`
+ *         or A is all zero.
  */
 INT iladlc(
     const INT m,

@@ -1,7 +1,8 @@
 /**
  * @file zlangt.c
  * @brief ZLANGT returns the value of the 1-norm, Frobenius norm, infinity-norm,
- *        or the largest absolute value of any element of a general tridiagonal matrix.
+ *        or the largest absolute value of any element of a general tridiagonal
+ *        matrix.
  */
 
 #include <math.h>
@@ -9,22 +10,30 @@
 #include "semicolon_lapack_complex_double.h"
 
 /**
- * ZLANGT returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * complex tridiagonal matrix A.
+ * ZLANGT returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a complex
+ * tridiagonal matrix A.
  *
- * @param[in] norm  Specifies the value to be returned:
- *                  = 'M' or 'm': max(abs(A(i,j)))
- *                  = "1", 'O' or 'o': norm1(A) (maximum column sum)
- *                  = 'I' or 'i': normI(A) (maximum row sum)
- *                  = "F", "f", 'E' or 'e': normF(A) (Frobenius norm)
- * @param[in] n     The order of the matrix A. n >= 0. When n = 0, ZLANGT is
- *                  set to zero.
- * @param[in] DL    The (n-1) sub-diagonal elements of A. Array of dimension (n-1).
- * @param[in] D     The diagonal elements of A. Array of dimension (n).
- * @param[in] DU    The (n-1) super-diagonal elements of A. Array of dimension (n-1).
+ * @param[in]     norm Specifies the value to be returned in ZLANGT:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, ZLANGT is
+ *                     set to zero.
+ * @param[in]     DL   Array of dimension (`n-1`). The (n-1) sub-diagonal
+ *                     elements of A.
+ * @param[in]     D    Array of dimension (`n`). The diagonal elements of A.
+ * @param[in]     DU   Array of dimension (`n-1`). The (n-1) super-diagonal
+ *                     elements of A.
  *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f64 zlangt(
     const char* norm,

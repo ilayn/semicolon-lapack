@@ -10,14 +10,17 @@
  * transposition operation to the relevant BLAST-specified integer
  * constant.
  *
- * @param[in] trans `trans='N'`: no transpose.
- *                  `trans='T'`: transpose.
- *                  `trans='C'`: conjugate transpose.
+ * @param[in]     trans
+ *                       - `'N'`: no transpose.
+ *                       - `'T'`: transpose.
+ *                       - `'C'`: conjugate transpose.
  *
- * @return An integer. If the returned value `<0`, then the input is not a
+ * @return An integer. If the returned value is `<0`, then the input is not a
  *         character indicating a transposition operator. Otherwise the constant
  *         value corresponding to `trans` is returned:
- *         `111` (BLAS_NO_TRANS), `112` (BLAS_TRANS), `113` (BLAS_CONJ_TRANS).
+ *         - `111` (BLAS_NO_TRANS) for `trans='N'`;
+ *         - `112` (BLAS_TRANS) for `trans='T'`;
+ *         - `113` (BLAS_CONJ_TRANS) for `trans='C'`.
  */
 INT ilatrans(const char* trans)
 {

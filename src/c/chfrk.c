@@ -8,57 +8,68 @@
 #include <complex.h>
 
 /**
+ * Level 3 BLAS like routine for C in RFP Format.
+ *
  * CHFRK performs one of the Hermitian rank-k operations
+ * @rst
+ * .. code-block:: text
  *
- *    C := alpha*A*A**H + beta*C,
+ *     C := alpha*A*A**H + beta*C,
  *
- * or
+ *  or
  *
- *    C := alpha*A**H*A + beta*C,
- *
+ *     C := alpha*A**H*A + beta*C,
+ * @endrst
  * where alpha and beta are real scalars, C is an n-by-n Hermitian
  * matrix and A is an n-by-k matrix in the first case and a k-by-n
  * matrix in the second case.
  *
- * @param[in] transr
- *          = 'N':  The Normal Form of RFP A is stored;
- *          = 'C':  The Conjugate-transpose Form of RFP A is stored.
- *
- * @param[in] uplo
- *          = 'U':  Upper triangular part of C is stored;
- *          = 'L':  Lower triangular part of C is stored.
- *
- * @param[in] trans
- *          = 'N':  C := alpha*A*A**H + beta*C.
- *          = 'C':  C := alpha*A**H*A + beta*C.
- *
- * @param[in] n
- *          The order of the matrix C. n >= 0.
- *
- * @param[in] k
- *          With TRANS = 'N', K specifies the number of columns of A.
- *          With TRANS = 'C', K specifies the number of rows of A.
- *          k >= 0.
- *
- * @param[in] alpha
- *          The scalar alpha.
- *
- * @param[in] A
- *          Array of dimension (lda, ka)
- *          where ka is k when TRANS = 'N', and is n otherwise.
- *
- * @param[in] lda
- *          The leading dimension of A.
- *
- * @param[in] beta
- *          The scalar beta.
- *
- * @param[in,out] C
- *          Array of dimension (n*(n+1)/2).
- *          On entry, the matrix A in RFP Format. RFP Format is
- *          described by TRANSR, UPLO and N. Note that the imaginary
- *          parts of the diagonal elements need not be set, they are
- *          assumed to be zero, and on exit they are set to zero.
+ * @param[in]     transr
+ *                       - `'N'`: The Normal Form of RFP A is stored;
+ *                       - `'C'`: The Conjugate-transpose Form of RFP A is stored.
+ * @param[in]     uplo   On entry, `uplo` specifies whether the upper or lower
+ *                       triangular part of the array C is to be referenced as
+ *                       follows:
+ *                       - `uplo='U'` or `'u'`: Only the upper triangular part of C
+ *                         is to be referenced.
+ *                       - `uplo='L'` or `'l'`: Only the lower triangular part of C
+ *                         is to be referenced.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     trans  On entry, `trans` specifies the operation to be performed as
+ *                       follows:
+ *                       - `trans='N'` or `'n'`: `C := alpha*A*A**H + beta*C`.
+ *                       - `trans='C'` or `'c'`: `C := alpha*A**H*A + beta*C`.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     n      On entry, `n` specifies the order of the matrix C. `n` must be
+ *                       at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     k      On entry with `trans='N'` or `'n'`, `k` specifies the number
+ *                       of columns of the matrix A, and on entry with
+ *                       `trans='C'` or `'c'`, `k` specifies the number of rows of the
+ *                       matrix A. `k` must be at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     alpha  On entry, `alpha` specifies the scalar alpha.
+ *                       Unchanged on exit.
+ * @param[in]     A      Array of dimension (`lda`, ka), where ka is `k` when
+ *                       `trans='N'` or `'n'`, and is `n` otherwise. Before
+ *                       entry with `trans='N'` or `'n'`, the leading n-by-k part of
+ *                       the array A must contain the matrix A, otherwise the leading
+ *                       k-by-n part of the array A must contain the matrix A.
+ *                       Unchanged on exit.
+ * @param[in]     lda    On entry, `lda` specifies the first dimension of A as declared
+ *                       in the calling (sub) program. When `trans='N'` or `'n'`
+ *                       then `lda` must be at least `max(1,n)`, otherwise `lda` must
+ *                       be at least `max(1,k)`.
+ *                       Unchanged on exit.
+ * @param[in]     beta   On entry, `beta` specifies the scalar beta.
+ *                       Unchanged on exit.
+ * @param[in,out] C      Array of dimension `n*(n+1)/2`.
+ *                       On entry, the matrix A in RFP Format. RFP Format is
+ *                       described by `transr`, `uplo` and `n`. Note that the imaginary
+ *                       parts of the diagonal elements need not be set, they are
+ *                       assumed to be zero, and on exit they are set to zero.
  */
 void chfrk(
     const char* transr,

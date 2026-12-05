@@ -8,24 +8,57 @@
 
 /**
  * ZSPMV performs the matrix-vector operation
+ * @rst
+ * .. code-block:: text
  *
- *    y := alpha*A*x + beta*y,
- *
+ *     y := alpha*A*x + beta*y,
+ * @endrst
  * where alpha and beta are scalars, x and y are n element vectors and
  * A is an n by n symmetric matrix, supplied in packed form.
  *
- * @param[in]     uplo   Specifies whether the upper or lower triangular part
- *                       of the matrix A is supplied in the packed array AP:
- *                       = 'U': Upper triangular part of A is supplied in AP
- *                       = 'L': Lower triangular part of A is supplied in AP
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     alpha  The scalar alpha.
- * @param[in]     AP     The packed matrix A. Dimension at least (n*(n+1))/2.
- * @param[in]     X      The vector x. Dimension at least (1 + (n-1)*abs(incx)).
- * @param[in]     incx   The increment for elements of X. incx != 0.
- * @param[in]     beta   The scalar beta.
- * @param[in,out] Y      The vector y. Dimension at least (1 + (n-1)*abs(incy)).
- * @param[in]     incy   The increment for elements of Y. incy != 0.
+ * @param[in]     uplo   On entry, `uplo` specifies whether the upper or lower
+ *                       triangular part of the matrix A is supplied in the packed
+ *                       array `AP` as follows:
+ *                       - `uplo='U'` or `'u'`: The upper triangular part of A is
+ *                         supplied in `AP`.
+ *                       - `uplo='L'` or `'l'`: The lower triangular part of A is
+ *                         supplied in `AP`.
+ *                       .
+ *                       Unchanged on exit.
+ * @param[in]     n      On entry, `n` specifies the order of the matrix A.
+ *                       `n` must be at least zero.
+ *                       Unchanged on exit.
+ * @param[in]     alpha  On entry, `alpha` specifies the scalar alpha.
+ *                       Unchanged on exit.
+ * @param[in]     AP     Array of dimension at least `(n*(n+1))/2`.
+ *                       Before entry, with `uplo='U'` or `'u'`, the array `AP` must
+ *                       contain the upper triangular part of the symmetric matrix
+ *                       packed sequentially, column by column, so that `AP[0]`
+ *                       contains a(0,0), `AP[1]` and `AP[2]` contain a(0,1)
+ *                       and a(1,1) respectively, and so on.
+ *                       Before entry, with `uplo='L'` or `'l'`, the array `AP` must
+ *                       contain the lower triangular part of the symmetric matrix
+ *                       packed sequentially, column by column, so that `AP[0]`
+ *                       contains a(0,0), `AP[1]` and `AP[2]` contain a(1,0)
+ *                       and a(2,0) respectively, and so on.
+ *                       Unchanged on exit.
+ * @param[in]     X      Array of dimension at least `1 + (n-1)*abs(incx)`.
+ *                       Before entry, the incremented array `X` must contain the
+ *                       n-element vector x.
+ *                       Unchanged on exit.
+ * @param[in]     incx   On entry, `incx` specifies the increment for the elements of
+ *                       `X`. `incx` must not be zero.
+ *                       Unchanged on exit.
+ * @param[in]     beta   On entry, `beta` specifies the scalar beta. When `beta` is
+ *                       supplied as zero then `Y` need not be set on input.
+ *                       Unchanged on exit.
+ * @param[in,out] Y      Array of dimension at least `1 + (n-1)*abs(incy)`.
+ *                       Before entry, the incremented array `Y` must contain the n
+ *                       element vector y. On exit, `Y` is overwritten by the updated
+ *                       vector y.
+ * @param[in]     incy   On entry, `incy` specifies the increment for the elements of
+ *                       `Y`. `incy` must not be zero.
+ *                       Unchanged on exit.
  */
 void zspmv(
     const char* uplo,

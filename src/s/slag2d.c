@@ -1,6 +1,6 @@
 /**
  * @file slag2d.c
- * @brief Convert single precision matrix to double precision.
+ * @brief SLAG2D converts a single precision matrix to a double precision matrix.
  */
 
 #include "semicolon_lapack_single.h"
@@ -15,17 +15,16 @@
  *
  * This is an auxiliary routine so there is no argument checking.
  *
- * @param[in]     m     The number of lines of the matrix A. m >= 0.
- * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in]     SA    Real (single precision) array, dimension (ldsa, n).
- *                      On entry, the M-by-N coefficient matrix SA.
- * @param[in]     ldsa  The leading dimension of the array SA. ldsa >= max(1, m).
- * @param[out]    A     Double precision array, dimension (lda, n).
- *                      On exit, the M-by-N coefficient matrix A.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
+ * @param[in]     m     The number of lines of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in]     SA    Array of dimension `(ldsa,n)`.
+ *                      On entry, the m-by-n coefficient matrix SA.
+ * @param[in]     ldsa  The leading dimension of the array SA. `ldsa>=max(1,m)`.
+ * @param[out]    A     Array of dimension `(lda,n)`.
+ *                      On exit, the m-by-n coefficient matrix A.
+ * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,m)`.
  * @param[out]    info
- *                           Exit status:
- *                           - = 0: successful exit (always succeeds).
+ *                      - `info=0`: successful exit
  */
 void slag2d(
     const INT m,

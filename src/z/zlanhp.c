@@ -1,6 +1,8 @@
 /**
  * @file zlanhp.c
- * @brief ZLANHP returns the value of the 1-norm, or the Frobenius norm, or the infinity norm, or the element of largest absolute value of a complex Hermitian matrix supplied in packed form.
+ * @brief ZLANHP returns the value of the 1-norm, or the Frobenius norm, or the
+ *        infinity norm, or the element of largest absolute value of a complex
+ *        Hermitian matrix supplied in packed form.
  */
 
 #include <math.h>
@@ -8,41 +10,41 @@
 #include "semicolon_lapack_complex_double.h"
 
 /**
- * ZLANHP returns the value of the one norm, or the Frobenius norm, or
- * the infinity norm, or the element of largest absolute value of a
- * complex hermitian matrix A, supplied in packed form.
+ * ZLANHP returns the value of the one norm, or the Frobenius norm, or the
+ * infinity norm, or the element of largest absolute value of a complex
+ * Hermitian matrix A, supplied in packed form.
  *
- * ZLANHP = ( max(abs(A(i,j))), NORM = 'M' or 'm'
- *          (
- *          ( norm1(A),         NORM = '1', 'O' or 'o'
- *          (
- *          ( normI(A),         NORM = 'I' or 'i'
- *          (
- *          ( normF(A),         NORM = 'F', 'f', 'E' or 'e'
+ * @param[in]     norm Specifies the value to be returned in ZLANHP:
+ *                     - `'M'` or `'m'`: `max(abs(A(i,j)))`
+ *                     - `'1'`, `'O'` or `'o'`: `norm1(A)`
+ *                     - `'I'` or `'i'`: `normI(A)`
+ *                     - `'F'`, `'f'`, `'E'` or `'e'`: `normF(A)`
+ *                     .
+ *                     where norm1 denotes the one norm of a matrix (maximum
+ *                     column sum), normI denotes the infinity norm of a matrix
+ *                     (maximum row sum) and normF denotes the Frobenius norm of
+ *                     a matrix (square root of sum of squares). Note that
+ *                     `max(abs(A(i,j)))` is not a consistent matrix norm.
+ * @param[in]     uplo Specifies whether the upper or lower triangular part of
+ *                     the Hermitian matrix A is supplied.
+ *                     - `'U'`: Upper triangular part of A is supplied
+ *                     - `'L'`: Lower triangular part of A is supplied
+ * @param[in]     n    The order of the matrix A. `n>=0`. When `n=0`, ZLANHP is
+ *                     set to zero.
+ * @param[in]     AP   Array of dimension (`n*(n+1)/2`). The upper or lower
+ *                     triangle of the Hermitian matrix A, packed columnwise in
+ *                     a linear array. The j-th column of A is stored in the
+ *                     array AP as follows: if `uplo='U'`,
+ *                     `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`; if
+ *                     `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                     `j<=i<=n-1`. Note that the imaginary parts of the
+ *                     diagonal elements need not be set and are assumed to be
+ *                     zero.
+ * @param[out]    work Array of dimension (`max(1,lwork)`), where `lwork>=n`
+ *                     when `norm='I'` or `'1'` or `'O'`; otherwise, `work` is
+ *                     not referenced.
  *
- * where norm1 denotes the one norm of a matrix (maximum column sum),
- * normI denotes the infinity norm of a matrix (maximum row sum) and
- * normF denotes the Frobenius norm of a matrix (square root of sum of
- * squares). Note that max(abs(A(i,j))) is not a consistent matrix norm.
- *
- * @param[in]     norm   Specifies the value to be returned:
- *                       = 'M' or 'm': max(abs(A(i,j)))
- *                       = '1', 'O' or 'o': norm1(A)
- *                       = 'I' or 'i': normI(A)
- *                       = 'F', 'f', 'E' or 'e': normF(A)
- * @param[in]     uplo   = 'U': Upper triangular part of A is supplied
- *                       = 'L': Lower triangular part of A is supplied
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     AP     The upper or lower triangle of the hermitian matrix A,
- *                       packed columnwise in a linear array.
- *                       Array of dimension (n*(n+1)/2).
- *                       Note that the imaginary parts of the diagonal elements
- *                       need not be set and are assumed to be zero.
- * @param[out]    work   Workspace array of dimension (max(1,lwork)),
- *                       where lwork >= n when norm = 'I' or '1' or 'O';
- *                       otherwise, work is not referenced.
- *
- * @return The computed norm value.
+ * @return The value specified by `norm`.
  */
 f64 zlanhp(
     const char* norm,
