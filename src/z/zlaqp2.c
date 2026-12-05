@@ -12,36 +12,38 @@
 
 /**
  * ZLAQP2 computes a QR factorization with column pivoting of
- * the block A(offset:m-1, 0:n-1).
- * The block A(0:offset-1, 0:n-1) is accordingly pivoted, but not factorized.
+ * the block `A[offset:m-1, 0:n-1]`.
+ * The block `A[0:offset-1, 0:n-1]` is accordingly pivoted, but not factorized.
  *
- * @param[in]     m       The number of rows of the matrix A. m >= 0.
- * @param[in]     n       The number of columns of the matrix A. n >= 0.
- * @param[in]     offset  The number of rows of the matrix A that must be
- *                        pivoted but not factorized. offset >= 0.
- * @param[in,out] A       Array of dimension (lda, n).
- *                        On entry, the m-by-n matrix A.
- *                        On exit, the upper triangle of block
- *                        A(offset:m-1, 0:n-1) is the triangular factor
- *                        obtained; the elements in block A(offset:m-1, 0:n-1)
- *                        below the diagonal, together with the array tau,
- *                        represent the orthogonal matrix Q as a product of
- *                        elementary reflectors. Block A(0:offset-1, 0:n-1) has
- *                        been accordingly pivoted, but not factorized.
- * @param[in]     lda     The leading dimension of the array A. lda >= max(1, m).
- * @param[in,out] jpvt    Array of dimension (n).
- *                        On entry, if jpvt[i] != 0, the i-th column of A is
- *                        permuted to the front of A*P (a leading column);
- *                        if jpvt[i] = 0, the i-th column of A is a free column.
- *                        On exit, if jpvt[i] = k, then the i-th column of A*P
- *                        was the k-th column of A.
- * @param[out]    tau     Array of dimension (min(m-offset, n)).
+ * @param[in]     m       The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix A. `n>=0`.
+ * @param[in]     offset  The number of rows of the matrix A that must be pivoted
+ *                        but not factorized. `offset>=0`.
+ * @param[in,out] A       Array of dimension `(lda,n)`.
+ *                        On entry, the `m`-by-`n` matrix A.
+ *                        On exit, the upper triangle of block `A[offset:m-1, 0:n-1]` is
+ *                        the triangular factor obtained; the elements in block
+ *                        `A[offset:m-1, 0:n-1]` below the diagonal, together with the
+ *                        array `tau`, represent the orthogonal matrix Q as a product of
+ *                        elementary reflectors. Block `A[0:offset-1, 0:n-1]` has been
+ *                        accordingly pivoted, but not factorized.
+ * @param[in]     lda     The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[in,out] jpvt    Array of dimension `n`.
+ *                        `jpvt[i]=k` <==> Column k of the full matrix A has been
+ *                        permuted into position i in AP.
+ * @param[out]    tau     Array of dimension `min(m-offset,n)`.
  *                        The scalar factors of the elementary reflectors.
- * @param[in,out] vn1     Array of dimension (n).
+ * @param[in,out] vn1     Array of dimension `n`.
  *                        The vector with the partial column norms.
- * @param[in,out] vn2     Array of dimension (n).
+ * @param[in,out] vn2     Array of dimension `n`.
  *                        The vector with the exact column norms.
- * @param[out]    work    Array of dimension (n).
+ * @param[out]    work    Array of dimension `n`.
+ *
+ * @par References:
+ * @rst
+ * LAPACK Working Note 176
+ * https://www.netlib.org/lapack/lawnspdf/lawn176.pdf
+ * @endrst
  */
 void zlaqp2(const INT m, const INT n, const INT offset,
             c128* restrict A, const INT lda,

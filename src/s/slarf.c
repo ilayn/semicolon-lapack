@@ -9,25 +9,35 @@
 /**
  * SLARF applies a real elementary reflector H to a real m by n matrix
  * C, from either the left or the right. H is represented in the form
+ * @rst
+ * .. code-block:: text
  *
- *       H = I - tau * v * v**T
- *
+ *     H = I - tau * v * v**T
+ * @endrst
  * where tau is a real scalar and v is a real vector.
  *
- * If tau = 0, then H is taken to be the unit matrix.
+ * If `tau=0`, then H is taken to be the unit matrix.
  *
- * @param[in]     side   'L': form H * C; 'R': form C * H
- * @param[in]     m      The number of rows of C.
- * @param[in]     n      The number of columns of C.
- * @param[in]     v      The vector v in the representation of H.
- *                       Dimension (1+(m-1)*|incv|) if side='L',
- *                       or (1+(n-1)*|incv|) if side='R'.
- * @param[in]     incv   The increment between elements of v. incv != 0.
+ * @param[in]     side
+ *                       - `'L'`: form H * C
+ *                       - `'R'`: form C * H
+ * @param[in]     m      The number of rows of the matrix C.
+ * @param[in]     n      The number of columns of the matrix C.
+ * @param[in]     v      Array of dimension
+ *                       (`1+(m-1)*abs(incv)`) if `side='L'`
+ *                       or (`1+(n-1)*abs(incv)`) if `side='R'`.
+ *                       The vector v in the representation of H. `v` is not used if
+ *                       `tau=0`.
+ * @param[in]     incv   The increment between elements of v. `incv!=0`.
  * @param[in]     tau    The value tau in the representation of H.
- * @param[in,out] C      Array of dimension (ldc, n).
- *                       On exit, overwritten by H*C or C*H.
- * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Workspace, dimension (n) if side='L', (m) if side='R'.
+ * @param[in,out] C      Array of dimension (`ldc`, `n`).
+ *                       On entry, the m by n matrix C.
+ *                       On exit, C is overwritten by the matrix H * C if `side='L'`,
+ *                       or C * H if `side='R'`.
+ * @param[in]     ldc    The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work   Array of dimension
+ *                       (`n`) if `side='L'`
+ *                       or (`m`) if `side='R'`.
  */
 void slarf(const char* side, const INT m, const INT n,
            const f32* restrict v, const INT incv,

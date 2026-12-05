@@ -11,36 +11,65 @@
 
 /**
  * CGEQRFP computes a QR factorization of a complex M-by-N matrix A:
+ * @rst
+ * .. code-block:: text
  *
- *    A = Q * ( R ),
- *            ( 0 )
+ *     A = Q * ( R ),
+ *             ( 0 )
+ * @endrst
+ * where:
+ * - Q is a M-by-M unitary matrix;
+ * - R is an upper-triangular N-by-N matrix with nonnegative diagonal
+ *   entries;
+ * - 0 is a (M-N)-by-N zero matrix, if `m>n`.
  *
- * where Q is a M-by-M unitary matrix, R is an upper-triangular N-by-N
- * matrix with nonnegative diagonal entries, and 0 is a (M-N)-by-N zero
- * matrix if M > N.
- *
- * This is the blocked Level 3 BLAS version of the algorithm.
- *
- * @param[in]     m      The number of rows of A. m >= 0.
- * @param[in]     n      The number of columns of A. n >= 0.
- * @param[in,out] A      On entry, the m-by-n matrix A.
- *                       On exit, the elements on and above the diagonal contain
- *                       the min(m,n)-by-n upper trapezoidal matrix R (R is
- *                       upper triangular if m >= n). The diagonal entries of R
- *                       are real and nonnegative. The elements below the
- *                       diagonal, with TAU, represent the unitary matrix Q as
- *                       a product of min(m,n) elementary reflectors.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, m).
- * @param[out]    tau    Array of dimension min(m, n). The scalar factors
- *                       of the elementary reflectors.
- * @param[out]    work   Workspace, dimension (max(1, lwork)).
- *                       On exit, work[0] contains the optimal lwork.
- * @param[in]     lwork  Dimension of work.
- *                       lwork >= 1 if min(m,n) = 0, lwork >= n otherwise.
- *                       For optimal performance, lwork >= n*nb.
- *                       If lwork == -1, workspace query only.
+ * @param[in]     m     The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the M-by-N matrix A.
+ *                      On exit, the elements on and above the diagonal of the array
+ *                      contain the min(M,N)-by-N upper trapezoidal matrix R (R is
+ *                      upper triangular if `m>=n`). The diagonal entries of R
+ *                      are real and nonnegative; the elements below the diagonal,
+ *                      with the array `tau`, represent the unitary matrix Q as a
+ *                      product of min(m,n) elementary reflectors (see Further
+ *                      Details).
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    tau   Array of dimension (`min(m,n)`).
+ *                      The scalar factors of the elementary reflectors (see Further
+ *                      Details).
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`.
+ *                      `lwork>=1`, if `min(m,n)=0`, and `lwork>=n`, otherwise.
+ *                      For optimum performance `lwork>=n*NB`, where NB is
+ *                      the optimal blocksize.
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: success; < 0: -i means i-th argument was illegal.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix Q is represented as a product of elementary reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(k-1), where k = min(m,n).
+ *
+ *     Each H(i) has the form
+ *
+ *     H(i) = I - tau * v * v**H
+ *
+ *     where tau is a complex scalar, and v is a complex vector with
+ *     v[0:i-1] = 0 and v[i] = 1; v[i+1:m-1] is stored on exit in A[i+1:m-1, i],
+ *     and tau in tau[i].
+ *
+ * See Lapack Working Note 203 for details
+ * @endrst
  */
 void cgeqrfp(const INT m, const INT n,
              c64* restrict A, const INT lda,

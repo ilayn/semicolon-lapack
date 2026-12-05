@@ -8,32 +8,52 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * SGEQR2 computes a QR factorization of a real m by n matrix A:
- *    A = Q * R.
+ * SGEQR2 computes a QR factorization of a real m-by-n matrix A:
+ * @rst
+ * .. code-block:: text
  *
- * The matrix Q is represented as a product of elementary reflectors
- *    Q = H(1) H(2) . . . H(k),   where k = min(m, n).
+ *     A = Q * ( R ),
+ *             ( 0 )
+ * @endrst
+ * where:
+ * - Q is a m-by-m orthogonal matrix;
+ * - R is an upper-triangular n-by-n matrix;
+ * - 0 is a (m-n)-by-n zero matrix, if `m>n`.
  *
- * Each H(i) has the form
- *    H(i) = I - tau * v * v**T
- * where tau is a real scalar, and v is a real vector with
- * v(0:i-1) = 0 and v(i) = 1; v(i+1:m-1) is stored on exit in A(i+1:m-1, i),
- * and tau in TAU(i).
- *
- * @param[in]     m     The number of rows of A. m >= 0.
- * @param[in]     n     The number of columns of A. n >= 0.
- * @param[in,out] A     On entry, the m-by-n matrix A.
- *                      On exit, the elements on and above the diagonal contain
- *                      the min(m,n)-by-n upper trapezoidal matrix R; the elements
- *                      below the diagonal, with the array TAU, represent the
- *                      orthogonal matrix Q as a product of elementary reflectors.
- * @param[in]     lda   The leading dimension of A. lda >= max(1, m).
- * @param[out]    tau   Array of dimension min(m, n). The scalar factors of the
- *                      elementary reflectors.
- * @param[out]    work  Workspace, dimension (n).
+ * @param[in]     m     The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the m by n matrix A.
+ *                      On exit, the elements on and above the diagonal of the array
+ *                      contain the min(m,n) by n upper trapezoidal matrix R (R is
+ *                      upper triangular if `m>=n`); the elements below the diagonal,
+ *                      with the array `tau`, represent the orthogonal matrix Q as a
+ *                      product of elementary reflectors (see Further Details).
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    tau   Array of dimension (`min(m,n)`).
+ *                      The scalar factors of the elementary reflectors (see Further
+ *                      Details).
+ * @param[out]    work  Array of dimension (`n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix Q is represented as a product of elementary reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(k-1), where k = min(m,n).
+ *
+ *     Each H(i) has the form
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ *     where tau is a real scalar, and v is a real vector with
+ *     v[0:i-1] = 0 and v[i] = 1; v[i+1:m-1] is stored on exit in A[i+1:m-1, i],
+ *     and tau in tau[i].
+ * @endrst
  */
 void sgeqr2(const INT m, const INT n,
             f32* restrict A, const INT lda,

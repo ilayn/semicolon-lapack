@@ -11,44 +11,50 @@
 
 /**
  * SLAQPS computes a step of QR factorization with column pivoting
- * of a real M-by-N matrix A by using Blas-3. It tries to factorize
- * NB columns from A starting from the row OFFSET+1, and updates all
+ * of a real `m`-by-`n` matrix A by using Blas-3.  It tries to factorize
+ * `nb` columns from A starting from the row `offset`, and updates all
  * of the matrix with Blas-3 xGEMM.
  *
  * In some cases, due to catastrophic cancellations, it cannot
- * factorize NB columns. Hence, the actual number of factorized
- * columns is returned in KB.
+ * factorize `nb` columns.  Hence, the actual number of factorized
+ * columns is returned in `kb`.
  *
- * Block A(0:OFFSET-1, 0:N-1) is accordingly pivoted, but not factorized.
+ * Block `A[0:offset-1, 0:n-1]` is accordingly pivoted, but not factorized.
  *
- * @param[in]     m       The number of rows of the matrix A. m >= 0.
- * @param[in]     n       The number of columns of the matrix A. n >= 0.
- * @param[in]     offset  The number of rows of A that have been factorized
- *                        in previous steps.
+ * @param[in]     m       The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix A. `n>=0`.
+ * @param[in]     offset  The number of rows of A that have been factorized in
+ *                        previous steps.
  * @param[in]     nb      The number of columns to factorize.
  * @param[out]    kb      The number of columns actually factorized.
- * @param[in,out] A       Array of dimension (lda, n).
- *                        On entry, the M-by-N matrix A.
- *                        On exit, block A(offset:m-1, 0:kb-1) is the triangular
- *                        factor obtained and block A(0:offset-1, 0:n-1) has been
+ * @param[in,out] A       Array of dimension `(lda,n)`.
+ *                        On entry, the `m`-by-`n` matrix A.
+ *                        On exit, block `A[offset:m-1, 0:kb-1]` is the triangular
+ *                        factor obtained and block `A[0:offset-1, 0:n-1]` has been
  *                        accordingly pivoted, but not factorized.
- *                        The rest of the matrix, block A(offset:m-1, kb:n-1) has
+ *                        The rest of the matrix, block `A[offset:m-1, kb:n-1]` has
  *                        been updated.
- * @param[in]     lda     The leading dimension of the array A. lda >= max(1, m).
- * @param[in,out] jpvt    Array of dimension (n).
- *                        jpvt[i] = k <==> Column k of the full matrix A has been
+ * @param[in]     lda     The leading dimension of the array A. `lda>=max(1,m)`.
+ * @param[in,out] jpvt    Array of dimension `n`.
+ *                        `jpvt[i]=k` <==> Column k of the full matrix A has been
  *                        permuted into position i in AP.
- * @param[out]    tau     Array of dimension (kb).
+ * @param[out]    tau     Array of dimension `kb`.
  *                        The scalar factors of the elementary reflectors.
- * @param[in,out] vn1     Array of dimension (n).
+ * @param[in,out] vn1     Array of dimension `n`.
  *                        The vector with the partial column norms.
- * @param[in,out] vn2     Array of dimension (n).
+ * @param[in,out] vn2     Array of dimension `n`.
  *                        The vector with the exact column norms.
- * @param[in,out] auxv    Array of dimension (nb).
+ * @param[in,out] auxv    Array of dimension `nb`.
  *                        Auxiliary vector.
- * @param[in,out] F       Array of dimension (ldf, nb).
- *                        Matrix F**T = L*Y**T*A.
- * @param[in]     ldf     The leading dimension of the array F. ldf >= max(1, n).
+ * @param[in,out] F       Array of dimension `(ldf,nb)`.
+ *                        Matrix `F**T = L*Y**T*A`.
+ * @param[in]     ldf     The leading dimension of the array F. `ldf>=max(1,n)`.
+ *
+ * @par References:
+ * @rst
+ * LAPACK Working Note 176
+ * https://www.netlib.org/lapack/lawnspdf/lawn176.pdf
+ * @endrst
  */
 void slaqps(const INT m, const INT n, const INT offset, const INT nb,
             INT* kb,

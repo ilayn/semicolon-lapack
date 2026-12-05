@@ -10,29 +10,35 @@
  * DLARFX applies a real elementary reflector H to a real m by n
  * matrix C, from either the left or the right. H is represented in the
  * form
+ * @rst
+ * .. code-block:: text
  *
- *       H = I - tau * v * v**T
- *
+ *     H = I - tau * v * v**T
+ * @endrst
  * where tau is a real scalar and v is a real vector.
  *
- * If tau = 0, then H is taken to be the unit matrix.
+ * If `tau=0`, then H is taken to be the unit matrix.
  *
  * This version uses inline code if H has order < 11.
  *
- * @param[in]     side   'L': form H * C; 'R': form C * H
+ * @param[in]     side
+ *                       - `'L'`: form H * C
+ *                       - `'R'`: form C * H
  * @param[in]     m      The number of rows of the matrix C.
  * @param[in]     n      The number of columns of the matrix C.
- * @param[in]     v      The vector v in the representation of H.
- *                       Dimension (m) if side = "L", or (n) if side = 'R'.
+ * @param[in]     v      Array of dimension (`m`) if `side='L'`
+ *                       or (`n`) if `side='R'`.
+ *                       The vector v in the representation of H.
  * @param[in]     tau    The value tau in the representation of H.
- * @param[in,out] C      Array of dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (`ldc`, `n`).
  *                       On entry, the m by n matrix C.
- *                       On exit, C is overwritten by H * C if side = "L",
- *                       or C * H if side = 'R'.
- * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
+ *                       On exit, C is overwritten by the matrix H * C if `side='L'`,
+ *                       or C * H if `side='R'`.
+ * @param[in]     ldc    The leading dimension of the array `C`. `ldc>=max(1,m)`.
  * @param[out]    work   Array of dimension
- *                       (n) if side = "L", or (m) if side = 'R'.
- *                       Not referenced if H has order < 11.
+ *                       (`n`) if `side='L'`
+ *                       or (`m`) if `side='R'`.
+ *                       `work` is not referenced if H has order < 11.
  */
 void dlarfx(const char* side, const INT m, const INT n,
             const f64* restrict v, const f64 tau,

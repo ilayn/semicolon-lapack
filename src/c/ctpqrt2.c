@@ -14,29 +14,84 @@
  * matrix C, which is composed of a triangular block A and pentagonal block B,
  * using the compact WY representation for Q.
  *
- * @param[in]     m     The total number of rows of the matrix B. m >= 0.
+ * @param[in]     m     The total number of rows of the matrix B. `m>=0`.
  * @param[in]     n     The number of columns of the matrix B, and the order of
- *                      the triangular matrix A. n >= 0.
+ *                      the triangular matrix A. `n>=0`.
  * @param[in]     l     The number of rows of the upper trapezoidal part of B.
- *                      min(m,n) >= l >= 0. See Further Details.
- * @param[in,out] A     Array of dimension (lda,n).
+ *                      `min(m,n)>=l>=0`. See Further Details.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
  *                      On entry, the upper triangular n-by-n matrix A.
- *                      On exit, the elements on and above the diagonal contain
- *                      the upper triangular matrix R.
- * @param[in]     lda   The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B     Array of dimension (ldb,n).
- *                      On entry, the pentagonal m-by-n matrix B. The first m-l
- *                      rows are rectangular, and the last l rows are upper
- *                      trapezoidal.
- *                      On exit, B contains the pentagonal matrix V.
- * @param[in]     ldb   The leading dimension of B. ldb >= max(1,m).
- * @param[out]    T     Array of dimension (ldt,n).
- *                      The n-by-n upper triangular factor T of the block
- *                      reflector. See Further Details.
- * @param[in]     ldt   The leading dimension of T. ldt >= max(1,n).
+ *                      On exit, the elements on and above the diagonal of the array
+ *                      contain the upper triangular matrix R.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B     Array of dimension (`ldb`, `n`).
+ *                      On entry, the pentagonal m-by-n matrix B. The first m-l rows
+ *                      are rectangular, and the last l rows are upper trapezoidal.
+ *                      On exit, B contains the pentagonal matrix V. See Further Details.
+ * @param[in]     ldb   The leading dimension of the array `B`. `ldb>=max(1,m)`.
+ * @param[out]    T     Array of dimension (`ldt`, `n`).
+ *                      The n-by-n upper triangular factor T of the block reflector.
+ *                      See Further Details.
+ * @param[in]     ldt   The leading dimension of the array `T`. `ldt>=max(1,n)`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The input matrix C is a (n+m)-by-n matrix
+ *
+ * .. code-block:: text
+ *
+ *     C = [ A ]
+ *         [ B ]
+ *
+ * where A is an upper triangular n-by-n matrix, and B is m-by-n pentagonal
+ * matrix consisting of a (m-l)-by-n rectangular matrix B1 on top of a l-by-n
+ * upper trapezoidal matrix B2:
+ *
+ * .. code-block:: text
+ *
+ *     B = [ B1 ]  <- (M-L)-by-N rectangular
+ *         [ B2 ]  <-     L-by-N upper trapezoidal.
+ *
+ * The upper trapezoidal matrix B2 consists of the first l rows of a
+ * n-by-n upper triangular matrix, where 0 <= l <= min(m,n). If l=0,
+ * B is rectangular m-by-n; if m=l=n, B is upper triangular.
+ *
+ * The matrix W stores the elementary reflectors H(i) in column i
+ * below the diagonal (of A) in the (n+m)-by-n input matrix C
+ *
+ * .. code-block:: text
+ *
+ *     C = [ A ]  <- upper triangular N-by-N
+ *         [ B ]  <- M-by-N pentagonal
+ *
+ * so that W can be represented as
+ *
+ * .. code-block:: text
+ *
+ *     W = [ I ]  <- identity, N-by-N
+ *         [ V ]  <- M-by-N, same form as B.
+ *
+ * Thus, all of information needed for W is contained on exit in B, which
+ * we call V above. Note that V has the same form as B; that is,
+ *
+ * .. code-block:: text
+ *
+ *     V = [ V1 ] <- (M-L)-by-N rectangular
+ *         [ V2 ] <-     L-by-N upper trapezoidal.
+ *
+ * The columns of V represent the vectors which define the H(i)'s.
+ * The (m+n)-by-(m+n) block reflector H is then given by
+ *
+ * .. code-block:: text
+ *
+ *     H = I - W * T * W**H
+ *
+ * where W**H is the conjugate transpose of W and T is the upper triangular
+ * factor of the block reflector.
+ * @endrst
  */
 void ctpqrt2(const INT m, const INT n, const INT l,
              c64* restrict A, const INT lda,

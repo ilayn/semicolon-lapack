@@ -13,40 +13,111 @@
  * conjugate transpose H**H to a complex matrix C, which is composed of two
  * blocks A and B, either from the left or right.
  *
- * @param[in]     side    'L': apply H or H**H from the Left;
- *                        'R': apply H or H**H from the Right.
- * @param[in]     trans   'N': apply H (No transpose);
- *                        'C': apply H**H (Conjugate transpose).
- * @param[in]     direct  Indicates how H is formed from a product of
- *                        elementary reflectors:
- *                        'F': H = H(1) H(2) . . . H(k) (Forward);
- *                        'B': H = H(k) . . . H(2) H(1) (Backward).
- * @param[in]     storev  Indicates how the vectors which define the
- *                        elementary reflectors are stored:
- *                        'C': Columns; 'R': Rows.
- * @param[in]     m       The number of rows of the matrix B. m >= 0.
- * @param[in]     n       The number of columns of the matrix B. n >= 0.
- * @param[in]     k       The order of the matrix T, i.e. the number of
- *                        elementary reflectors whose product defines the
- *                        block reflector. k >= 0.
+ * @param[in]     side
+ *                        - `'L'`: apply H or H**H from the Left
+ *                        - `'R'`: apply H or H**H from the Right
+ * @param[in]     trans
+ *                        - `'N'`: apply H (No transpose)
+ *                        - `'C'`: apply H**H (Conjugate transpose)
+ * @param[in]     direct  Indicates how H is formed from a product of elementary
+ *                        reflectors
+ *                        - `'F'`: H = H(0) H(1) . . . H(k-1) (Forward)
+ *                        - `'B'`: H = H(k-1) . . . H(1) H(0) (Backward)
+ * @param[in]     storev  Indicates how the vectors which define the elementary
+ *                        reflectors are stored:
+ *                        - `'C'`: Columns
+ *                        - `'R'`: Rows
+ * @param[in]     m       The number of rows of the matrix B. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix B. `n>=0`.
+ * @param[in]     k       The order of the matrix T, i.e. the number of elementary
+ *                        reflectors whose product defines the block reflector.
+ *                        `k>=0`.
  * @param[in]     l       The order of the trapezoidal part of V.
- *                        k >= l >= 0. See Further Details.
- * @param[in]     V       The pentagonal matrix V, which contains the
- *                        elementary reflectors H(1), H(2), ..., H(k).
- * @param[in]     ldv     The leading dimension of V.
- * @param[in]     T       The triangular k-by-k matrix T in the representation
- *                        of the block reflector.
- * @param[in]     ldt     The leading dimension of T. ldt >= k.
- * @param[in,out] A       On entry, the k-by-n or m-by-k matrix A.
- *                        On exit, A is overwritten by the corresponding block
- *                        of H*C or H**H*C or C*H or C*H**H.
- * @param[in]     lda     The leading dimension of A.
- * @param[in,out] B       On entry, the m-by-n matrix B.
- *                        On exit, B is overwritten by the corresponding block
- *                        of H*C or H**H*C or C*H or C*H**H.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1,m).
- * @param[out]    work    Workspace array.
- * @param[in]     ldwork  The leading dimension of work.
+ *                        `k>=l>=0`. See Further Details.
+ * @param[in]     V       Array of dimension
+ *                        (`ldv`, `k`) if `storev='C'`,
+ *                        (`ldv`, `m`) if `storev='R'` and `side='L'`,
+ *                        (`ldv`, `n`) if `storev='R'` and `side='R'`.
+ *                        The pentagonal matrix V, which contains the elementary
+ *                        reflectors H(0), H(1), ..., H(k-1). See Further Details.
+ * @param[in]     ldv     The leading dimension of the array `V`.
+ *                        If `storev='C'` and `side='L'`, `ldv>=max(1,m)`;
+ *                        if `storev='C'` and `side='R'`, `ldv>=max(1,n)`;
+ *                        if `storev='R'`, `ldv>=k`.
+ * @param[in]     T       Array of dimension (`ldt`, `k`).
+ *                        The triangular k-by-k matrix T in the representation of the
+ *                        block reflector.
+ * @param[in]     ldt     The leading dimension of the array `T`. `ldt>=k`.
+ * @param[in,out] A       Array of dimension
+ *                        (`lda`, `n`) if `side='L'` or (`lda`, `k`) if `side='R'`.
+ *                        On entry, the k-by-n or m-by-k matrix A.
+ *                        On exit, A is overwritten by the corresponding block of
+ *                        H*C or H**H*C or C*H or C*H**H. See Further Details.
+ * @param[in]     lda     The leading dimension of the array `A`.
+ *                        If `side='L'`, `lda>=max(1,k)`;
+ *                        If `side='R'`, `lda>=max(1,m)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the m-by-n matrix B.
+ *                        On exit, B is overwritten by the corresponding block of
+ *                        H*C or H**H*C or C*H or C*H**H. See Further Details.
+ * @param[in]     ldb     The leading dimension of the array `B`.
+ *                        `ldb>=max(1,m)`.
+ * @param[out]    work    Array of dimension
+ *                        (`ldwork`, `n`) if `side='L'`,
+ *                        (`ldwork`, `k`) if `side='R'`.
+ * @param[in]     ldwork  The leading dimension of the array `work`.
+ *                        If `side='L'`, `ldwork>=k`;
+ *                        if `side='R'`, `ldwork>=m`.
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix C is a composite matrix formed from blocks A and B.
+ * The block B is of size m-by-n; if ``side='R'``, A is of size m-by-k,
+ * and if ``side='L'``, A is of size k-by-n.
+ *
+ * .. code-block:: text
+ *
+ *     If SIDE = 'R' and DIRECT = 'F', C = [A B].
+ *
+ *     If SIDE = 'L' and DIRECT = 'F', C = [A]
+ *                                         [B].
+ *
+ *     If SIDE = 'R' and DIRECT = 'B', C = [B A].
+ *
+ *     If SIDE = 'L' and DIRECT = 'B', C = [B]
+ *                                         [A].
+ *
+ * The pentagonal matrix V is composed of a rectangular block V1 and a
+ * trapezoidal block V2. The size of the trapezoidal block is determined by
+ * the parameter l, where 0<=l<=k. If l=k, the V2 block of V is triangular;
+ * if l=0, there is no trapezoidal block, thus V = V1 is rectangular.
+ *
+ * .. code-block:: text
+ *
+ *     If DIRECT = 'F' and STOREV = 'C':  V = [V1]
+ *                                            [V2]
+ *        - V2 is upper trapezoidal (first L rows of K-by-K upper triangular)
+ *
+ *     If DIRECT = 'F' and STOREV = 'R':  V = [V1 V2]
+ *
+ *        - V2 is lower trapezoidal (first L columns of K-by-K lower triangular)
+ *
+ *     If DIRECT = 'B' and STOREV = 'C':  V = [V2]
+ *                                            [V1]
+ *        - V2 is lower trapezoidal (last L rows of K-by-K lower triangular)
+ *
+ *     If DIRECT = 'B' and STOREV = 'R':  V = [V2 V1]
+ *
+ *        - V2 is upper trapezoidal (last L columns of K-by-K upper triangular)
+ *
+ *     If STOREV = 'C' and SIDE = 'L', V is M-by-K with V2 L-by-K.
+ *
+ *     If STOREV = 'C' and SIDE = 'R', V is N-by-K with V2 L-by-K.
+ *
+ *     If STOREV = 'R' and SIDE = 'L', V is K-by-M with V2 K-by-L.
+ *
+ *     If STOREV = 'R' and SIDE = 'R', V is K-by-N with V2 K-by-L.
+ * @endrst
  */
 void ztprfb(const char* side, const char* trans, const char* direct,
             const char* storev, const INT m, const INT n, const INT k,

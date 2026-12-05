@@ -8,24 +8,28 @@
 #include <complex.h>
 
 /**
- * ZROT applies a plane rotation, where the cos (C) is real and the
- * sin (S) is complex, and the vectors CX and CY are complex.
+ * ZROT applies a plane rotation, where the cos (`c`) is real and the
+ * sin (`s`) is complex, and the vectors `CX` and `CY` are complex.
  *
- * @param[in]     n     The number of elements in the vectors CX and CY.
- * @param[in,out] CX    Array of dimension (N).
+ * @param[in]     n     The number of elements in the vectors `CX` and `CY`.
+ * @param[in,out] CX    Array of dimension (`n`).
  *                      On input, the vector X.
- *                      On output, CX is overwritten with C*X + S*Y.
- * @param[in]     incx  The increment between successive values of CX. INCX <> 0.
- * @param[in,out] CY    Array of dimension (N).
+ *                      On output, `CX` is overwritten with C*X + S*Y.
+ * @param[in]     incx  The increment between successive values of `CX`. `incx!=0`.
+ * @param[in,out] CY    Array of dimension (`n`).
  *                      On input, the vector Y.
- *                      On output, CY is overwritten with -CONJG(S)*X + C*Y.
- * @param[in]     incy  The increment between successive values of CY. INCY <> 0.
- * @param[in]     c     Real scalar.
- * @param[in]     s     Complex scalar.
- *                      C and S define a rotation
- *                         [  C          S  ]
- *                         [ -conjg(S)   C  ]
+ *                      On output, `CY` is overwritten with -CONJG(S)*X + C*Y.
+ * @param[in]     incy  The increment between successive values of `CY`. `incy!=0`.
+ * @param[in]     c
+ * @param[in]     s     `c` and `s` define a rotation
+ *                      @rst
+ *                      .. code-block:: text
+ *
+ *                          [  C          S  ]
+ *                          [ -conjg(S)   C  ]
+ *
  *                      where C*C + S*CONJG(S) = 1.0.
+ *                      @endrst
  */
 void zrot(const INT n, c128* restrict CX, const INT incx,
           c128* restrict CY, const INT incy,
