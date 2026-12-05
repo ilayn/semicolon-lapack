@@ -79,6 +79,7 @@ lapack_tests_s = {
   'sdrvsx': ['test_sdrvsx.c', 'eigen'],
   'sdrvvx': ['test_sdrvvx.c', 'eigen'],
   'sdrvst': ['test_sdrvst.c', 'eigen'],
+  'ssyevr_isuppz': ['test_ssyevr_isuppz.c', 'eigen'],
   'sdrvst2stg': ['test_sdrvst2stg.c', 'eigen'],
   'schkst': ['test_schkst.c', 'eigen'],
   'schkst2stg': ['test_schkst2stg.c', 'eigen'],

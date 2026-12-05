@@ -132,6 +132,7 @@ lapack_tests_c = {
   'cdrgsx': ['test_cdrgsx.c', 'eigen'],
   'cdrgvx': ['test_cdrgvx.c', 'eigen'],
   'cdrvst': ['test_cdrvst.c', 'eigen'],
+  'cheevr_isuppz': ['test_cheevr_isuppz.c', 'eigen'],
   'cdrvst2stg': ['test_cdrvst2stg.c', 'eigen'],
   'cdrvsg': ['test_cdrvsg.c', 'eigen'],
   'cdrvsg2stg': ['test_cdrvsg2stg.c', 'eigen'],

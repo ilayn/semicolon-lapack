@@ -333,8 +333,8 @@ void dsyevr_2stage(const char* jobz, const char* range, const char* uplo,
         }
         if (wantz) {
             Z[0] = one;
-            isuppz[0] = 1;
-            isuppz[1] = 1;
+            isuppz[0] = 0;
+            isuppz[1] = 0;
         }
         return;
     }

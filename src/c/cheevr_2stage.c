@@ -367,8 +367,8 @@ void cheevr_2stage(
         }
         if (wantz) {
             Z[0] = CMPLXF(1.0f, 0.0f);
-            isuppz[0] = 1;
-            isuppz[1] = 1;
+            isuppz[0] = 0;
+            isuppz[1] = 0;
         }
         return;
     }

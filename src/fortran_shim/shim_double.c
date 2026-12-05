@@ -2522,7 +2522,7 @@ void dstegr_(char* jobz, char* range, INT* n, f64* D, f64* E, f64* vl, f64* vu, 
     INT _iu = *iu - 1;
     dstegr(jobz, range, *n, D, E, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -2557,7 +2557,7 @@ void dstemr_(char* jobz, char* range, INT* n, f64* D, f64* E, f64* vl, f64* vu, 
     INT _iu = *iu - 1;
     dstemr(jobz, range, *n, D, E, *vl, *vu, _il, _iu, m, W, Z, *ldz, *nzc, isuppz, tryrac, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && *nzc != -1 && (*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -2582,7 +2582,7 @@ void dstevr_(char* jobz, char* range, INT* n, f64* D, f64* E, f64* vl, f64* vu, 
     INT _iu = *iu - 1;
     dstevr(jobz, range, *n, D, E, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v') && ((*range == 'A' || *range == 'a') || ((*range == 'I' || *range == 'i') && *iu - *il == *n - 1)))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -2691,7 +2691,7 @@ void dsyevr_2stage_(char* jobz, char* range, char* uplo, INT* n, f64* A, INT* ld
     INT _iu = *iu - 1;
     dsyevr_2stage(jobz, range, uplo, *n, A, *lda, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v') && (((*range == 'A' || *range == 'a') || ((*range == 'I' || *range == 'i') && *iu - *il == *n - 1)) || *n == 1))) { INT _sz = (*n == 1 ? 2 : 2 * (*m)); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -2700,7 +2700,7 @@ void dsyevr_(char* jobz, char* range, char* uplo, INT* n, f64* A, INT* lda, f64*
     INT _iu = *iu - 1;
     dsyevr(jobz, range, uplo, *n, A, *lda, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v') && (((*range == 'A' || *range == 'a') || ((*range == 'I' || *range == 'i') && *iu - *il == *n - 1)) || *n == 1))) { INT _sz = (*n == 1 ? 2 : 2 * (*m)); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
