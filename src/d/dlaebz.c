@@ -14,67 +14,177 @@
  * tridiagonal matrix T less than or equal to its argument w. It
  * performs a choice of two types of loops:
  *
- * IJOB=1, followed by
- * IJOB=2: It takes as input a list of intervals and returns a list of
- *         sufficiently small intervals whose union contains the same
- *         eigenvalues as the union of the original intervals.
- *         The input intervals are (AB(j,1),AB(j,2)], j=0,...,MINP-1.
- *         The output interval (AB(j,1),AB(j,2)] will contain
- *         eigenvalues NAB(j,1)+1,...,NAB(j,2), where 0 <= j < MOUT.
- *
- * IJOB=3: It performs a binary search in each input interval
- *         (AB(j,1),AB(j,2)] for a point w(j) such that
- *         N(w(j))=NVAL(j), and uses C(j) as the starting point of
- *         the search. If such a w(j) is found, then on output
- *         AB(j,1)=AB(j,2)=w. If no such w(j) is found, then on output
- *         (AB(j,1),AB(j,2)] will be a small interval containing the
- *         point where N(w) jumps through NVAL(j), unless that point
- *         lies outside the initial interval.
+ * - `ijob=1`, followed by `ijob=2`: It takes as input a list of
+ *   intervals and returns a list of sufficiently small intervals whose
+ *   union contains the same eigenvalues as the union of the original
+ *   intervals. The input intervals are (AB(j,0),AB(j,1)],
+ *   `j=0,...,minp-1`. The output interval (AB(j,0),AB(j,1)] will
+ *   contain eigenvalues NAB(j,0)+1,...,NAB(j,1), where
+ *   `0 <= j <= mout-1`.
+ * - `ijob=3`: It performs a binary search in each input interval
+ *   (AB(j,0),AB(j,1)] for a point w(j) such that N(w(j))=`nval[j]`,
+ *   and uses `C[j]` as the starting point of the search. If such a w(j)
+ *   is found, then on output AB(j,0)=AB(j,1)=w. If no such w(j) is
+ *   found, then on output (AB(j,0),AB(j,1)] will be a small interval
+ *   containing the point where N(w) jumps through `nval[j]`, unless that
+ *   point lies outside the initial interval.
  *
  * Note that the intervals are in all cases half-open intervals,
  * i.e., of the form (a,b], which includes b but not a.
  *
+ * To avoid overflow, the matrix should be scaled so that its largest
+ * element is no greater than `overflow**(1/2) * underflow**(1/4)`
+ * in absolute value. To assure the most accurate computation
+ * of small eigenvalues, the matrix should be scaled to be
+ * not much smaller than that, either.
+ *
+ * See W. Kahan "Accurate Eigenvalues of a Symmetric Tridiagonal
+ * Matrix", Report CS41, Computer Science Dept., Stanford
+ * University, July 21, 1966
+ *
+ * Note: the arguments are, in general, *not* checked for unreasonable
+ * values.
+ *
  * @param[in]     ijob    Specifies what is to be done:
- *                        = 1: Compute NAB for the initial intervals.
- *                        = 2: Perform bisection iteration to find eigenvalues.
- *                        = 3: Perform bisection iteration to invert N(w).
- *                        Other values will cause DLAEBZ to return with info=-1.
+ *                        - `ijob=1`: Compute `NAB` for the initial intervals.
+ *                        - `ijob=2`: Perform bisection iteration to find
+ *                          eigenvalues of T.
+ *                        - `ijob=3`: Perform bisection iteration to invert
+ *                          N(w), i.e., to find a point which has a specified
+ *                          number of eigenvalues of T to its left.
+ *                        .
+ *                        Other values will cause DLAEBZ to return with
+ *                        `info=-1`.
  * @param[in]     nitmax  The maximum number of "levels" of bisection to be
- *                        performed.
- * @param[in]     n       The dimension of the tridiagonal matrix T. n >= 1.
- * @param[in]     mmax    The maximum number of intervals.
- * @param[in]     minp    The initial number of intervals.
+ *                        performed, i.e., an interval of width W will not be
+ *                        made smaller than 2^(-`nitmax`) * W. If not all
+ *                        intervals have converged after `nitmax` iterations,
+ *                        then `info` is set to the number of non-converged
+ *                        intervals.
+ * @param[in]     n       The dimension n of the tridiagonal matrix T. It must
+ *                        be at least 1.
+ * @param[in]     mmax    The maximum number of intervals. If more than `mmax`
+ *                        intervals are generated, then DLAEBZ will quit with
+ *                        `info=mmax+1`.
+ * @param[in]     minp    The initial number of intervals. It may not be greater
+ *                        than `mmax`.
  * @param[in]     nbmin   The smallest number of intervals that should be
  *                        processed using a vector loop. If zero, then only the
  *                        scalar loop will be used.
- * @param[in]     abstol  The minimum (absolute) width of an interval.
- * @param[in]     reltol  The minimum relative width of an interval.
+ * @param[in]     abstol  The minimum (absolute) width of an interval. When an
+ *                        interval is narrower than `abstol`, or than `reltol`
+ *                        times the larger (in magnitude) endpoint, then it is
+ *                        considered to be sufficiently small, i.e., converged.
+ *                        This must be at least zero.
+ * @param[in]     reltol  The minimum relative width of an interval. When an
+ *                        interval is narrower than `abstol`, or than `reltol`
+ *                        times the larger (in magnitude) endpoint, then it is
+ *                        considered to be sufficiently small, i.e., converged.
+ *                        Note: this should always be at least
+ *                        radix*machine epsilon.
  * @param[in]     pivmin  The minimum absolute value of a "pivot" in the Sturm
  *                        sequence loop.
- * @param[in]     D       Array of dimension (n).
+ *                        This must be at least `max |e(j)**2|*safe_min` and at
+ *                        least safe_min, where safe_min is at least
+ *                        the smallest number that can divide one without
+ *                        overflow.
+ * @param[in]     D       Array of dimension (`n`).
  *                        The diagonal elements of the tridiagonal matrix T.
- * @param[in]     E       Array of dimension (n).
- *                        The offdiagonal elements of T in positions 0..n-2.
- * @param[in]     E2      Array of dimension (n).
- *                        The squares of the offdiagonal elements of T.
- * @param[in,out] nval    Array of dimension (minp).
- *                        If ijob=1 or 2, not referenced.
- *                        If ijob=3, the desired values of N(w).
- * @param[in,out] AB      Array of dimension (mmax, 2),
- *                        column-major. The endpoints of the intervals.
- * @param[in,out] C       Array of dimension (mmax).
- *                        If ijob=1, ignored. If ijob=2, workspace.
- *                        If ijob=3, the starting search points.
- * @param[out]    mout    If ijob=1, the number of eigenvalues in the intervals.
- *                        If ijob=2 or 3, the number of intervals output.
- * @param[in,out] NAB     Array of dimension (mmax, 2), column-major.
- *                        The eigenvalue counts at the interval endpoints.
- * @param[out]    work    Workspace array of dimension (mmax).
- * @param[out]    iwork   Workspace array of dimension (mmax).
+ * @param[in]     E       Array of dimension (`n`).
+ *                        The offdiagonal elements of the tridiagonal matrix T
+ *                        in positions 0 through `n-2`. `E[n-1]` is arbitrary.
+ * @param[in]     E2      Array of dimension (`n`).
+ *                        The squares of the offdiagonal elements of the
+ *                        tridiagonal matrix T. `E2[n-1]` is ignored.
+ * @param[in,out] nval    Array of dimension (`minp`).
+ *                        If `ijob=1` or 2, not referenced.
+ *                        If `ijob=3`, the desired values of N(w). The elements
+ *                        of `nval` will be reordered to correspond with the
+ *                        intervals in `AB`. Thus, `nval[j]` on output will not,
+ *                        in general be the same as `nval[j]` on input, but it
+ *                        will correspond with the interval (AB(j,0),AB(j,1)]
+ *                        on output.
+ * @param[in,out] AB      Array of dimension (`mmax`, 2).
+ *                        The endpoints of the intervals. AB(j,0) is a(j), the
+ *                        left endpoint of the j-th interval, and AB(j,1) is
+ *                        b(j), the right endpoint of the j-th interval. The
+ *                        input intervals will, in general, be modified, split,
+ *                        and reordered by the calculation.
+ * @param[in,out] C       Array of dimension (`mmax`).
+ *                        If `ijob=1`, ignored.
+ *                        If `ijob=2`, workspace.
+ *                        If `ijob=3`, then on input `C[j]` should be initialized
+ *                        to the first search point in the binary search.
+ * @param[out]    mout    If `ijob=1`, the number of eigenvalues in the intervals.
+ *                        If `ijob=2` or 3, the number of intervals output.
+ *                        If `ijob=3`, `mout` will equal `minp`.
+ * @param[in,out] NAB     Array of dimension (`mmax`, 2).
+ *                        - `ijob=1`: on output NAB(i,j) will be set to
+ *                          N(AB(i,j)).
+ *                        - `ijob=2`: on input, NAB(i,j) should be set. It must
+ *                          satisfy the condition
+ *                          N(AB(i,0)) <= NAB(i,0) <= NAB(i,1) <= N(AB(i,1)),
+ *                          which means that in interval i only eigenvalues
+ *                          NAB(i,0)+1,...,NAB(i,1) will be considered.
+ *                          Usually, NAB(i,j)=N(AB(i,j)), from a previous call
+ *                          to DLAEBZ with `ijob=1`.
+ *                          On output, NAB(i,j) will contain
+ *                          max(na(k),min(nb(k),N(AB(i,j)))), where k is the
+ *                          index of the input interval that the output interval
+ *                          (AB(j,0),AB(j,1)] came from, and na(k) and nb(k) are
+ *                          the input values of NAB(k,0) and NAB(k,1).
+ *                        - `ijob=3`: on output, NAB(i,j) contains N(AB(i,j)),
+ *                          unless N(w) > `nval[i]` for all search points w, in
+ *                          which case NAB(i,0) will not be modified, i.e., the
+ *                          output value will be the same as the input value
+ *                          (modulo reorderings -- see `nval` and `AB`), or
+ *                          unless N(w) < `nval[i]` for all search points w, in
+ *                          which case NAB(i,1) will not be modified. Normally,
+ *                          `NAB` should be set to some distinctive value(s)
+ *                          before DLAEBZ is called.
+ * @param[out]    work    Workspace array of dimension (`mmax`).
+ * @param[out]    iwork   Workspace array of dimension (`mmax`).
  * @param[out]    info
- *                         - = 0: All intervals converged.
- *                         - = 1..MMAX: The last info intervals did not converge.
- *                         - = MMAX+1: More than MMAX intervals were generated.
+ *                        - `info=0`: All intervals converged.
+ *                        - `info=1`--`mmax`: The last `info` intervals did not
+ *                          converge.
+ *                        - `info=mmax+1`: More than `mmax` intervals were
+ *                          generated.
+ *
+ * @par Further Details:
+ * @rst
+ * This routine is intended to be called only by other LAPACK
+ * routines, thus the interface is less user-friendly. It is intended
+ * for two purposes:
+ *
+ * (a) finding eigenvalues. In this case, DLAEBZ should have one or
+ *     more initial intervals set up in ``AB``, and DLAEBZ should be
+ *     called with ``ijob=1``. This sets up ``NAB``, and also counts the
+ *     eigenvalues. Intervals with no eigenvalues would usually be thrown
+ *     out at this point. Also, if not all the eigenvalues in an interval
+ *     i are desired, NAB(i,0) can be increased or NAB(i,1) decreased.
+ *     For example, set NAB(i,0)=NAB(i,1)-1 to get the largest
+ *     eigenvalue. DLAEBZ is then called with ``ijob=2`` and ``mmax``
+ *     no smaller than the value of ``mout`` returned by the call with
+ *     ``ijob=1``. After this (``ijob=2``) call, eigenvalues NAB(i,0)+1
+ *     through NAB(i,1) are approximately AB(i,0) (or AB(i,1)) to the
+ *     tolerance specified by ``abstol`` and ``reltol``.
+ *
+ * (b) finding an interval (a',b'] containing eigenvalues w(f),...,w(l).
+ *     In this case, start with a Gershgorin interval (a,b). Set up
+ *     ``AB`` to contain 2 search intervals, both initially (a,b). One
+ *     ``nval`` element should contain f-1 and the other should contain
+ *     l, while ``C`` should contain a and b, resp. NAB(i,0) should
+ *     be -1 and NAB(i,1) should be ``n+1``, to flag an error if the
+ *     desired interval does not lie in (a,b). DLAEBZ is then called with
+ *     ``ijob=3``. On exit, if w(f-1) < w(f), then one of the
+ *     intervals -- j -- will have AB(j,0)=AB(j,1) and
+ *     NAB(j,0)=NAB(j,1)=f-1, while if, to the specified tolerance,
+ *     w(f-k)=...=w(f+r), k > 0
+ *     and r >= 0, then the interval will have N(AB(j,0))=NAB(j,0)=f-k
+ *     and N(AB(j,1))=NAB(j,1)=f+r. The cases w(l) < w(l+1) and
+ *     w(l-r)=...=w(l+k) are handled similarly.
+ * @endrst
  */
 void dlaebz(const INT ijob, const INT nitmax, const INT n,
             const INT mmax, const INT minp, const INT nbmin,

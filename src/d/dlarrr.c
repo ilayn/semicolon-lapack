@@ -13,17 +13,17 @@
  * warrants expensive computations which guarantee high relative accuracy
  * in the eigenvalues.
  *
- * @param[in]     n     The order of the matrix. n > 0.
- * @param[in]     D     Array of dimension (n).
- *                      The n diagonal elements of the tridiagonal matrix T.
- * @param[in,out] E     Array of dimension (n).
- *                      On entry, the first (n-1) entries contain the subdiagonal
- *                      elements of the tridiagonal matrix T; E(n-1) is set to zero.
+ * @param[in]     n     The order of the matrix. `n>0`.
+ * @param[in]     D     Array of dimension `n`.
+ *                      The `n` diagonal elements of the tridiagonal matrix T.
+ * @param[in]     E     Array of dimension `n`.
+ *                      On entry, the first (`n-1`) entries contain the subdiagonal
+ *                      elements of the tridiagonal matrix T.
  * @param[out]    info
- *                         - = 0: the matrix warrants computations preserving
- *                           relative accuracy.
- *                         - = 1: the matrix warrants computations guaranteeing
- *                           only absolute accuracy.
+ *                      - `info=0`: the matrix warrants computations preserving
+ *                        relative accuracy.
+ *                      - `info=1`: the matrix warrants computations guaranteeing
+ *                        only absolute accuracy.
  */
 void dlarrr(const INT n, const f64* D, f64* E, INT* info)
 {

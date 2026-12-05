@@ -15,60 +15,67 @@
  * found if DSYTRD or DSPTRD or DSBTRD has been used to reduce this
  * matrix to tridiagonal form.
  *
- * @param[in]     compz = 'N': Compute eigenvalues only.
- *                        = 'I': Compute eigenvectors of tridiagonal matrix also.
- *                        = 'V': Compute eigenvectors of original dense symmetric
- *                               matrix also. On entry, Z contains the orthogonal
- *                               matrix used to reduce the original matrix to
- *                               tridiagonal form.
- * @param[in]     n     The dimension of the symmetric tridiagonal matrix. n >= 0.
- * @param[in,out] D     Array of dimension (n).
- *                      On entry, the diagonal elements of the tridiagonal matrix.
- *                      On exit, if info = 0, the eigenvalues in ascending order.
- * @param[in,out] E     Array of dimension (n-1).
- *                      On entry, the subdiagonal elements of the tridiagonal matrix.
- *                      On exit, E has been destroyed.
- * @param[in,out] Z     Array of dimension (ldz, n).
- *                      On entry, if compz = 'V', then Z contains the orthogonal
- *                      matrix used in the reduction to tridiagonal form.
- *                      On exit, if info = 0, then if compz = 'V', Z contains the
- *                      orthonormal eigenvectors of the original symmetric matrix,
- *                      and if compz = 'I', Z contains the orthonormal eigenvectors
- *                      of the symmetric tridiagonal matrix.
- *                      If compz = 'N', then Z is not referenced.
- * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1.
- *                      If eigenvectors are desired, then ldz >= max(1,n).
- * @param[out]    work  Array of dimension (max(1,lwork)).
- *                      On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork The dimension of the array work.
- *                      If compz = 'N' or n <= 1 then lwork must be at least 1.
- *                      If compz = 'V' and n > 1 then lwork must be at least
- *                                 ( 1 + 3*n + 2*n*lgn + 4*n^2 ),
- *                                 where lgn = smallest integer k such that 2^k >= n.
- *                      If compz = 'I' and n > 1 then lwork must be at least
- *                                 ( 1 + 4*n + n^2 ).
- *                      Note that for compz = 'I' or 'V', then if n is less than or
- *                      equal to the minimum divide size, usually 25, then lwork need
- *                      only be max(1, 2*(n-1)).
- *                      If lwork = -1, then a workspace query is assumed.
- * @param[out]    iwork Array of dimension (max(1,liwork)).
- *                      On exit, if info = 0, iwork[0] returns the optimal liwork.
- * @param[in]     liwork The dimension of the array iwork.
- *                      If compz = 'N' or n <= 1 then liwork must be at least 1.
- *                      If compz = 'V' and n > 1 then liwork must be at least
- *                                 ( 6 + 6*n + 5*n*lgn ).
- *                      If compz = 'I' and n > 1 then liwork must be at least
- *                                 ( 3 + 5*n ).
- *                      Note that for compz = 'I' or 'V', then if n is less than or
- *                      equal to the minimum divide size, usually 25, then liwork
- *                      need only be 1.
- *                      If liwork = -1, then a workspace query is assumed.
+ * @param[in]     compz
+ *                       - `'N'`: Compute eigenvalues only.
+ *                       - `'I'`: Compute eigenvectors of tridiagonal matrix also.
+ *                       - `'V'`: Compute eigenvectors of original dense symmetric
+ *                         matrix also. On entry, `Z` contains the orthogonal
+ *                         matrix used to reduce the original matrix to
+ *                         tridiagonal form.
+ * @param[in]     n      The dimension of the symmetric tridiagonal matrix. `n>=0`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry, the diagonal elements of the tridiagonal matrix.
+ *                       On exit, if `info=0`, the eigenvalues in ascending order.
+ * @param[in,out] E      Array of dimension (`n-1`).
+ *                       On entry, the subdiagonal elements of the tridiagonal matrix.
+ *                       On exit, `E` has been destroyed.
+ * @param[in,out] Z      Array of dimension (`ldz`, `n`).
+ *                       On entry, if `compz='V'`, then `Z` contains the orthogonal
+ *                       matrix used in the reduction to tridiagonal form.
+ *                       On exit, if `info=0`, then if `compz='V'`, `Z` contains the
+ *                       orthonormal eigenvectors of the original symmetric matrix,
+ *                       and if `compz='I'`, `Z` contains the orthonormal eigenvectors
+ *                       of the symmetric tridiagonal matrix.
+ *                       If `compz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`.
+ *                       If eigenvectors are desired, then `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `compz='N'` or `n<=1` then `lwork` must be at least 1.
+ *                       If `compz='V'` and `n>1` then `lwork` must be at least
+ *                       `(1 + 3*n + 2*n*lg n + 4*n**2)`, where `lg(n)` = smallest
+ *                       integer k such that `2**k>=n`.
+ *                       If `compz='I'` and `n>1` then `lwork` must be at least
+ *                       `(1 + 4*n + n**2)`.
+ *                       Note that for `compz='I'` or `'V'`, then if `n` is less than or
+ *                       equal to the minimum divide size, usually 25, then `lwork` need
+ *                       only be `max(1,2*(n-1))`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`).
+ *                       On exit, if `info=0`, `iwork[0]` returns the optimal `liwork`.
+ * @param[in]     liwork The dimension of the array `iwork`.
+ *                       If `compz='N'` or `n<=1` then `liwork` must be at least 1.
+ *                       If `compz='V'` and `n>1` then `liwork` must be at least
+ *                       `(6 + 6*n + 5*n*lg n)`.
+ *                       If `compz='I'` and `n>1` then `liwork` must be at least
+ *                       `(3 + 5*n)`.
+ *                       Note that for `compz='I'` or `'V'`, then if `n` is less than or
+ *                       equal to the minimum divide size, usually 25, then `liwork`
+ *                       need only be 1.
+ *                       If `liwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the optimal size of the `iwork` array,
+ *                       returns this value as the first entry of the `iwork` array, and
+ *                       no error message related to `liwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: The algorithm failed to compute an eigenvalue while
- *                           working on the submatrix lying in rows and columns
- *                           info/(n+1) through mod(info,n+1).
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: The algorithm failed to compute an eigenvalue while
+ *                         working on the submatrix lying in the `info/(n+1)`-th
+ *                         through the `mod(info,n+1)`-th rows and columns.
  */
 void dstedc(const char* compz, const INT n,
             f64* D, f64* E,

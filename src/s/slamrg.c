@@ -11,20 +11,24 @@
  * of A (which is composed of two independently sorted sets) into a
  * single set which is sorted in ascending order.
  *
- * @param[in]     n1     The length of the first sorted list.
- * @param[in]     n2     The length of the second sorted list.
- * @param[in]     A      Array of dimension (n1+n2).
- *                       The first n1 elements contain a list sorted in
- *                       ascending or descending order. Likewise for the
- *                       final n2 elements.
- * @param[in]     dtrd1  Stride through the first subset of A.
- *                       1 = ascending, -1 = descending.
- * @param[in]     dtrd2  Stride through the second subset of A.
- *                       1 = ascending, -1 = descending.
- * @param[out]    index  Array of dimension (n1+n2).
- *                       On exit, a permutation such that if
- *                       B[i] = A[index[i]] for i=0,...,n1+n2-1,
- *                       then B is sorted in ascending order.
+ * @param[in]     n1
+ * @param[in]     n2     These arguments contain the respective lengths of
+ *                       the two sorted lists to be merged.
+ * @param[in]     A      Array of dimension (`n1+n2`).
+ *                       The first `n1` elements of `A` contain a list of
+ *                       numbers which are sorted in either ascending or
+ *                       descending order. Likewise for the final `n2`
+ *                       elements.
+ * @param[in]     dtrd1
+ * @param[in]     dtrd2  These are the strides to be taken through the
+ *                       array `A`. Allowable strides are 1 and -1. They
+ *                       indicate whether a subset of `A` is sorted in
+ *                       ascending (`dtrdx=1`) or descending (`dtrdx=-1`)
+ *                       order.
+ * @param[out]    index  Array of dimension (`n1+n2`).
+ *                       On exit this array will contain a permutation such
+ *                       that if `B[i] = A[index[i]]` for `i=0,...,n1+n2-1`,
+ *                       then B will be sorted in ascending order.
  */
 void slamrg(const INT n1, const INT n2, const f32* A,
             const INT dtrd1, const INT dtrd2, INT* index)

@@ -12,7 +12,7 @@
  * called from SSTEMR.
  *
  * To avoid overflow, the matrix must be scaled so that its
- * largest element is no greater than overflow^(1/2) * underflow^(1/4)
+ * largest element is no greater than `overflow**(1/2) * underflow**(1/4)`
  * in absolute value, and for greatest accuracy, it should not be much
  * smaller than that.
  *
@@ -20,21 +20,35 @@
  * Matrix", Report CS41, Computer Science Dept., Stanford
  * University, July 21, 1966.
  *
- * @param[in]     n       The order of the tridiagonal matrix T. N >= 0.
+ * @param[in]     n       The order of the tridiagonal matrix T. `n>=0`.
  * @param[in]     iw      The index of the eigenvalue to be returned.
- * @param[in]     gl      A lower bound on the eigenvalue.
- * @param[in]     gu      An upper bound on the eigenvalue.
- * @param[in]     D       Array of dimension (N).
- *                        The N diagonal elements of the tridiagonal matrix T.
- * @param[in]     E2      Array of dimension (N-1).
- *                        The (N-1) squared off-diagonal elements of the tridiagonal matrix T.
+ * @param[in]     gl
+ * @param[in]     gu      An upper and a lower bound on the eigenvalue.
+ * @param[in]     D       Array of dimension `n`.
+ *                        The `n` diagonal elements of the tridiagonal matrix T.
+ * @param[in]     E2      Array of dimension `n-1`.
+ *                        The (`n-1`) squared off-diagonal elements of the tridiagonal
+ *                        matrix T.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence for T.
- * @param[in]     reltol  The minimum relative width of an interval.
- * @param[out]    w       The eigenvalue approximation.
- * @param[out]    werr    The error bound on the corresponding eigenvalue approximation in W.
+ * @param[in]     reltol  The minimum relative width of an interval. When an interval
+ *                        is narrower than `reltol` times the larger (in
+ *                        magnitude) endpoint, then it is considered to be
+ *                        sufficiently small, i.e., converged. Note: this should
+ *                        always be at least radix*machine epsilon.
+ * @param[out]    w
+ * @param[out]    werr    The error bound on the corresponding eigenvalue approximation
+ *                        in `w`.
  * @param[out]    info
- *                         - = 0: Eigenvalue converged.
- *                         - = -1: Eigenvalue did NOT converge.
+ *                        - `info=0`: Eigenvalue converged
+ *                        - `info=-1`: Eigenvalue did NOT converge
+ *
+ * @par Internal Parameters:
+ * @rst
+ * .. code-block:: text
+ *
+ *     FUDGE   default = 2
+ *             A "fudge factor" to widen the Gershgorin intervals.
+ * @endrst
  */
 void slarrk(const INT n, const INT iw, const f32 gl, const f32 gu,
             const f32* restrict D, const f32* restrict E2,

@@ -17,35 +17,41 @@
  * corresponding eigenvectors of the dense or band matrix.
  *
  * @param[in]     qsiz   The dimension of the unitary matrix used to reduce
- *                        the full matrix to tridiagonal form. QSIZ >= N.
+ *                       the full matrix to tridiagonal form. `qsiz>=n`.
  * @param[in]     n      The dimension of the symmetric tridiagonal matrix.
- *                        N >= 0.
- * @param[in,out] D      Array of dimension (N).
- *                        On entry, the diagonal elements of the tridiagonal
- *                        matrix. On exit, the eigenvalues in ascending order.
- * @param[in,out] E      Array of dimension (N-1).
- *                        On entry, the off-diagonal elements of the
- *                        tridiagonal matrix. On exit, E has been destroyed.
- * @param[in,out] Q      Array of dimension (LDQ, N).
- *                        On entry, Q must contain a QSIZ x N matrix whose
- *                        columns are unitarily orthonormal.
- * @param[in]     ldq    The leading dimension of the array Q.
- *                        LDQ >= max(1,N).
- * @param[out]    qstore Array of dimension (LDQS, N).
- *                        Workspace: holds the products of the leaf eigenvector
- *                        matrices and the QSIZ*N workspace of ZLAED7.
- * @param[in]     ldqs   The leading dimension of the array QSTORE.
- *                        LDQS >= max(1,QSIZ).
- * @param[out]    rwork  Array of
- *                        dimension (1 + 3*N + 2*N*lg(N) + 3*N**2).
- * @param[out]    iwork  Array of
- *                        dimension (6 + 6*N + 5*N*lg(N)).
- * @param[out]    info   = 0: successful exit.
- *                        < 0: if INFO = -i, the i-th argument had an illegal
- *                             value.
- *                        > 0: The algorithm failed to compute an eigenvalue
- *                             while working on the submatrix lying in rows
- *                             and columns INFO/(N+1) through mod(INFO,N+1).
+ *                       `n>=0`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry, the diagonal elements of the tridiagonal
+ *                       matrix. On exit, the eigenvalues in ascending order.
+ * @param[in,out] E      Array of dimension (`n-1`).
+ *                       On entry, the off-diagonal elements of the
+ *                       tridiagonal matrix. On exit, `E` has been destroyed.
+ * @param[in,out] Q      Array of dimension (`ldq`, `n`).
+ *                       On entry, `Q` must contain a `qsiz` x `n` matrix whose
+ *                       columns are unitarily orthonormal. It is a part of
+ *                       the unitary matrix that reduces the full dense
+ *                       Hermitian matrix to a (reducible) symmetric
+ *                       tridiagonal matrix.
+ * @param[in]     ldq    The leading dimension of the array `Q`.
+ *                       `ldq>=max(1,qsiz)`.
+ * @param[out]    qstore Array of dimension (`ldqs`, `n`).
+ *                       Workspace: holds the products of the leaf eigenvector
+ *                       matrices and the `qsiz*n` workspace of ZLAED7.
+ * @param[in]     ldqs   The leading dimension of the array `qstore`.
+ *                       `ldqs>=max(1,qsiz)`.
+ * @param[out]    rwork  Array of dimension
+ *                       (`1 + 3*n + 2*n*lg(n) + 3*n**2`)
+ *                       (`lg(n)` = smallest integer k such that `2^k >= n`).
+ * @param[out]    iwork  Workspace array.
+ *                       The dimension of `iwork` must be at least
+ *                       `6 + 6*n + 5*n*lg(n)`
+ *                       (`lg(n)` = smallest integer k such that `2^k >= n`).
+ * @param[out]    info
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: The algorithm failed to compute an eigenvalue
+ *                         while working on the submatrix lying in rows and
+ *                         columns `info/(n+1)` through `mod(info,n+1)`.
  */
 void zlaed0(const INT qsiz, const INT n,
             f64* D, f64* E, c128* Q, const INT ldq,

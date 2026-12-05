@@ -10,42 +10,41 @@
 
 /**
  * DLAED9 finds the roots of the secular equation, as defined by the
- * values in D, Z, and RHO, between KSTART and KSTOP. It makes the
- * appropriate calls to DLAED4 and then stores the new matrix of
+ * values in `D`, Z, and `rho`, between `kstart` and `kstop-1`. It makes
+ * the appropriate calls to DLAED4 and then stores the new matrix of
  * eigenvectors for use in calculating the next level of Z vectors.
  *
  * @param[in]     k       The number of terms in the rational function to be
- *                        solved by DLAED4. k >= 0.
- * @param[in]     kstart  The starting index of eigenvalues to compute.
- * @param[in]     kstop   The stopping index (exclusive). The updated
- *                        eigenvalues D(i), kstart <= i < kstop, are computed.
- *                        0 <= kstart < kstop <= k.
+ *                        solved by DLAED4. `k>=0`.
+ * @param[in]     kstart
+ * @param[in]     kstop   The updated eigenvalues lambda(i), `kstart<=i<=kstop-1`
+ *                        are to be computed. `0<=kstart<kstop<=k`.
  * @param[in]     n       The number of rows and columns in the Q matrix.
- *                        n >= k (deflation may result in n > k).
- * @param[out]    D       Array of dimension (n).
- *                        D(i) contains the updated eigenvalues
- *                        for kstart <= i < kstop.
- * @param[out]    Q       Array of dimension (ldq, n).
- * @param[in]     ldq     The leading dimension of the array Q. ldq >= max(1, k).
+ *                        `n>=k` (deflation may result in `n>k`).
+ * @param[out]    D       Array of dimension (`n`).
+ *                        `D[i]` contains the updated eigenvalues
+ *                        for `kstart<=i<=kstop-1`.
+ * @param[out]    Q       Array of dimension (`ldq`, `n`).
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=max(1,k)`.
  * @param[in]     rho     The value of the parameter in the rank one update
- *                        equation. rho >= 0 required.
- * @param[in]     dlambda Array of dimension (k).
- *                        The first k elements contain the old roots of the
- *                        deflated updating problem. These are the poles of the
- *                        secular equation.
- * @param[in]     W       Array of dimension (k).
- *                        The first k elements contain the components of the
- *                        deflation-adjusted updating vector.
- * @param[out]    S       Array of dimension (lds, k).
+ *                        equation. `rho>=0` required.
+ * @param[in]     dlambda Array of dimension (`k`).
+ *                        The first `k` elements of this array contain the old
+ *                        roots of the deflated updating problem. These are the
+ *                        poles of the secular equation.
+ * @param[in,out] W       Array of dimension (`k`).
+ *                        The first `k` elements of this array contain the
+ *                        components of the deflation-adjusted updating vector.
+ * @param[out]    S       Array of dimension (`lds`, `k`).
  *                        Will contain the eigenvectors of the repaired matrix
  *                        which will be stored for subsequent Z vector calculation
  *                        and multiplied by the previously accumulated eigenvectors
  *                        to update the system.
- * @param[in]     lds     The leading dimension of S. lds >= max(1, k).
+ * @param[in]     lds     The leading dimension of `S`. `lds>=max(1,k)`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: if info = 1, an eigenvalue did not converge.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if `info=1`, an eigenvalue did not converge
  */
 void dlaed9(const INT k, const INT kstart, const INT kstop, const INT n,
             f64* D, f64* Q, const INT ldq, const f64 rho,

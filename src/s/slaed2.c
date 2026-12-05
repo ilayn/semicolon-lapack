@@ -17,78 +17,79 @@
  * equation problem is reduced by one.
  *
  * @param[out]    K       The number of non-deflated eigenvalues, and the order
- *                        of the related secular equation. 0 <= K <= N.
+ *                        of the related secular equation. `0<=K<=n`.
  * @param[in]     n       The dimension of the symmetric tridiagonal matrix.
- *                        N >= 0.
+ *                        `n>=0`.
  * @param[in]     n1      The location of the last eigenvalue in the leading
- *                        sub-matrix. min(1,N) <= N1 <= N/2.
- * @param[in,out] D       Array of dimension (N).
- *                        On entry, D contains the eigenvalues of the two
+ *                        sub-matrix is `n1-1`. `min(1,n/2)<=n1<=n/2`.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry, `D` contains the eigenvalues of the two
  *                        submatrices to be combined.
- *                        On exit, D contains the trailing (N-K) updated
+ *                        On exit, `D` contains the trailing (`n-K`) updated
  *                        eigenvalues (those which were deflated) sorted into
  *                        decreasing order.
- * @param[in,out] Q       Array of dimension (LDQ, N).
- *                        On entry, Q contains the eigenvectors of two
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, `Q` contains the eigenvectors of two
  *                        submatrices in the two square blocks with corners at
- *                        (0,0), (N1-1,N1-1) and (N1,N1), (N-1,N-1).
- *                        On exit, Q contains the trailing (N-K) updated
+ *                        (0,0), (`n1-1`,`n1-1`) and (`n1`,`n1`), (`n-1`,`n-1`).
+ *                        On exit, `Q` contains the trailing (`n-K`) updated
  *                        eigenvectors (those which were deflated) in its last
- *                        N-K columns.
- * @param[in]     ldq     The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[in,out] indxq   Array of dimension (N).
+ *                        `n-K` columns.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=max(1,n)`.
+ * @param[in,out] indxq   Array of dimension (`n`).
  *                        The permutation which separately sorts the two
- *                        sub-problems in D into ascending order. Note that
+ *                        sub-problems in `D` into ascending order. Note that
  *                        elements in the second half of this permutation must
- *                        first have N1 added to their values. Destroyed on exit.
+ *                        first have `n1` added to their values. Destroyed on
+ *                        exit.
  * @param[in,out] rho     On entry, the off-diagonal element associated with the
  *                        rank-1 cut which originally split the two submatrices
  *                        which are now being recombined.
- *                        On exit, rho has been modified to the value required by
- *                        SLAED3.
- * @param[in]     Z       Array of dimension (N).
- *                        On entry, Z contains the updating vector (the last row
+ *                        On exit, `rho` has been modified to the value required
+ *                        by SLAED3.
+ * @param[in,out] Z       Array of dimension (`n`).
+ *                        On entry, `Z` contains the updating vector (the last row
  *                        of the first sub-eigenvector matrix and the first row
  *                        of the second sub-eigenvector matrix).
- *                        On exit, the contents of Z have been destroyed by the
+ *                        On exit, the contents of `Z` have been destroyed by the
  *                        updating process.
- * @param[out]    dlambda Array of dimension (N).
- *                        A copy of the first K eigenvalues which will be used
+ * @param[out]    dlambda Array of dimension (`n`).
+ *                        A copy of the first `K` eigenvalues which will be used
  *                        by SLAED3 to form the secular equation.
- * @param[out]    W       Array of dimension (N).
- *                        The first K values of the final deflation-altered
+ * @param[out]    W       Array of dimension (`n`).
+ *                        The first `K` values of the final deflation-altered
  *                        z-vector which will be passed to SLAED3.
- * @param[out]    Q2      Array of dimension (N1**2+(N-N1)**2).
- *                        A copy of the first K eigenvectors which will be used
- *                        by SLAED3 in a matrix multiply (DGEMM) to solve for
+ * @param[out]    Q2      Array of dimension (`n*n`).
+ *                        A copy of the first `K` eigenvectors which will be used
+ *                        by SLAED3 in a matrix multiply (SGEMM) to solve for
  *                        the new eigenvectors.
- * @param[out]    indx    Array of dimension (N).
- *                        The permutation used to sort the contents of DLAMBDA
+ * @param[out]    indx    Array of dimension (`n`).
+ *                        The permutation used to sort the contents of `dlambda`
  *                        into ascending order.
- * @param[out]    indxc   Array of dimension (N).
+ * @param[out]    indxc   Array of dimension (`n`).
  *                        The permutation used to arrange the columns of the
  *                        deflated Q matrix into three groups: the first group
- *                        contains non-zero elements only at and above N1, the
- *                        second contains non-zero elements only below N1, and
- *                        the third is dense.
- * @param[out]    indxp   Array of dimension (N).
- *                        The permutation used to place deflated values of D at
- *                        the end of the array. INDXP(0:K-1) points to the
- *                        nondeflated D-values and INDXP(K:N-1) points to the
+ *                        contains non-zero elements only at and above row
+ *                        `n1-1`, the second is dense, and the third contains
+ *                        non-zero elements only below row `n1-1`.
+ * @param[out]    indxp   Array of dimension (`n`).
+ *                        The permutation used to place deflated values of `D` at
+ *                        the end of the array. `indxp[0:K-1]` points to the
+ *                        nondeflated D-values and `indxp[K:n-1]` points to the
  *                        deflated eigenvalues.
- * @param[out]    coltyp  Array of dimension (N).
+ * @param[out]    coltyp  Array of dimension (`n`).
  *                        During execution, a label which will indicate which of
- *                        the following types a column in the Q2 matrix is:
- *                        0: non-zero in the upper half only;
- *                        1: dense;
- *                        2: non-zero in the lower half only;
- *                        3: deflated.
- *                        On exit, COLTYP(i) is the number of columns of type i,
- *                        for i=0 to 3 only.
+ *                        the following types a column in the `Q2` matrix is:
+ *                        - `0`: non-zero in the upper half only;
+ *                        - `1`: dense;
+ *                        - `2`: non-zero in the lower half only;
+ *                        - `3`: deflated.
+ *                        .
+ *                        On exit, `coltyp[i]` is the number of columns of type
+ *                        i, for `i=0` to `3` only.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal
- *                           value.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void slaed2(INT* K, const INT n, const INT n1, f32* D, f32* Q,
             const INT ldq, INT* indxq, f32* rho, f32* Z,

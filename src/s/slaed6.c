@@ -9,34 +9,40 @@
 /**
  * SLAED6 computes the positive or negative root (closest to the origin)
  * of
- *                  z(0)        z(1)        z(2)
- * f(x) =   rho + --------- + ---------- + ---------
- *                 d(0)-x      d(1)-x      d(2)-x
+ * @rst
+ * .. code-block:: text
  *
+ *                      z[0]        z[1]        z[2]
+ *     f(x) =   rho + --------- + ---------- + ---------
+ *                     d[0]-x      d[1]-x      d[2]-x
+ * @endrst
  * It is assumed that
+ * @rst
+ * .. code-block:: text
  *
- *       if orgati is true the root is between d[1] and d[2];
- *       otherwise it is between d[0] and d[1]
- *
+ *     if orgati = true the root is between d[1] and d[2];
+ *     otherwise it is between d[0] and d[1]
+ * @endrst
  * This routine will be called by SLAED4 when necessary. In most cases,
  * the root sought is the smallest in magnitude, though it might not be
  * in some extremely rare situations.
  *
  * @param[in]     kniter Refer to SLAED4 for its significance.
- * @param[in]     orgati If orgati is nonzero (true), the needed root is between
- *                       d[1] and d[2]; otherwise it is between d[0] and d[1].
+ * @param[in]     orgati If `orgati` is true, the needed root is between `D[1]`
+ *                       and `D[2]`; otherwise it is between `D[0]` and `D[1]`.
  *                       See SLAED4 for further details.
- * @param[in]     rho    The scalar in the equation f(x) above.
+ * @param[in]     rho    Refer to the equation f(x) above.
  * @param[in]     D      Array of dimension (3).
- *                       D satisfies d[0] < d[1] < d[2].
+ *                       `D` satisfies `D[0] < D[1] < D[2]`.
  * @param[in]     Z      Array of dimension (3).
- *                       Each of the elements in Z must be positive.
+ *                       Each of the elements in `Z` must be positive.
  * @param[in]     finit  The value of f at 0. It is more accurate than the one
- *                       evaluated inside this routine.
+ *                       evaluated inside this routine (if someone wants to do
+ *                       so).
  * @param[out]    tau    The root of the equation f(x).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - > 0: if info = 1, failure to converge
+ *                       - `info=0`: successful exit
+ *                       - `info>0`: if `info=1`, failure to converge
  */
 void slaed6(const INT kniter, const INT orgati, const f32 rho,
             const f32* restrict D, const f32* restrict Z,

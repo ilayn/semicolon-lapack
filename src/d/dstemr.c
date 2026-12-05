@@ -16,35 +16,159 @@
  * a well defined set of pairwise different real eigenvalues, the corresponding
  * real eigenvectors are pairwise orthogonal.
  *
- * @param[in]     jobz    'N': eigenvalues only; 'V': eigenvalues and eigenvectors.
- * @param[in]     range   'A': all; 'V': in (vl,vu]; 'I': il-th through iu-th.
- * @param[in]     n       The order of the matrix. n >= 0.
- * @param[in,out] D       Array of dimension (n). Diagonal elements.
- * @param[in,out] E       Array of dimension (n). Subdiagonal elements.
- * @param[in]     vl      Lower bound of interval (if range='V').
- * @param[in]     vu      Upper bound of interval (if range='V').
- * @param[in]     il      Index of smallest eigenvalue (if range='I').
- * @param[in]     iu      Index of largest eigenvalue (if range='I').
- * @param[out]    m       Total number of eigenvalues found.
- * @param[out]    W       Array of dimension (n). Eigenvalues.
- * @param[out]    Z       Array of dimension (ldz, nzc). Eigenvectors.
- * @param[in]     ldz     Leading dimension of Z.
- * @param[in]     nzc     Number of eigenvector columns available. -1 for query.
- * @param[out]    isuppz  Array of dimension (2*max(1,m)). Support of eigenvectors.
- * @param[in,out] tryrac  If nonzero, try for relative accuracy.
- * @param[out]    work    Workspace array of dimension (lwork).
- * @param[in]     lwork   Dimension of work. -1 for query.
- * @param[out]    iwork   Workspace array of dimension (liwork).
- * @param[in]     liwork  Dimension of iwork. -1 for query.
+ * The spectrum may be computed either completely or partially by specifying
+ * either an interval (`vl`,`vu`] or a range of indices `il:iu` for the desired
+ * eigenvalues.
+ *
+ * Depending on the number of desired eigenvalues, these are computed either
+ * by bisection or the dqds algorithm. Numerically orthogonal eigenvectors are
+ * computed by the use of various suitable L D L^T factorizations near clusters
+ * of close eigenvalues (referred to as RRRs, Relatively Robust
+ * Representations). An informal sketch of the algorithm follows.
+ *
+ * For each unreduced block (submatrix) of T,
+ * @rst
+ * .. code-block:: text
+ *
+ *     (a) Compute T - sigma I  = L D L^T, so that L and D
+ *         define all the wanted eigenvalues to high relative accuracy.
+ *         This means that small relative changes in the entries of D and L
+ *         cause only small relative changes in the eigenvalues and
+ *         eigenvectors. The standard (unfactored) representation of the
+ *         tridiagonal matrix T does not have this property in general.
+ *     (b) Compute the eigenvalues to suitable accuracy.
+ *         If the eigenvectors are desired, the algorithm attains full
+ *         accuracy of the computed eigenvalues only right before
+ *         the corresponding vectors have to be computed, see steps c) and d).
+ *     (c) For each cluster of close eigenvalues, select a new
+ *         shift close to the cluster, find a new factorization, and refine
+ *         the shifted eigenvalues to suitable accuracy.
+ *     (d) For each eigenvalue with a large enough relative separation compute
+ *         the corresponding eigenvector by forming a rank revealing twisted
+ *         factorization. Go back to (c) for any clusters that remain.
+ * @endrst
+ *
+ * For more details, see:
+ * - Inderjit S. Dhillon and Beresford N. Parlett: "Multiple representations
+ *   to compute orthogonal eigenvectors of symmetric tridiagonal matrices,"
+ *   Linear Algebra and its Applications, 387(1), pp. 1-28, August 2004.
+ * - Inderjit Dhillon and Beresford Parlett: "Orthogonal Eigenvectors and
+ *   Relative Gaps," SIAM Journal on Matrix Analysis and Applications, Vol. 25,
+ *   2004. Also LAPACK Working Note 154.
+ * - Inderjit Dhillon: "A new O(n^2) algorithm for the symmetric
+ *   tridiagonal eigenvalue/eigenvector problem",
+ *   Computer Science Division Technical Report No. UCB/CSD-97-971,
+ *   UC Berkeley, May 1997.
+ *
+ * @param[in]     jobz
+ *                        - `'N'`: Compute eigenvalues only;
+ *                        - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                        - `'A'`: all eigenvalues will be found.
+ *                        - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                          will be found.
+ *                        - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     n       The order of the matrix. `n>=0`.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry, the `n` diagonal elements of the tridiagonal matrix
+ *                        T. On exit, `D` is overwritten.
+ * @param[in,out] E       Array of dimension (`n`).
+ *                        On entry, the (`n-1`) subdiagonal elements of the tridiagonal
+ *                        matrix T in elements 0 to `n-2` of `E`. `E[n-1]` need not be set on
+ *                        input, but is used internally as workspace.
+ *                        On exit, `E` is overwritten.
+ * @param[in]     vl      If `range='V'`, the lower bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu      If `range='V'`, the upper bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[out]    m       The total number of eigenvalues found. `0<=m<=n`.
+ *                        If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W       Array of dimension (`n`).
+ *                        The first `m` elements contain the selected eigenvalues in
+ *                        ascending order.
+ * @param[out]    Z       Array of dimension (`ldz`, `max(1,m)`).
+ *                        If `jobz='V'`, and if `info=0`, then the first `m` columns of `Z`
+ *                        contain the orthonormal eigenvectors of the matrix T
+ *                        corresponding to the selected eigenvalues, with column `i`
+ *                        of `Z` holding the eigenvector associated with `W[i]`.
+ *                        If `jobz='N'`, then `Z` is not referenced.
+ *                        Note: the user must ensure that at least `max(1,m)` columns are
+ *                        supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                        is not known in advance and can be computed with a workspace
+ *                        query by setting `nzc=-1`, see below.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                        `jobz='V'`, then `ldz>=max(1,n)`.
+ * @param[in]     nzc     The number of eigenvectors to be held in the array `Z`.
+ *                        If `range='A'`, then `nzc>=max(1,n)`.
+ *                        If `range='V'`, then `nzc` >= the number of eigenvalues in (`vl`,`vu`].
+ *                        If `range='I'`, then `nzc>=iu-il+1`.
+ *                        If `nzc=-1`, then a workspace query is assumed; the
+ *                        routine calculates the number of columns of the array `Z` that
+ *                        are needed to hold the eigenvectors.
+ *                        This value is returned as the first entry of the `Z` array, and
+ *                        no error message related to `nzc` is issued by XERBLA.
+ * @param[out]    isuppz  Array of dimension (`2*max(1,m)`).
+ *                        The support of the eigenvectors in `Z`, i.e., the indices
+ *                        indicating the nonzero elements in `Z`. Computed eigenvector `i`
+ *                        is nonzero only in elements `isuppz[2*i]` through
+ *                        `isuppz[2*i+1]`. This is relevant in the case when the matrix
+ *                        is split. `isuppz` is only accessed when `jobz` is `'V'` and `n>0`.
+ * @param[in,out] tryrac  If `tryrac` is nonzero, indicates that the code should check whether
+ *                        the tridiagonal matrix defines its eigenvalues to high relative
+ *                        accuracy. If so, the code uses relative-accuracy preserving
+ *                        algorithms that might be (a bit) slower depending on the matrix.
+ *                        If the matrix does not define its eigenvalues to high relative
+ *                        accuracy, the code can use possibly faster algorithms.
+ *                        If `tryrac` is zero, the code is not required to guarantee
+ *                        relatively accurate eigenvalues and can use the fastest possible
+ *                        techniques.
+ *                        On exit, a nonzero `tryrac` will be set to zero if the matrix
+ *                        does not define its eigenvalues to high relative accuracy.
+ * @param[out]    work    Array of dimension (`lwork`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal
+ *                        (and minimal) `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=max(1,18*n)`
+ *                        if `jobz='V'`, and `lwork>=max(1,12*n)` if `jobz='N'`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork   Array of dimension (`liwork`).
+ *                        On exit, if `info=0`, `iwork[0]` returns the optimal `liwork`.
+ * @param[in]     liwork  The dimension of the array `iwork`. `liwork>=max(1,10*n)`
+ *                        if the eigenvectors are desired, and `liwork>=max(1,8*n)`
+ *                        if only the eigenvalues are to be computed.
+ *                        If `liwork=-1`, then a workspace query is assumed; the
+ *                        routine only calculates the optimal size of the `iwork` array,
+ *                        returns this value as the first entry of the `iwork` array, and
+ *                        no error message related to `liwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = 1X, internal error in DLARRE,
- *                           if info = 2X, internal error in DLARRV,
- *                           if info = 3X, internal error in DLARRJ.
- *                           Here, the digit X = ABS( IINFO ) < 10, where IINFO is
- *                           the nonzero error code returned by DLARRE, DLARRV
- *                           or DLARRJ, respectively.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info>0`: if `info=1X`, internal error in DLARRE,
+ *                          if `info=2X`, internal error in DLARRV,
+ *                          if `info=3X`, internal error in DLARRJ.
+ *                          Here, the digit `X = abs(iinfo) < 10`, where `iinfo` is
+ *                          the nonzero error code returned by DLARRE, DLARRV
+ *                          or DLARRJ, respectively.
+ *
+ * @par Further Details:
+ * @rst
+ * 1. DSTEMR works only on machines which follow IEEE-754
+ *    floating-point standard in their handling of infinities and NaNs.
+ *    This permits the use of efficient inner loops avoiding a check for
+ *    zero divisors.
+ * @endrst
  */
 void dstemr(const char* jobz, const char* range, const INT n,
             f64* D, f64* E, const f64 vl, const f64 vu,

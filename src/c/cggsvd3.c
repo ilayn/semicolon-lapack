@@ -203,6 +203,19 @@
  *                        - `info>0`: if `info=1`, the Jacobi-type procedure failed to
  *                          converge. For further details, see subroutine CTGSJA.
  *
+ * @par Internal Parameters:
+ * @rst
+ * .. code-block:: text
+ *
+ *     TOLA
+ *     TOLB    TOLA and TOLB are the thresholds to determine the effective
+ *             rank of (A**H,B**H)**H. Generally, they are set to
+ *                      TOLA = MAX(M,N)*norm(A)*MACHEPS,
+ *                      TOLB = MAX(P,N)*norm(B)*MACHEPS.
+ *             The size of TOLA and TOLB may affect the size of backward
+ *             errors of the decomposition.
+ * @endrst
+ *
  * @par Further Details:
  * @rst
  * CGGSVD3 replaces the deprecated subroutine CGGSVD.

@@ -9,45 +9,45 @@
 /**
  * Given the initial eigenvalue approximations of T, DLARRJ
  * does bisection to refine the eigenvalues of T,
- * W( IFIRST-OFFSET ) through W( ILAST-OFFSET ), to more accuracy. Initial
- * guesses for these eigenvalues are input in W, the corresponding estimate
- * of the error in these guesses in WERR. During bisection, intervals
+ * `W[ifirst-offset]` through `W[ilast-offset]`, to more accuracy. Initial
+ * guesses for these eigenvalues are input in `W`, the corresponding estimate
+ * of the error in these guesses in `werr`. During bisection, intervals
  * [left, right] are maintained by storing their mid-points and
- * semi-widths in the arrays W and WERR respectively.
+ * semi-widths in the arrays `W` and `werr` respectively.
  *
- * @param[in]     n       The order of the matrix. N >= 0.
- * @param[in]     D       Array of dimension (N).
- *                        The N diagonal elements of T.
- * @param[in]     E2      Array of dimension (N-1).
- *                        The squares of the (N-1) subdiagonal elements of T.
+ * @param[in]     n       The order of the matrix.
+ * @param[in]     D       Array of dimension `n`.
+ *                        The `n` diagonal elements of T.
+ * @param[in]     E2      Array of dimension `n-1`.
+ *                        The squares of the (`n-1`) subdiagonal elements of T.
  * @param[in]     ifirst  The index of the first eigenvalue to be computed.
  * @param[in]     ilast   The index of the last eigenvalue to be computed.
  * @param[in]     rtol    Tolerance for the convergence of the bisection intervals.
  *                        An interval [LEFT,RIGHT] has converged if
- *                        RIGHT-LEFT < RTOL*MAX(|LEFT|,|RIGHT|).
- * @param[in]     offset  Offset for the arrays W and WERR, i.e., the IFIRST-OFFSET
- *                        through ILAST-OFFSET elements of these arrays are to be used.
- * @param[in,out] W       Array of dimension (N).
- *                        On input, W( IFIRST-OFFSET ) through W( ILAST-OFFSET ) are
- *                        estimates of the eigenvalues of L D L^T indexed IFIRST through
- *                        ILAST.
+ *                        `(RIGHT-LEFT)/2 < rtol*max(|LEFT|,|RIGHT|)`.
+ * @param[in]     offset  Offset for the arrays `W` and `werr`, i.e., the `ifirst-offset`
+ *                        through `ilast-offset` elements of these arrays are to be used.
+ * @param[in,out] W       Array of dimension `n`.
+ *                        On input, `W[ifirst-offset]` through `W[ilast-offset]` are
+ *                        estimates of the eigenvalues of L D L^T indexed `ifirst` through
+ *                        `ilast`.
  *                        On output, these estimates are refined.
- * @param[in,out] werr    Array of dimension (N).
- *                        On input, WERR( IFIRST-OFFSET ) through WERR( ILAST-OFFSET ) are
- *                        the errors in the estimates of the corresponding elements in W.
+ * @param[in,out] werr    Array of dimension `n`.
+ *                        On input, `werr[ifirst-offset]` through `werr[ilast-offset]` are
+ *                        the errors in the estimates of the corresponding elements in `W`.
  *                        On output, these errors are refined.
- * @param[out]    work    Array of dimension (2*N).
+ * @param[out]    work    Array of dimension `2*n`.
  *                        Workspace.
- * @param[out]    iwork   Array of dimension (2*N).
+ * @param[out]    iwork   Array of dimension `2*n`.
  *                        Workspace.
  * @param[in]     pivmin  The minimum pivot in the Sturm sequence for T.
  * @param[in]     spdiam  The spectral diameter of T.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - = 1: the interval around one of the eigenvalues could not
- *                                be widened to contain it: the Sturm counts of the
- *                                matrix are inconsistent, as they are when it contains
- *                                a NaN or an Inf.
+ *                        - `info=0`: successful exit
+ *                        - `info=1`: the interval around one of the eigenvalues could not
+ *                          be widened to contain it: the Sturm counts of the
+ *                          matrix are inconsistent, as they are when it contains
+ *                          a NaN or an Inf.
  */
 void dlarrj(const INT n, const f64* D, const f64* E2,
             const INT ifirst, const INT ilast, const f64 rtol,

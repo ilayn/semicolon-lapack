@@ -10,37 +10,37 @@
 
 /**
  * SLAED3 finds the roots of the secular equation, as defined by the
- * values in D, W, and RHO, between 0 and K-1. It makes the
+ * values in `D`, `W`, and `rho`, between 0 and `k-1`. It makes the
  * appropriate calls to SLAED4 and then updates the eigenvectors by
  * multiplying the matrix of eigenvectors of the pair of eigensystems
  * being combined by the matrix of eigenvectors of the K-by-K system
  * which is solved here.
  *
  * @param[in]     k       The number of terms in the rational function to be
- *                        solved by SLAED4. k >= 0.
+ *                        solved by SLAED4. `k>=0`.
  * @param[in]     n       The number of rows and columns in the Q matrix.
- *                        n >= k (deflation may result in n > k).
+ *                        `n>=k` (deflation may result in `n>k`).
  * @param[in]     n1      The location of the last eigenvalue in the leading
- *                        submatrix. min(1,n) <= n1 <= n/2.
- * @param[out]    D       Array of dimension (n).
- *                        D[i] contains the updated eigenvalues for
- *                        0 <= i < k.
- * @param[out]    Q       Array of dimension (ldq, n).
- *                        Initially the first k columns are used as workspace.
- *                        On output the columns 0 to k-1 contain
+ *                        submatrix is `n1-1`. `min(1,n)<=n1<=n/2`.
+ * @param[out]    D       Array of dimension (`n`).
+ *                        `D[i]` contains the updated eigenvalues for
+ *                        `0<=i<=k-1`.
+ * @param[out]    Q       Array of dimension (`ldq`, `n`).
+ *                        Initially the first `k` columns are used as workspace.
+ *                        On output the columns 0 to `k-1` contain
  *                        the updated eigenvectors.
- * @param[in]     ldq     The leading dimension of the array Q. ldq >= max(1,n).
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=max(1,n)`.
  * @param[in]     rho     The value of the parameter in the rank one update
- *                        equation. rho >= 0 required.
- * @param[in]     dlambda Array of dimension (k).
- *                        The first k elements of this array contain the old
+ *                        equation. `rho>=0` required.
+ * @param[in]     dlambda Array of dimension (`k`).
+ *                        The first `k` elements of this array contain the old
  *                        roots of the deflated updating problem. These are the
  *                        poles of the secular equation.
- * @param[in]     Q2      Array of dimension (ldq2*n).
- *                        The first k columns of this matrix contain the
+ * @param[in]     Q2      Array of dimension
+ *                        (`n1*(ctot[0]+ctot[1]) + (n-n1)*(ctot[1]+ctot[2])`).
+ *                        The first `k` columns of this matrix contain the
  *                        non-deflated eigenvectors for the split problem.
- *                        Stored as a contiguous packed array.
- * @param[in]     indx    Array of dimension (n).
+ * @param[in]     indx    Array of dimension (`n`).
  *                        The permutation used to arrange the columns of the
  *                        deflated Q matrix into three groups (see SLAED2).
  *                        The rows of the eigenvectors found by SLAED4 must be
@@ -48,20 +48,21 @@
  *                        place.
  * @param[in]     ctot    Array of dimension (4).
  *                        A count of the total number of the various types of
- *                        columns in Q, as described in INDX. The fourth column
+ *                        columns in Q, as described in `indx`. The fourth column
  *                        type is any column which has been deflated.
- * @param[in,out] W       Array of dimension (k).
- *                        The first k elements of this array contain the
+ * @param[in,out] W       Array of dimension (`k`).
+ *                        The first `k` elements of this array contain the
  *                        components of the deflation-adjusted updating vector.
  *                        Destroyed on output.
- * @param[out]    S       Array of dimension (n1 + 1)*k.
+ * @param[out]    S       Array of dimension
+ *                        (`max(ctot[0]+ctot[1], ctot[1]+ctot[2])*k`).
  *                        Will contain the eigenvectors of the repaired matrix
  *                        which will be multiplied by the previously accumulated
  *                        eigenvectors to update the system.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: if info = 1, an eigenvalue did not converge.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if `info=1`, an eigenvalue did not converge
  */
 void slaed3(const INT k, const INT n, const INT n1, f32* D,
             f32* Q, const INT ldq, const f32 rho,

@@ -13,58 +13,61 @@
  * DLAED0 computes all eigenvalues and corresponding eigenvectors of a
  * symmetric tridiagonal matrix using the divide and conquer method.
  *
- * @param[in]     icompq = 0: Compute eigenvalues only.
- *                         = 1: Compute eigenvectors of original dense symmetric
- *                              matrix also. On entry, Q contains the orthogonal
- *                              matrix used to reduce the original matrix to
- *                              tridiagonal form.
- *                         = 2: Compute eigenvalues and eigenvectors of
- *                              tridiagonal matrix.
+ * @param[in]     icompq
+ *                       - `icompq=0`: Compute eigenvalues only.
+ *                       - `icompq=1`: Compute eigenvectors of original dense
+ *                         symmetric matrix also. On entry, `Q` contains the
+ *                         orthogonal matrix used to reduce the original matrix
+ *                         to tridiagonal form.
+ *                       - `icompq=2`: Compute eigenvalues and eigenvectors of
+ *                         tridiagonal matrix.
  * @param[in]     qsiz   The dimension of the orthogonal matrix used to reduce
- *                        the full matrix to tridiagonal form. qsiz >= n if
- *                        icompq = 1.
+ *                       the full matrix to tridiagonal form. `qsiz>=n` if
+ *                       `icompq=1`.
  * @param[in]     n      The dimension of the symmetric tridiagonal matrix.
- *                        n >= 0.
- * @param[in,out] D      Array of dimension (n).
- *                        On entry, the main diagonal of the tridiagonal matrix.
- *                        On exit, its eigenvalues.
- * @param[in]     E      Array of dimension (n-1).
- *                        The off-diagonal elements of the tridiagonal matrix.
- *                        On exit, E has been destroyed.
- * @param[in,out] Q      Array of dimension (ldq, n).
- *                        On entry, Q must contain an n-by-n orthogonal matrix.
- *                        If icompq = 0, Q is not referenced.
- *                        If icompq = 1, on entry Q is a subset of the columns
- *                        of the orthogonal matrix used to reduce the full matrix
- *                        to tridiagonal form.
- *                        If icompq = 2, on entry Q will be the identity matrix.
- *                        On exit, Q contains the eigenvectors of the tridiagonal
- *                        matrix.
- * @param[in]     ldq    The leading dimension of the array Q. If eigenvectors
- *                        are desired, then ldq >= max(1,n). In any case,
- *                        ldq >= 1.
- * @param[out]    qstore Array of dimension (ldqs, n).
- *                        Referenced only when icompq = 1. Used to store parts
- *                        of the eigenvector matrix when the updating matrix
- *                        multiplies take place.
- * @param[in]     ldqs   The leading dimension of the array qstore. If
- *                        icompq = 1, then ldqs >= max(1,n). In any case,
- *                        ldqs >= 1.
+ *                       `n>=0`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry, the main diagonal of the tridiagonal matrix.
+ *                       On exit, its eigenvalues.
+ * @param[in,out] E      Array of dimension (`n-1`).
+ *                       The off-diagonal elements of the tridiagonal matrix.
+ *                       On exit, `E` has been destroyed.
+ * @param[in,out] Q      Array of dimension (`ldq`, `n`).
+ *                       On entry, `Q` must contain an `n`-by-`n` orthogonal matrix.
+ *                       - `icompq=0`: `Q` is not referenced.
+ *                       - `icompq=1`: On entry, `Q` is a subset of the columns
+ *                         of the orthogonal matrix used to reduce the full
+ *                         matrix to tridiagonal form corresponding to the
+ *                         subset of the full matrix which is being decomposed
+ *                         at this time.
+ *                       - `icompq=2`: On entry, `Q` will be the identity matrix.
+ *                         On exit, `Q` contains the eigenvectors of the
+ *                         tridiagonal matrix.
+ * @param[in]     ldq    The leading dimension of the array `Q`. `ldq>=max(1,n)`.
+ * @param[out]    qstore Array of dimension (`ldqs`, `n`).
+ *                       Referenced only when `icompq=1`. Used to store parts of
+ *                       the eigenvector matrix when the updating matrix
+ *                       multiplies take place.
+ * @param[in]     ldqs   The leading dimension of the array `qstore`.
+ *                       `ldqs>=max(1,n)`.
  * @param[out]    work   Workspace array.
- *                        If icompq = 0 or 1, dimension at least
- *                        1 + 3*n + 2*n*lg(n) + 3*n^2.
- *                        If icompq = 2, dimension at least 4*n + n^2.
+ *                       If `icompq=0` or 1, the dimension of `work` must be at
+ *                       least `1 + 3*n + 2*n*lg(n) + 3*n**2`
+ *                       (`lg(n)` = smallest integer k such that `2^k >= n`).
+ *                       If `icompq=2`, the dimension of `work` must be at least
+ *                       `4*n + n**2`.
  * @param[out]    iwork  Workspace array.
- *                        If icompq = 0 or 1, dimension at least
- *                        6 + 6*n + 5*n*lg(n).
- *                        If icompq = 2, dimension at least 3 + 5*n.
+ *                       If `icompq=0` or 1, the dimension of `iwork` must be at
+ *                       least `6 + 6*n + 5*n*lg(n)`
+ *                       (`lg(n)` = smallest integer k such that `2^k >= n`).
+ *                       If `icompq=2`, the dimension of `iwork` must be at least
+ *                       `3 + 5*n`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal
- *                           value.
- *                         - > 0: The algorithm failed to compute an eigenvalue
- *                           while working on the submatrix lying in rows and
- *                           columns info/(n+1) through mod(info,n+1).
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: The algorithm failed to compute an eigenvalue
+ *                         while working on the submatrix lying in rows and
+ *                         columns `info/(n+1)` through `mod(info,n+1)`.
  */
 void dlaed0(const INT icompq, const INT qsiz, const INT n,
             f64* D, f64* E, f64* Q, const INT ldq,

@@ -15,42 +15,44 @@
  * if SSYTRD or SSPTRD or SSBTRD has been used to reduce this matrix to
  * tridiagonal form.
  *
- * @param[in]     compz = 'N': Compute eigenvalues only.
- *                        = 'V': Compute eigenvalues and eigenvectors of the
- *                               original symmetric matrix. On entry, Z must
- *                               contain the orthogonal matrix used to reduce
- *                               the original matrix to tridiagonal form.
- *                        = 'I': Compute eigenvalues and eigenvectors of the
- *                               tridiagonal matrix. Z is initialized to the
- *                               identity matrix.
- * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Array of dimension (n).
- *                      On entry, the diagonal elements of the tridiagonal
- *                      matrix. On exit, if info = 0, the eigenvalues in
- *                      ascending order.
- * @param[in,out] E     Array of dimension (n-1).
- *                      On entry, the subdiagonal elements of the tridiagonal
- *                      matrix. On exit, E has been destroyed.
- * @param[in,out] Z     Array of dimension (ldz, n).
- *                      On entry, if compz = 'V', then Z contains the
- *                      orthogonal matrix used in the reduction to tridiagonal
- *                      form. On exit, if info = 0, then if compz = 'V', Z
- *                      contains the orthonormal eigenvectors of the original
- *                      symmetric matrix, and if compz = 'I', Z contains the
- *                      orthonormal eigenvectors of the symmetric tridiagonal
- *                      matrix. If compz = 'N', then Z is not referenced.
- * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and if
- *                      eigenvectors are desired, then ldz >= max(1,n).
- * @param[out]    work  Array of dimension (max(1,2*n-2)).
- *                      If compz = 'N', then work is not referenced.
+ * @param[in]     compz
+ *                      - `'N'`: Compute eigenvalues only.
+ *                      - `'V'`: Compute eigenvalues and eigenvectors of the original
+ *                        symmetric matrix. On entry, `Z` must contain the
+ *                        orthogonal matrix used to reduce the original matrix
+ *                        to tridiagonal form.
+ *                      - `'I'`: Compute eigenvalues and eigenvectors of the
+ *                        tridiagonal matrix. `Z` is initialized to the identity
+ *                        matrix.
+ * @param[in]     n     The order of the matrix. `n>=0`.
+ * @param[in,out] D     Array of dimension (`n`).
+ *                      On entry, the diagonal elements of the tridiagonal matrix.
+ *                      On exit, if `info=0`, the eigenvalues in ascending order.
+ * @param[in,out] E     Array of dimension (`n-1`).
+ *                      On entry, the (`n-1`) subdiagonal elements of the tridiagonal
+ *                      matrix.
+ *                      On exit, `E` has been destroyed.
+ * @param[in,out] Z     Array of dimension (`ldz`, `n`).
+ *                      On entry, if `compz='V'`, then `Z` contains the orthogonal
+ *                      matrix used in the reduction to tridiagonal form.
+ *                      On exit, if `info=0`, then if `compz='V'`, `Z` contains the
+ *                      orthonormal eigenvectors of the original symmetric matrix,
+ *                      and if `compz='I'`, `Z` contains the orthonormal eigenvectors
+ *                      of the symmetric tridiagonal matrix.
+ *                      If `compz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz   The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                      eigenvectors are desired, then `ldz>=max(1,n)`.
+ * @param[out]    work  Array of dimension (`max(1,2*n-2)`).
+ *                      If `compz='N'`, then `work` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal
- *                           value
- *                         - > 0: the algorithm has failed to find all the
- *                           eigenvalues in a total of 30*N iterations;
- *                           if info = i, then i elements of E have not
- *                           converged to zero.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                      - `info>0`: the algorithm has failed to find all the eigenvalues in
+ *                        a total of `30*n` iterations; if `info=i`, then i
+ *                        elements of `E` have not converged to zero; on exit, `D`
+ *                        and `E` contain the elements of a symmetric tridiagonal
+ *                        matrix which is orthogonally similar to the original
+ *                        matrix.
  */
 void ssteqr(const char* compz, const INT n,
             f32* restrict D, f32* restrict E,

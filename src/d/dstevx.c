@@ -14,50 +14,89 @@
  * eigenvectors can be selected by specifying either a range of values
  * or a range of indices for the desired eigenvalues.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only;
- *                         = 'V': Compute eigenvalues and eigenvectors.
- * @param[in]     range  = 'A': all eigenvalues will be found.
- *                         = 'V': all eigenvalues in the half-open interval
- *                                (vl, vu] will be found.
- *                         = 'I': the il-th through iu-th eigenvalues will be
- *                                found.
- * @param[in]     n      The order of the matrix. n >= 0.
- * @param[in,out] D      Array of dimension (n).
- *                       On entry, the n diagonal elements of the tridiagonal
- *                       matrix A. On exit, D may be multiplied by a constant
- *                       factor chosen to avoid over/underflow.
- * @param[in,out] E      Array of dimension (max(1,n-1)).
- *                       On entry, the (n-1) subdiagonal elements. On exit, E
- *                       may be multiplied by a constant factor.
- * @param[in]     vl     If range='V', the lower bound of the interval.
- * @param[in]     vu     If range='V', the upper bound of the interval.
- * @param[in]     il     If range='I', the index of the smallest eigenvalue
- *                       to be returned.
- * @param[in]     iu     If range='I', the index of the largest eigenvalue
- *                       to be returned.
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     range
+ *                       - `'A'`: all eigenvalues will be found.
+ *                       - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                         will be found.
+ *                       - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     n      The order of the matrix. `n>=0`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry, the `n` diagonal elements of the tridiagonal matrix
+ *                       A.
+ *                       On exit, `D` may be multiplied by a constant factor chosen
+ *                       to avoid over/underflow in computing the eigenvalues.
+ * @param[in,out] E      Array of dimension (`max(1,n-1)`).
+ *                       On entry, the (`n-1`) subdiagonal elements of the tridiagonal
+ *                       matrix A in elements 0 to `n-2` of `E`.
+ *                       On exit, `E` may be multiplied by a constant factor chosen
+ *                       to avoid over/underflow in computing the eigenvalues.
+ * @param[in]     vl     If `range='V'`, the lower bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu     If `range='V'`, the upper bound of the interval to
+ *                       be searched for eigenvalues. `vl<vu`.
+ *                       Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il     If `range='I'`, the index of the
+ *                       smallest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu     If `range='I'`, the index of the
+ *                       largest eigenvalue to be returned.
+ *                       `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                       Not referenced if `range='A'` or `'V'`.
  * @param[in]     abstol The absolute error tolerance for the eigenvalues.
- * @param[out]    m      The total number of eigenvalues found.
- * @param[out]    W      Array of dimension (n). The first m
- *                       elements contain the selected eigenvalues in ascending
- *                       order.
- * @param[out]    Z      Array of dimension (ldz, max(1,m)).
- *                       If jobz='V', the first m columns contain the
- *                       orthonormal eigenvectors.
- * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and if
- *                       jobz='V', ldz >= max(1,n).
- * @param[out]    work   Array of dimension (5*n).
- * @param[out]    iwork  Array of dimension (5*n).
- * @param[out]    ifail  Array of dimension (n). If jobz='V', on normal
- *                       exit all elements are zero. If info > 0, contains
- *                       indices of eigenvectors that failed to converge.
+ *                       An approximate eigenvalue is accepted as converged
+ *                       when it is determined to lie in an interval [a,b]
+ *                       of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                       where EPS is the machine precision. If `abstol` is less
+ *                       than or equal to zero, then `EPS*|T|` will be used in
+ *                       its place, where `|T|` is the 1-norm of the tridiagonal
+ *                       matrix.
+ *                       Eigenvalues will be computed most accurately when `abstol` is
+ *                       set to twice the underflow threshold `2*DLAMCH('S')`, not zero.
+ *                       If this routine returns with `info>0`, indicating that some
+ *                       eigenvectors did not converge, try setting `abstol` to
+ *                       `2*DLAMCH('S')`.
+ *                       See "Computing Small Singular Values of Bidiagonal Matrices
+ *                       with Guaranteed High Relative Accuracy," by Demmel and
+ *                       Kahan, LAPACK Working Note #3.
+ * @param[out]    m      The total number of eigenvalues found. `0<=m<=n`.
+ *                       If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       The first `m` elements contain the selected eigenvalues in
+ *                       ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `max(1,m)`).
+ *                       If `jobz='V'`, then if `info=0`, the first `m` columns of `Z`
+ *                       contain the orthonormal eigenvectors of the matrix A
+ *                       corresponding to the selected eigenvalues, with column `i`
+ *                       of `Z` holding the eigenvector associated with `W[i]`.
+ *                       If an eigenvector fails to converge (`info>0`), then that
+ *                       column of `Z` contains the latest approximation to the
+ *                       eigenvector, and the index of the eigenvector is returned
+ *                       in `ifail`. If `jobz='N'`, then `Z` is not referenced.
+ *                       Note: the user must ensure that at least `max(1,m)` columns are
+ *                       supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                       is not known in advance and an upper bound must be used.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`5*n`).
+ * @param[out]    iwork  Array of dimension (`5*n`).
+ * @param[out]    ifail  Array of dimension (`n`).
+ *                       If `jobz='V'`, then if `info=0`, the first `m` elements of
+ *                       `ifail` are -1. If `info>0`, then `ifail` contains the
+ *                       indices of the eigenvectors that failed to converge.
+ *                       If `jobz='N'`, then `ifail` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, and i is:
- *                           - <= n: then i eigenvectors failed to converge in
- *                             DSTEIN; their indices are stored in ifail.
- *                           - > n: DSTEBZ returned info = i - n;
- *                             see DSTEBZ for details.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, and i is:
+ *                         - `<=n`: then i eigenvectors failed to converge in
+ *                           DSTEIN; their indices are stored in `ifail`.
+ *                         - `>n`: DSTEBZ returned `info=i-n`;
+ *                           see DSTEBZ for details.
  */
 void dstevx(const char* jobz, const char* range, const INT n,
             f64* restrict D, f64* restrict E,

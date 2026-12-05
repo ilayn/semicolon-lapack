@@ -88,6 +88,32 @@
  *                        elements of a bidiagonal matrix which is orthogonally
  *                        similar to the input matrix B; if `info=i`, i
  *                        elements of `E` have not converged to zero.
+ *
+ * @par Internal Parameters:
+ * @rst
+ * .. code-block:: text
+ *
+ *     TOLMUL  default = max(10,min(100,EPS**(-1/8)))
+ *             TOLMUL controls the convergence criterion of the QR loop.
+ *             If it is positive, TOLMUL*EPS is the desired relative
+ *                precision in the computed singular values.
+ *             If it is negative, abs(TOLMUL*EPS*sigma_max) is the
+ *                desired absolute accuracy in the computed singular
+ *                values (corresponds to relative accuracy
+ *                abs(TOLMUL*EPS) in the largest singular value.
+ *             abs(TOLMUL) should be between 1 and 1/EPS, and preferably
+ *                between 10 (for fast convergence) and .1/EPS
+ *                (for there to be some accuracy in the results).
+ *             Default is to lose at either one eighth or 2 of the
+ *                available decimal digits in each computed singular value
+ *                (whichever is smaller).
+ *
+ *     MAXITR  default = 6
+ *             MAXITR controls the maximum number of passes of the
+ *             algorithm through its inner loop. The algorithms stops
+ *             (and so fails to converge) if the number of passes
+ *             through the inner loop exceeds MAXITR*N**2.
+ * @endrst
  */
 void sbdsqr(const char* uplo, const INT n, const INT ncvt, const INT nru,
             const INT ncc, f32* restrict D, f32* restrict E,

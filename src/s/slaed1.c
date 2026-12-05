@@ -17,56 +17,58 @@
  * the case in which eigenvalues only or eigenvalues and eigenvectors
  * of a full symmetric matrix (which was reduced to tridiagonal form)
  * are desired.
+ * @rst
+ * .. code-block:: text
  *
- *   T = Q(in) ( D(in) + RHO * Z*Z**T ) Q**T(in) = Q(out) * D(out) * Q**T(out)
+ *     T = Q(in) ( D(in) + RHO * Z*Z**T ) Q**T(in) = Q(out) * D(out) * Q**T(out)
+ * @endrst
+ * where Z = Q**T*u, u is a vector of length `n` with ones in the
+ * elements `u[cutpnt-1]` and `u[cutpnt]` and zeros elsewhere.
  *
- *    where Z = Q**T*u, u is a vector of length N with ones in the
- *    CUTPNT-1 and CUTPNT th elements and zeros elsewhere.
+ * The eigenvectors of the original matrix are stored in Q, and the
+ * eigenvalues are in D. The algorithm consists of three stages:
  *
- *    The eigenvectors of the original matrix are stored in Q, and the
- *    eigenvalues are in D.  The algorithm consists of three stages:
+ * The first stage consists of deflating the size of the problem
+ * when there are multiple eigenvalues or if there is a zero in
+ * the Z vector. For each such occurrence the dimension of the
+ * secular equation problem is reduced by one. This stage is
+ * performed by the routine SLAED2.
  *
- *       The first stage consists of deflating the size of the problem
- *       when there are multiple eigenvalues or if there is a zero in
- *       the Z vector.  For each such occurrence the dimension of the
- *       secular equation problem is reduced by one.  This stage is
- *       performed by the routine SLAED2.
+ * The second stage consists of calculating the updated
+ * eigenvalues. This is done by finding the roots of the secular
+ * equation via the routine SLAED4 (as called by SLAED3).
+ * This routine also calculates the eigenvectors of the current
+ * problem.
  *
- *       The second stage consists of calculating the updated
- *       eigenvalues. This is done by finding the roots of the secular
- *       equation via the routine SLAED4 (as called by SLAED3).
- *       This routine also calculates the eigenvectors of the current
- *       problem.
- *
- *       The final stage consists of computing the updated eigenvectors
- *       directly using the updated eigenvalues.  The eigenvectors for
- *       the current problem are multiplied with the eigenvectors from
- *       the overall problem.
+ * The final stage consists of computing the updated eigenvectors
+ * directly using the updated eigenvalues. The eigenvectors for
+ * the current problem are multiplied with the eigenvectors from
+ * the overall problem.
  *
  * @param[in]     n       The dimension of the symmetric tridiagonal matrix.
- *                        N >= 0.
- * @param[in,out] D       Array of dimension (N).
+ *                        `n>=0`.
+ * @param[in,out] D       Array of dimension (`n`).
  *                        On entry, the eigenvalues of the rank-1-perturbed matrix.
  *                        On exit, the eigenvalues of the repaired matrix.
- * @param[in,out] Q       Array of dimension (LDQ, N).
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
  *                        On entry, the eigenvectors of the rank-1-perturbed matrix.
  *                        On exit, the eigenvectors of the repaired tridiagonal matrix.
- * @param[in]     ldq     The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[in,out] indxq   Array of dimension (N).
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=max(1,n)`.
+ * @param[in,out] indxq   Array of dimension (`n`).
  *                        On entry, the permutation which separately sorts the two
- *                        subproblems in D into ascending order.
+ *                        subproblems in `D` into ascending order.
  *                        On exit, the permutation which will reintegrate the
  *                        subproblems back into sorted order,
- *                        i.e. D( INDXQ( I ) ) will be in ascending order.
+ *                        i.e. `D[indxq[0:n-1]]` will be in ascending order.
  * @param[in]     rho     The subdiagonal entry used to create the rank-1 modification.
  * @param[in]     cutpnt  The location of the last eigenvalue in the leading
- *                        sub-matrix. min(1,N) <= CUTPNT <= N/2.
- * @param[out]    work    Array of dimension (4*N + N**2).
- * @param[out]    iwork   Array of dimension (4*N).
+ *                        sub-matrix is `cutpnt-1`. `min(1,n/2)<=cutpnt<=n/2`.
+ * @param[out]    work    Array of dimension (`4*n + n**2`).
+ * @param[out]    iwork   Array of dimension (`4*n`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: if info = 1, an eigenvalue did not converge.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: if `info=1`, an eigenvalue did not converge
  */
 void slaed1(const INT n, f32* D, f32* Q, const INT ldq,
             INT* indxq, const f32 rho, const INT cutpnt,

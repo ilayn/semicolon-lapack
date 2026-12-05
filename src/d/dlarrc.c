@@ -7,27 +7,28 @@
 
 /**
  * DLARRC finds the number of eigenvalues of the symmetric tridiagonal
- * matrix T that are in the interval (VL,VU] if JOBT = 'T', and of
- * L D L^T if JOBT = 'L'.
+ * matrix T that are in the interval (`vl`,`vu`] if `jobt='T'`, and of
+ * L D L^T if `jobt='L'`.
  *
  * @param[in]     jobt
- *                        = 'T': Compute Sturm count for matrix T.
- *                        = 'L': Compute Sturm count for matrix L D L^T.
- * @param[in]     n       The order of the matrix. N > 0.
+ *                        - `'T'`: Compute Sturm count for matrix T.
+ *                        - `'L'`: Compute Sturm count for matrix L D L^T.
+ * @param[in]     n       The order of the matrix. `n>0`.
  * @param[in]     vl      The lower bound for the eigenvalues.
  * @param[in]     vu      The upper bound for the eigenvalues.
- * @param[in]     D       Array of dimension (N).
- *                        JOBT = 'T': The N diagonal elements of the tridiagonal matrix T.
- *                        JOBT = 'L': The N diagonal elements of the diagonal matrix D.
- * @param[in]     E       Array of dimension (N).
- *                        JOBT = 'T': The N-1 offdiagonal elements of the matrix T.
- *                        JOBT = 'L': The N-1 offdiagonal elements of the matrix L.
+ * @param[in]     D       Array of dimension `n`.
+ *                        - `jobt='T'`: The `n` diagonal elements of the tridiagonal matrix T.
+ *                        - `jobt='L'`: The `n` diagonal elements of the diagonal matrix D.
+ * @param[in]     E       Array of dimension `n`.
+ *                        - `jobt='T'`: The `n-1` offdiagonal elements of the matrix T.
+ *                        - `jobt='L'`: The `n-1` offdiagonal elements of the matrix L.
  * @param[in]     pivmin  The minimum pivot in the Sturm sequence for T.
- * @param[out]    eigcnt  The number of eigenvalues in the interval (VL,VU].
- * @param[out]    lcnt    The left negcount of the interval.
- * @param[out]    rcnt    The right negcount of the interval.
+ * @param[out]    eigcnt  The number of eigenvalues of the symmetric tridiagonal matrix T
+ *                        that are in the interval (`vl`,`vu`]
+ * @param[out]    lcnt
+ * @param[out]    rcnt    The left and right negcounts of the interval.
  * @param[out]    info
- *                         - = 0: successful exit.
+ *                        - `info=0`: successful exit
  */
 void dlarrc(const char* jobt, const INT n, const f64 vl, const f64 vu,
             const f64* restrict D, const f64* restrict E,
