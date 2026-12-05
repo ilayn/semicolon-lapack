@@ -10,16 +10,16 @@
  * matrix T that are in the interval (VL,VU] if JOBT = 'T', and of
  * L D L^T if JOBT = 'L'.
  *
- * @param[in]     jobt    CHARACTER*1.
+ * @param[in]     jobt
  *                        = 'T': Compute Sturm count for matrix T.
  *                        = 'L': Compute Sturm count for matrix L D L^T.
  * @param[in]     n       The order of the matrix. N > 0.
  * @param[in]     vl      The lower bound for the eigenvalues.
  * @param[in]     vu      The upper bound for the eigenvalues.
- * @param[in]     D       Double precision array, dimension (N).
+ * @param[in]     D       Array of dimension (N).
  *                        JOBT = 'T': The N diagonal elements of the tridiagonal matrix T.
  *                        JOBT = 'L': The N diagonal elements of the diagonal matrix D.
- * @param[in]     E       Double precision array, dimension (N).
+ * @param[in]     E       Array of dimension (N).
  *                        JOBT = 'T': The N-1 offdiagonal elements of the matrix T.
  *                        JOBT = 'L': The N-1 offdiagonal elements of the matrix L.
  * @param[in]     pivmin  The minimum pivot in the Sturm sequence for T.

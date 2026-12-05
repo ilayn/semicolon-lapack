@@ -19,21 +19,21 @@
  * @param[in]     noinit  If nonzero, no initial vector supplied in V;
  *                        if zero, initial vector supplied in V.
  * @param[in]     n       The order of the matrix H.  N >= 0.
- * @param[in]     H       Complex array, dimension (ldh, n).
+ * @param[in]     H       Array of dimension (ldh, n).
  *                        The upper Hessenberg matrix H.
  * @param[in]     ldh     The leading dimension of H.  ldh >= max(1,n).
  * @param[in]     w       The eigenvalue of H whose corresponding right or left
  *                        eigenvector is to be computed.
- * @param[in,out] V       Complex array, dimension (n).
+ * @param[in,out] V       Array of dimension (n).
  *                        On entry, if noinit = 0, V must contain a starting
  *                        vector for inverse iteration; otherwise V need not be set.
  *                        On exit, V contains the computed eigenvector, normalized so
  *                        that the component of largest magnitude has magnitude 1; here
  *                        the magnitude of a complex number (x,y) is taken to be
  *                        |x| + |y|.
- * @param[out]    B       Complex array, dimension (ldb, n).
+ * @param[out]    B       Array of dimension (ldb, n).
  * @param[in]     ldb     The leading dimension of B.  ldb >= max(1,n).
- * @param[out]    rwork   Double precision array, dimension (n).
+ * @param[out]    rwork   Array of dimension (n).
  * @param[in]     eps3    A small machine-dependent value which is used to perturb
  *                        close eigenvalues, and to replace zero pivots.
  * @param[in]     smlnum  A machine-dependent value close to the underflow threshold.

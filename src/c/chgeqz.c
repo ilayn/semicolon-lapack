@@ -35,21 +35,21 @@
  *                        = 'I': Z is initialized to the unit matrix;
  *                        = 'V': Z must contain a unitary matrix Z1 on entry.
  * @param[in]     n       The order of the matrices H, T, Q, and Z. n >= 0.
- * @param[in]     ilo     0-based lower bound of active submatrix.
- * @param[in]     ihi     0-based upper bound of active submatrix.
- * @param[in,out] H       Complex array, dimension (ldh, n). Upper Hessenberg matrix.
+ * @param[in]     ilo     Lower bound of active submatrix.
+ * @param[in]     ihi     Upper bound of active submatrix.
+ * @param[in,out] H       Array of dimension (ldh, n). Upper Hessenberg matrix.
  * @param[in]     ldh     Leading dimension of H. ldh >= max(1,n).
- * @param[in,out] T       Complex array, dimension (ldt, n). Upper triangular matrix.
+ * @param[in,out] T       Array of dimension (ldt, n). Upper triangular matrix.
  * @param[in]     ldt     Leading dimension of T. ldt >= max(1,n).
- * @param[out]    alpha   Complex array, dimension (n). Eigenvalue numerators.
- * @param[out]    beta    Complex array, dimension (n). Eigenvalue denominators.
- * @param[in,out] Q       Complex array, dimension (ldq, n). Left Schur vectors.
+ * @param[out]    alpha   Array of dimension (n). Eigenvalue numerators.
+ * @param[out]    beta    Array of dimension (n). Eigenvalue denominators.
+ * @param[in,out] Q       Array of dimension (ldq, n). Left Schur vectors.
  * @param[in]     ldq     Leading dimension of Q. ldq >= 1; ldq >= n if COMPQ='V' or 'I'.
- * @param[in,out] Z       Complex array, dimension (ldz, n). Right Schur vectors.
+ * @param[in,out] Z       Array of dimension (ldz, n). Right Schur vectors.
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1; ldz >= n if COMPZ='V' or 'I'.
- * @param[out]    work    Complex workspace array, dimension (max(1,lwork)).
+ * @param[out]    work    Workspace array of dimension (max(1,lwork)).
  * @param[in]     lwork   Dimension of work. lwork >= max(1,n). If lwork = -1, workspace query.
- * @param[out]    rwork   Single precision array, dimension (n).
+ * @param[out]    rwork   Array of dimension (n).
  * @param[out]    info    = 0: successful exit.
  *                        < 0: if info = -i, the i-th argument had an illegal value.
  *                        = 1,...,N: the QZ iteration did not converge.

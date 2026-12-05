@@ -47,7 +47,7 @@
  *          `kb` is either `nb-1` or `nb`, or `n` if `n<=nb`.
  *
  * @param[in,out] A
- *          Double complex array of dimension `(lda,n)`.
+ *          Array of dimension `(lda,n)`.
  *          On entry, the Hermitian matrix A. If `uplo='U'`, the leading
  *          n-by-n upper triangular part contains the upper triangular
  *          part of A and the strictly lower triangular part is not
@@ -60,7 +60,7 @@
  *          The leading dimension of A. `lda>=max(1,n)`.
  *
  * @param[out] ipiv
- *          Integer array of dimension `n`.
+ *          Array of dimension `n`.
  *          Details of the interchanges and the block structure of D.
  *          If `uplo='U'`, only the last `kb` elements are set. A positive
  *          entry denotes a 1-by-1 diagonal block. Two consecutive negative
@@ -69,7 +69,7 @@
  *          corresponding positive and consecutive-negative conventions.
  *
  * @param[out] W
- *          Double complex array of dimension `(ldw,nb)`.
+ *          Array of dimension `(ldw,nb)`.
  *
  * @param[in] ldw
  *          The leading dimension of W. `ldw>=max(1,n)`.

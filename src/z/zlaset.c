@@ -21,7 +21,7 @@
  * @param[in]  n      The number of columns of A. n >= 0.
  * @param[in]  alpha  The constant to which the offdiagonal elements are set.
  * @param[in]  beta   The constant to which the diagonal elements are set.
- * @param[out] A      Complex*16 array, dimension (lda, n).
+ * @param[out] A      Array of dimension (lda, n).
  *                    On exit, the leading m-by-n submatrix of A is set as
  *                    described above.
  * @param[in]  lda    The leading dimension of A. lda >= max(1, m).

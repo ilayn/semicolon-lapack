@@ -32,12 +32,12 @@
  *
  * @param[in]     m     The number of rows of the matrix `A`. `m>=0`.
  * @param[in]     n     The number of columns of the matrix `A`. `n>=0`.
- * @param[in,out] A     Double complex array, dimension (`lda`, `n`).
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
  *                      On entry, the `m`-by-`n` matrix to be factored.
  *                      On exit, the factors L and U from the factorization
  *                      A = P*L*U; the unit diagonal elements of L are not stored.
  * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
- * @param[out]    ipiv  Integer array, dimension (`min(m,n)`).
+ * @param[out]    ipiv  Array of dimension (`min(m,n)`).
  *                      The pivot indices; for `0<=i<min(m,n)`, row i of the
  *                      matrix was interchanged with row `ipiv[i]`.
  * @param[out]    info

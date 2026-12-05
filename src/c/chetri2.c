@@ -1,6 +1,6 @@
 /**
  * @file chetri2.c
- * @brief CHETRI2 computes the inverse of a COMPLEX*16 hermitian indefinite
+ * @brief CHETRI2 computes the inverse of a complex hermitian indefinite
  *        matrix A using the factorization computed by CHETRF.
  */
 
@@ -9,7 +9,7 @@
 #include <complex.h>
 
 /**
- * CHETRI2 computes the inverse of a COMPLEX*16 hermitian indefinite matrix
+ * CHETRI2 computes the inverse of a complex hermitian indefinite matrix
  * A using the factorization A = U*D*U**T or A = L*D*L**T computed by
  * CHETRF. CHETRI2 sets the LEADING DIMENSION of the workspace
  * before calling CHETRI2X that actually computes the inverse.

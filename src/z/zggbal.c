@@ -27,11 +27,11 @@
  *                        = 'S': scale only;
  *                        = 'B': both permute and scale.
  * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Complex array of dimension (lda, n). On entry, the input matrix A.
+ * @param[in,out] A       Array of dimension (lda, n). On entry, the input matrix A.
  *                        On exit, A is overwritten by the balanced matrix.
  *                        If job = 'N', A is not referenced.
  * @param[in]     lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B       Complex array of dimension (ldb, n). On entry, the input matrix B.
+ * @param[in,out] B       Array of dimension (ldb, n). On entry, the input matrix B.
  *                        On exit, B is overwritten by the balanced matrix.
  *                        If job = 'N', B is not referenced.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
@@ -58,7 +58,7 @@
  *                                    = P(j)    for j = IHI+1,...,N-1.
  *                        The order in which the interchanges are made is N-1 to IHI+1,
  *                        then 0 to ILO-1.
- * @param[out]    work    Real workspace array of dimension (lwork).
+ * @param[out]    work    Workspace array of dimension (lwork).
  *                        lwork must be at least max(1, 6*n) when job = 'S' or 'B', and
  *                        at least 1 when job = 'N' or 'P'.
  * @param[out]    info

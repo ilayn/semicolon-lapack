@@ -38,7 +38,7 @@
  *          The column block size used by CLATSQR. nb >= 1.
  *
  * @param[in,out] A
- *          Single complex array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the elements below the diagonal represent the unit
  *          lower-trapezoidal blocked matrix V computed by CLATSQR.
  *          On exit, the M-by-N orthonormal matrix Q_out.
@@ -47,14 +47,14 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[in] T
- *          Single complex array, dimension (ldt, n * NIRB).
+ *          Array of dimension (ldt, n * NIRB).
  *          The upper-triangular block reflectors from CLATSQR.
  *
  * @param[in] ldt
  *          The leading dimension of the array T. ldt >= max(1, min(nb, n)).
  *
  * @param[out] work
- *          Single complex workspace of size (max(1, lwork)).
+ *          Workspace array of size (max(1, lwork)).
  *          On exit, work[0] returns the optimal lwork.
  *
  * @param[in] lwork

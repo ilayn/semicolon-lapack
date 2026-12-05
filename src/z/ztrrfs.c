@@ -35,8 +35,8 @@
  *                       vector. Array of dimension (nrhs).
  * @param[out]    berr   The componentwise relative backward error.
  *                       Array of dimension (nrhs).
- * @param[out]    work   Complex workspace array of dimension (2*n).
- * @param[out]    rwork  Real workspace array of dimension (n).
+ * @param[out]    work   Workspace array of dimension (2*n).
+ * @param[out]    rwork  Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -k, the k-th argument had an illegal value

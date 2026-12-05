@@ -24,29 +24,29 @@
  *                      triangular part of A. If uplo = 'L', the leading
  *                      N-by-N lower triangular part contains the lower
  *                      triangular part of A.
- *                      Double precision array, dimension (lda, n).
+ *                      Array of dimension (lda, n).
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, n).
  * @param[in]     AF    The factored form of the matrix A. AF contains
  *                      the block diagonal matrix D and the multipliers used
  *                      to obtain the factor U or L from the factorization
  *                      A = U*D*U**T or A = L*D*L**T as computed by DSYTRF.
- *                      Double precision array, dimension (ldaf, n).
+ *                      Array of dimension (ldaf, n).
  * @param[in]     ldaf  The leading dimension of the array AF. ldaf >= max(1, n).
  * @param[in]     ipiv  Details of the interchanges and the block structure of D
- *                      as determined by DSYTRF. Integer array, dimension (n).
+ *                      as determined by DSYTRF. Array of dimension (n).
  * @param[in]     B     The right hand side matrix B.
- *                      Double precision array, dimension (ldb, nrhs).
+ *                      Array of dimension (ldb, nrhs).
  * @param[in]     ldb   The leading dimension of the array B. ldb >= max(1, n).
  * @param[in,out] X     On entry, the solution matrix X, as computed by DSYTRS.
  *                      On exit, the improved solution matrix X.
- *                      Double precision array, dimension (ldx, nrhs).
+ *                      Array of dimension (ldx, nrhs).
  * @param[in]     ldx   The leading dimension of the array X. ldx >= max(1, n).
  * @param[out]    ferr  The estimated forward error bound for each solution
- *                      vector X(j). Double precision array, dimension (nrhs).
+ *                      vector X(j). Array of dimension (nrhs).
  * @param[out]    berr  The componentwise relative backward error of each
- *                      solution vector X(j). Double precision array, dimension (nrhs).
- * @param[out]    work  Double precision array, dimension (3*n).
- * @param[out]    iwork Integer array, dimension (n).
+ *                      solution vector X(j). Array of dimension (nrhs).
+ * @param[out]    work  Array of dimension (3*n).
+ * @param[out]    iwork Array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

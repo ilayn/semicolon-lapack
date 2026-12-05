@@ -33,21 +33,21 @@
  *                       'C': Conjugate transpose, apply Q**H.
  * @param[in]     m      The number of rows of the matrix C. m >= 0.
  * @param[in]     n      The number of columns of the matrix C. n >= 0.
- * @param[in]     AP     Complex array, dimension (m*(m+1)/2) if side = 'L'
+ * @param[in]     AP     Array of dimension (m*(m+1)/2) if side = 'L'
  *                       or (n*(n+1)/2) if side = 'R'.
  *                       The vectors which define the elementary reflectors, as
  *                       returned by CHPTRD. AP is modified by the routine but
  *                       restored on exit.
- * @param[in]     tau    Complex array, dimension (m-1) if side = 'L'
+ * @param[in]     tau    Array of dimension (m-1) if side = 'L'
  *                       or (n-1) if side = 'R'.
  *                       tau(i) must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by CHPTRD.
- * @param[in,out] C      Complex array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C or Q**H*C or C*Q**H
  *                       or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1,m).
- * @param[out]    work   Complex array, dimension (n) if side = 'L'
+ * @param[out]    work   Array of dimension (n) if side = 'L'
  *                       or (m) if side = 'R'.
  * @param[out]    info   = 0: successful exit
  *                       < 0: if info = -i, the i-th argument had an illegal value

@@ -21,13 +21,13 @@
  *          The order of the matrices ARF and A. n >= 0.
  *
  * @param[in] ARF
- *          Double precision array, dimension (n*(n+1)/2).
+ *          Array of dimension (n*(n+1)/2).
  *          On entry, the upper (if UPLO = 'U') or lower (if UPLO = 'L')
  *          matrix A in RFP format. See the "Notes" below for more
  *          details.
  *
  * @param[out] A
- *          Double precision array, dimension (lda,n)
+ *          Array of dimension (lda,n)
  *          On exit, the triangular matrix A.  If UPLO = 'U', the
  *          leading n-by-n upper triangular part of the array A contains
  *          the upper triangular matrix, and the strictly lower

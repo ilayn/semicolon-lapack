@@ -10,12 +10,12 @@
  * SLASQ4 computes an approximation TAU to the smallest eigenvalue
  * using values of d from the previous transform.
  *
- * @param[in]     i0     First index (0-based).
- * @param[in]     n0     Last index (0-based).
- * @param[in]     Z      Double precision array, dimension (4*N).
+ * @param[in]     i0     First index.
+ * @param[in]     n0     Last index.
+ * @param[in]     Z      Array of dimension (4*N).
  *                        Z holds the qd array.
  * @param[in]     pp     PP=0 for ping, PP=1 for pong.
- * @param[in]     n0in   The value of N0 at start of EIGTEST (0-based).
+ * @param[in]     n0in   The value of N0 at start of EIGTEST.
  * @param[in]     dmin   Minimum value of d.
  * @param[in]     dmin1  Minimum value of d, excluding D(N0).
  * @param[in]     dmin2  Minimum value of d, excluding D(N0) and D(N0-1).

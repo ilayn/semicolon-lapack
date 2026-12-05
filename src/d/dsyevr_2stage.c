@@ -64,7 +64,7 @@
  * @endrst
  * Note 1 : DSYEVR_2STAGE calls DSTEMR when the full spectrum is requested
  * on machines which conform to the ieee-754 floating point standard.
- * DSYEVR_2STAGE calls DSTEBZ and SSTEIN on non-ieee machines and
+ * DSYEVR_2STAGE calls DSTEBZ and DSTEIN on non-ieee machines and
  * when partial spectrum requests are made.
  *
  * Normal execution of DSTEMR may create NaNs and infinities and
@@ -145,7 +145,7 @@
  *                       Supplying `n` columns is always safe.
  * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
  *                       `jobz='V'`, `ldz>=max(1,n)`.
- * @param[out]    isuppz Integer array of dimension (`2*max(1,m)`).
+ * @param[out]    isuppz Array of dimension (`2*max(1,m)`).
  *                       The support of the eigenvectors in `Z`, i.e., the indices
  *                       indicating the nonzero elements in `Z`. The i-th eigenvector
  *                       is nonzero only in elements `isuppz[2*i]` through
@@ -179,7 +179,7 @@
  *                       only calculates the optimal size of the `work` array, returns
  *                       this value as the first entry of the `work` array, and no error
  *                       message related to `lwork` is issued.
- * @param[out]    iwork  Integer array of dimension (`max(1,liwork)`). On exit, if
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`). On exit, if
  *                       `info=0`, `iwork[0]` returns the optimal `liwork`.
  * @param[in]     liwork The dimension of the array `iwork`.
  *                       If `n<=1`, `liwork>=1`, else `liwork>=10*n`.

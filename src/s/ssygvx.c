@@ -26,8 +26,8 @@
  * @param[in]     ldb     Leading dimension of B. ldb >= max(1, n).
  * @param[in]     vl      Lower bound of interval (if range='V').
  * @param[in]     vu      Upper bound of interval (if range='V').
- * @param[in]     il      Index of smallest eigenvalue (if range='I', 0-based).
- * @param[in]     iu      Index of largest eigenvalue (if range='I', 0-based).
+ * @param[in]     il      Index of smallest eigenvalue (if range='I').
+ * @param[in]     iu      Index of largest eigenvalue (if range='I').
  * @param[in]     abstol  Absolute error tolerance for eigenvalues.
  * @param[out]    m       Total number of eigenvalues found.
  * @param[out]    W       Selected eigenvalues in ascending order.
@@ -35,7 +35,7 @@
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1, and if jobz='V', ldz >= n.
  * @param[out]    work    Workspace array.
  * @param[in]     lwork   Length of work. lwork >= max(1, 8*n). If -1, workspace query.
- * @param[out]    iwork   Integer workspace array, dimension (5*n).
+ * @param[out]    iwork   Workspace array of dimension (5*n).
  * @param[out]    ifail   Indices of eigenvectors that failed to converge.
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: SPOTRF/SSYEVX error.

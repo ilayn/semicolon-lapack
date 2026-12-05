@@ -27,14 +27,14 @@
  * @param[in]     k      The number of elementary reflectors. m >= k >= 0.
  * @param[in]     mb     The row block size used in the blocked QR. mb > n.
  * @param[in]     nb     The column block size. n >= nb >= 1.
- * @param[in]     A      Complex*16 array, dimension (lda, k).
+ * @param[in]     A      Array of dimension (lda, k).
  *                       The blocked elementary reflectors as returned by CLATSQR.
  * @param[in]     lda    The leading dimension of A.
  *                       If SIDE = 'L', lda >= max(1, m);
  *                       if SIDE = 'R', lda >= max(1, n).
- * @param[in]     T      Complex*16 array containing the block reflectors.
+ * @param[in]     T      Array containing the block reflectors.
  * @param[in]     ldt    The leading dimension of T. ldt >= nb.
- * @param[in,out] C      Complex*16 array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C, Q^H*C, C*Q^H, or C*Q.
  * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).

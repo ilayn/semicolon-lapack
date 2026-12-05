@@ -25,8 +25,8 @@
  *                      lower triangular part and the part of A above the
  *                      diagonal is not referenced.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in]     i1    Index of the first row to swap (0-based).
- * @param[in]     i2    Index of the second row to swap (0-based).
+ * @param[in]     i1    Index of the first row to swap.
+ * @param[in]     i2    Index of the second row to swap.
  */
 void dsyswapr(
     const char* uplo,

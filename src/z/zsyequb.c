@@ -21,7 +21,7 @@
  *                       - `'U'`: Upper triangle of A is stored
  *                       - `'L'`: Lower triangle of A is stored
  * @param[in]     n      The order of the matrix A. `n>=0`.
- * @param[in]     A      Complex array of dimension `(lda,n)`.
+ * @param[in]     A      Array of dimension `(lda,n)`.
  *                       The `n`-by-`n` symmetric matrix whose scaling
  *                       factors are to be computed.
  * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,n)`.
@@ -34,7 +34,7 @@
  * @param[out]    amax   Largest absolute value of any matrix element. If
  *                       `amax` is very close to overflow or very close to
  *                       underflow, the matrix should be scaled.
- * @param[out]    work   Complex array of dimension `2*n`.
+ * @param[out]    work   Array of dimension `2*n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

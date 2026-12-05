@@ -44,8 +44,8 @@
  * @param[in,out] B  On entry, the matrix B in the pair (A,B).
  *                   On exit, B has been overwritten.
  * @param[in] ldb    The leading dimension of B. ldb >= max(1,n).
- * @param[out] alpha Complex array, dimension (n).
- * @param[out] beta  Complex array, dimension (n).
+ * @param[out] alpha Array of dimension (n).
+ * @param[out] beta  Array of dimension (n).
  *                   On exit, ALPHA(j)/BETA(j), j=1,...,N, will be the
  *                   generalized eigenvalues.
  * @param[out] VL    If jobvl = 'V', the left eigenvectors u(j) are stored
@@ -56,11 +56,11 @@
  *                   one after another in the columns of VR.
  * @param[in] ldvr   The leading dimension of VR. ldvr >= 1, and
  *                   if jobvr = 'V', ldvr >= n.
- * @param[out] work  Complex workspace array, dimension (max(1,lwork)).
+ * @param[out] work  Workspace array of dimension (max(1,lwork)).
  *                   On exit, if info = 0, work[0] returns optimal lwork.
  * @param[in] lwork  The dimension of work. lwork >= max(1,2*n).
  *                   If lwork = -1, a workspace query is assumed.
- * @param[out] rwork Single precision array, dimension (8*n).
+ * @param[out] rwork Array of dimension (8*n).
  * @param[out] info
  *                   - = 0: successful exit
  *                   - < 0: if info = -i, the i-th argument had an illegal value

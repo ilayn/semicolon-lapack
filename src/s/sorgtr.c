@@ -21,15 +21,15 @@
  *                         = 'L': Lower triangle of A contains elementary reflectors
  *                              from SSYTRD.
  * @param[in]     n      The order of the matrix Q. n >= 0.
- * @param[in,out] A      Double precision array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the vectors which define the elementary reflectors,
  *                       as returned by SSYTRD.
  *                       On exit, the N-by-N orthogonal matrix Q.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, n).
- * @param[in]     tau    Double precision array, dimension (n-1).
+ * @param[in]     tau    Array of dimension (n-1).
  *                       TAU(i) must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by SSYTRD.
- * @param[out]    work   Double precision array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of the array work. lwork >= max(1, n-1).
  *                       For optimum performance lwork >= (n-1)*nb, where nb is

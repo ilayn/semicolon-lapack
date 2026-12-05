@@ -16,13 +16,13 @@
  *                       = 1: uniform (0,1)
  *                       = 2: uniform (-1,1)
  *                       = 3: normal (0,1)
- * @param[in,out] iseed  Integer array, dimension (4).
+ * @param[in,out] iseed  Array of dimension (4).
  *                       On entry, the seed of the random number generator;
  *                       the array elements must be between 0 and 4095, and
  *                       iseed[3] must be odd.
  *                       On exit, the seed is updated.
  * @param[in]     n      The number of random numbers to be generated.
- * @param[out]    X      Double precision array, dimension (n).
+ * @param[out]    X      Array of dimension (n).
  *                       The generated random numbers.
  */
 

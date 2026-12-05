@@ -42,27 +42,27 @@
  *                                backtransformed by the matrices in VR and/or VL;
  *                         = 'S': compute selected right and/or left eigenvectors,
  *                                specified by the logical array select.
- * @param[in]     select  Integer array, dimension (n).
+ * @param[in]     select  Array of dimension (n).
  *                        If howmny='S', select specifies the eigenvectors to be
  *                        computed. Nonzero means compute the eigenvector.
  *                        Not referenced if howmny = 'A' or 'B'.
  * @param[in]     n       The order of the matrices S and P. n >= 0.
- * @param[in]     S       Complex array, dimension (lds, n). The upper triangular
+ * @param[in]     S       Array of dimension (lds, n). The upper triangular
  *                        matrix S from a generalized Schur factorization.
  * @param[in]     lds     The leading dimension of S. lds >= max(1,n).
- * @param[in]     P       Complex array, dimension (ldp, n). The upper triangular
+ * @param[in]     P       Array of dimension (ldp, n). The upper triangular
  *                        matrix P. P must have real diagonal elements.
  * @param[in]     ldp     The leading dimension of P. ldp >= max(1,n).
- * @param[in,out] VL      Complex array, dimension (ldvl, mm). Left eigenvectors.
+ * @param[in,out] VL      Array of dimension (ldvl, mm). Left eigenvectors.
  * @param[in]     ldvl    The leading dimension of VL. ldvl >= 1, and if
  *                        side = 'L' or 'B', ldvl >= n.
- * @param[in,out] VR      Complex array, dimension (ldvr, mm). Right eigenvectors.
+ * @param[in,out] VR      Array of dimension (ldvr, mm). Right eigenvectors.
  * @param[in]     ldvr    The leading dimension of VR. ldvr >= 1, and if
  *                        side = 'R' or 'B', ldvr >= n.
  * @param[in]     mm      The number of columns in VL and/or VR. mm >= m.
  * @param[out]    m       The number of columns in VL and/or VR actually used.
- * @param[out]    work    Complex workspace array, dimension (2*n).
- * @param[out]    rwork   Single precision workspace array, dimension (2*n).
+ * @param[out]    work    Workspace array of dimension (2*n).
+ * @param[out]    rwork   Workspace array of dimension (2*n).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

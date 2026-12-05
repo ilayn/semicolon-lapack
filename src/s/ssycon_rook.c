@@ -26,13 +26,12 @@
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `ssytrf_rook`.
  * @param[in]     anorm The 1-norm of the original matrix A.
- *
  * @param[out]    rcond The reciprocal of the condition number of the matrix
  *                      A, computed as `rcond=1/(anorm*ainvnm)`, where
  *                      `ainvnm` is an estimate of the 1-norm of `inv(A)`
  *                      computed in this routine.
  * @param[out]    work  Array of dimension `2*n`.
- * @param[out]    iwork Integer array of dimension `n`.
+ * @param[out]    iwork Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

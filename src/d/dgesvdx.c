@@ -47,8 +47,8 @@ static const f64 ONE = 1.0;
  * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
  * @param[in]     vl      If range='V', lower bound of interval (exclusive).
  * @param[in]     vu      If range='V', upper bound of interval. vu > vl.
- * @param[in]     il      If range='I', index of smallest singular value (0-based).
- * @param[in]     iu      If range='I', index of largest singular value (0-based).
+ * @param[in]     il      If range='I', index of smallest singular value.
+ * @param[in]     iu      If range='I', index of largest singular value.
  * @param[out]    ns      Number of singular values found.
  * @param[out]    S       Array (min(m,n)+1). Singular values in descending order.
  *                        S[min(m,n)] may be used as workspace by DBDSVDX.
@@ -58,7 +58,7 @@ static const f64 ONE = 1.0;
  * @param[in]     ldvt    Leading dimension of VT. ldvt >= 1; ldvt >= ns if jobvt='V'.
  * @param[out]    work    Workspace array of dimension lwork.
  * @param[in]     lwork   Dimension of work. If lwork = -1, workspace query.
- * @param[out]    iwork   Integer workspace of dimension 12*min(m,n).
+ * @param[out]    iwork   Workspace array of dimension 12*min(m,n).
  * @param[out]    info
  *                         - = 0: success.
  *                         - < 0: illegal argument.

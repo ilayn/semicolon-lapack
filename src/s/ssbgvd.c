@@ -39,7 +39,7 @@
  *                       If jobz='N' and n > 1,  lwork >= 2*n.
  *                       If jobz='V' and n > 1,  lwork >= 1 + 5*n + 2*n**2.
  *                       If lwork = -1, workspace query mode.
- * @param[out]    iwork  Integer workspace array of dimension (max(1,liwork)).
+ * @param[out]    iwork  Workspace array of dimension (max(1,liwork)).
  * @param[in]     liwork The dimension of iwork.
  *                       If jobz='N' or n <= 1, liwork >= 1.
  *                       If jobz='V' and n > 1, liwork >= 3 + 5*n.

@@ -27,7 +27,7 @@
  * @param[in] howmny  'A': compute all eigenvectors
  *                    'B': compute all eigenvectors, backtransformed
  *                    'S': compute selected eigenvectors
- * @param[in,out] select  Logical array, dimension (n).
+ * @param[in,out] select  Array of dimension (n).
  *                        If howmny='S', specifies which eigenvectors to compute.
  * @param[in] n       Order of matrix T. n >= 0.
  * @param[in] T       Upper quasi-triangular matrix T, dimension (ldt, n).

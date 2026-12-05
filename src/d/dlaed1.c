@@ -21,7 +21,7 @@
  *   T = Q(in) ( D(in) + RHO * Z*Z**T ) Q**T(in) = Q(out) * D(out) * Q**T(out)
  *
  *    where Z = Q**T*u, u is a vector of length N with ones in the
- *    CUTPNT-1 and CUTPNT th elements and zeros elsewhere (0-based).
+ *    CUTPNT-1 and CUTPNT th elements and zeros elsewhere.
  *
  *    The eigenvectors of the original matrix are stored in Q, and the
  *    eigenvalues are in D.  The algorithm consists of three stages:
@@ -45,24 +45,24 @@
  *
  * @param[in]     n       The dimension of the symmetric tridiagonal matrix.
  *                        N >= 0.
- * @param[in,out] D       Double precision array, dimension (N).
+ * @param[in,out] D       Array of dimension (N).
  *                        On entry, the eigenvalues of the rank-1-perturbed matrix.
  *                        On exit, the eigenvalues of the repaired matrix.
- * @param[in,out] Q       Double precision array, dimension (LDQ, N).
+ * @param[in,out] Q       Array of dimension (LDQ, N).
  *                        On entry, the eigenvectors of the rank-1-perturbed matrix.
  *                        On exit, the eigenvectors of the repaired tridiagonal matrix.
  * @param[in]     ldq     The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[in,out] indxq   Integer array, dimension (N).
+ * @param[in,out] indxq   Array of dimension (N).
  *                        On entry, the permutation which separately sorts the two
  *                        subproblems in D into ascending order.
  *                        On exit, the permutation which will reintegrate the
  *                        subproblems back into sorted order,
- *                        i.e. D( INDXQ( I ) ) will be in ascending order (0-based).
+ *                        i.e. D( INDXQ( I ) ) will be in ascending order.
  * @param[in]     rho     The subdiagonal entry used to create the rank-1 modification.
  * @param[in]     cutpnt  The location of the last eigenvalue in the leading
  *                        sub-matrix. min(1,N) <= CUTPNT <= N/2.
- * @param[out]    work    Double precision array, dimension (4*N + N**2).
- * @param[out]    iwork   Integer array, dimension (4*N).
+ * @param[out]    work    Array of dimension (4*N + N**2).
+ * @param[out]    iwork   Array of dimension (4*N).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

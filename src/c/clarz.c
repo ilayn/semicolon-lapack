@@ -24,7 +24,7 @@
  *
  * H is a product of k elementary reflectors as returned by CTZRZF.
  *
- * @param[in]     side  CHARACTER*1
+ * @param[in]     side
  *                      = 'L': form  H * C
  *                      = 'R': form  C * H
  * @param[in]     m     The number of rows of the matrix C.
@@ -32,17 +32,17 @@
  * @param[in]     l     The number of entries of the vector V containing
  *                      the meaningful part of the Householder vectors.
  *                      If side = "L", m >= l >= 0, if side = "R", n >= l >= 0.
- * @param[in]     v     Complex*16 array, dimension (1+(l-1)*abs(incv)).
+ * @param[in]     v     Array of dimension (1+(l-1)*abs(incv)).
  *                      The vector v in the representation of H as returned by
  *                      CTZRZF. V is not used if tau = 0.
  * @param[in]     incv  The increment between elements of v. incv != 0.
  * @param[in]     tau   The value tau in the representation of H.
- * @param[in,out] C     Complex*16 array, dimension (ldc, n).
+ * @param[in,out] C     Array of dimension (ldc, n).
  *                      On entry, the M-by-N matrix C.
  *                      On exit, C is overwritten by the matrix H * C if side = "L",
  *                      or C * H if side = 'R'.
  * @param[in]     ldc   The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work  Complex*16 array, dimension
+ * @param[out]    work  Array of dimension
  *                      (n) if side = 'L'
  *                      or (m) if side = 'R'.
  */

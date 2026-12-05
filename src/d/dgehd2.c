@@ -15,8 +15,8 @@
  *                       rows and columns 0:ilo-1 and ihi+1:n-1. ilo and ihi
  *                       are normally set by a previous call to DGEBAL;
  *                       otherwise they should be set to 0 and n-1 respectively.
- *                       0 <= ilo <= ihi <= max(0,n-1). (0-based)
- * @param[in]     ihi    See ilo. (0-based)
+ *                       0 <= ilo <= ihi <= max(0,n-1).
+ * @param[in]     ihi    See ilo.
  * @param[in,out] A      On entry, the n by n general matrix to be reduced.
  *                       On exit, the upper triangle and the first subdiagonal
  *                       of A are overwritten with the upper Hessenberg matrix H,

@@ -55,7 +55,7 @@
  *                   On exit, if info = 0, work[0] returns optimal lwork.
  * @param[in] lwork  The dimension of work. lwork >= max(1, 3*n).
  *                   If lwork = -1, a workspace query is assumed.
- * @param[out] bwork Integer array, dimension (n). Not referenced if sort = 'N'.
+ * @param[out] bwork Array of dimension (n). Not referenced if sort = 'N'.
  * @param[out] info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

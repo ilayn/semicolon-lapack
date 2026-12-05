@@ -16,27 +16,27 @@
  *
  * @param[in]     k       The number of terms in the rational function to be
  *                        solved by DLAED4. k >= 0.
- * @param[in]     kstart  The starting index (0-based) of eigenvalues to compute.
- * @param[in]     kstop   The stopping index (0-based, exclusive). The updated
+ * @param[in]     kstart  The starting index of eigenvalues to compute.
+ * @param[in]     kstop   The stopping index (exclusive). The updated
  *                        eigenvalues D(i), kstart <= i < kstop, are computed.
  *                        0 <= kstart < kstop <= k.
  * @param[in]     n       The number of rows and columns in the Q matrix.
  *                        n >= k (deflation may result in n > k).
- * @param[out]    D       Double precision array, dimension (n).
+ * @param[out]    D       Array of dimension (n).
  *                        D(i) contains the updated eigenvalues
  *                        for kstart <= i < kstop.
- * @param[out]    Q       Double precision array, dimension (ldq, n).
+ * @param[out]    Q       Array of dimension (ldq, n).
  * @param[in]     ldq     The leading dimension of the array Q. ldq >= max(1, k).
  * @param[in]     rho     The value of the parameter in the rank one update
  *                        equation. rho >= 0 required.
- * @param[in]     dlambda Double precision array, dimension (k).
+ * @param[in]     dlambda Array of dimension (k).
  *                        The first k elements contain the old roots of the
  *                        deflated updating problem. These are the poles of the
  *                        secular equation.
- * @param[in]     W       Double precision array, dimension (k).
+ * @param[in]     W       Array of dimension (k).
  *                        The first k elements contain the components of the
  *                        deflation-adjusted updating vector.
- * @param[out]    S       Double precision array, dimension (lds, k).
+ * @param[out]    S       Array of dimension (lds, k).
  *                        Will contain the eigenvectors of the repaired matrix
  *                        which will be stored for subsequent Z vector calculation
  *                        and multiplied by the previously accumulated eigenvectors

@@ -47,8 +47,8 @@ static const f64 FUDGE = 2.0;
  *                         On exit, very small entries are set to 0.
  * @param[in]     vl      If range='V', lower bound of interval for singular values.
  * @param[in]     vu      If range='V', upper bound of interval. vu > vl.
- * @param[in]     il      If range='I', index of smallest singular value (0-based).
- * @param[in]     iu      If range='I', index of largest singular value (0-based).
+ * @param[in]     il      If range='I', index of smallest singular value.
+ * @param[in]     iu      If range='I', index of largest singular value.
  * @param[out]    ns      Number of singular values found. 0 <= ns <= n.
  * @param[out]    S       Array (n+1). First ns elements contain selected singular values.
  *                        S[n] may be used as workspace.
@@ -56,7 +56,7 @@ static const f64 FUDGE = 2.0;
  *                        Z = [U; V] with U in rows 1..n and V in rows n+1..2*n.
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1, ldz >= 2*n if jobz='V'.
  * @param[out]    work    Array of dimension 14*n.
- * @param[out]    iwork   Integer array of dimension 12*n.
+ * @param[out]    iwork   Array of dimension 12*n.
  * @param[out]    info
  *                         - = 0: success.
  *                         - < 0: illegal argument.

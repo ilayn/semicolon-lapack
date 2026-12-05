@@ -38,7 +38,7 @@
  *                       the meaningful part of the Householder reflectors.
  *                       If SIDE = "L", m >= l >= 0;
  *                       if SIDE = "R", n >= l >= 0.
- * @param[in,out] A      Double precision array, dimension
+ * @param[in,out] A      Array of dimension
  *                       (lda, m) if SIDE = "L",
  *                       (lda, n) if SIDE = 'R'.
  *                       The i-th row must contain the vector which defines
@@ -47,15 +47,15 @@
  *                       array argument A.
  *                       A is modified by the routine but restored on exit.
  * @param[in]     lda    Leading dimension of A. lda >= max(1, k).
- * @param[in]     tau    Double precision array, dimension (k).
+ * @param[in]     tau    Array of dimension (k).
  *                       tau[i] must contain the scalar factor of the
  *                       elementary reflector H(i), as returned by STZRZF.
- * @param[in,out] C      Double precision array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the m-by-n matrix C.
  *                       On exit, C is overwritten by Q*C or Q^T*C or
  *                       C*Q^T or C*Q.
  * @param[in]     ldc    Leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Double precision array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, work[0] returns the optimal lwork.
  * @param[in]     lwork  Dimension of work.
  *                       If SIDE = "L", lwork >= max(1, n);

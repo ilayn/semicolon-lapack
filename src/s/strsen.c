@@ -61,7 +61,7 @@
  *                   if job = 'E', lwork >= max(1, m*(n-m));
  *                   if job = 'V' or 'B', lwork >= max(1, 2*m*(n-m)).
  *                   If lwork = -1, a workspace query is assumed.
- * @param[out] iwork Integer workspace array, dimension (max(1, liwork)).
+ * @param[out] iwork Workspace array of dimension (max(1, liwork)).
  *                   On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in] liwork The dimension of iwork.
  *                   If job = 'N' or 'E', liwork >= 1;

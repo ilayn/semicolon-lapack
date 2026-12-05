@@ -25,26 +25,26 @@
  * @param[in]     uplo   = 'U': Upper triangles of A and B are stored;
  *                        = 'L': Lower triangles of A and B are stored.
  * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] A      Complex*16 array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the Hermitian matrix A.
  *                       On exit, if jobz = 'V', then if info = 0, A contains
  *                       the matrix Z of eigenvectors.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1,n).
- * @param[in,out] B      Complex*16 array, dimension (ldb, n).
+ * @param[in,out] B      Array of dimension (ldb, n).
  *                       On entry, the Hermitian positive definite matrix B.
  *                       On exit, if info <= n, the part of B containing the
  *                       matrix is overwritten by the triangular factor U or L
  *                       from the Cholesky factorization B = U**H*U or B = L*L**H.
  * @param[in]     ldb    The leading dimension of the array B. ldb >= max(1,n).
- * @param[out]    W      Single precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       If info = 0, the eigenvalues in ascending order.
- * @param[out]    work   Complex*16 array, dimension (max(1,lwork)).
+ * @param[out]    work   Array of dimension (max(1,lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The length of the array work. lwork >= max(1,2*n-1).
  *                       For optimal efficiency, lwork >= (nb+1)*n,
  *                       where nb is the blocksize for CHETRD.
  *                       If lwork = -1, then a workspace query is assumed.
- * @param[out]    rwork  Single precision array, dimension (max(1, 3*n-2)).
+ * @param[out]    rwork  Array of dimension (max(1, 3*n-2)).
  * @param[out]    info   = 0: successful exit
  *                       < 0: if info = -i, the i-th argument had an illegal value
  *                       > 0: CPOTRF or CHEEV returned an error code:

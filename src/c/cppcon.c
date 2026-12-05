@@ -34,7 +34,7 @@
  *                       computed as `rcond=1/(anorm*ainvnm)`, where `ainvnm` is
  *                       an estimate of the 1-norm of inv(A) computed in this
  *                       routine.
- * @param[out]    work   Complex array of dimension `2*n`.
+ * @param[out]    work   Array of dimension `2*n`.
  * @param[out]    rwork  Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit

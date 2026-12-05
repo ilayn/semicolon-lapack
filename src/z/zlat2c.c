@@ -1,6 +1,6 @@
 /**
  * @file zlat2c.c
- * @brief ZLAT2C converts a c128 triangular matrix to a complex triangular matrix.
+ * @brief ZLAT2C converts a double complex triangular matrix to a complex triangular matrix.
  */
 
 #include "semicolon_lapack_complex_double.h"

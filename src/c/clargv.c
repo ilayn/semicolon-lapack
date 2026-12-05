@@ -35,15 +35,15 @@ static inline f32 abssq(c64 ff) {
  *    If x(i)=0, then c(i)=0 and s(i) is chosen so that r(i) is real.
  *
  * @param[in]     n     The number of plane rotations to be generated.
- * @param[in,out] X     Single complex array, dimension (1+(n-1)*incx).
+ * @param[in,out] X     Array of dimension (1+(n-1)*incx).
  *                      On entry, the vector x.
  *                      On exit, x(i) is overwritten by r(i), for i = 0,...,n-1.
  * @param[in]     incx  The increment between elements of X. incx > 0.
- * @param[in,out] Y     Single complex array, dimension (1+(n-1)*incy).
+ * @param[in,out] Y     Array of dimension (1+(n-1)*incy).
  *                      On entry, the vector y.
  *                      On exit, the sines of the plane rotations.
  * @param[in]     incy  The increment between elements of Y. incy > 0.
- * @param[out]    C     Single precision array, dimension (1+(n-1)*incc).
+ * @param[out]    C     Array of dimension (1+(n-1)*incc).
  *                      The cosines of the plane rotations.
  * @param[in]     incc  The increment between elements of C. incc > 0.
  */

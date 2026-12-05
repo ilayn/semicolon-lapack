@@ -19,18 +19,18 @@
  * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required;
  *                    if zero, Schur vectors are not required.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First row/column of the active submatrix (0-based).
- * @param[in] ihi     Last row/column of the active submatrix (0-based).
- * @param[in,out] H   Complex array, dimension (ldh, n).
+ * @param[in] ilo     First row/column of the active submatrix.
+ * @param[in] ihi     Last row/column of the active submatrix.
+ * @param[in,out] H   Array of dimension (ldh, n).
  *                    On entry, the upper Hessenberg matrix H.
  *                    On exit, if info == 0 and wantt is nonzero, H is upper
  *                    triangular in rows and columns ilo:ihi.
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[out] W      Complex array, dimension (n).
+ * @param[out] W      Array of dimension (n).
  *                    The computed eigenvalues ilo to ihi.
  * @param[in] iloz    First row of Z to which transformations must be applied.
  * @param[in] ihiz    Last row of Z to which transformations must be applied.
- * @param[in,out] Z   Complex array, dimension (ldz, n).
+ * @param[in,out] Z   Array of dimension (ldz, n).
  * @param[in] ldz     Leading dimension of Z. ldz >= max(1, n).
  * @param[out] info   = 0: successful exit
  *                    > 0: if info = i (1-based), ZLAHQR failed to compute

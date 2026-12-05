@@ -16,15 +16,15 @@
  * @param[in]     jobz   = 'N':  Compute eigenvalues only;
  *                         = 'V':  Compute eigenvalues and eigenvectors.
  * @param[in]     n      The order of the matrix.  N >= 0.
- * @param[in,out] D      Double precision array, dimension (N).
+ * @param[in,out] D      Array of dimension (N).
  *                        On entry, the n diagonal elements of the tridiagonal
  *                        matrix A.
  *                        On exit, if INFO = 0, the eigenvalues in ascending order.
- * @param[in,out] E      Double precision array, dimension (N-1).
+ * @param[in,out] E      Array of dimension (N-1).
  *                        On entry, the (n-1) subdiagonal elements of the
  *                        tridiagonal matrix A, stored in elements 0 to N-2.
  *                        On exit, the contents of E are destroyed.
- * @param[out]    Z      Double precision array, dimension (LDZ, N).
+ * @param[out]    Z      Array of dimension (LDZ, N).
  *                        If JOBZ = 'V', then if INFO = 0, Z contains the
  *                        orthonormal eigenvectors of the matrix A, with the
  *                        i-th column of Z holding the eigenvector associated
@@ -32,7 +32,7 @@
  *                        If JOBZ = 'N', then Z is not referenced.
  * @param[in]     ldz    The leading dimension of the array Z.  LDZ >= 1, and if
  *                        JOBZ = 'V', LDZ >= max(1,N).
- * @param[out]    work   Double precision array, dimension (LWORK).
+ * @param[out]    work   Array of dimension (LWORK).
  *                        On exit, if INFO = 0, WORK(0) returns the optimal LWORK.
  * @param[in]     lwork  The dimension of the array WORK.
  *                        If JOBZ = 'N' or N <= 1 then LWORK must be at least 1.
@@ -43,7 +43,7 @@
  *                        and IWORK arrays, returns these values as the first
  *                        entries of the WORK and IWORK arrays, and no error
  *                        message related to LWORK or LIWORK is issued by XERBLA.
- * @param[out]    iwork  Integer array, dimension (MAX(1,LIWORK)).
+ * @param[out]    iwork  Array of dimension (MAX(1,LIWORK)).
  *                        On exit, if INFO = 0, IWORK(0) returns the optimal LIWORK.
  * @param[in]     liwork The dimension of the array IWORK.
  *                        If JOBZ = 'N' or N <= 1 then LIWORK must be at least 1.

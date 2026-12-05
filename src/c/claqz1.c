@@ -20,17 +20,17 @@
  *                          (istartm:k+2,k:istopm).
  * @param[in]     istopm   See istartm.
  * @param[in]     ihi      Index of the last row/column in the active block.
- * @param[in,out] A        Complex array, dimension (lda, n).
+ * @param[in,out] A        Array of dimension (lda, n).
  * @param[in]     lda      The leading dimension of A.
- * @param[in,out] B        Complex array, dimension (ldb, n).
+ * @param[in,out] B        Array of dimension (ldb, n).
  * @param[in]     ldb      The leading dimension of B.
  * @param[in]     nq       The order of the matrix Q.
  * @param[in]     qstart   Start index of the matrix Q.
- * @param[in,out] Q        Complex array, dimension (ldq, nq).
+ * @param[in,out] Q        Array of dimension (ldq, nq).
  * @param[in]     ldq      The leading dimension of Q.
  * @param[in]     nz       The order of the matrix Z.
  * @param[in]     zstart   Start index of the matrix Z.
- * @param[in,out] Z        Complex array, dimension (ldz, nz).
+ * @param[in,out] Z        Array of dimension (ldz, nz).
  * @param[in]     ldz      The leading dimension of Z.
  */
 void claqz1(const INT ilq, const INT ilz, const INT k, const INT istartm,

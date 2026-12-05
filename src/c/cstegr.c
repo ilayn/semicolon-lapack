@@ -39,10 +39,10 @@
  *                              will be found
  *                       = 'I': The il-th through iu-th eigenvalues will be found
  * @param[in]     n      The order of the matrix. n >= 0.
- * @param[in,out] D      Single precision array, dimension (n).
+ * @param[in,out] D      Array of dimension (n).
  *                       On entry, the n diagonal elements of the tridiagonal matrix T.
  *                       On exit, D is overwritten.
- * @param[in,out] E      Single precision array, dimension (n).
+ * @param[in,out] E      Array of dimension (n).
  *                       On entry, the (n-1) subdiagonal elements of the tridiagonal
  *                       matrix T in elements 0 to n-2 of E. E[n-1] need not be set
  *                       on input, but is used internally as workspace.
@@ -54,20 +54,20 @@
  *                       searched for eigenvalues. vl < vu.
  *                       Not referenced if range = 'A' or 'I'.
  * @param[in]     il     If range = 'I', the index of the smallest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  *                       0 <= il <= iu <= n-1, if n > 0.
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     iu     If range = 'I', the index of the largest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  *                       0 <= il <= iu <= n-1, if n > 0.
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     abstol Unused. Was the absolute error tolerance in previous versions.
  * @param[out]    m      The total number of eigenvalues found. 0 <= m <= n.
  *                       If range = 'A', m = n, and if range = 'I', m = iu-il+1.
- * @param[out]    W      Single precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       The first m elements contain the selected eigenvalues in
  *                       ascending order.
- * @param[out]    Z      Single complex array, dimension (ldz, max(1,m)).
+ * @param[out]    Z      Array of dimension (ldz, max(1,m)).
  *                       If jobz = 'V', and if info = 0, then the first m columns
  *                       of Z contain the orthonormal eigenvectors of the matrix T
  *                       corresponding to the selected eigenvalues, with the i-th
@@ -79,14 +79,14 @@
  *                       must be used. Supplying n columns is always safe.
  * @param[in]     ldz    The leading dimension of the array Z. ldz >= 1, and if
  *                       jobz = 'V', then ldz >= max(1,n).
- * @param[out]    isuppz Integer array, dimension (2*max(1,m)).
+ * @param[out]    isuppz Array of dimension (2*max(1,m)).
  *                       The support of the eigenvectors in Z, i.e., the indices
  *                       indicating the nonzero elements in Z. The i-th computed
  *                       eigenvector is nonzero only in elements isuppz[2*i] through
- *                       isuppz[2*i+1] (0-based). This is relevant in the case when
+ *                       isuppz[2*i+1]. This is relevant in the case when
  *                       the matrix is split. isuppz is only accessed when jobz is
  *                       'V' and n > 0.
- * @param[out]    work   Single precision array, dimension (lwork).
+ * @param[out]    work   Array of dimension (lwork).
  *                       On exit, if info = 0, work[0] returns the optimal
  *                       (and minimal) lwork.
  * @param[in]     lwork  The dimension of the array work. lwork >= max(1,18*n)
@@ -96,7 +96,7 @@
  *                       array, returns this value as the first entry of the
  *                       work array, and no error message related to lwork is
  *                       issued by xerbla.
- * @param[out]    iwork  Integer array, dimension (liwork).
+ * @param[out]    iwork  Array of dimension (liwork).
  *                       On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in]     liwork The dimension of the array iwork. liwork >= max(1,10*n)
  *                       if the eigenvectors are desired, and liwork >= max(1,8*n)

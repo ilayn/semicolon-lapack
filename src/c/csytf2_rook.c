@@ -22,12 +22,12 @@
  *                       - `'U'`: Upper triangular
  *                       - `'L'`: Lower triangular
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A.
  *                      On exit, the block diagonal matrix D and the multipliers
  *                      (see below for further details).
  * @param[in]     lda   The leading dimension of A. `lda>=max(1,n)`.
- * @param[out]    ipiv  Array of dimension `n`. Pivot indices (0-based).
+ * @param[out]    ipiv  Array of dimension `n`. Pivot indices.
  *                      If `uplo='U'`:
  *
  *                      - If `ipiv[k]>=0`, then rows and columns `k` and

@@ -55,19 +55,19 @@
  *                        set by a previous call to CGGBAL; otherwise they should be set
  *                        to 0 and n-1 respectively.
  *                        0 <= ilo <= ihi <= n-1, if n > 0; ilo=0 and ihi=-1, if n=0.
- * @param[in,out] A       Complex array of dimension (lda, n). On entry, the N-by-N general
+ * @param[in,out] A       Array of dimension (lda, n). On entry, the N-by-N general
  *                        matrix. On exit, the upper triangle and the first subdiagonal
  *                        of A are overwritten with the upper Hessenberg matrix H, and
  *                        the rest is set to zero.
  * @param[in]     lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B       Complex array of dimension (ldb, n). On entry, the upper triangular
+ * @param[in,out] B       Array of dimension (ldb, n). On entry, the upper triangular
  *                        matrix B. On exit, the upper triangular matrix T.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[in,out] Q       Complex array of dimension (ldq, n). The unitary matrix Q.
+ * @param[in,out] Q       Array of dimension (ldq, n). The unitary matrix Q.
  * @param[in]     ldq     The leading dimension of Q. ldq >= N if COMPQ='V' or 'I'.
- * @param[in,out] Z       Complex array of dimension (ldz, n). The unitary matrix Z.
+ * @param[in,out] Z       Array of dimension (ldz, n). The unitary matrix Z.
  * @param[in]     ldz     The leading dimension of Z. ldz >= N if COMPZ='V' or 'I'.
- * @param[out]    work    Complex array of dimension (max(1,lwork)). On exit, if info = 0,
+ * @param[out]    work    Array of dimension (max(1,lwork)). On exit, if info = 0,
  *                        work[0] returns the optimal lwork.
  * @param[in]     lwork   The length of the array work. lwork >= 1.
  *                        For optimum performance lwork >= 6*n*nb, where nb is the

@@ -33,20 +33,20 @@
  * @param[in]     l       The number of columns of the matrix V containing the
  *                        meaningful part of the Householder reflectors.
  *                        If side = "L", m >= l >= 0; if side = "R", n >= l >= 0.
- * @param[in]     V       Complex array, dimension (ldv, nv).
+ * @param[in]     V       Array of dimension (ldv, nv).
  *                        If storev = "C", nv = k; if storev = "R", nv = l.
  * @param[in]     ldv     Leading dimension of V.
  *                        If storev = "C", ldv >= l; if storev = "R", ldv >= k.
- * @param[in]     T       Complex array, dimension (ldt, k).
+ * @param[in]     T       Array of dimension (ldt, k).
  *                        The triangular k-by-k matrix T in the representation
  *                        of the block reflector.
  * @param[in]     ldt     Leading dimension of T. ldt >= k.
- * @param[in,out] C       Complex array, dimension (ldc, n).
+ * @param[in,out] C       Array of dimension (ldc, n).
  *                        On entry, the m-by-n matrix C.
  *                        On exit, C is overwritten by H*C or H**H*C or C*H
  *                        or C*H**H.
  * @param[in]     ldc     Leading dimension of C. ldc >= max(1, m).
- * @param[out]    work    Complex array, dimension (ldwork, k).
+ * @param[out]    work    Array of dimension (ldwork, k).
  * @param[in]     ldwork  Leading dimension of work.
  *                        If side = "L", ldwork >= max(1, n);
  *                        if side = "R", ldwork >= max(1, m).

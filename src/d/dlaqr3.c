@@ -20,28 +20,28 @@
  * @param[in] wantt   If nonzero, the Hessenberg matrix H is fully updated.
  * @param[in] wantz   If nonzero, the orthogonal matrix Z is updated.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated block (0-based).
- * @param[in] kbot    Last row/column of isolated block (0-based).
+ * @param[in] ktop    First row/column of isolated block.
+ * @param[in] kbot    Last row/column of isolated block.
  * @param[in] nw      Deflation window size. 1 <= nw <= (kbot - ktop + 1).
- * @param[in,out] H   Double precision array, dimension (ldh, n).
+ * @param[in,out] H   Array of dimension (ldh, n).
  * @param[in] ldh     Leading dimension of H. ldh >= n.
- * @param[in] iloz    First row of Z to update (0-based).
- * @param[in] ihiz    Last row of Z to update (0-based).
- * @param[in,out] Z   Double precision array, dimension (ldz, n).
+ * @param[in] iloz    First row of Z to update.
+ * @param[in] ihiz    Last row of Z to update.
+ * @param[in,out] Z   Array of dimension (ldz, n).
  * @param[in] ldz     Leading dimension of Z. ldz >= 1.
  * @param[out] ns     Number of unconverged eigenvalues (shifts).
  * @param[out] nd     Number of converged (deflated) eigenvalues.
- * @param[out] sr     Double precision array, dimension (kbot+1). Real parts.
- * @param[out] si     Double precision array, dimension (kbot+1). Imaginary parts.
- * @param[out] V      Double precision array, dimension (ldv, nw).
+ * @param[out] sr     Array of dimension (kbot+1). Real parts.
+ * @param[out] si     Array of dimension (kbot+1). Imaginary parts.
+ * @param[out] V      Array of dimension (ldv, nw).
  * @param[in] ldv     Leading dimension of V. ldv >= nw.
  * @param[in] nh      Number of columns of T. nh >= nw.
- * @param[out] T      Double precision array, dimension (ldt, nw).
+ * @param[out] T      Array of dimension (ldt, nw).
  * @param[in] ldt     Leading dimension of T. ldt >= nw.
  * @param[in] nv      Number of rows of WV. nv >= nw.
- * @param[out] WV     Double precision array, dimension (ldwv, nw).
+ * @param[out] WV     Array of dimension (ldwv, nw).
  * @param[in] ldwv    Leading dimension of WV. ldwv >= nv.
- * @param[out] work   Double precision array, dimension (lwork).
+ * @param[out] work   Array of dimension (lwork).
  * @param[in] lwork   Dimension of work array. lwork >= 2*nw.
  *                    If lwork = -1, workspace query is assumed.
  */

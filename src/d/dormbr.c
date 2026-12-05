@@ -37,7 +37,7 @@
  *                      If vect = 'P', the number of rows in the original
  *                      matrix reduced by DGEBRD.
  *                      k >= 0.
- * @param[in]     A     Double precision array, dimension
+ * @param[in]     A     Array of dimension
  *                      (lda, min(nq,k)) if vect = 'Q'
  *                      (lda, nq)        if vect = 'P'
  *                      The vectors which define the elementary reflectors H(i) and
@@ -46,16 +46,16 @@
  * @param[in]     lda   The leading dimension of the array A.
  *                      If vect = 'Q', lda >= max(1,nq);
  *                      if vect = 'P', lda >= max(1,min(nq,k)).
- * @param[in]     tau   Double precision array, dimension (min(nq,k)).
+ * @param[in]     tau   Array of dimension (min(nq,k)).
  *                      tau[i] must contain the scalar factor of the elementary
  *                      reflector H(i) or G(i) which determines Q or P, as returned
  *                      by DGEBRD in the array argument TAUQ or TAUP.
- * @param[in,out] C     Double precision array, dimension (ldc, n).
+ * @param[in,out] C     Array of dimension (ldc, n).
  *                      On entry, the M-by-N matrix C.
  *                      On exit, C is overwritten by Q*C or Q**T*C or C*Q**T or C*Q
  *                      or P*C or P**T*C or C*P or C*P**T.
  * @param[in]     ldc   The leading dimension of the array C. ldc >= max(1,m).
- * @param[out]    work  Double precision array, dimension (max(1,lwork)).
+ * @param[out]    work  Array of dimension (max(1,lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The dimension of the array work.
  *                      If side = 'L', lwork >= max(1,n);

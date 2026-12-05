@@ -46,7 +46,7 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  * @param[in]     m       The state space dimension (rows of F). m >= 0.
  * @param[in]     n       The number of data snapshots (columns of F).
  *                        0 <= n <= m.
- * @param[in,out] F       Double precision M-by-N array. On entry the data
+ * @param[in,out] F       M-by-N array. On entry the data
  *                        snapshots. On exit, if jobq=='Q' the orthogonal factor
  *                        of the QR factorization; otherwise the Householder
  *                        vectors as returned by dgeqrf.
@@ -85,7 +85,7 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  *                        workspace query, work[0] and work[1] hold the minimal
  *                        and optimal lengths.
  * @param[in]     lwork   The length of work. If lwork = -1, a workspace query.
- * @param[out]    iwork   Integer workspace, required only if whtsvd in {2,3,4}.
+ * @param[out]    iwork   Workspace, required only if whtsvd in {2,3,4}.
  * @param[in]     liwork  The length of iwork. If liwork = -1, a workspace query.
  * @param[out]    info    = -i < 0 : the i-th argument had an illegal value.
  *                        = 0 : successful return.

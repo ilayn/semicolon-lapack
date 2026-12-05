@@ -15,25 +15,25 @@
  * @param[in]     ilq      Determines whether or not to update the matrix Q.
  * @param[in]     ilz      Determines whether or not to update the matrix Z.
  * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      0-based lower bound of active submatrix.
- * @param[in]     ihi      0-based upper bound of active submatrix.
+ * @param[in]     ilo      Lower bound of active submatrix.
+ * @param[in]     ihi      Upper bound of active submatrix.
  * @param[in]     nshifts  The desired number of shifts to use.
  * @param[in]     nblock_desired  The desired size of the computational windows.
- * @param[in,out] alpha    Complex array. Alpha parts of the shifts.
- * @param[in,out] beta     Complex array. Beta parts of the shifts.
- * @param[in,out] A        Complex array, dimension (lda, n).
+ * @param[in,out] alpha    Array. Alpha parts of the shifts.
+ * @param[in,out] beta     Array. Beta parts of the shifts.
+ * @param[in,out] A        Array of dimension (lda, n).
  * @param[in]     lda      Leading dimension of A. lda >= max(1, n).
- * @param[in,out] B        Complex array, dimension (ldb, n).
+ * @param[in,out] B        Array of dimension (ldb, n).
  * @param[in]     ldb      Leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q        Complex array, dimension (ldq, n).
+ * @param[in,out] Q        Array of dimension (ldq, n).
  * @param[in]     ldq      Leading dimension of Q.
- * @param[in,out] Z        Complex array, dimension (ldz, n).
+ * @param[in,out] Z        Array of dimension (ldz, n).
  * @param[in]     ldz      Leading dimension of Z.
- * @param[in,out] QC       Complex array, dimension (ldqc, nblock_desired).
+ * @param[in,out] QC       Array of dimension (ldqc, nblock_desired).
  * @param[in]     ldqc     Leading dimension of QC.
- * @param[in,out] ZC       Complex array, dimension (ldzc, nblock_desired).
+ * @param[in,out] ZC       Array of dimension (ldzc, nblock_desired).
  * @param[in]     ldzc     Leading dimension of ZC.
- * @param[out]    work     Complex array, dimension (max(1, lwork)).
+ * @param[out]    work     Array of dimension (max(1, lwork)).
  * @param[in]     lwork    Dimension of work. If lwork = -1, workspace query.
  * @param[out]    info     = 0: successful exit.
  */

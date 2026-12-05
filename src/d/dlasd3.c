@@ -33,8 +33,8 @@
  * @param[in]     ldvt    Leading dimension of VT. ldvt >= m.
  * @param[in,out] VT2     Array (ldvt2, n). Non-deflated right singular vectors.
  * @param[in]     ldvt2   Leading dimension of VT2. ldvt2 >= m.
- * @param[in]     IDXC    Integer array of dimension n. Column permutation.
- * @param[in]     CTOT    Integer array of dimension 4. Column type counts.
+ * @param[in]     IDXC    Array of dimension n. Column permutation.
+ * @param[in]     CTOT    Array of dimension 4. Column type counts.
  * @param[in,out] Z       Array of dimension k. Deflation-adjusted updating row.
  * @param[out]    info
  *                         - = 0: success. < 0: illegal argument. > 0: not converged.

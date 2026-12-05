@@ -44,7 +44,7 @@
  *          The scalar alpha.
  *
  * @param[in] A
- *          Single complex array, dimension (lda, ka)
+ *          Array of dimension (lda, ka)
  *          where ka is k when TRANS = 'N', and is n otherwise.
  *
  * @param[in] lda
@@ -54,7 +54,7 @@
  *          The scalar beta.
  *
  * @param[in,out] C
- *          Single complex array, dimension (n*(n+1)/2).
+ *          Array of dimension (n*(n+1)/2).
  *          On entry, the matrix A in RFP Format. RFP Format is
  *          described by TRANSR, UPLO and N. Note that the imaginary
  *          parts of the diagonal elements need not be set, they are

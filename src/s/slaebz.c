@@ -51,26 +51,26 @@
  * @param[in]     reltol  The minimum relative width of an interval.
  * @param[in]     pivmin  The minimum absolute value of a "pivot" in the Sturm
  *                        sequence loop.
- * @param[in]     D       Double precision array, dimension (n).
+ * @param[in]     D       Array of dimension (n).
  *                        The diagonal elements of the tridiagonal matrix T.
- * @param[in]     E       Double precision array, dimension (n).
+ * @param[in]     E       Array of dimension (n).
  *                        The offdiagonal elements of T in positions 0..n-2.
- * @param[in]     E2      Double precision array, dimension (n).
+ * @param[in]     E2      Array of dimension (n).
  *                        The squares of the offdiagonal elements of T.
- * @param[in,out] nval    Integer array, dimension (minp).
+ * @param[in,out] nval    Array of dimension (minp).
  *                        If ijob=1 or 2, not referenced.
  *                        If ijob=3, the desired values of N(w).
- * @param[in,out] AB      Double precision array, dimension (mmax, 2),
+ * @param[in,out] AB      Array of dimension (mmax, 2),
  *                        column-major. The endpoints of the intervals.
- * @param[in,out] C       Double precision array, dimension (mmax).
+ * @param[in,out] C       Array of dimension (mmax).
  *                        If ijob=1, ignored. If ijob=2, workspace.
  *                        If ijob=3, the starting search points.
  * @param[out]    mout    If ijob=1, the number of eigenvalues in the intervals.
  *                        If ijob=2 or 3, the number of intervals output.
- * @param[in,out] NAB     Integer array, dimension (mmax, 2), column-major.
+ * @param[in,out] NAB     Array of dimension (mmax, 2), column-major.
  *                        The eigenvalue counts at the interval endpoints.
- * @param[out]    work    Double precision workspace, dimension (mmax).
- * @param[out]    iwork   Integer workspace, dimension (mmax).
+ * @param[out]    work    Workspace array of dimension (mmax).
+ * @param[out]    iwork   Workspace array of dimension (mmax).
  * @param[out]    info
  *                         - = 0: All intervals converged.
  *                         - = 1..MMAX: The last info intervals did not converge.

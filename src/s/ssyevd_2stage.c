@@ -56,7 +56,7 @@
  *                       only calculates the optimal sizes of the `work` and `iwork`
  *                       arrays, returns these values as the first entries of the `work`
  *                       and `iwork` arrays.
- * @param[out]    iwork  Integer array, dimension (`max(1,liwork)`). On exit, if
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`). On exit, if
  *                       `info=0`, `iwork[0]` returns the optimal `liwork`.
  * @param[in]     liwork The dimension of the array `iwork`.
  *                       If `n<=1`, `liwork` must be at least 1.

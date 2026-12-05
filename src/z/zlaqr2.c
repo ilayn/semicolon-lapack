@@ -19,27 +19,27 @@
  * @param[in] wantt   If nonzero, the Hessenberg matrix H is fully updated.
  * @param[in] wantz   If nonzero, the unitary matrix Z is updated.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated block (0-based).
- * @param[in] kbot    Last row/column of isolated block (0-based).
+ * @param[in] ktop    First row/column of isolated block.
+ * @param[in] kbot    Last row/column of isolated block.
  * @param[in] nw      Deflation window size. 1 <= nw <= (kbot - ktop + 1).
- * @param[in,out] H   Complex array, dimension (ldh, n).
+ * @param[in,out] H   Array of dimension (ldh, n).
  * @param[in] ldh     Leading dimension of H. ldh >= n.
- * @param[in] iloz    First row of Z to update (0-based).
- * @param[in] ihiz    Last row of Z to update (0-based).
- * @param[in,out] Z   Complex array, dimension (ldz, n).
+ * @param[in] iloz    First row of Z to update.
+ * @param[in] ihiz    Last row of Z to update.
+ * @param[in,out] Z   Array of dimension (ldz, n).
  * @param[in] ldz     Leading dimension of Z. ldz >= 1.
  * @param[out] ns     Number of unconverged eigenvalues (shifts).
  * @param[out] nd     Number of converged (deflated) eigenvalues.
- * @param[out] SH     Complex array, dimension (kbot+1). Eigenvalues/shifts.
- * @param[out] V      Complex array, dimension (ldv, nw).
+ * @param[out] SH     Array of dimension (kbot+1). Eigenvalues/shifts.
+ * @param[out] V      Array of dimension (ldv, nw).
  * @param[in] ldv     Leading dimension of V. ldv >= nw.
  * @param[in] nh      Number of columns of T. nh >= nw.
- * @param[out] T      Complex array, dimension (ldt, nw).
+ * @param[out] T      Array of dimension (ldt, nw).
  * @param[in] ldt     Leading dimension of T. ldt >= nw.
  * @param[in] nv      Number of rows of WV. nv >= nw.
- * @param[out] WV     Complex array, dimension (ldwv, nw).
+ * @param[out] WV     Array of dimension (ldwv, nw).
  * @param[in] ldwv    Leading dimension of WV. ldwv >= nv.
- * @param[out] work   Complex array, dimension (lwork).
+ * @param[out] work   Array of dimension (lwork).
  * @param[in] lwork   Dimension of work array. lwork >= 2*nw.
  *                    If lwork = -1, workspace query is assumed.
  */

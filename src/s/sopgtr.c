@@ -21,15 +21,15 @@
  *                       = 'L': Lower triangular packed storage used in previous
  *                              call to SSPTRD.
  * @param[in]     n      The order of the matrix Q. n >= 0.
- * @param[in]     AP     Double precision array, dimension (n*(n+1)/2).
+ * @param[in]     AP     Array of dimension (n*(n+1)/2).
  *                       The vectors which define the elementary reflectors.
- * @param[in]     tau    Double precision array, dimension (n-1).
+ * @param[in]     tau    Array of dimension (n-1).
  *                       tau[i] must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by SSPTRD.
- * @param[out]    Q      Double precision array, dimension (ldq, n).
+ * @param[out]    Q      Array of dimension (ldq, n).
  *                       The n-by-n orthogonal matrix Q.
  * @param[in]     ldq    The leading dimension of the array Q. ldq >= max(1, n).
- * @param[out]    work   Double precision array, dimension (n-1).
+ * @param[out]    work   Array of dimension (n-1).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

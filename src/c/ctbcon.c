@@ -28,8 +28,8 @@
  * @param[in]     AB     The triangular band matrix A. Array of dimension (ldab, n).
  * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
  * @param[out]    rcond  The reciprocal of the condition number.
- * @param[out]    work   Complex workspace array of dimension (2*n).
- * @param[out]    rwork  Single precision workspace array of dimension (n).
+ * @param[out]    work   Workspace array of dimension (2*n).
+ * @param[out]    rwork  Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

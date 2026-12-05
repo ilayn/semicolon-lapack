@@ -11,8 +11,8 @@
  * CLADIV := X / Y, where X and Y are complex. The computation of X / Y
  * will not overflow on an intermediary step unless the results overflows.
  *
- * @param[in] X Single complex scalar. The complex scalar X.
- * @param[in] Y Single complex scalar. The complex scalar Y.
+ * @param[in] X The complex scalar X.
+ * @param[in] Y The complex scalar Y.
  *
  * @return The complex quotient `X / Y`.
  */

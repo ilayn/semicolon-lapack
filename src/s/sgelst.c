@@ -28,7 +28,7 @@
  *          The number of right hand sides. nrhs >= 0.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix A.
  *          On exit, the factors from QR or LQ factorization.
  *
@@ -36,7 +36,7 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[in,out] B
- *          Double precision array, dimension (ldb, nrhs).
+ *          Array of dimension (ldb, nrhs).
  *          On entry, the right hand side matrix B.
  *          On exit, the solution matrix X.
  *
@@ -44,7 +44,7 @@
  *          The leading dimension of the array B. ldb >= max(1, m, n).
  *
  * @param[out] work
- *          Double precision workspace of size (max(1, lwork)).
+ *          Workspace array of size (max(1, lwork)).
  *          On exit, work[0] returns the optimal lwork.
  *
  * @param[in] lwork

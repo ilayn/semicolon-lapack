@@ -19,28 +19,28 @@
  *                        = 'B': condition numbers for both (S and DIF)
  * @param[in]     howmny  = 'A': compute for all eigenpairs
  *                        = 'S': compute for selected eigenpairs
- * @param[in]     select  Integer array of dimension (n). If howmny = 'S',
+ * @param[in]     select  Array of dimension (n). If howmny = 'S',
  *                        specifies the eigenpairs for which condition numbers
  *                        are required.
  * @param[in]     n       The order of the matrix pair (A, B). n >= 0.
- * @param[in]     A       Complex array of dimension (lda, n). Upper triangular matrix.
+ * @param[in]     A       Array of dimension (lda, n). Upper triangular matrix.
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in]     B       Complex array of dimension (ldb, n). Upper triangular matrix.
+ * @param[in]     B       Array of dimension (ldb, n). Upper triangular matrix.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in]     VL      Complex array of dimension (ldvl, m). Left eigenvectors.
+ * @param[in]     VL      Array of dimension (ldvl, m). Left eigenvectors.
  * @param[in]     ldvl    The leading dimension of VL. ldvl >= 1; if job='E'/'B', ldvl >= n.
- * @param[in]     VR      Complex array of dimension (ldvr, m). Right eigenvectors.
+ * @param[in]     VR      Array of dimension (ldvr, m). Right eigenvectors.
  * @param[in]     ldvr    The leading dimension of VR. ldvr >= 1; if job='E'/'B', ldvr >= n.
- * @param[out]    S       Double precision array of dimension (mm). Reciprocal condition
+ * @param[out]    S       Array of dimension (mm). Reciprocal condition
  *                        numbers of eigenvalues.
- * @param[out]    dif     Double precision array of dimension (mm). Reciprocal condition
+ * @param[out]    dif     Array of dimension (mm). Reciprocal condition
  *                        numbers of eigenvectors.
  * @param[in]     mm      The number of elements in S and dif. mm >= m.
  * @param[out]    m       The number of elements used in S and dif.
- * @param[out]    work    Complex workspace array of dimension (max(1, lwork)).
+ * @param[out]    work    Workspace array of dimension (max(1, lwork)).
  * @param[in]     lwork   The dimension of work. lwork >= max(1, n).
  *                        If job = 'V' or 'B', lwork >= max(1, 2*n*n).
- * @param[out]    iwork   Integer array of dimension (n+2).
+ * @param[out]    iwork   Array of dimension (n+2).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

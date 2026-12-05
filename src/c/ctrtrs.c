@@ -34,7 +34,7 @@
  * @param[in]     n     The order of the matrix A. n >= 0.
  * @param[in]     nrhs  The number of right hand sides, i.e., the number of
  *                      columns of the matrix B. nrhs >= 0.
- * @param[in]     A     Single complex array, dimension (lda, n).
+ * @param[in]     A     Array of dimension (lda, n).
  *                      The triangular matrix A. If uplo = "U", the leading
  *                      N-by-N upper triangular part of the array A contains
  *                      the upper triangular matrix, and the strictly lower
@@ -45,7 +45,7 @@
  *                      If diag = "U", the diagonal elements of A are also not
  *                      referenced and are assumed to be 1.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1,n).
- * @param[in,out] B     Single complex array, dimension (ldb, nrhs).
+ * @param[in,out] B     Array of dimension (ldb, nrhs).
  *                      On entry, the right hand side matrix B.
  *                      On exit, if info = 0, the solution matrix X.
  * @param[in]     ldb   The leading dimension of the array B. ldb >= max(1,n).

@@ -19,7 +19,7 @@
  *                       = 'U': Upper triangle of A is stored;
  *                       = 'L': Lower triangle of A is stored.
  * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] A      Complex*16 array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the Hermitian matrix A. If uplo = 'U', the
  *                       leading n-by-n upper triangular part of A contains the
  *                       upper triangular part of the matrix A, and the strictly
@@ -40,16 +40,16 @@
  *                       tau, represent the unitary matrix Q as a product of
  *                       elementary reflectors.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, n).
- * @param[out]    D      Double precision array, dimension (n).
+ * @param[out]    D      Array of dimension (n).
  *                       The diagonal elements of the tridiagonal matrix T:
  *                       D[i] = A[i + i*lda].
- * @param[out]    E      Double precision array, dimension (n-1).
+ * @param[out]    E      Array of dimension (n-1).
  *                       The off-diagonal elements of the tridiagonal matrix T:
  *                       E[i] = A[i + (i+1)*lda] if uplo = 'U',
  *                       E[i] = A[(i+1) + i*lda] if uplo = 'L'.
- * @param[out]    tau    Complex*16 array, dimension (n-1).
+ * @param[out]    tau    Array of dimension (n-1).
  *                       The scalar factors of the elementary reflectors.
- * @param[out]    work   Complex*16 array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of the array work. lwork >= 1.
  *                       For optimum performance lwork >= n*nb, where nb is the

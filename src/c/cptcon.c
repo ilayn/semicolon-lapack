@@ -23,7 +23,7 @@
  * @param[in]  D      Array of dimension `n`.
  *                    The n diagonal elements of the diagonal matrix D
  *                    from the factorization of A, as computed by `cpttrf`.
- * @param[in]  E      Complex array of dimension `n-1`.
+ * @param[in]  E      Array of dimension `n-1`.
  *                    The (n-1) off-diagonal elements of the unit bidiagonal
  *                    factor U or L from the factorization of A, as computed
  *                    by `cpttrf`.

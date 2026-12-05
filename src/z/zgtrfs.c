@@ -48,8 +48,8 @@
  *                      The estimated forward error bound for each solution vector.
  * @param[out]    berr  Array of dimension (`nrhs`).
  *                      The componentwise relative backward error of each solution.
- * @param[out]    work  Complex workspace array of dimension (`2*n`).
- * @param[out]    rwork Real workspace array of dimension (`n`).
+ * @param[out]    work  Workspace array of dimension (`2*n`).
+ * @param[out]    rwork Workspace array of dimension (`n`).
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

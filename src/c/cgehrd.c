@@ -18,8 +18,7 @@
  *                       are normally set by a previous call to CGEBAL;
  *                       otherwise they should be set to 0 and n-1 respectively.
  *                       0 <= ilo <= ihi <= n-1, if n > 0; ilo=0 and ihi=-1, if n=0.
- *                       (0-based indexing)
- * @param[in]     ihi    See ilo. (0-based)
+ * @param[in]     ihi    See ilo.
  * @param[in,out] A      On entry, the n by n general matrix to be reduced.
  *                       On exit, the upper triangle and the first subdiagonal
  *                       of A are overwritten with the upper Hessenberg matrix H,

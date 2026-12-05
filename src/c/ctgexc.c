@@ -23,18 +23,18 @@
  * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
  * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
  * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Complex array of dimension (lda, n). Upper triangular.
+ * @param[in,out] A       Array of dimension (lda, n). Upper triangular.
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Complex array of dimension (ldb, n). Upper triangular.
+ * @param[in,out] B       Array of dimension (ldb, n). Upper triangular.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q       Complex array of dimension (ldq, n). The unitary matrix Q.
+ * @param[in,out] Q       Array of dimension (ldq, n). The unitary matrix Q.
  *                        Not referenced if wantq = 0.
  * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Complex array of dimension (ldz, n). The unitary matrix Z.
+ * @param[in,out] Z       Array of dimension (ldz, n). The unitary matrix Z.
  *                        Not referenced if wantz = 0.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in]     ifst    Index of block to move (0-based).
- * @param[in,out] ilst    On entry, target index (0-based). On exit, actual position.
+ * @param[in]     ifst    Index of block to move.
+ * @param[in,out] ilst    On entry, target index. On exit, actual position.
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

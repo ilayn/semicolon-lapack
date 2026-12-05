@@ -33,7 +33,7 @@
  *                       defines the matrix Q.
  *                       If SIDE = 'L', m >= k >= 0;
  *                       if SIDE = 'R', n >= k >= 0.
- * @param[in]     A      Double complex array, dimension
+ * @param[in]     A      Array of dimension
  *                                    (lda, m) if SIDE = 'L',
  *                                    (lda, n) if SIDE = 'R'
  *                       The i-th row must contain the vector which defines the
@@ -41,15 +41,15 @@
  *                       returned by ZGERQF in the last k rows of its array
  *                       argument A.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, k).
- * @param[in]     tau    Double complex array, dimension (k).
+ * @param[in]     tau    Array of dimension (k).
  *                       tau[i] must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by ZGERQF.
- * @param[in,out] C      Double complex array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C or Q**H*C or
  *                       C*Q**H or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Double complex array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of the array work.
  *                       If SIDE = 'L', lwork >= max(1, n);

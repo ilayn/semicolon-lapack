@@ -1,6 +1,6 @@
 /**
  * @file zhetri2.c
- * @brief ZHETRI2 computes the inverse of a COMPLEX*16 hermitian indefinite
+ * @brief ZHETRI2 computes the inverse of a complex hermitian indefinite
  *        matrix A using the factorization computed by ZHETRF.
  */
 
@@ -9,7 +9,7 @@
 #include <complex.h>
 
 /**
- * ZHETRI2 computes the inverse of a COMPLEX*16 hermitian indefinite matrix
+ * ZHETRI2 computes the inverse of a complex hermitian indefinite matrix
  * A using the factorization A = U*D*U**T or A = L*D*L**T computed by
  * ZHETRF. ZHETRI2 sets the LEADING DIMENSION of the workspace
  * before calling ZHETRI2X that actually computes the inverse.

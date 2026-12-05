@@ -21,12 +21,12 @@
  *          The order of the matrix A. n >= 0.
  *
  * @param[in] ARF
- *          Double precision array, dimension ( n*(n+1)/2 ),
+ *          Array of dimension ( n*(n+1)/2 ),
  *          On entry, the upper or lower triangular matrix A stored in
  *          RFP format. For a further discussion see Notes below.
  *
  * @param[out] AP
- *          Double precision array, dimension ( n*(n+1)/2 ),
+ *          Array of dimension ( n*(n+1)/2 ),
  *          On exit, the upper or lower triangular matrix A, packed
  *          columnwise in a linear array. The j-th column of A is stored
  *          in the array AP as follows:

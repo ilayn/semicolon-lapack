@@ -15,7 +15,7 @@
  *                      - `'U'`: Upper triangular, form is A = U*D*U**T
  *                      - `'L'`: Lower triangular, form is A = L*D*L**T
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,*)`.
+ * @param[in,out] A     Array of dimension `(lda,*)`.
  *                      On entry, the `n`-by-`n` matrix A. On exit, the
  *                      permuted matrix where the rows `i1` and `i2` and
  *                      columns `i1` and `i2` are interchanged.
@@ -26,8 +26,8 @@
  *                      lower triangular part and the part of A above the
  *                      diagonal is not referenced.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in]     i1    Index of the first row to swap (0-based).
- * @param[in]     i2    Index of the second row to swap (0-based).
+ * @param[in]     i1    Index of the first row to swap.
+ * @param[in]     i2    Index of the second row to swap.
  */
 void zsyswapr(
     const char* uplo,

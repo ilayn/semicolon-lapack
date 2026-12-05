@@ -37,28 +37,28 @@
  *                        = 5: Compute PL, PR and DIF (i.e. 0, 1 and 3 above).
  * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
  * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
- * @param[in]     select  Integer array of dimension (n). Specifies the eigenvalues
+ * @param[in]     select  Array of dimension (n). Specifies the eigenvalues
  *                        in the selected cluster.
  * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Complex array of dimension (lda, n). Upper triangular matrix.
+ * @param[in,out] A       Array of dimension (lda, n). Upper triangular matrix.
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Complex array of dimension (ldb, n). Upper triangular matrix.
+ * @param[in,out] B       Array of dimension (ldb, n). Upper triangular matrix.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[out]    alpha   Complex array of dimension (n). Diagonal elements of A.
- * @param[out]    beta    Complex array of dimension (n). Diagonal elements of B.
- * @param[in,out] Q       Complex array of dimension (ldq, n). The unitary matrix Q.
+ * @param[out]    alpha   Array of dimension (n). Diagonal elements of A.
+ * @param[out]    beta    Array of dimension (n). Diagonal elements of B.
+ * @param[in,out] Q       Array of dimension (ldq, n). The unitary matrix Q.
  * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Complex array of dimension (ldz, n). The unitary matrix Z.
+ * @param[in,out] Z       Array of dimension (ldz, n). The unitary matrix Z.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
  * @param[out]    m       The dimension of the specified pair of deflating subspaces.
  * @param[out]    pl      Lower bound on reciprocal of projection onto left eigenspace.
  * @param[out]    pr      Lower bound on reciprocal of projection onto right eigenspace.
  * @param[out]    dif     Array of dimension (2). Estimates of Difu and Difl.
- * @param[out]    work    Complex array of dimension (max(1, lwork)).
+ * @param[out]    work    Array of dimension (max(1, lwork)).
  * @param[in]     lwork   The dimension of work. lwork >= 1.
  *                        If ijob = 1, 2 or 4, lwork >= 2*m*(n-m) + 1.
  *                        If ijob = 3 or 5, lwork >= 4*m*(n-m).
- * @param[out]    iwork   Integer array of dimension (max(1, liwork)).
+ * @param[out]    iwork   Array of dimension (max(1, liwork)).
  * @param[in]     liwork  The dimension of iwork.
  * @param[out]    info
  *                         - = 0: successful exit

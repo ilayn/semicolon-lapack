@@ -19,12 +19,12 @@
  * @param[in]     n      The order of the matrix A.
  * @param[in]     nb     The size of the band.
  * @param[in]     ib     Internal block size parameter.
- * @param[in,out] A      Single complex array. A pointer to the matrix A.
+ * @param[in,out] A      Array. A pointer to the matrix A.
  * @param[in]     lda    The leading dimension of the matrix A.
- * @param[out]    V      Single complex array, dimension 2*n.
- * @param[out]    TAU    Single complex array, dimension 2*n.
+ * @param[out]    V      Array of dimension 2*n.
+ * @param[out]    TAU    Array of dimension 2*n.
  * @param[in]     ldvt   Leading dimension parameter for V/TAU storage.
- * @param[out]    WORK   Single complex array. Workspace of size nb.
+ * @param[out]    WORK   Array. Workspace of size nb.
  */
 void chb2st_kernels(
     const char* uplo,

@@ -14,9 +14,9 @@
  * in the eigenvalues.
  *
  * @param[in]     n     The order of the matrix. n > 0.
- * @param[in]     D     Double precision array, dimension (n).
+ * @param[in]     D     Array of dimension (n).
  *                      The n diagonal elements of the tridiagonal matrix T.
- * @param[in,out] E     Double precision array, dimension (n).
+ * @param[in,out] E     Array of dimension (n).
  *                      On entry, the first (n-1) entries contain the subdiagonal
  *                      elements of the tridiagonal matrix T; E(n-1) is set to zero.
  * @param[out]    info

@@ -39,7 +39,7 @@
  *          The dimension of the panel to be factorized.
  *
  * @param[in,out] A
- *          Double complex array of dimension `(lda,m)` for
+ *          Array of dimension `(lda,m)` for
  *          the first panel, while dimension `(lda,m+1)` for the
  *          remaining panels.
  *          On entry, A contains the last row or column of the previous
@@ -51,18 +51,18 @@
  *          The leading dimension of A. `lda>=max(1,m)`.
  *
  * @param[out]    ipiv
- *          Integer array of dimension `m`.
+ *          Array of dimension `m`.
  *          Details of the row and column interchanges: row and column k
  *          were interchanged with row and column ipiv[k].
  *
  * @param[in,out] H
- *          Double complex workspace of dimension `(ldh,nb)`.
+ *          Workspace array of dimension `(ldh,nb)`.
  *
  * @param[in]     ldh
  *          The leading dimension of H. `ldh>=max(1,m)`.
  *
  * @param[out]    work
- *          Double complex workspace of dimension `m`.
+ *          Workspace array of dimension `m`.
  */
 void zlahef_aa(
     const char* uplo,

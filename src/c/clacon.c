@@ -16,12 +16,12 @@
  *          The order of the matrix. n >= 1.
  *
  * @param[out] V
- *          Complex*16 array, dimension (n).
+ *          Array of dimension (n).
  *          On the final return, V = A*W, where EST = norm(V)/norm(W)
  *          (W is not returned).
  *
  * @param[in,out] X
- *          Complex*16 array, dimension (n).
+ *          Array of dimension (n).
  *          On an intermediate return, X should be overwritten by
  *                A * X,   if kase=1,
  *                A**H * X,  if kase=2,

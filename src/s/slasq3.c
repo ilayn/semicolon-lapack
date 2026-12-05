@@ -13,7 +13,7 @@
  *
  * @param[in]     i0     First index.
  * @param[in,out] n0     Last index.
- * @param[in,out] Z      Single precision array, dimension (4*n0).
+ * @param[in,out] Z      Array of dimension (4*n0).
  *                        `Z` holds the qd array.
  * @param[in,out] pp     `pp=0` for ping, `pp=1` for pong.
  *                        `pp=2` indicates that flipping was applied to the `Z`

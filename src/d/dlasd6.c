@@ -27,10 +27,10 @@
  * @param[in,out] VL      Array of dimension m. Last components of right SVs.
  * @param[in,out] alpha   Diagonal element of added row.
  * @param[in,out] beta    Off-diagonal element of added row.
- * @param[in,out] IDXQ    Integer array of dimension n. Sorting permutation.
- * @param[out]    PERM    Integer array of dimension n. Permutation output.
+ * @param[in,out] IDXQ    Array of dimension n. Sorting permutation.
+ * @param[out]    PERM    Array of dimension n. Permutation output.
  * @param[out]    givptr  Number of Givens rotations.
- * @param[out]    GIVCOL  Integer array (ldgcol, 2). Givens columns.
+ * @param[out]    GIVCOL  Array of dimension (ldgcol, 2). Givens columns.
  * @param[in]     ldgcol  Leading dimension of GIVCOL. ldgcol >= n.
  * @param[out]    GIVNUM  Double array (ldgnum, 2). Givens values.
  * @param[in]     ldgnum  Leading dimension of GIVNUM and POLES. ldgnum >= n.
@@ -42,7 +42,7 @@
  * @param[out]    c       C-value of Givens rotation.
  * @param[out]    s       S-value of Givens rotation.
  * @param[out]    work    Double array of dimension 4*m.
- * @param[out]    IWORK   Integer array of dimension 3*n.
+ * @param[out]    IWORK   Array of dimension 3*n.
  * @param[out]    info
  *                         - = 0: success. < 0: illegal argument. > 0: not converged.
  */

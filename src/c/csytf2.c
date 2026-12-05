@@ -30,7 +30,7 @@ static const f32 ALPHA_BK = 0.6403882032022076f;
  *                       - `'U'`: Upper triangular factorization (A = U*D*U**T)
  *                       - `'L'`: Lower triangular factorization (A = L*D*L**T)
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A. If `uplo='U'`, the
  *                      leading n-by-n upper triangular part contains the upper
  *                      triangular part of A. If `uplo='L'`, the leading n-by-n
@@ -39,7 +39,7 @@ static const f32 ALPHA_BK = 0.6403882032022076f;
  *                      used to obtain the factor U or L (see below for further
  *                      details).
  * @param[in]     lda   The leading dimension of A. `lda>=max(1,n)`.
- * @param[out]    ipiv  Array of dimension `n`. Pivot indices (0-based).
+ * @param[out]    ipiv  Array of dimension `n`. Pivot indices.
  *                      If `ipiv[k]>=0`: rows/columns `k` and `ipiv[k]` were
  *                      interchanged, `D(k,k)` is a 1-by-1 block.
  *                      If `ipiv[k]<0` (upper): rows/columns `k-1` and

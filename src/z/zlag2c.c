@@ -1,6 +1,6 @@
 /**
  * @file zlag2c.c
- * @brief ZLAG2C converts a complex f64 precision matrix to a complex single precision matrix.
+ * @brief ZLAG2C converts a complex double precision matrix to a complex single precision matrix.
  */
 
 #include "semicolon_lapack_complex_double.h"

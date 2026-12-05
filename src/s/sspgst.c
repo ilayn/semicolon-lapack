@@ -26,11 +26,11 @@
  *                       = 'L': Lower triangle of A is stored and B is factored
  *                              as L*L**T.
  * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] AP     Double precision array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the symmetric
  *                       matrix A, packed columnwise in a linear array.
  *                       On exit, if info = 0, the transformed matrix.
- * @param[in]     BP     Double precision array, dimension (n*(n+1)/2).
+ * @param[in]     BP     Array of dimension (n*(n+1)/2).
  *                       The triangular factor from the Cholesky factorization
  *                       of B, stored in the same format as A.
  * @param[out]    info

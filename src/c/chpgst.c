@@ -26,12 +26,12 @@
  *                        = 'L': Lower triangle of A is stored and B is factored as
  *                         L*L**H.
  * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] AP     Complex*16 array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                        On entry, the upper or lower triangle of the Hermitian matrix
  *                        A, packed columnwise in a linear array.
  *                        On exit, if info = 0, the transformed matrix, stored in the
  *                        same format as A.
- * @param[in]     BP     Complex*16 array, dimension (n*(n+1)/2).
+ * @param[in]     BP     Array of dimension (n*(n+1)/2).
  *                        The triangular factor from the Cholesky factorization of B,
  *                        stored in the same format as A, as returned by CPPTRF.
  * @param[out]    info   = 0: successful exit

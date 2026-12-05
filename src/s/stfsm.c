@@ -64,12 +64,12 @@
  *          entry.
  *
  * @param[in] A
- *          Double precision array, dimension (NT)
+ *          Array of dimension (NT)
  *          NT = N*(N+1)/2 if SIDE='R' and NT = M*(M+1)/2 otherwise.
  *          On entry, the matrix A in RFP Format.
  *
  * @param[in,out] B
- *          Double precision array, dimension (LDB,N)
+ *          Array of dimension (LDB,N)
  *          Before entry, the leading m by n part of the array B must
  *          contain the right-hand side matrix B, and on exit is
  *          overwritten by the solution matrix X.

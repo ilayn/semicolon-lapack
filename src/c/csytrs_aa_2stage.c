@@ -18,10 +18,10 @@
  * @param[in]     n     The order of the matrix A. `n>=0`.
  * @param[in]     nrhs  The number of right hand sides, i.e., the number of
  *                      columns of the matrix B. `nrhs>=0`.
- * @param[in]     A     Complex array of dimension `(lda,n)`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
  *                      Details of factors computed by `csytrf_aa_2stage`.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in]     TB    Complex array of dimension `ltb`.
+ * @param[in]     TB    Array of dimension `ltb`.
  *                      Details of factors computed by `csytrf_aa_2stage`.
  * @param[in]     ltb   The size of the array TB. `ltb>=4*n`.
  * @param[in]     ipiv  Array of dimension `n`.
@@ -30,7 +30,7 @@
  * @param[in]     ipiv2 Array of dimension `n`.
  *                      Details of the interchanges as computed by
  *                      `csytrf_aa_2stage`.
- * @param[in,out] B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the right hand side matrix B.
  *                      On exit, the solution matrix X.
  * @param[in]     ldb   The leading dimension of the array B. `ldb>=max(1,n)`.

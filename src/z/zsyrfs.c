@@ -25,29 +25,29 @@
  *                      triangular part of A. If uplo = 'L', the leading
  *                      N-by-N lower triangular part contains the lower
  *                      triangular part of A.
- *                      Complex array, dimension (lda, n).
+ *                      Array of dimension (lda, n).
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, n).
  * @param[in]     AF    The factored form of the matrix A. AF contains
  *                      the block diagonal matrix D and the multipliers used
  *                      to obtain the factor U or L from the factorization
  *                      A = U*D*U**T or A = L*D*L**T as computed by ZSYTRF.
- *                      Complex array, dimension (ldaf, n).
+ *                      Array of dimension (ldaf, n).
  * @param[in]     ldaf  The leading dimension of the array AF. ldaf >= max(1, n).
  * @param[in]     ipiv  Details of the interchanges and the block structure of D
- *                      as determined by ZSYTRF. Integer array, dimension (n).
+ *                      as determined by ZSYTRF. Array of dimension (n).
  * @param[in]     B     The right hand side matrix B.
- *                      Complex array, dimension (ldb, nrhs).
+ *                      Array of dimension (ldb, nrhs).
  * @param[in]     ldb   The leading dimension of the array B. ldb >= max(1, n).
  * @param[in,out] X     On entry, the solution matrix X, as computed by ZSYTRS.
  *                      On exit, the improved solution matrix X.
- *                      Complex array, dimension (ldx, nrhs).
+ *                      Array of dimension (ldx, nrhs).
  * @param[in]     ldx   The leading dimension of the array X. ldx >= max(1, n).
  * @param[out]    ferr  The estimated forward error bound for each solution
- *                      vector X(j). Real array, dimension (nrhs).
+ *                      vector X(j). Array of dimension (nrhs).
  * @param[out]    berr  The componentwise relative backward error of each
- *                      solution vector X(j). Real array, dimension (nrhs).
- * @param[out]    work  Complex workspace array, dimension (2*n).
- * @param[out]    rwork Real workspace array, dimension (n).
+ *                      solution vector X(j). Array of dimension (nrhs).
+ * @param[out]    work  Workspace array of dimension (2*n).
+ * @param[out]    rwork Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

@@ -18,17 +18,17 @@
  * @param[in]     n     The order of the matrix A. `n>=0`.
  * @param[in]     nrhs  The number of right hand sides, i.e., the number of
  *                      columns of the matrix B. `nrhs>=0`.
- * @param[in]     A     Complex array of dimension `(lda,n)`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
  *                      Details of factors computed by `csytrf_aa`.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges as computed by
  *                      `csytrf_aa`.
- * @param[in,out] B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the right hand side matrix B.
  *                      On exit, the solution matrix X.
  * @param[in]     ldb   The leading dimension of the array B. `ldb>=max(1,n)`.
- * @param[out]    work  Complex array of dimension `max(1,lwork)`.
+ * @param[out]    work  Array of dimension `max(1,lwork)`.
  * @param[in]     lwork The dimension of the array `work`.
  *                      If `min(n,nrhs)=0`, `lwork>=1`, else `lwork>=3*n-2`.
  *                      If `lwork=-1`, then a workspace query is assumed; the

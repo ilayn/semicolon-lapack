@@ -15,22 +15,22 @@
  * @param[in]     jobz  = 'N': Compute eigenvalues only;
  *                        = 'V': Compute eigenvalues and eigenvectors.
  * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the n diagonal elements of the tridiagonal
  *                      matrix A. On exit, if info = 0, the eigenvalues in
  *                      ascending order.
- * @param[in,out] E     Double precision array, dimension (n-1).
+ * @param[in,out] E     Array of dimension (n-1).
  *                      On entry, the (n-1) subdiagonal elements of the
  *                      tridiagonal matrix A. On exit, the contents of E are
  *                      destroyed.
- * @param[out]    Z     Double precision array, dimension (ldz, n).
+ * @param[out]    Z     Array of dimension (ldz, n).
  *                      If jobz = 'V', then if info = 0, Z contains the
  *                      orthonormal eigenvectors of the matrix A, with the
  *                      i-th column of Z holding the eigenvector associated
  *                      with D(i). If jobz = 'N', then Z is not referenced.
  * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and
  *                      if jobz = 'V', ldz >= max(1,n).
- * @param[out]    work  Double precision array, dimension (max(1,2*n-2)).
+ * @param[out]    work  Array of dimension (max(1,2*n-2)).
  *                      If jobz = 'N', work is not referenced.
  * @param[out]    info
  *                         - = 0: successful exit

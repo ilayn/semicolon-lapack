@@ -27,7 +27,7 @@
  *                       or (1+(n-1)*|incv|) if side='R'.
  * @param[in]     incv   The increment between elements of v. incv != 0.
  * @param[in]     tau    The value tau in the representation of H.
- * @param[in,out] C      Double precision array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On exit, overwritten by H*C or C*H.
  * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).
  * @param[out]    work   Workspace, dimension (n) if side='L', (m) if side='R'.

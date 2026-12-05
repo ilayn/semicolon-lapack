@@ -18,10 +18,10 @@
  * @param[in] n     The number of linear equations, i.e., the order of the
  *                  matrix A. n >= 0.
  * @param[in] ncols The number of columns of the matrix A. ncols >= 0.
- * @param[in] A     Double precision array, dimension (lda, n).
+ * @param[in] A     Array of dimension (lda, n).
  *                  On entry, the N-by-N matrix A.
  * @param[in] lda   The leading dimension of the array A. lda >= max(1, n).
- * @param[in] AF    Double precision array, dimension (ldaf, n).
+ * @param[in] AF    Array of dimension (ldaf, n).
  *                  The factors L and U from the factorization
  *                  A = P*L*U as computed by DGETRF.
  * @param[in] ldaf  The leading dimension of the array AF. ldaf >= max(1, n).

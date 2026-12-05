@@ -30,7 +30,7 @@
  * @param[in] k     The number of super-diagonals of the matrix A if uplo = "U",
  *                  or the number of sub-diagonals of the matrix A if uplo = 'L'.
  *                  k >= 0.
- * @param[in] AB    Single complex array, dimension (ldab, n).
+ * @param[in] AB    Array of dimension (ldab, n).
  *                  The upper or lower triangular band matrix A, stored in the
  *                  first k+1 rows of AB. The j-th column of A is stored
  *                  in the j-th column of the array AB as follows:
@@ -40,7 +40,7 @@
  *                  corresponding to the diagonal elements of the matrix A are
  *                  not referenced, but are assumed to be one.
  * @param[in] ldab  The leading dimension of the array AB. ldab >= k+1.
- * @param[out] work Single precision array, dimension (max(1, lwork)).
+ * @param[out] work Array of dimension (max(1, lwork)).
  *                  where lwork >= n when norm = 'I'; otherwise, work is not
  *                  referenced.
  *

@@ -45,7 +45,7 @@
  *          The number of right hand sides. nrhs >= 0.
  *
  * @param[in,out] A
- *          Double complex array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix A.
  *          On exit, A is overwritten by details of its QR or LQ factorization.
  *
@@ -53,7 +53,7 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[in,out] B
- *          Double complex array, dimension (ldb, nrhs).
+ *          Array of dimension (ldb, nrhs).
  *          On entry, the right hand side matrix B.
  *          On exit, the solution vectors.
  *
@@ -61,7 +61,7 @@
  *          The leading dimension of the array B. ldb >= max(1, m, n).
  *
  * @param[out] work
- *          Double complex array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          On exit, if info = 0, work[0] contains the optimal lwork.
  *
  * @param[in] lwork

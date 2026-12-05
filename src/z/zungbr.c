@@ -42,18 +42,18 @@
  *                      If VECT = 'P', the number of rows in the original
  *                      k-by-n matrix reduced by ZGEBRD.
  *                      k >= 0.
- * @param[in,out] A     Complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the vectors which define the elementary
  *                      reflectors, as returned by ZGEBRD.
  *                      On exit, the m-by-n matrix Q or P**H.
  * @param[in]     lda   The leading dimension of the array A. lda >= m.
- * @param[in]     tau   Complex array, dimension
+ * @param[in]     tau   Array of dimension
  *                      (min(m,k)) if VECT = 'Q'
  *                      (min(n,k)) if VECT = 'P'
  *                      TAU(i) must contain the scalar factor of the elementary
  *                      reflector H(i) or G(i), which determines Q or P**H, as
  *                      returned by ZGEBRD in its array argument TAUQ or TAUP.
- * @param[out]    work  Complex array, dimension (max(1,lwork)).
+ * @param[out]    work  Array of dimension (max(1,lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The dimension of the array work. lwork >= max(1,min(m,n)).
  *                      For optimum performance lwork >= min(m,n)*NB, where NB

@@ -36,35 +36,35 @@
  * @param[in]     ncvt  The number of columns of the matrix VT. ncvt >= 0.
  * @param[in]     nru   The number of rows of the matrix U. nru >= 0.
  * @param[in]     ncc   The number of columns of the matrix C. ncc >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the n diagonal elements of the bidiagonal matrix B.
  *                      On exit, if info=0, the singular values of B in decreasing
  *                      order.
- * @param[in,out] E     Double precision array, dimension (n-1).
+ * @param[in,out] E     Array of dimension (n-1).
  *                      On entry, the N-1 offdiagonal elements of the bidiagonal
  *                      matrix B.
  *                      On exit, if info = 0, E is destroyed; if info > 0, D and E
  *                      will contain the diagonal and superdiagonal elements of a
  *                      bidiagonal matrix orthogonally equivalent to the one given
  *                      as input.
- * @param[in,out] VT    Double precision array, dimension (ldvt, ncvt).
+ * @param[in,out] VT    Array of dimension (ldvt, ncvt).
  *                      On entry, an N-by-NCVT matrix VT.
  *                      On exit, VT is overwritten by P**T * VT.
  *                      Not referenced if ncvt = 0.
  * @param[in]     ldvt  The leading dimension of the array VT.
  *                      ldvt >= max(1,n) if ncvt > 0; ldvt >= 1 if ncvt = 0.
- * @param[in,out] U     Double precision array, dimension (ldu, n).
+ * @param[in,out] U     Array of dimension (ldu, n).
  *                      On entry, an NRU-by-N matrix U.
  *                      On exit, U is overwritten by U * Q.
  *                      Not referenced if nru = 0.
  * @param[in]     ldu   The leading dimension of the array U. ldu >= max(1,nru).
- * @param[in,out] C     Double precision array, dimension (ldc, ncc).
+ * @param[in,out] C     Array of dimension (ldc, ncc).
  *                      On entry, an N-by-NCC matrix C.
  *                      On exit, C is overwritten by Q**T * C.
  *                      Not referenced if ncc = 0.
  * @param[in]     ldc   The leading dimension of the array C.
  *                      ldc >= max(1,n) if ncc > 0; ldc >=1 if ncc = 0.
- * @param[out]    work  Double precision array, dimension (lwork).
+ * @param[out]    work  Array of dimension (lwork).
  *                      lwork = 4*n if ncvt = nru = ncc = 0,
  *                      lwork = 4*(n-1) otherwise.
  * @param[out]    info

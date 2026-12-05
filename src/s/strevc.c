@@ -35,27 +35,27 @@
  * @param[in] howmny  'A': compute all right and/or left eigenvectors;
  *                    'B': compute all, backtransformed by VR and/or VL;
  *                    'S': compute selected eigenvectors (as indicated by select).
- * @param[in,out] select  Integer array, dimension (n).
+ * @param[in,out] select  Array of dimension (n).
  *                    If howmny = 'S', select specifies which eigenvectors to compute.
  *                    Nonzero = selected. For complex pairs, if either is selected,
  *                    both are computed.
  * @param[in] n       The order of the matrix T. n >= 0.
- * @param[in] T       Double precision array, dimension (ldt, n).
+ * @param[in] T       Array of dimension (ldt, n).
  *                    The upper quasi-triangular matrix T in Schur canonical form.
  * @param[in] ldt     The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] VL  Double precision array, dimension (ldvl, mm).
+ * @param[in,out] VL  Array of dimension (ldvl, mm).
  *                    On entry, if howmny = 'B', must contain an n-by-n matrix Q.
  *                    On exit, contains the left eigenvectors.
  * @param[in] ldvl    The leading dimension of VL. ldvl >= 1, and if
  *                    side = 'L' or 'B', ldvl >= n.
- * @param[in,out] VR  Double precision array, dimension (ldvr, mm).
+ * @param[in,out] VR  Array of dimension (ldvr, mm).
  *                    On entry, if howmny = 'B', must contain an n-by-n matrix Q.
  *                    On exit, contains the right eigenvectors.
  * @param[in] ldvr    The leading dimension of VR. ldvr >= 1, and if
  *                    side = 'R' or 'B', ldvr >= n.
  * @param[in] mm      The number of columns in VL and/or VR. mm >= m.
  * @param[out] m      The number of columns actually used to store eigenvectors.
- * @param[out] work   Double precision array, dimension (3*n).
+ * @param[out] work   Array of dimension (3*n).
  * @param[out] info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

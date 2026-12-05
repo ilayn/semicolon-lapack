@@ -39,18 +39,18 @@ static const c128 CONE = CMPLX(1.0, 0.0);
  *                         = 'N': no columns of U or rows of V**H computed.
  * @param[in]     m       Number of rows of A. m >= 0.
  * @param[in]     n       Number of columns of A. n >= 0.
- * @param[in,out] A       Complex array (lda, n). On entry, M-by-N matrix A.
+ * @param[in,out] A       Array of dimension (lda, n). On entry, M-by-N matrix A.
  *                        On exit, contents depend on jobz.
  * @param[in]     lda     Leading dimension of A. lda >= max(1, m).
- * @param[out]    S       Real array of dimension min(m,n). Singular values in descending order.
- * @param[out]    U       Complex array (ldu, ucol). Left singular vectors if requested.
+ * @param[out]    S       Array of dimension min(m,n). Singular values in descending order.
+ * @param[out]    U       Array of dimension (ldu, ucol). Left singular vectors if requested.
  * @param[in]     ldu     Leading dimension of U.
- * @param[out]    VT      Complex array (ldvt, n). Right singular vectors conjugate-transposed.
+ * @param[out]    VT      Array of dimension (ldvt, n). Right singular vectors conjugate-transposed.
  * @param[in]     ldvt    Leading dimension of VT.
- * @param[out]    work    Complex array of dimension max(1, lwork).
+ * @param[out]    work    Array of dimension max(1, lwork).
  * @param[in]     lwork   Dimension of work. If lwork=-1, workspace query.
- * @param[out]    rwork   Real array.
- * @param[out]    iwork   Integer array of dimension 8*min(m,n).
+ * @param[out]    rwork   Array.
+ * @param[out]    iwork   Array of dimension 8*min(m,n).
  * @param[out]    info
  *                         - < 0: if info = -i, the i-th argument had an illegal value.
  *                         - = -4: if A had a NaN or an infinite entry, or an entry

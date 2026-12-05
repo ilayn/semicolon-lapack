@@ -21,14 +21,14 @@
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. n >= 0.
- * @param[in,out] A      Double complex array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the M-by-N matrix A.
  *                       On exit, the elements on and above the diagonal contain
  *                       the min(m,n)-by-n upper trapezoidal matrix R; the elements
  *                       below the diagonal are used to store part of the data
  *                       structure to represent Q.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T      Double complex array, dimension (max(5, tsize)).
+ * @param[out]    T      Array of dimension (max(5, tsize)).
  *                       On exit, if info = 0, T[0] returns optimal (or minimal) tsize.
  *                       T[1] = MB, T[2] = NB (block sizes).
  *                       Remaining T contains part of the data structure for Q.

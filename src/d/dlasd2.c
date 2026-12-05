@@ -27,18 +27,18 @@
  * @param[out]    k       Contains the dimension of the non-deflated matrix,
  *                        This is the order of the related secular equation.
  *                        1 <= k <= n.
- * @param[in,out] D       Double precision array, dimension (n).
+ * @param[in,out] D       Array of dimension (n).
  *                        On entry D contains the singular values of the two
  *                        submatrices to be combined.  On exit D contains the
  *                        trailing (n-k) updated singular values (those which
  *                        were deflated) sorted into decreasing order.
- * @param[out]    Z       Double precision array, dimension (m).
+ * @param[out]    Z       Array of dimension (m).
  *                        On exit Z contains the updating row vector in the
  *                        secular equation.
  * @param[in]     alpha   Contains the diagonal element associated with the added row.
  * @param[in]     beta    Contains the off-diagonal element associated with the added
  *                        row.
- * @param[in,out] U       Double precision array, dimension (ldu, n).
+ * @param[in,out] U       Array of dimension (ldu, n).
  *                        On entry U contains the left singular vectors of two
  *                        submatrices in the two square blocks with corners at
  *                        (0,0), (nl-1, nl-1), and (nl+1, nl+1), (n-1,n-1).
@@ -46,7 +46,7 @@
  *                        singular vectors (those which were deflated) in its
  *                        last n-k columns.
  * @param[in]     ldu     The leading dimension of the array U.  ldu >= n.
- * @param[in,out] VT      Double precision array, dimension (ldvt, m).
+ * @param[in,out] VT      Array of dimension (ldvt, m).
  *                        On entry VT**T contains the right singular vectors of
  *                        two submatrices in the two square blocks with corners
  *                        at (0,0), (nl, nl), and (nl+1, nl+1), (m-1,m-1).
@@ -56,10 +56,10 @@
  *                        In case sqre =1, the last row of VT spans the right null
  *                        space.
  * @param[in]     ldvt    The leading dimension of the array VT.  ldvt >= m.
- * @param[out]    DSIGMA  Double precision array, dimension (n).
+ * @param[out]    DSIGMA  Array of dimension (n).
  *                        Contains a copy of the diagonal elements (k-1 singular
  *                        values and one zero) in the secular equation.
- * @param[out]    U2      Double precision array, dimension (ldu2, n).
+ * @param[out]    U2      Array of dimension (ldu2, n).
  *                        Contains a copy of the first k-1 left singular vectors
  *                        which will be used by DLASD3 in a matrix multiply (DGEMM)
  *                        to solve for the new left singular vectors. U2 is
@@ -69,7 +69,7 @@
  *                        the third contains non-zero entries only below nl; and
  *                        the fourth is dense.
  * @param[in]     ldu2    The leading dimension of the array U2.  ldu2 >= n.
- * @param[out]    VT2     Double precision array, dimension (ldvt2, m).
+ * @param[out]    VT2     Array of dimension (ldvt2, m).
  *                        VT2**T contains a copy of the first k right singular
  *                        vectors which will be used by DLASD3 in a matrix multiply
  *                        (DGEMM) to solve for the new right singular vectors. VT2
@@ -79,27 +79,27 @@
  *                        and before nl; the third block contains non-zeros only
  *                        at and after nl+1.
  * @param[in]     ldvt2   The leading dimension of the array VT2.  ldvt2 >= m.
- * @param[out]    IDXP    Integer array, dimension (n).
+ * @param[out]    IDXP    Array of dimension (n).
  *                        This will contain the permutation used to place deflated
  *                        values of D at the end of the array. On output
  *                        IDXP[1:k-1] points to the nondeflated D-values and
  *                        IDXP[k:n-1] points to the deflated singular values.
- * @param[out]    IDX     Integer array, dimension (n).
+ * @param[out]    IDX     Array of dimension (n).
  *                        This will contain the permutation used to sort the
  *                        contents of D into ascending order.
- * @param[out]    IDXC    Integer array, dimension (n).
+ * @param[out]    IDXC    Array of dimension (n).
  *                        This will contain the permutation used to arrange the
  *                        columns of the deflated U matrix into three groups:  the
  *                        first group contains non-zero entries only at and above
  *                        nl-1, the second contains non-zero entries only below
  *                        nl+1, and the third is dense.
- * @param[in,out] IDXQ    Integer array, dimension (n).
+ * @param[in,out] IDXQ    Array of dimension (n).
  *                        This contains the permutation which separately sorts the
  *                        two sub-problems in D into ascending order.  Note that
  *                        entries in the first half of this permutation must first
  *                        be moved one position backward; and entries in the
  *                        second half must first have nl+1 added to their values.
- * @param[out]    COLTYP  Integer array, dimension (n).
+ * @param[out]    COLTYP  Array of dimension (n).
  *                        As workspace, this will contain a label which will
  *                        indicate which of the following types a column in the
  *                        U2 matrix or a row in the VT2 matrix is:

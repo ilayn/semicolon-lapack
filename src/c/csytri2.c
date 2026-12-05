@@ -1,6 +1,6 @@
 /**
  * @file csytri2.c
- * @brief CSYTRI2 computes the inverse of a COMPLEX*16 symmetric indefinite
+ * @brief CSYTRI2 computes the inverse of a complex symmetric indefinite
  *        matrix A using the factorization computed by CSYTRF.
  */
 
@@ -9,7 +9,7 @@
 #include <complex.h>
 
 /**
- * CSYTRI2 computes the inverse of a COMPLEX*16 symmetric indefinite matrix
+ * CSYTRI2 computes the inverse of a complex symmetric indefinite matrix
  * A using the factorization A = U*D*U**T or A = L*D*L**T computed by
  * CSYTRF. CSYTRI2 sets the LEADING DIMENSION of the workspace
  * before calling CSYTRI2X that actually computes the inverse.
@@ -18,7 +18,7 @@
  *                      - `'U'`: Upper triangular, form is A = U*D*U**T
  *                      - `'L'`: Lower triangular, form is A = L*D*L**T
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the block diagonal matrix D and the
  *                      multipliers used to obtain the factor U or L as
  *                      computed by `csytrf`.
@@ -33,7 +33,7 @@
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `csytrf`.
- * @param[out]    work  Complex array of dimension `max(1,lwork)`.
+ * @param[out]    work  Array of dimension `max(1,lwork)`.
  * @param[in]     lwork The dimension of the array `work`.
  *                      If `n=0`, `lwork>=1`, else `lwork>=(n+nb+1)*(nb+3)`.
  *                      If `lwork=-1`, then a workspace query is assumed; the

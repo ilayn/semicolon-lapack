@@ -29,14 +29,14 @@
  * @param[in]     mb     The row block size to be used in the blocked QR. mb > 0.
  * @param[in]     nb     The column block size to be used in the blocked QR.
  *                       n >= nb >= 1.
- * @param[in,out] A      Double precision array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the M-by-N matrix A.
  *                       On exit, the elements on and above the diagonal
  *                       of the array contain the N-by-N upper triangular matrix R;
  *                       the elements below the diagonal represent Q by the columns
  *                       of blocked V.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T      Double precision array,
+ * @param[out]    T      Array of
  *                       dimension (ldt, n * Number_of_row_blocks)
  *                       where Number_of_row_blocks = CEIL((m-n)/(mb-n)).
  *                       The blocked upper triangular block reflectors stored in

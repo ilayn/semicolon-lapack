@@ -50,10 +50,10 @@
  * @param[out]    m       Number of columns required to store the eigenvectors.
  * @param[out]    work    Workspace array of dimension (n+2)*n.
  * @param[out]    ifaill  Array of dimension mm. Convergence status for left
- *                        eigenvectors (-1 if converged, k (0-based) if
+ *                        eigenvectors (-1 if converged, k if
  *                        eigenvector corresponding to eigenvalue k failed).
  * @param[out]    ifailr  Array of dimension mm. Convergence status for right
- *                        eigenvectors (-1 if converged, k (0-based) if failed).
+ *                        eigenvectors (-1 if converged, k if failed).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

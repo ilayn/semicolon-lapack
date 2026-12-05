@@ -20,11 +20,11 @@
  * complete pivoting computed by ZGETC2.
  *
  * @param[in]     n     The number of columns of the matrix `A`.
- * @param[in]     A     Complex*16 array, dimension (`lda`, `n`).
+ * @param[in]     A     Array of dimension (`lda`, `n`).
  *                      On entry, the LU part of the factorization of the n-by-n
  *                      matrix `A` computed by ZGETC2: A = P * L * U * Q
  * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,n)`.
- * @param[in,out] rhs   Complex*16 array, dimension `n`.
+ * @param[in,out] rhs   Array of dimension `n`.
  *                      On entry, the right hand side vector b.
  *                      On exit, the solution vector X.
  * @param[in]     ipiv  Array of dimension `n`.

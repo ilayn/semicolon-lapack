@@ -16,7 +16,7 @@
  * @param[in]     uplo  = 'U':  Upper triangle of A is stored;
  *                        = 'L':  Lower triangle of A is stored.
  * @param[in]     n     The order of the matrix A.  N >= 0.
- * @param[in,out] AP    Complex*16 array, dimension (N*(N+1)/2).
+ * @param[in,out] AP    Array of dimension (N*(N+1)/2).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       matrix A, packed columnwise in a linear array.  The
  *                       j-th column of A is stored in the array AP as follows:
@@ -33,14 +33,14 @@
  *                       the elements below the first subdiagonal, with the
  *                       array TAU, represent the unitary matrix Q as a product
  *                       of elementary reflectors. See Further Details.
- * @param[out]    d     Single precision array, dimension (N).
+ * @param[out]    d     Array of dimension (N).
  *                       The diagonal elements of the tridiagonal matrix T:
  *                       D(i) = A(i,i).
- * @param[out]    e     Single precision array, dimension (N-1).
+ * @param[out]    e     Array of dimension (N-1).
  *                       The off-diagonal elements of the tridiagonal matrix T:
  *                       E(i) = A(i,i+1) if UPLO = 'U', E(i) = A(i+1,i) if
  *                       UPLO = 'L'.
- * @param[out]    tau   Complex*16 array, dimension (N-1).
+ * @param[out]    tau   Array of dimension (N-1).
  *                       The scalar factors of the elementary reflectors (see
  *                       Further Details).
  * @param[out]    info  = 0:  successful exit

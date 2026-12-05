@@ -24,12 +24,12 @@
  * @param[in]     D     Array of dimension `n`.
  *                      The n diagonal elements of the diagonal matrix D from the
  *                      factorization A = U**H *D*U or A = L*D*L**H.
- * @param[in]     E     Complex array of dimension `n-1`.
+ * @param[in]     E     Array of dimension `n-1`.
  *                      If `uplo='U'`, the (n-1) superdiagonal elements of the unit
  *                      bidiagonal factor U from the factorization A = U**H*D*U.
  *                      If `uplo='L'`, the (n-1) subdiagonal elements of the unit
  *                      bidiagonal factor L from the factorization A = L*D*L**H.
- * @param[in,out] B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the right hand side vectors B for the system of
  *                      linear equations.
  *                      On exit, the solution vectors, X.

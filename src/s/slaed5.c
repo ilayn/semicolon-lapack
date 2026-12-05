@@ -19,11 +19,11 @@
  * Z is one.
  *
  * @param[in]     i      The index of the eigenvalue to be computed. i = 0 or i = 1.
- * @param[in]     D      Double precision array, dimension (2).
+ * @param[in]     D      Array of dimension (2).
  *                       The original eigenvalues. We assume D[0] < D[1].
- * @param[in]     Z      Double precision array, dimension (2).
+ * @param[in]     Z      Array of dimension (2).
  *                       The components of the updating vector.
- * @param[out]    delta  Double precision array, dimension (2).
+ * @param[out]    delta  Array of dimension (2).
  *                       The vector DELTA contains the information necessary
  *                       to construct the eigenvectors.
  * @param[in]     rho    The scalar in the symmetric updating formula.

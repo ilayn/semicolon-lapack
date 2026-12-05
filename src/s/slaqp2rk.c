@@ -39,13 +39,13 @@
  *          The relative tolerance for maximum column 2-norm.
  *
  * @param[in] kp1
- *          The index of the column with the maximum 2-norm (0-based).
+ *          The index of the column with the maximum 2-norm.
  *
  * @param[in] maxc2nrm
  *          The maximum column 2-norm of the original matrix.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n+nrhs).
+ *          Array of dimension (lda, n+nrhs).
  *
  * @param[in] lda
  *          The leading dimension of the array A. lda >= max(1, m).
@@ -60,19 +60,19 @@
  *          The ratio maxc2nrmk / maxc2nrm.
  *
  * @param[out] jpiv
- *          Integer array, dimension (n). Column pivot indices.
+ *          Array of dimension (n). Column pivot indices.
  *
  * @param[out] tau
- *          Double precision array, dimension (min(m-ioffset, n)).
+ *          Array of dimension (min(m-ioffset, n)).
  *
  * @param[in,out] vn1
- *          Double precision array, dimension (n). Partial column norms.
+ *          Array of dimension (n). Partial column norms.
  *
  * @param[in,out] vn2
- *          Double precision array, dimension (n). Exact column norms.
+ *          Array of dimension (n). Exact column norms.
  *
  * @param[out] work
- *          Double precision array, dimension (n-1).
+ *          Array of dimension (n-1).
  *
  * @param[out] info
  *                         - = 0: successful exit

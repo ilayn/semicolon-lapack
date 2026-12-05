@@ -17,47 +17,47 @@
  * specified by an internal parameter MAXITS (currently set to 5).
  *
  * @param[in]     n       The order of the matrix. n >= 0.
- * @param[in]     D       Double precision array, dimension (n).
+ * @param[in]     D       Array of dimension (n).
  *                        The n diagonal elements of the tridiagonal matrix T.
- * @param[in]     E       Double precision array, dimension (n-1).
+ * @param[in]     E       Array of dimension (n-1).
  *                        The (n-1) subdiagonal elements of the tridiagonal
  *                        matrix T.
  * @param[in]     m       The number of eigenvectors to be found. 0 <= m <= n.
- * @param[in]     W       Double precision array, dimension (m).
+ * @param[in]     W       Array of dimension (m).
  *                        The eigenvalues for which eigenvectors are to be
  *                        computed. The eigenvalues should be grouped by
  *                        split-off block and ordered from smallest to largest
  *                        within the block. (The output array W from DSTEBZ
  *                        with ORDER = 'B' is expected here.)
- * @param[in]     iblock  Integer array, dimension (m).
+ * @param[in]     iblock  Array of dimension (m).
  *                        The submatrix indices associated with the
  *                        corresponding eigenvalues in W; iblock[i]=0 if
  *                        eigenvalue W[i] belongs to the first submatrix from
  *                        the top, =1 if W[i] belongs to the second submatrix,
- *                        etc. (0-based block numbers.) (The output array
+ *                        etc. (block numbers.) (The output array
  *                        iblock from DSTEBZ is expected here.)
  *                        A negative entry -(b+2), with which DSTEBZ flags an
  *                        eigenvalue of block b that did not converge, is
  *                        treated as block b.
- * @param[in]     isplit  Integer array, dimension (nsplit).
+ * @param[in]     isplit  Array of dimension (nsplit).
  *                        The splitting points, at which T breaks up into
  *                        submatrices. The first submatrix consists of
  *                        rows/columns 0 to isplit[0], the second of
  *                        rows/columns isplit[0]+1 through isplit[1], etc.
- *                        (0-based endpoint indices.)
- * @param[out]    Z       Double precision array, dimension (ldz, m).
+ *                        (endpoint indices.)
+ * @param[out]    Z       Array of dimension (ldz, m).
  *                        The computed eigenvectors. The eigenvector associated
  *                        with the eigenvalue W[i] is stored in the i-th column
  *                        of Z. Any vector which fails to converge is set to its
  *                        current iterate after MAXITS iterations.
  * @param[in]     ldz     The leading dimension of the array Z. ldz >= max(1,n).
- * @param[out]    work    Double precision array, dimension (5*n).
- * @param[out]    iwork   Integer array, dimension (n).
- * @param[out]    ifail   Integer array, dimension (m).
+ * @param[out]    work    Array of dimension (5*n).
+ * @param[out]    iwork   Array of dimension (n).
+ * @param[out]    ifail   Array of dimension (m).
  *                        On normal exit, all elements of ifail are -1.
  *                        If one or more eigenvectors fail to converge after
  *                        MAXITS iterations, then their indices are stored in
- *                        array ifail (0-based indices).
+ *                        array ifail.
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal

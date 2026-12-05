@@ -18,9 +18,9 @@
  * requires IEEE-754 propagation of Infinities and NaNs.
  *
  * @param[in]     n       The order of the matrix.
- * @param[in]     D       Double precision array, dimension (n).
+ * @param[in]     D       Array of dimension (n).
  *                        The n diagonal elements of the diagonal matrix D.
- * @param[in]     lld     Double precision array, dimension (n-1).
+ * @param[in]     lld     Array of dimension (n-1).
  *                        The (n-1) elements L(i)*L(i)*D(i).
  * @param[in]     sigma   Shift amount in T - sigma I = L D L^T.
  * @param[in]     pivmin  The minimum pivot in the Sturm sequence.

@@ -19,7 +19,7 @@
  *                         if UPLO = 'U', or the number of subdiagonals if
  *                         UPLO = 'L'.  KD >= 0.
  *                         The reduced matrix is stored in the array AB.
- * @param[in,out] A       Single complex array, dimension (LDA,N).
+ * @param[in,out] A       Array of dimension (LDA,N).
  *                         On entry, the Hermitian matrix A.  If UPLO = 'U',
  *                         the leading N-by-N upper triangular part of A
  *                         contains the upper triangular part of the matrix A,
@@ -41,7 +41,7 @@
  *                         unitary matrix Q as a product of elementary
  *                         reflectors. See Further Details.
  * @param[in]     lda     The leading dimension of the array A.  LDA >= max(1,N).
- * @param[out]    AB      Single complex array, dimension (LDAB,N).
+ * @param[out]    AB      Array of dimension (LDAB,N).
  *                         On exit, the upper or lower triangle of the
  *                         Hermitian band matrix A, stored in the first KD+1
  *                         rows of the array.  The j-th column of A is stored
@@ -51,10 +51,10 @@
  *                         if UPLO = 'L', AB(i-j,j) = A(i,j) for
  *                         j<=i<=min(n-1,j+kd).
  * @param[in]     ldab    The leading dimension of the array AB.  LDAB >= KD+1.
- * @param[out]    tau     Single complex array, dimension (N-KD).
+ * @param[out]    tau     Array of dimension (N-KD).
  *                         The scalar factors of the elementary reflectors
  *                         (see Further Details).
- * @param[out]    work    Single complex array, dimension (MAX(1,LWORK)).
+ * @param[out]    work    Array of dimension (MAX(1,LWORK)).
  *                         On exit, if INFO = 0, or if LWORK = -1,
  *                         WORK(1) returns the size of LWORK.
  * @param[in]     lwork   The dimension of the array WORK.

@@ -12,8 +12,8 @@
  * DLAPY2 returns `sqrt(x**2 + y**2)`, taking care not to cause unnecessary
  * overflow and unnecessary underflow.
  *
- * @param[in] x Double precision scalar. Specifies the value x.
- * @param[in] y Double precision scalar. Specifies the value y.
+ * @param[in] x Specifies the value x.
+ * @param[in] y Specifies the value y.
  *
  * @return `sqrt(x**2 + y**2)` computed safely.
  */

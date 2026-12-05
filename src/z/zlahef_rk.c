@@ -46,7 +46,7 @@
  *          `kb` is either `nb-1` or `nb`, or `n` if `n<=nb`.
  *
  * @param[in,out] A
- *          Double complex array of dimension `(lda,n)`.
+ *          Array of dimension `(lda,n)`.
  *          On entry, the Hermitian matrix A. If `uplo='U'`, the leading
  *          n-by-n upper triangular part contains the upper triangular
  *          part of A and the strictly lower triangular part is not
@@ -65,7 +65,7 @@
  *          The leading dimension of A. `lda>=max(1,n)`.
  *
  * @param[out] E
- *          Double complex array of dimension `n`.
+ *          Array of dimension `n`.
  *          On exit, contains the superdiagonal (or subdiagonal)
  *          elements of the Hermitian block diagonal matrix D
  *          with 1-by-1 or 2-by-2 diagonal blocks. If `uplo='U'`, `E[i]`
@@ -74,17 +74,17 @@
  *          `E[k]` is zero for a 1-by-1 block `D(k)`.
  *
  * @param[out] ipiv
- *          Integer array of dimension `n`.
+ *          Array of dimension `n`.
  *          Describes the permutation matrix P and the block structure of D.
  *          A non-negative `ipiv[k]` denotes a 1-by-1 block; a pair of
  *          consecutive negative values denotes a 2-by-2 block. For a
- *          negative entry, the exchanged 0-based index is `-ipiv[k]-1`.
+ *          negative entry, the exchanged index is `-ipiv[k]-1`.
  *          For `uplo='U'`, factorization proceeds from `n-1` to `0` and the
  *          recovered index is at most k. For `uplo='L'`, factorization
  *          proceeds from 0 to n-1 and the recovered index is at least k.
  *
  * @param[out] W
- *          Double complex array of dimension `(ldw,nb)`.
+ *          Array of dimension `(ldw,nb)`.
  *
  * @param[in] ldw
  *          The leading dimension of W. `ldw>=max(1,n)`.

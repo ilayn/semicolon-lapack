@@ -29,7 +29,7 @@
  *                       - `'U'`: Upper triangle of RFP A is stored
  *                       - `'L'`: Lower triangle of RFP A is stored
  * @param[in]     n      The order of the matrix A. `n>=0`.
- * @param[in,out] A      Complex array of dimension `n*(n+1)/2`.
+ * @param[in,out] A      Array of dimension `n*(n+1)/2`.
  *                       On entry, the Hermitian matrix A in RFP format. RFP format is
  *                       described by `transr`, `uplo`, and `n` as follows: if `transr='N'`
  *                       then RFP A is `(0:n,0:k-1)` when n is even; `k=n/2`. RFP A is

@@ -30,7 +30,6 @@
  * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and if wantq
  *                       is nonzero, ldq >= n.
  * @param[in]     j1     The index of the first row of the first block T11.
- *                       (0-based indexing)
  * @param[in]     n1     The order of the first block T11. n1 = 0, 1 or 2.
  * @param[in]     n2     The order of the second block T22. n2 = 0, 1 or 2.
  * @param[out]    work   Workspace array, dimension (n).

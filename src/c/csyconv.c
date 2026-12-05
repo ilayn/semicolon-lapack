@@ -18,14 +18,14 @@
  *                      - `'C'`: Convert
  *                      - `'R'`: Revert
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      The block diagonal matrix D and the multipliers used
  *                      to obtain the factor U or L as computed by `csytrf`.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `csytrf`.
- * @param[out]    E     Complex array of dimension `n`.
+ * @param[out]    E     Array of dimension `n`.
  *                      E stores the supdiagonal/subdiagonal of the
  *                      symmetric 1-by-1 or 2-by-2 block diagonal matrix D
  *                      in LDLT.

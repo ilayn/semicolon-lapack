@@ -21,38 +21,38 @@
  * @param[in] howmny  = 'A': compute condition numbers for all eigenpairs;
  *                    = 'S': compute condition numbers for selected eigenpairs
  *                           specified by the array select.
- * @param[in] select  Integer array, dimension (n). If howmny = 'S', select
+ * @param[in] select  Array of dimension (n). If howmny = 'S', select
  *                    specifies the eigenpairs for which condition numbers are
  *                    required (nonzero = selected). If howmny = 'A', not referenced.
  * @param[in] n       The order of the matrix T. n >= 0.
- * @param[in] T       Complex array, dimension (ldt, n).
+ * @param[in] T       Array of dimension (ldt, n).
  *                    The upper triangular matrix T.
  * @param[in] ldt     The leading dimension of T. ldt >= max(1, n).
- * @param[in] VL      Complex array, dimension (ldvl, m).
+ * @param[in] VL      Array of dimension (ldvl, m).
  *                    If job = 'E' or 'B', left eigenvectors of T.
  *                    If job = 'V', VL is not referenced.
  * @param[in] ldvl    The leading dimension of VL. ldvl >= 1;
  *                    if job = 'E' or 'B', ldvl >= n.
- * @param[in] VR      Complex array, dimension (ldvr, m).
+ * @param[in] VR      Array of dimension (ldvr, m).
  *                    If job = 'E' or 'B', right eigenvectors of T.
  *                    If job = 'V', VR is not referenced.
  * @param[in] ldvr    The leading dimension of VR. ldvr >= 1;
  *                    if job = 'E' or 'B', ldvr >= n.
- * @param[out] S      Single precision array, dimension (mm).
+ * @param[out] S      Array of dimension (mm).
  *                    If job = 'E' or 'B', the reciprocal condition numbers
  *                    of the selected eigenvalues.
  *                    If job = 'V', S is not referenced.
- * @param[out] sep    Single precision array, dimension (mm).
+ * @param[out] sep    Array of dimension (mm).
  *                    If job = 'V' or 'B', the estimated reciprocal condition
  *                    numbers of the selected eigenvectors.
  *                    If job = 'E', sep is not referenced.
  * @param[in] mm      The number of elements in the arrays S and/or sep. mm >= m.
  * @param[out] m      The number of elements of S and/or sep actually used.
- * @param[out] work   Complex array, dimension (ldwork, n+6).
+ * @param[out] work   Array of dimension (ldwork, n+6).
  *                    If job = 'E', work is not referenced.
  * @param[in] ldwork  The leading dimension of work. ldwork >= 1;
  *                    if job = 'V' or 'B', ldwork >= n.
- * @param[out] rwork  Single precision array, dimension (n).
+ * @param[out] rwork  Array of dimension (n).
  *                    If job = 'E', rwork is not referenced.
  * @param[out] info
  *                    - = 0: successful exit

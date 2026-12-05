@@ -46,7 +46,7 @@
  *                       referenced if `icompq=0`. If `icompq=1`, on exit, `VT**T`
  *                       contains the right singular vector matrices of all subproblems
  *                       at the bottom level.
- * @param[out]    K      Integer array of dimension (`n`) if `icompq=1` and dimension 1
+ * @param[out]    K      Array of dimension (`n`) if `icompq=1` and dimension 1
  *                       if `icompq=0`. If `icompq=1`, on exit, `K[i]` is the dimension
  *                       of the i-th secular equation on the computation tree.
  * @param[out]    DIFL   Array of dimension (`ldu`, `nlvl`), where
@@ -68,17 +68,17 @@
  *                       `POLES[0, 2*i]` and `POLES[0, 2*i+1]` contain the new and old
  *                       singular values involved in the secular equations on the i-th
  *                       level.
- * @param[out]    GIVPTR Integer array of dimension (`n`) if `icompq=1`, and not
+ * @param[out]    GIVPTR Array of dimension (`n`) if `icompq=1`, and not
  *                       referenced if `icompq=0`. If `icompq=1`, on exit, `GIVPTR[i]`
  *                       records the number of Givens rotations performed on the i-th
  *                       problem on the computation tree.
- * @param[out]    GIVCOL Integer array of dimension (`ldgcol`, `2*nlvl`) if `icompq=1`,
+ * @param[out]    GIVCOL Array of dimension (`ldgcol`, `2*nlvl`) if `icompq=1`,
  *                       and not referenced if `icompq=0`. If `icompq=1`, on exit, for
  *                       each i, `GIVCOL[0, 2*i]` and `GIVCOL[0, 2*i+1]` record the
  *                       locations of Givens rotations performed on the i-th level on the
  *                       computation tree.
  * @param[in]     ldgcol `ldgcol>=n`. The leading dimension of arrays `GIVCOL` and `PERM`.
- * @param[out]    PERM   Integer array of dimension (`ldgcol`, `nlvl`) if `icompq=1`, and
+ * @param[out]    PERM   Array of dimension (`ldgcol`, `nlvl`) if `icompq=1`, and
  *                       not referenced if `icompq=0`. If `icompq=1`, on exit,
  *                       `PERM[0, i]` records permutations done on the i-th level of the
  *                       computation tree.
@@ -96,7 +96,7 @@
  *                       on exit, `S[i]` contains the S-value of a Givens rotation
  *                       related to the right null space of the i-th subproblem.
  * @param[out]    work   Array of dimension (`6*n + (smlsiz+1)*(smlsiz+1)`).
- * @param[out]    IWORK  Integer array of dimension (`7*n`).
+ * @param[out]    IWORK  Array of dimension (`7*n`).
  * @param[out]    info   `info=0`: successful exit.
  *                       `info<0`: if `info=-i`, the i-th argument had an illegal value.
  *                       `info>0`: if `info=1`, a singular value did not converge.

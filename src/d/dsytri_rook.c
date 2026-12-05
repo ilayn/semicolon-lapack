@@ -32,7 +32,6 @@
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `dsytrf_rook`.
  * @param[out]    work  Array of dimension `n`.
- *
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

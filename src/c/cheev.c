@@ -32,13 +32,13 @@
  * @param[in]     lda    The leading dimension of A. lda >= max(1, n).
  * @param[out]    W      Array of dimension (n). If INFO = 0, the eigenvalues
  *                       in ascending order.
- * @param[out]    work   Complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work   Workspace array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The length of the array work. lwork >= max(1, 2*n-1).
  *                       For optimal efficiency, lwork >= (NB+1)*N where NB is
  *                       the blocksize for CHETRD.
  *                       If lwork = -1, workspace query only.
- * @param[out]    rwork  Single precision workspace array, dimension (max(1, 3*n-2)).
+ * @param[out]    rwork  Workspace array of dimension (max(1, 3*n-2)).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

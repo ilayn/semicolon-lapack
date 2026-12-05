@@ -36,7 +36,7 @@
  * @param[out]    Z      If jobz='V', the eigenvectors. Array of dimension (ldz, max(1,m)).
  * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and >= n if jobz='V'.
  * @param[out]    work   Workspace array of dimension (7*n).
- * @param[out]    iwork  Integer workspace array of dimension (5*n).
+ * @param[out]    iwork  Workspace array of dimension (5*n).
  * @param[out]    ifail  If jobz='V', indices of eigenvectors that failed to converge.
  * @param[out]    info
  *                         - = 0: successful exit

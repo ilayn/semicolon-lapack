@@ -16,7 +16,7 @@
  *
  * @param[in]     m     The number of rows in the matrix A. m >= 0.
  * @param[in]     n     The number of columns in the matrix A. n >= 0.
- * @param[in,out] A     Complex*16 array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the M-by-N general matrix to be reduced.
  *                      On exit,
  *                      if m >= n, the diagonal and the first superdiagonal are
@@ -34,20 +34,20 @@
  *                        with the array TAUP, represent the unitary matrix P as
  *                        a product of elementary reflectors.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1,m).
- * @param[out]    D     Double precision array, dimension (min(m,n)).
+ * @param[out]    D     Array of dimension (min(m,n)).
  *                      The diagonal elements of the bidiagonal matrix B:
  *                      D[i] = A[i,i].
- * @param[out]    E     Double precision array, dimension (min(m,n)-1).
+ * @param[out]    E     Array of dimension (min(m,n)-1).
  *                      The off-diagonal elements of the bidiagonal matrix B:
  *                      if m >= n, E[i] = A[i,i+1] for i = 0,1,...,n-2;
  *                      if m < n, E[i] = A[i+1,i] for i = 0,1,...,m-2.
- * @param[out]    tauq  Complex*16 array, dimension (min(m,n)).
+ * @param[out]    tauq  Array of dimension (min(m,n)).
  *                      The scalar factors of the elementary reflectors which
  *                      represent the unitary matrix Q.
- * @param[out]    taup  Complex*16 array, dimension (min(m,n)).
+ * @param[out]    taup  Array of dimension (min(m,n)).
  *                      The scalar factors of the elementary reflectors which
  *                      represent the unitary matrix P.
- * @param[out]    work  Complex*16 array, dimension (max(1,lwork)).
+ * @param[out]    work  Array of dimension (max(1,lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The length of the array work.
  *                      lwork >= 1, if min(m,n) = 0, and lwork >= max(m,n), otherwise.

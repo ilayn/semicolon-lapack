@@ -20,28 +20,28 @@
  * @param[in]     m     The number of rows in the matrix A.
  * @param[in]     n     The number of columns in the matrix A.
  * @param[in]     nb    The number of leading rows and columns of A to be reduced.
- * @param[in,out] A     Double precision array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the m by n general matrix to be reduced.
  *                      On exit, the first NB rows and columns of the matrix are
  *                      overwritten; the rest of the array is unchanged.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1,m).
- * @param[out]    D     Double precision array, dimension (nb).
+ * @param[out]    D     Array of dimension (nb).
  *                      The diagonal elements of the first NB rows and columns of
  *                      the reduced matrix. D[i] = A[i,i].
- * @param[out]    E     Double precision array, dimension (nb).
+ * @param[out]    E     Array of dimension (nb).
  *                      The off-diagonal elements of the first NB rows and columns of
  *                      the reduced matrix.
- * @param[out]    tauq  Double precision array, dimension (nb).
+ * @param[out]    tauq  Array of dimension (nb).
  *                      The scalar factors of the elementary reflectors which
  *                      represent the orthogonal matrix Q.
- * @param[out]    taup  Double precision array, dimension (nb).
+ * @param[out]    taup  Array of dimension (nb).
  *                      The scalar factors of the elementary reflectors which
  *                      represent the orthogonal matrix P.
- * @param[out]    X     Double precision array, dimension (ldx, nb).
+ * @param[out]    X     Array of dimension (ldx, nb).
  *                      The m-by-nb matrix X required to update the unreduced part
  *                      of A.
  * @param[in]     ldx   The leading dimension of the array X. ldx >= max(1,m).
- * @param[out]    Y     Double precision array, dimension (ldy, nb).
+ * @param[out]    Y     Array of dimension (ldy, nb).
  *                      The n-by-nb matrix Y required to update the unreduced part
  *                      of A.
  * @param[in]     ldy   The leading dimension of the array Y. ldy >= max(1,n).

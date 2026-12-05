@@ -39,18 +39,18 @@
  * @param[in]     n     The number of columns of the matrix A. n >= 0.
  * @param[in]     nb    The block size to be used in the blocked QR.
  *                      min(m,n) >= nb >= 1.
- * @param[in,out] A     Complex*16 array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the M-by-N matrix A.
  *                      On exit, the elements on and above the diagonal of the
  *                      array contain the min(M,N)-by-N upper trapezoidal matrix R
  *                      (R is upper triangular if M >= N); the elements below the
  *                      diagonal are the columns of V.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T     Complex*16 array, dimension (ldt, min(m,n)).
+ * @param[out]    T     Array of dimension (ldt, min(m,n)).
  *                      The upper triangular block reflectors stored in compact form
  *                      as a sequence of upper triangular blocks.
  * @param[in]     ldt   The leading dimension of the array T. ldt >= nb.
- * @param[out]    work  Complex*16 array, dimension (nb*n).
+ * @param[out]    work  Array of dimension (nb*n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

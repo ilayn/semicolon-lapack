@@ -38,10 +38,10 @@
  * @param[in]     job    = 1: an estimate for the largest singular value is computed.
  *                         = 2: an estimate for the smallest singular value is computed.
  * @param[in]     j      Length of x and w.
- * @param[in]     x      Double precision array, dimension (j).
+ * @param[in]     x      Array of dimension (j).
  *                        The j-vector x.
  * @param[in]     sest   Estimated singular value of j by j matrix L.
- * @param[in]     w      Double precision array, dimension (j).
+ * @param[in]     w      Array of dimension (j).
  *                        The j-vector w.
  * @param[in]     gamma  The diagonal element gamma.
  * @param[out]    sestpr Estimated singular value of (j+1) by (j+1) matrix Lhat.

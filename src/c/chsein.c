@@ -36,34 +36,34 @@
  *                        to compute. select[j] nonzero selects the
  *                        eigenvector corresponding to W(j).
  * @param[in]     n       The order of the matrix H (n >= 0).
- * @param[in]     H       Upper Hessenberg matrix. Single complex array,
+ * @param[in]     H       Upper Hessenberg matrix. Array of
  *                        dimension (ldh, n).
  *                        If a NaN is detected in H, the routine will return
  *                        with info=-6.
  * @param[in]     ldh     The leading dimension of H (ldh >= max(1,n)).
- * @param[in,out] W       Single complex array, dimension (n).
+ * @param[in,out] W       Array of dimension (n).
  *                        On entry, the eigenvalues of H.
  *                        On exit, the real parts of W may have been altered
  *                        since close eigenvalues are perturbed slightly in
  *                        searching for independent eigenvectors.
- * @param[in,out] VL      Left eigenvectors. Single complex array,
+ * @param[in,out] VL      Left eigenvectors. Array of
  *                        dimension (ldvl, mm).
  * @param[in]     ldvl    Leading dimension of VL (ldvl >= 1; ldvl >= n if
  *                        computing left eigenvectors).
- * @param[in,out] VR      Right eigenvectors. Single complex array,
+ * @param[in,out] VR      Right eigenvectors. Array of
  *                        dimension (ldvr, mm).
  * @param[in]     ldvr    Leading dimension of VR (ldvr >= 1; ldvr >= n if
  *                        computing right eigenvectors).
  * @param[in]     mm      Number of columns in VL and/or VR (mm >= m).
  * @param[out]    m       Number of columns required to store the eigenvectors.
- * @param[out]    work    Single complex workspace array, dimension (n*n).
- * @param[out]    rwork   Single precision array, dimension (n).
- * @param[out]    ifaill  Integer array, dimension (mm). Convergence status
- *                        for left eigenvectors (-1 if converged, k (0-based)
+ * @param[out]    work    Workspace array of dimension (n*n).
+ * @param[out]    rwork   Array of dimension (n).
+ * @param[out]    ifaill  Array of dimension (mm). Convergence status
+ *                        for left eigenvectors (-1 if converged, k
  *                        if eigenvector corresponding to eigenvalue k failed).
  *                        Not referenced if side = 'R'.
- * @param[out]    ifailr  Integer array, dimension (mm). Convergence status
- *                        for right eigenvectors (-1 if converged, k (0-based)
+ * @param[out]    ifailr  Array of dimension (mm). Convergence status
+ *                        for right eigenvectors (-1 if converged, k
  *                        if eigenvector corresponding to eigenvalue k failed).
  *                        Not referenced if side = 'L'.
  * @param[out]    info

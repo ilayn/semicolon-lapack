@@ -1,7 +1,7 @@
 /**
  * @file dlahqr.c
  * @brief DLAHQR computes the eigenvalues and Schur factorization of an
- *        upper Hessenberg matrix, using the f64-shift/single-shift QR
+ *        upper Hessenberg matrix, using the double-shift/single-shift QR
  *        algorithm.
  */
 
@@ -23,22 +23,22 @@
  * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required;
  *                    if zero, Schur vectors are not required.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First row/column of the active submatrix (0-based).
- * @param[in] ihi     Last row/column of the active submatrix (0-based).
+ * @param[in] ilo     First row/column of the active submatrix.
+ * @param[in] ihi     Last row/column of the active submatrix.
  *                    It is assumed that H is already upper quasi-triangular
  *                    in rows and columns ihi+1:n-1.
- * @param[in,out] H   Double precision array, dimension (ldh, n).
+ * @param[in,out] H   Array of dimension (ldh, n).
  *                    On entry, the upper Hessenberg matrix H.
  *                    On exit, if info == 0 and wantt is nonzero, H is upper
  *                    quasi-triangular in rows and columns ilo:ihi.
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[out] wr     Double precision array, dimension (n).
+ * @param[out] wr     Array of dimension (n).
  *                    Real parts of computed eigenvalues ilo to ihi.
- * @param[out] wi     Double precision array, dimension (n).
+ * @param[out] wi     Array of dimension (n).
  *                    Imaginary parts of computed eigenvalues ilo to ihi.
  * @param[in] iloz    First row of Z to which transformations must be applied.
  * @param[in] ihiz    Last row of Z to which transformations must be applied.
- * @param[in,out] Z   Double precision array, dimension (ldz, n).
+ * @param[in,out] Z   Array of dimension (ldz, n).
  *                    If wantz is nonzero, on entry Z must contain the current
  *                    matrix Z of transformations, and on exit Z has been
  *                    updated; transformations applied only to Z(iloz:ihiz, ilo:ihi).

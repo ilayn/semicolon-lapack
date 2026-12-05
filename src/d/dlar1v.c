@@ -25,24 +25,24 @@
  *     the stationary and the bottom part of the progressive transform.
  *
  * @param[in]     n       The order of the matrix L D L^T. n >= 0.
- * @param[in]     b1      First index of the submatrix (0-based).
- * @param[in]     bn      Last index of the submatrix (0-based).
+ * @param[in]     b1      First index of the submatrix.
+ * @param[in]     bn      Last index of the submatrix.
  * @param[in]     lambda  The shift. Should be a good approximation to an
  *                        eigenvalue of L D L^T.
- * @param[in]     D       Double precision array, dimension (n).
+ * @param[in]     D       Array of dimension (n).
  *                        The n diagonal elements of the diagonal matrix D.
- * @param[in]     L       Double precision array, dimension (n-1).
+ * @param[in]     L       Array of dimension (n-1).
  *                        The (n-1) subdiagonal elements of the unit
  *                        bidiagonal matrix L.
- * @param[in]     LD      Double precision array, dimension (n-1).
+ * @param[in]     LD      Array of dimension (n-1).
  *                        The n-1 elements L(i)*D(i).
- * @param[in]     LLD     Double precision array, dimension (n-1).
+ * @param[in]     LLD     Array of dimension (n-1).
  *                        The n-1 elements L(i)*L(i)*D(i).
  * @param[in]     pivmin  The minimum pivot in the Sturm sequence.
  * @param[in]     gaptol  Tolerance that indicates when eigenvector entries
  *                        are negligible w.r.t. their contribution to the
  *                        residual.
- * @param[in,out] Z       Double precision array, dimension (n).
+ * @param[in,out] Z       Array of dimension (n).
  *                        On input, all entries of Z must be set to 0.
  *                        On output, Z contains the (scaled) r-th column of
  *                        the inverse. The scaling is such that Z[r] equals 1.
@@ -52,19 +52,19 @@
  * @param[out]    ztz     The square of the 2-norm of Z.
  * @param[out]    mingma  The reciprocal of the largest (in magnitude) diagonal
  *                        element of the inverse of L D L^T - sigma I.
- * @param[in,out] r       The twist index (0-based).
+ * @param[in,out] r       The twist index.
  *                        On input, if r < 0, r is set to the index where
  *                        (L D L^T - sigma I)^{-1} is largest in magnitude.
  *                        If 0 <= r < n, r is unchanged.
  *                        On output, contains the twist index used to compute Z.
- * @param[out]    isuppz  Integer array, dimension (2).
- *                        The support of the vector Z (0-based indices).
+ * @param[out]    isuppz  Array of dimension (2).
+ *                        The support of the vector Z.
  *                        Z is nonzero only in elements isuppz[0] through
  *                        isuppz[1].
  * @param[out]    nrminv  1/sqrt(ztz).
  * @param[out]    resid   The residual of the FP vector: |mingma|/sqrt(ztz).
  * @param[out]    rqcorr  The Rayleigh Quotient correction to lambda.
- * @param[out]    work    Double precision array, dimension (4*n).
+ * @param[out]    work    Array of dimension (4*n).
  */
 void dlar1v(const INT n, const INT b1, const INT bn, const f64 lambda,
             const f64* restrict D, const f64* restrict L,

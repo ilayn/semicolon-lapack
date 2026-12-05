@@ -35,13 +35,13 @@
  * @param[in]     n       The order of the block reflector H. n >= 0.
  * @param[in]     k       The order of the triangular factor T (= the number of
  *                        elementary reflectors). k >= 1.
- * @param[in,out] V       Double precision array, dimension (ldv, n).
+ * @param[in,out] V       Array of dimension (ldv, n).
  *                        The matrix V. See Further Details in LAPACK documentation.
  * @param[in]     ldv     The leading dimension of the array V. ldv >= k.
- * @param[in]     tau     Double precision array, dimension (k).
+ * @param[in]     tau     Array of dimension (k).
  *                        tau[i] must contain the scalar factor of the elementary
  *                        reflector H(i).
- * @param[out]    T       Double precision array, dimension (ldt, k).
+ * @param[out]    T       Array of dimension (ldt, k).
  *                        The k by k triangular factor T of the block reflector.
  *                        T is lower triangular (since only DIRECT = 'B' is supported).
  *                        The rest of the array is not used.

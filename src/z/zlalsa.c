@@ -28,13 +28,13 @@
  *                        computation tree.
  * @param[in]     n       The row and column dimensions of the upper bidiagonal matrix.
  * @param[in]     nrhs    The number of columns of B and BX. nrhs must be at least 1.
- * @param[in,out] B       Complex array, dimension (ldb, nrhs).
+ * @param[in,out] B       Array of dimension (ldb, nrhs).
  *                        On input, B contains the right hand sides of the least
  *                        squares problem in rows 1 through M.
  *                        On output, B contains the solution X in rows 1 through N.
  * @param[in]     ldb     The leading dimension of B in the calling subprogram.
  *                        ldb must be at least max(1, max(M, N)).
- * @param[out]    BX      Complex array, dimension (ldbx, nrhs).
+ * @param[out]    BX      Array of dimension (ldbx, nrhs).
  *                        On exit, the result of applying the left or right singular
  *                        vector matrix to B.
  * @param[in]     ldbx    The leading dimension of BX.
@@ -46,7 +46,7 @@
  * @param[in]     VT      Double array, dimension (ldu, smlsiz+1).
  *                        On entry, VT**H contains the right singular vector matrices of
  *                        all subproblems at the bottom level.
- * @param[in]     K       Integer array, dimension (N).
+ * @param[in]     K       Array of dimension (N).
  * @param[in]     difl    Double array, dimension (ldu, nlvl).
  *                        where NLVL = INT(log_2 (N/(SMLSIZ+1))) + 1.
  * @param[in]     difr    Double array, dimension (ldu, 2 * nlvl).
@@ -63,17 +63,17 @@
  *                        On entry, POLES(*, 2 * I - 1: 2 * I) contains the new and old
  *                        singular values involved in the secular equations on the I-th
  *                        level.
- * @param[in]     givptr  Integer array, dimension (N).
+ * @param[in]     givptr  Array of dimension (N).
  *                        On entry, GIVPTR(I) records the number of Givens
  *                        rotations performed on the I-th problem on the computation
  *                        tree.
- * @param[in]     givcol  Integer array, dimension (ldgcol, 2 * nlvl).
+ * @param[in]     givcol  Array of dimension (ldgcol, 2 * nlvl).
  *                        On entry, for each I, GIVCOL(*, 2 * I - 1: 2 * I) records the
  *                        locations of Givens rotations performed on the I-th level on
  *                        the computation tree.
  * @param[in]     ldgcol  The leading dimension of arrays GIVCOL and PERM.
  *                        ldgcol >= N.
- * @param[in]     perm    Integer array, dimension (ldgcol, nlvl).
+ * @param[in]     perm    Array of dimension (ldgcol, nlvl).
  *                        On entry, PERM(*, I) records permutations done on the I-th
  *                        level of the computation tree.
  * @param[in]     givnum  Double array, dimension (ldu, 2 * nlvl).
@@ -90,7 +90,7 @@
  *                        the right null space of the I-th subproblem.
  * @param[out]    rwork   Double array, dimension at least
  *                        max((SMLSIZ+1)*NRHS*3, N*(1+NRHS) + 2*NRHS).
- * @param[out]    iwork   Integer array, dimension (3*N).
+ * @param[out]    iwork   Array of dimension (3*N).
  * @param[out]    info    = 0: successful exit.
  *                        < 0: if info = -i, the i-th argument had an illegal value.
  */

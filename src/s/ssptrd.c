@@ -17,7 +17,7 @@
  *                       = 'U': Upper triangle of A is stored;
  *                       = 'L': Lower triangle of A is stored.
  * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] AP     Double precision array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the symmetric
  *                       matrix A, packed columnwise in a linear array.
  *                       On exit, if uplo = 'U', the diagonal and first
@@ -31,11 +31,11 @@
  *                       and the elements below the first subdiagonal, with the
  *                       array tau, represent the orthogonal matrix Q as a
  *                       product of elementary reflectors.
- * @param[out]    D      Double precision array, dimension (n).
+ * @param[out]    D      Array of dimension (n).
  *                       The diagonal elements of the tridiagonal matrix T.
- * @param[out]    E      Double precision array, dimension (n-1).
+ * @param[out]    E      Array of dimension (n-1).
  *                       The off-diagonal elements of the tridiagonal matrix T.
- * @param[out]    tau    Double precision array, dimension (n-1).
+ * @param[out]    tau    Array of dimension (n-1).
  *                       The scalar factors of the elementary reflectors.
  * @param[out]    info
  *                         - = 0: successful exit

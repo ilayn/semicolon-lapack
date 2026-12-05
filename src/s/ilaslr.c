@@ -15,7 +15,7 @@
  *          The number of columns of the matrix A.
  *
  * @param[in] A
- *          Double precision array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          The m by n matrix A.
  *
  * @param[in] lda

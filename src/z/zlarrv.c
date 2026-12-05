@@ -22,52 +22,52 @@
  * @param[in]     vu      Upper bound of the interval that contains the desired
  *                        eigenvalues. vl < vu. Currently not used by this
  *                        implementation.
- * @param[in,out] D       Double precision array, dimension (n).
+ * @param[in,out] D       Array of dimension (n).
  *                        On entry, the n diagonal elements of the diagonal matrix D.
  *                        On exit, D may be overwritten.
- * @param[in,out] L       Double precision array, dimension (n).
+ * @param[in,out] L       Array of dimension (n).
  *                        On entry, the (n-1) subdiagonal elements of the unit
  *                        bidiagonal matrix L are in elements 0 to n-2.
  *                        At the end of each block is stored the corresponding shift
  *                        as given by DLARRE.
  *                        On exit, L is overwritten.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
- * @param[in]     isplit  Integer array, dimension (n).
- *                        The splitting points (0-based last indices of blocks).
+ * @param[in]     isplit  Array of dimension (n).
+ *                        The splitting points (last indices of blocks).
  * @param[in]     m       The total number of input eigenvalues. 0 <= m <= n.
  * @param[in]     dol     If the user wants to compute only selected eigenvectors,
- *                        dol is the 0-based index of the first desired eigenvector.
+ *                        dol is the index of the first desired eigenvector.
  *                        Otherwise dol = 0.
- * @param[in]     dou     0-based index of the last desired eigenvector.
+ * @param[in]     dou     Index of the last desired eigenvector.
  *                        Otherwise dou = m-1.
  * @param[in]     minrgp  Minimum relative gap parameter.
  * @param[in]     rtol1   Tolerance for bisection convergence.
  * @param[in]     rtol2   Tolerance for bisection convergence.
  *                        An interval [LEFT,RIGHT] has converged if
  *                        RIGHT-LEFT < MAX( RTOL1*GAP, RTOL2*MAX(|LEFT|,|RIGHT|) )
- * @param[in,out] W       Double precision array, dimension (n).
+ * @param[in,out] W       Array of dimension (n).
  *                        The first m elements contain the approximate eigenvalues
  *                        for which eigenvectors are to be computed. On exit, W holds
  *                        the eigenvalues of the UNshifted matrix.
- * @param[in,out] werr    Double precision array, dimension (n).
+ * @param[in,out] werr    Array of dimension (n).
  *                        The first m elements contain the semiwidth of the
  *                        uncertainty interval of the corresponding eigenvalue in W.
- * @param[in,out] wgap    Double precision array, dimension (n).
+ * @param[in,out] wgap    Array of dimension (n).
  *                        The separation from the right neighbor eigenvalue in W.
- * @param[in]     iblock  Integer array, dimension (n).
- *                        The 0-based block indices for each eigenvalue.
- * @param[in]     indexw  Integer array, dimension (n).
- *                        The 0-based local indices of eigenvalues within each block.
- * @param[in]     gers    Double precision array, dimension (2*n).
+ * @param[in]     iblock  Array of dimension (n).
+ *                        The block indices for each eigenvalue.
+ * @param[in]     indexw  Array of dimension (n).
+ *                        The local indices of eigenvalues within each block.
+ * @param[in]     gers    Array of dimension (2*n).
  *                        The n Gerschgorin intervals (gers[2*i], gers[2*i+1]).
- * @param[out]    Z       Complex f64 array, dimension (ldz, max(1,m)).
+ * @param[out]    Z       Array of dimension (ldz, max(1,m)).
  *                        The orthonormal eigenvectors of the matrix T.
  * @param[in]     ldz     The leading dimension of Z. ldz >= max(1,n).
- * @param[out]    isuppz  Integer array, dimension (2*max(1,m)).
- *                        The support of eigenvectors in Z (0-based indices).
+ * @param[out]    isuppz  Array of dimension (2*max(1,m)).
+ *                        The support of eigenvectors in Z.
  *                        isuppz[2*i] through isuppz[2*i+1].
- * @param[out]    work    Double precision array, dimension (12*n).
- * @param[out]    iwork   Integer array, dimension (7*n).
+ * @param[out]    work    Array of dimension (12*n).
+ * @param[out]    iwork   Array of dimension (7*n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - > 0: a problem occurred in ZLARRV.

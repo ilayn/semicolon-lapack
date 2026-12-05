@@ -50,20 +50,20 @@
  *                        form T.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
  * @param[out]    sdim    Number of eigenvalues for which selctg is true.
- * @param[out]    alpha   Complex array, dimension (n).
- * @param[out]    beta    Complex array, dimension (n).
+ * @param[out]    alpha   Array of dimension (n).
+ * @param[out]    beta    Array of dimension (n).
  * @param[out]    VSL     If jobvsl = 'V', the left Schur vectors.
  * @param[in]     ldvsl   The leading dimension of VSL.
  * @param[out]    VSR     If jobvsr = 'V', the right Schur vectors.
  * @param[in]     ldvsr   The leading dimension of VSR.
  * @param[out]    rconde  Reciprocal condition numbers for eigenvalues (dimension 2).
  * @param[out]    rcondv  Reciprocal condition numbers for subspaces (dimension 2).
- * @param[out]    work    Complex workspace array, dimension (max(1,lwork)).
+ * @param[out]    work    Workspace array of dimension (max(1,lwork)).
  * @param[in]     lwork   The dimension of work.
- * @param[out]    rwork   Single precision array, dimension (8*n).
- * @param[out]    iwork   Integer workspace array.
+ * @param[out]    rwork   Array of dimension (8*n).
+ * @param[out]    iwork   Workspace array.
  * @param[in]     liwork  The dimension of iwork.
- * @param[out]    bwork   Integer array, dimension (n).
+ * @param[out]    bwork   Array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

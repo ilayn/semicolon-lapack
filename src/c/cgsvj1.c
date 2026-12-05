@@ -28,19 +28,19 @@ static const f32 ONE = 1.0f;
  * @param[in]     m       Number of rows of A. m >= 0.
  * @param[in]     n       Number of columns of A. m >= n >= 0.
  * @param[in]     n1      First n1 columns are rotated against remaining n-n1.
- * @param[in,out] A       Complex*16 array (lda, n). On entry, M-by-N matrix.
+ * @param[in,out] A       Array of dimension (lda, n). On entry, M-by-N matrix.
  *                        On exit, post-multiplied by rotations.
  * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
- * @param[in,out] D       Complex*16 array (n). Scaling factors.
- * @param[in,out] SVA     Single precision array (n). Euclidean norms of columns.
+ * @param[in,out] D       Array of dimension (n). Scaling factors.
+ * @param[in,out] SVA     Array of dimension (n). Euclidean norms of columns.
  * @param[in]     mv      If jobv='A', number of rows of V to post-multiply.
- * @param[in,out] V       Complex*16 array (ldv, n). Accumulates rotations if requested.
+ * @param[in,out] V       Array of dimension (ldv, n). Accumulates rotations if requested.
  * @param[in]     ldv     Leading dimension of V.
  * @param[in]     eps     Machine epsilon.
  * @param[in]     sfmin   Safe minimum.
  * @param[in]     tol     Threshold for Jacobi rotations.
  * @param[in]     nsweep  Number of sweeps.
- * @param[out]    work    Complex*16 workspace of dimension lwork.
+ * @param[out]    work    Workspace array of dimension lwork.
  * @param[in]     lwork   lwork >= m.
  * @param[out]    info
  *                         - = 0: success. < 0: illegal argument.

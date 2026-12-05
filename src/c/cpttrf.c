@@ -17,7 +17,7 @@
  *                      On entry, the n diagonal elements of the tridiagonal matrix A.
  *                      On exit, the n diagonal elements of the diagonal matrix D
  *                      from the L*D*L**H factorization of A.
- * @param[in,out] E     Complex array of dimension `n-1`.
+ * @param[in,out] E     Array of dimension `n-1`.
  *                      On entry, the (n-1) subdiagonal elements of the tridiagonal
  *                      matrix A.
  *                      On exit, the (n-1) subdiagonal elements of the unit bidiagonal
@@ -31,7 +31,7 @@
  *                         - `info>0`: if `info=k`, the leading principal minor of
  *                           order k is not positive; if `k<n`, the factorization
  *                           could not be completed, while if `k=n`, the
- *                           factorization was completed, but `D(n-1)<=0` (0-based).
+ *                           factorization was completed, but `D(n-1)<=0`.
  */
 void cpttrf(
     const INT n,

@@ -56,11 +56,11 @@ static inline INT imax3(INT a, INT b, INT c) { return imax2(imax2(a, b), c); }
  *                        1 :: sgesvd, 2 :: sgesdd, 3 :: sgesvdq, 4 :: sgejsv.
  * @param[in]     m       The state space dimension (rows of X, Y). m >= 0.
  * @param[in]     n       The number of data snapshot pairs. 0 <= n <= m.
- * @param[in,out] X       Single precision M-by-N array. On entry the data
+ * @param[in,out] X       M-by-N array. On entry the data
  *                        snapshot matrix X. On exit, the leading K columns
  *                        contain a POD basis (leading K left singular vectors).
  * @param[in]     ldx     The leading dimension of X. ldx >= m.
- * @param[in,out] Y       Single precision M-by-N array. On entry the data
+ * @param[in,out] Y       M-by-N array. On entry the data
  *                        snapshot matrix Y. On exit, if jobr=='R' the leading K
  *                        columns contain the residual vectors; if jobr=='N', Y
  *                        contains the original input data, scaled per jobs.
@@ -104,7 +104,7 @@ static inline INT imax3(INT a, INT b, INT c) { return imax2(imax2(a, b), c); }
  *                        workspace length.
  * @param[in]     lwork   The length of work. If lwork = -1, a workspace query
  *                        is assumed.
- * @param[out]    iwork   Integer workspace, required only if whtsvd in {2,3,4}.
+ * @param[out]    iwork   Workspace, required only if whtsvd in {2,3,4}.
  * @param[in]     liwork  The length of iwork. If liwork = -1, a workspace query
  *                        is assumed.
  * @param[out]    info    = -i < 0 : the i-th argument had an illegal value.

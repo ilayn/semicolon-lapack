@@ -32,14 +32,14 @@
  *          K is also order of the matrix T. 0 <= k <= n.
  *
  * @param[in] T
- *          Double precision array, dimension (ldt, k).
+ *          Array of dimension (ldt, k).
  *          The upper-triangular K-by-K matrix T.
  *
  * @param[in] ldt
  *          The leading dimension of the array T. ldt >= k.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry: upper-trapezoidal part contains A, columns below
  *          the diagonal contain columns of V1 (ones not stored).
  *          On exit: A is overwritten by H*A.
@@ -48,7 +48,7 @@
  *          The leading dimension of the array A. lda >= max(1, k).
  *
  * @param[in,out] B
- *          Double precision array, dimension (ldb, n).
+ *          Array of dimension (ldb, n).
  *          On entry: right M-by-(N-K) block contains B,
  *          left M-by-K block contains V2.
  *          On exit: B is overwritten by H*B.
@@ -57,7 +57,7 @@
  *          The leading dimension of the array B. ldb >= max(1, m).
  *
  * @param[out] work
- *          Double precision array, dimension (ldwork, max(k, n-k)).
+ *          Array of dimension (ldwork, max(k, n-k)).
  *
  * @param[in] ldwork
  *          The leading dimension of the array work. ldwork >= max(1, k).

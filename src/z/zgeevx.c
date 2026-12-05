@@ -61,7 +61,7 @@
  *                    version of the input matrix A.
  *                    Dimension (lda, n).
  * @param[in] lda     The leading dimension of A. lda >= max(1, n).
- * @param[out] W      Complex array, dimension (n). Contains the computed
+ * @param[out] W      Array of dimension (n). Contains the computed
  *                    eigenvalues.
  * @param[out] VL     If jobvl = 'V', the left eigenvectors u(j) are stored one
  *                    after another in the columns of VL. Dimension (ldvl, n).
@@ -84,13 +84,13 @@
  *                    the eigenvalues.
  * @param[out] rcondv Array, dimension (n). Reciprocal condition numbers of
  *                    the right eigenvectors.
- * @param[out] work   Complex workspace array, dimension (max(1, lwork)).
+ * @param[out] work   Workspace array of dimension (max(1, lwork)).
  *                    On exit, if info = 0, work[0] returns optimal lwork.
  * @param[in] lwork   The dimension of work. If sense = 'N' or 'E',
  *                    lwork >= max(1, 2*n), and if sense = 'V' or 'B',
  *                    lwork >= n*n+2*n.
  *                    If lwork = -1, a workspace query is assumed.
- * @param[out] rwork  Double precision array, dimension (2*n).
+ * @param[out] rwork  Array of dimension (2*n).
  * @param[out] info
  *                    - = 0: successful exit
  *                    - < 0: if info = -i, the i-th argument had an illegal value

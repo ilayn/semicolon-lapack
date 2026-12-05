@@ -24,7 +24,7 @@
  * @param[out]    W       Eigenvalues in ascending order.
  * @param[out]    work    Workspace array.
  * @param[in]     lwork   Length of work. If -1, workspace query.
- * @param[out]    iwork   Integer workspace array.
+ * @param[out]    iwork   Workspace array.
  * @param[in]     liwork  Length of iwork. If -1, workspace query.
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: DPOTRF/DSYEVD error.

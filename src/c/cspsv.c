@@ -34,7 +34,7 @@
  * @param[in]     n      The number of linear equations, i.e., the order of
  *                       the matrix A. `n>=0`.
  * @param[in]     nrhs   The number of right hand sides. `nrhs>=0`.
- * @param[in,out] AP     Complex array of dimension `n*(n+1)/2`.
+ * @param[in,out] AP     Array of dimension `n*(n+1)/2`.
  *                       On entry, the upper or lower triangle of the
  *                       symmetric matrix A, packed columnwise in a linear
  *                       array. The j-th column of A is stored in the array
@@ -48,8 +48,8 @@
  *                       computed by `csptrf`, stored as a packed triangular
  *                       matrix in the same storage format as A.
  * @param[out]    ipiv   Array of dimension `n`. The pivot indices from
- *                       `csptrf` (0-based).
- * @param[in,out] B      Complex array of dimension `(ldb,nrhs)`.
+ *                       `csptrf`.
+ * @param[in,out] B      Array of dimension `(ldb,nrhs)`.
  *                       On entry, the n-by-nrhs right hand side matrix B.
  *                       On exit, if `info=0`, the n-by-nrhs solution matrix X.
  * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.

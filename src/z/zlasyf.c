@@ -44,7 +44,7 @@ static const f64 ALPHA_BK = 0.6403882032022076;
  * @param[out]    kb    The number of columns of A that were actually
  *                      factored. `kb` is either `nb-1` or `nb`, or `n` if
  *                      `n<=nb`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A. If `uplo='U'`, the
  *                      leading `n`-by-`n` upper triangular part contains
  *                      the upper triangular part. If `uplo='L'`, the
@@ -75,7 +75,7 @@ static const f64 ALPHA_BK = 0.6403882032022076;
  *                      - If `ipiv[k]<0`, rows and columns `k+1` and
  *                        `-(ipiv[k]+1)` were interchanged, `D(k:k+1,k:k+1)`
  *                        is a 2-by-2 block, and `ipiv[k+1]=ipiv[k]`.
- * @param[out]    W     Complex array of dimension `(ldw,nb)`.
+ * @param[out]    W     Array of dimension `(ldw,nb)`.
  * @param[in]     ldw   The leading dimension of the array W. `ldw>=max(1,n)`.
  * @param[out]    info
  *                         - `info=0`: successful exit

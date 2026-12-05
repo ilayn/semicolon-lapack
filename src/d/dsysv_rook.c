@@ -48,7 +48,7 @@
  *                      the factorization A = U*D*U**T or A = L*D*L**T as
  *                      computed by `dsytrf_rook`.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[out]    ipiv  Array of dimension `n`. Pivot indices (0-based).
+ * @param[out]    ipiv  Array of dimension `n`. Pivot indices.
  *                      If `uplo='U'`:
  *
  *                      - If `ipiv[k]>=0`, then rows and columns `k` and

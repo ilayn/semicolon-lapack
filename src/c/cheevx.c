@@ -25,7 +25,7 @@
  * @param[in]     uplo    = 'U': Upper triangle of A is stored;
  *                          = 'L': Lower triangle of A is stored.
  * @param[in]     n       The order of the matrix A. n >= 0.
- * @param[in,out] A       Single complex array, dimension (LDA, N).
+ * @param[in,out] A       Array of dimension (LDA, N).
  *                        On entry, the Hermitian matrix A. If UPLO = 'U', the
  *                        leading N-by-N upper triangular part of A contains the
  *                        upper triangular part of the matrix A. If UPLO = 'L',
@@ -42,28 +42,28 @@
  *                        be searched for eigenvalues. VL < VU.
  *                        Not referenced if RANGE = 'A' or 'I'.
  * @param[in]     il      If RANGE='I', the index of the smallest eigenvalue
- *                        to be returned (0-based).
+ *                        to be returned.
  *                        Not referenced if RANGE = 'A' or 'V'.
  * @param[in]     iu      If RANGE='I', the index of the largest eigenvalue
- *                        to be returned (0-based).
+ *                        to be returned.
  *                        Not referenced if RANGE = 'A' or 'V'.
  * @param[in]     abstol  The absolute error tolerance for the eigenvalues.
  * @param[out]    m       The total number of eigenvalues found. 0 <= M <= N.
- * @param[out]    W       Single precision array, dimension (N). On normal exit,
+ * @param[out]    W       Array of dimension (N). On normal exit,
  *                        the first M elements contain the selected eigenvalues
  *                        in ascending order.
- * @param[out]    Z       Single complex array, dimension (LDZ, max(1,M)).
+ * @param[out]    Z       Array of dimension (LDZ, max(1,M)).
  *                        If JOBZ = 'V', the first M columns contain the orthonormal
  *                        eigenvectors. If JOBZ = 'N', Z is not referenced.
  * @param[in]     ldz     Leading dimension of Z. LDZ >= 1, and if JOBZ = 'V', LDZ >= N.
- * @param[out]    work    Single complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work    Workspace array of dimension (max(1, lwork)).
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of work. LWORK >= 1 when N <= 1, otherwise 2*N.
  *                        For optimal efficiency, LWORK >= (NB+1)*N.
  *                        If lwork = -1, workspace query only.
- * @param[out]    rwork   Single precision workspace array, dimension (7*N).
- * @param[out]    iwork   Integer workspace array, dimension (5*N).
- * @param[out]    ifail   Integer array, dimension (N).
+ * @param[out]    rwork   Workspace array of dimension (7*N).
+ * @param[out]    iwork   Workspace array of dimension (5*N).
+ * @param[out]    ifail   Array of dimension (N).
  *                        If JOBZ = 'V', indices of eigenvectors that failed to converge.
  *                        If JOBZ = 'N', IFAIL is not referenced.
  * @param[out]    info

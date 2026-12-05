@@ -21,7 +21,7 @@
  *                      A * X if kase=1, or A**T * X if kase=2, and DLACN2 must
  *                      be re-called with all other parameters unchanged.
  *                      Array of dimension n.
- * @param[out]    isgn  Integer array of dimension n.
+ * @param[out]    isgn  Array of dimension n.
  * @param[in,out] est   On entry with kase = 1 or 2 and isave[0] = 3, est should be
  *                      unchanged from the previous call.
  *                      On exit, est is an estimate (a lower bound) for norm(A).
@@ -29,7 +29,7 @@
  *                      On an intermediate return, kase will be 1 or 2, indicating
  *                      whether X should be overwritten by A * X or A**T * X.
  *                      On the final return from DLACN2, kase will again be 0.
- * @param[in,out] isave Integer array of dimension 3 used to save variables between
+ * @param[in,out] isave Array of dimension 3 used to save variables between
  *                      calls. isave[0] = JUMP, isave[1] = J, isave[2] = ITER.
  */
 void dlacn2(

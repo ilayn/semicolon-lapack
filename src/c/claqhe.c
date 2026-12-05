@@ -15,7 +15,7 @@
  *                       - `'U'`: Upper triangular
  *                       - `'L'`: Lower triangular
  * @param[in]     n      The order of the matrix A. `n>=0`.
- * @param[in,out] A      Single complex array of dimension `(lda,n)`.
+ * @param[in,out] A      Array of dimension `(lda,n)`.
  *                       On entry, the Hermitian matrix A. If `uplo='U'`, the
  *                       leading n by n upper triangular part of A contains the
  *                       upper triangular part of the matrix A, and the strictly
@@ -27,7 +27,7 @@
  *                       On exit, if `equed='Y'`, the equilibrated matrix:
  *                       diag(S) * A * diag(S).
  * @param[in]     lda    The leading dimension of A. `lda>=max(n,1)`.
- * @param[in]     S      Single precision array of dimension `n`.
+ * @param[in]     S      Array of dimension `n`.
  *                       The scale factors for A.
  * @param[in]     scond  Ratio of the smallest S(i) to the largest S(i).
  * @param[in]     amax   Absolute value of largest matrix entry.

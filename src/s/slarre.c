@@ -23,30 +23,30 @@
  * As an added benefit, SLARRE also outputs the n
  * Gerschgorin intervals for the matrices L_i D_i L_i^T.
  *
- * @param[in]     range   CHARACTER*1
+ * @param[in]     range
  *                        = 'A': ("All") all eigenvalues will be found.
  *                        = 'V': ("Value") all eigenvalues in (VL, VU].
  *                        = 'I': ("Index") the IL-th through IU-th eigenvalues
- *                                (0-based) will be found.
+ *                                will be found.
  * @param[in]     n       The order of the matrix. N > 0.
  * @param[in,out] vl      If RANGE='V', the lower bound for eigenvalues.
  *                        If RANGE='I' or ='A', computed by the routine.
  * @param[in,out] vu      If RANGE='V', the upper bound for eigenvalues.
  *                        If RANGE='I' or ='A', computed by the routine.
- * @param[in]     il      If RANGE='I', the index (0-based) of the smallest
+ * @param[in]     il      If RANGE='I', the index of the smallest
  *                        eigenvalue to be returned. 0 <= il <= iu <= n-1.
- * @param[in]     iu      If RANGE='I', the index (0-based) of the largest
+ * @param[in]     iu      If RANGE='I', the index of the largest
  *                        eigenvalue to be returned. 0 <= il <= iu <= n-1.
- * @param[in,out] D       Double precision array, dimension (N).
+ * @param[in,out] D       Array of dimension (N).
  *                        On entry, the N diagonal elements of T.
  *                        On exit, the diagonal elements of D_i.
- * @param[in,out] E       Double precision array, dimension (N).
+ * @param[in,out] E       Array of dimension (N).
  *                        On entry, the first (N-1) subdiagonal elements of T;
  *                        E[N-1] need not be set.
  *                        On exit, the subdiagonal elements of L_i. The entries
  *                        E[ISPLIT[i]], 0 <= i < NSPLIT, contain the base points
  *                        sigma_i on output.
- * @param[in,out] E2      Double precision array, dimension (N).
+ * @param[in,out] E2      Array of dimension (N).
  *                        On entry, the first (N-1) entries contain the SQUARES
  *                        of the subdiagonal elements of T; E2[N-1] need not be set.
  *                        On exit, the entries E2[ISPLIT[i]], 0 <= i < NSPLIT,
@@ -57,24 +57,24 @@
  *                        RIGHT-LEFT < MAX( RTOL1*GAP, RTOL2*MAX(|LEFT|,|RIGHT|) )
  * @param[in]     spltol  The threshold for splitting.
  * @param[out]    nsplit  The number of blocks T splits into. 1 <= NSPLIT <= N.
- * @param[out]    isplit  Integer array, dimension (N).
- *                        The splitting points (0-based last indices of each block).
+ * @param[out]    isplit  Array of dimension (N).
+ *                        The splitting points (last indices of each block).
  * @param[out]    m       The total number of eigenvalues found.
- * @param[out]    W       Double precision array, dimension (N).
+ * @param[out]    W       Array of dimension (N).
  *                        The first M elements contain the eigenvalues.
- * @param[out]    werr    Double precision array, dimension (N).
+ * @param[out]    werr    Array of dimension (N).
  *                        The error bound on the corresponding eigenvalue in W.
- * @param[out]    wgap    Double precision array, dimension (N).
+ * @param[out]    wgap    Array of dimension (N).
  *                        The separation from the right neighbor eigenvalue in W.
- * @param[out]    iblock  Integer array, dimension (N).
- *                        Block indices (0-based) for each eigenvalue.
- * @param[out]    indexw  Integer array, dimension (N).
- *                        Local index (0-based) within block for each eigenvalue.
- * @param[out]    gers    Double precision array, dimension (2*N).
+ * @param[out]    iblock  Array of dimension (N).
+ *                        Block indices for each eigenvalue.
+ * @param[out]    indexw  Array of dimension (N).
+ *                        Local index within block for each eigenvalue.
+ * @param[out]    gers    Array of dimension (2*N).
  *                        The N Gerschgorin intervals: (gers[2*i], gers[2*i+1]).
  * @param[out]    pivmin  The minimum pivot in the Sturm sequence for T.
- * @param[out]    work    Double precision array, dimension (6*N). Workspace.
- * @param[out]    iwork   Integer array, dimension (5*N). Workspace.
+ * @param[out]    work    Array of dimension (6*N). Workspace.
+ * @param[out]    iwork   Array of dimension (5*N). Workspace.
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - > 0: A problem occurred in SLARRE.

@@ -55,7 +55,7 @@
  * @param[in]     n      The number of linear equations, i.e., the order of
  *                       the matrix A. `n>=0`.
  * @param[in]     nrhs   The number of right hand sides. `nrhs>=0`.
- * @param[in]     AP     Complex array of dimension `n*(n+1)/2`.
+ * @param[in]     AP     Array of dimension `n*(n+1)/2`.
  *                       The upper or lower triangle of the symmetric matrix
  *                       A, packed columnwise in a linear array. The j-th
  *                       column of A is stored in the array AP as follows:
@@ -63,7 +63,7 @@
  *                       `0<=i<=j`; if `uplo='L'`,
  *                       `AP[i + j*(2*n-j-1)/2] = A(i,j)` for `j<=i<=n-1`.
  *                       See below for further details.
- * @param[in,out] AFP    Complex array of dimension `n*(n+1)/2`.
+ * @param[in,out] AFP    Array of dimension `n*(n+1)/2`.
  *                       If `fact='F'`, then AFP is an input argument and on
  *                       entry contains the block diagonal matrix D and the
  *                       multipliers used to obtain the factor U or L from the
@@ -73,7 +73,7 @@
  *                       If `fact='N'`, then AFP is an output argument and on
  *                       exit contains the block diagonal matrix D and the
  *                       multipliers used to obtain the factor U or L.
- * @param[in,out] ipiv   Array of dimension `n`. Pivot indices (0-based).
+ * @param[in,out] ipiv   Array of dimension `n`. Pivot indices.
  *                       If `fact='F'`, then ipiv is an input argument and on
  *                       entry contains details of the interchanges and the
  *                       block structure of D, as determined by `zsptrf`.
@@ -89,10 +89,10 @@
  *                       If `fact='N'`, then ipiv is an output argument and on
  *                       exit contains details of the interchanges and the
  *                       block structure of D, as determined by `zsptrf`.
- * @param[in]     B      Complex array of dimension `(ldb,nrhs)`.
+ * @param[in]     B      Array of dimension `(ldb,nrhs)`.
  *                       The n-by-nrhs right hand side matrix B.
  * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.
- * @param[out]    X      Complex array of dimension `(ldx,nrhs)`.
+ * @param[out]    X      Array of dimension `(ldx,nrhs)`.
  *                       If `info=0` or `info=n+1`, the n-by-nrhs solution
  *                       matrix X.
  * @param[in]     ldx    The leading dimension of the array X. `ldx>=max(1,n)`.
@@ -107,7 +107,7 @@
  * @param[out]    berr   Array of dimension `nrhs`.
  *                       The componentwise relative backward error of each
  *                       solution vector X(j).
- * @param[out]    work   Complex array of dimension `2*n`.
+ * @param[out]    work   Array of dimension `2*n`.
  * @param[out]    rwork  Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit

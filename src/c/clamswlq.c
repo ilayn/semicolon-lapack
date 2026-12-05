@@ -29,21 +29,21 @@
  *                       m >= mb >= 1.
  * @param[in]     nb     The column block size to be used in the blocked LQ.
  *                       nb > m.
- * @param[in]     A      Complex*16 array, dimension (lda, m) if SIDE='L',
+ * @param[in]     A      Array of dimension (lda, m) if SIDE='L',
  *                       (lda, n) if SIDE='R'.
  *                       The i-th row must contain the vector which defines the
  *                       blocked elementary reflector H(i), as returned by CLASWLQ.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, k).
- * @param[in]     T      Complex*16 array, dimension
+ * @param[in]     T      Array of dimension
  *                       (m * Number of blocks(CEIL(N-K/NB-K))).
  *                       The blocked upper triangular block reflectors stored
  *                       in compact form.
  * @param[in]     ldt    The leading dimension of the array T. ldt >= max(1, mb).
- * @param[in,out] C      Complex*16 array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C, Q^H*C, C*Q^H, or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Complex*16 workspace array, dimension (max(1, lwork)).
+ * @param[out]    work   Workspace array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the minimal lwork.
  * @param[in]     lwork  The dimension of the array work.
  *                       If min(m,n,k) = 0, lwork >= 1.

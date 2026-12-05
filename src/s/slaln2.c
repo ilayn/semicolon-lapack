@@ -44,15 +44,15 @@
  * @param[in] nw      1 if "w" is real, 2 if "w" is complex. It may only be 1 or 2.
  * @param[in] smin    The desired lower bound on the singular values of A.
  * @param[in] ca      The coefficient c, which A is multiplied by.
- * @param[in] A       Double precision array, dimension (lda, na). The NA x NA matrix A.
+ * @param[in] A       Array of dimension (lda, na). The NA x NA matrix A.
  * @param[in] lda     The leading dimension of A. lda >= na.
  * @param[in] d1      The 1,1 element in the diagonal matrix D.
  * @param[in] d2      The 2,2 element in the diagonal matrix D. Not used if na=1.
- * @param[in] B       Double precision array, dimension (ldb, nw). The NA x NW matrix B.
+ * @param[in] B       Array of dimension (ldb, nw). The NA x NW matrix B.
  * @param[in] ldb     The leading dimension of B. ldb >= na.
  * @param[in] wr      The real part of the scalar "w".
  * @param[in] wi      The imaginary part of the scalar "w". Not used if nw=1.
- * @param[out] X      Double precision array, dimension (ldx, nw). The NA x NW solution matrix X.
+ * @param[out] X      Array of dimension (ldx, nw). The NA x NW solution matrix X.
  * @param[in] ldx     The leading dimension of X. ldx >= na.
  * @param[out] scale  The scale factor that B must be multiplied by. At most 1.
  * @param[out] xnorm  The infinity-norm of X.

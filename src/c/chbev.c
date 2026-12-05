@@ -21,7 +21,7 @@
  * @param[in]     kd    The number of superdiagonals of the matrix A if
  *                      uplo = 'U', or the number of subdiagonals if
  *                      uplo = 'L'. kd >= 0.
- * @param[in,out] AB    Complex array, dimension (ldab, n).
+ * @param[in,out] AB    Array of dimension (ldab, n).
  *                      On entry, the upper or lower triangle of the Hermitian
  *                      band matrix A, stored in the first kd+1 rows of the
  *                      array. The j-th column of A is stored in the j-th
@@ -35,9 +35,9 @@
  *                      if uplo = 'L', the diagonal and first subdiagonal of T
  *                      are returned in the first two rows of AB.
  * @param[in]     ldab  The leading dimension of the array AB. ldab >= kd+1.
- * @param[out]    W     Single precision array, dimension (n).
+ * @param[out]    W     Array of dimension (n).
  *                      If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z     Complex array, dimension (ldz, n).
+ * @param[out]    Z     Array of dimension (ldz, n).
  *                      If jobz = 'V', then if info = 0, Z contains the
  *                      orthonormal eigenvectors of the matrix A, with the
  *                      i-th column of Z holding the eigenvector associated
@@ -45,8 +45,8 @@
  *                      If jobz = 'N', then Z is not referenced.
  * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and if
  *                      jobz = 'V', ldz >= max(1, n).
- * @param[out]    work  Complex array, dimension (n).
- * @param[out]    rwork Single precision array, dimension (max(1, 3*n-2)).
+ * @param[out]    work  Array of dimension (n).
+ * @param[out]    rwork Array of dimension (max(1, 3*n-2)).
  * @param[out]    info  = 0: successful exit.
  *                      < 0: if info = -i, the i-th argument had an illegal value.
  *                      > 0: if info = i, the algorithm failed to converge; i

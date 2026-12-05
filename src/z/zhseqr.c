@@ -24,19 +24,19 @@
  * @param[in] compz   'N' no Schur vectors; 'I' initialize Z to identity;
  *                    'V' Z contains input unitary matrix Q.
  * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First index of isolated block (0-based).
- * @param[in] ihi     Last index of isolated block (0-based).
- * @param[in,out] H   Complex array, dimension (ldh, n).
+ * @param[in] ilo     First index of isolated block.
+ * @param[in] ihi     Last index of isolated block.
+ * @param[in,out] H   Array of dimension (ldh, n).
  *                    On entry, the upper Hessenberg matrix H.
  *                    On exit, if info = 0 and job = 'S', then H contains
  *                    the upper triangular matrix T (the Schur form).
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[out] W      Complex array, dimension (n).
+ * @param[out] W      Array of dimension (n).
  *                    The computed eigenvalues.
- * @param[in,out] Z   Complex array, dimension (ldz, n).
+ * @param[in,out] Z   Array of dimension (ldz, n).
  * @param[in] ldz     Leading dimension of Z. ldz >= 1; if compz = 'I' or 'V',
  *                    ldz >= max(1, n).
- * @param[out] work   Complex array, dimension (lwork).
+ * @param[out] work   Array of dimension (lwork).
  * @param[in] lwork   Dimension of work array. lwork >= max(1, n).
  *                    If lwork = -1, workspace query is assumed.
  * @param[out] info

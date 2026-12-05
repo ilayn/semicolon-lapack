@@ -21,20 +21,20 @@
  * @param[in]     uplo    = 'U':  Upper triangle of A is stored;
  *                          = 'L':  Lower triangle of A is stored.
  * @param[in]     n       The order of the matrix A.  N >= 0.
- * @param[in,out] A       Complex*16 array, dimension (lda, n).
+ * @param[in,out] A       Array of dimension (lda, n).
  *                         On entry, the Hermitian matrix A.
  *                         On exit, if JOBZ = 'V', then if INFO = 0, A contains
  *                         the orthonormal eigenvectors of the matrix A.
  * @param[in]     lda     The leading dimension of the array A.  lda >= max(1,n).
- * @param[out]    W       Double precision array, dimension (n).
+ * @param[out]    W       Array of dimension (n).
  *                         If INFO = 0, the eigenvalues in ascending order.
- * @param[out]    work    Complex*16 array, dimension (max(1,lwork)).
+ * @param[out]    work    Array of dimension (max(1,lwork)).
  *                         On exit, if INFO = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of the array work.
- * @param[out]    rwork   Double precision array, dimension (lrwork).
+ * @param[out]    rwork   Array of dimension (lrwork).
  *                         On exit, if INFO = 0, rwork[0] returns the optimal lrwork.
  * @param[in]     lrwork  The dimension of the array rwork.
- * @param[out]    iwork   Integer array, dimension (max(1,liwork)).
+ * @param[out]    iwork   Array of dimension (max(1,liwork)).
  *                         On exit, if INFO = 0, iwork[0] returns the optimal liwork.
  * @param[in]     liwork  The dimension of the array iwork.
  * @param[out]    info    = 0:  successful exit

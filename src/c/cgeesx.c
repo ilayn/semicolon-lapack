@@ -51,7 +51,7 @@
  * @param[out] sdim  If sort = 'N', sdim = 0.
  *                   If sort = 'S', sdim = number of eigenvalues for which
  *                   select is true.
- * @param[out] W     Complex array, dimension (n). Contains the computed
+ * @param[out] W     Array of dimension (n). Contains the computed
  *                   eigenvalues, in the same order that they appear on the
  *                   diagonal of the output Schur form T.
  * @param[out] VS    If jobvs = 'V', VS contains the unitary matrix Z of Schur
@@ -63,15 +63,15 @@
  *                    for the average of the selected eigenvalues.
  * @param[out] rcondv If sense = 'V' or 'B', contains the reciprocal condition number
  *                    for the selected right invariant subspace.
- * @param[out] work  Complex workspace array, dimension (max(1, lwork)).
+ * @param[out] work  Workspace array of dimension (max(1, lwork)).
  *                   On exit, if info = 0, work[0] returns optimal lwork.
  * @param[in] lwork  The dimension of work. lwork >= max(1, 2*n).
  *                   Also, if sense = 'E' or 'V' or 'B', lwork >= 2*sdim*(n-sdim),
  *                   where sdim is the number of selected eigenvalues computed by
  *                   this routine. Note that 2*sdim*(n-sdim) <= n*n/2.
  *                   If lwork = -1, a workspace query is assumed.
- * @param[out] rwork Single precision array, dimension (n).
- * @param[out] bwork Integer array, dimension (n). Not referenced if sort = 'N'.
+ * @param[out] rwork Array of dimension (n).
+ * @param[out] bwork Array of dimension (n). Not referenced if sort = 'N'.
  * @param[out] info
  *                   - = 0: successful exit
  *                   - < 0: if info = -i, the i-th argument had an illegal value

@@ -18,16 +18,16 @@
  * @param[in]     n       The number of columns and rows of the matrix B and
  *                        the number of columns of the matrix C.
  *                        n >= 0.
- * @param[in]     A       Complex array, dimension (lda, n).
+ * @param[in]     A       Array of dimension (lda, n).
  *                        On entry, A contains the M by N matrix A.
  * @param[in]     lda     The leading dimension of the array A. lda >= max(1,m).
- * @param[in]     B       Double precision array, dimension (ldb, n).
+ * @param[in]     B       Array of dimension (ldb, n).
  *                        On entry, B contains the N by N matrix B.
  * @param[in]     ldb     The leading dimension of the array B. ldb >= max(1,n).
- * @param[out]    C       Complex array, dimension (ldc, n).
+ * @param[out]    C       Array of dimension (ldc, n).
  *                        On exit, C contains the M by N matrix C.
  * @param[in]     ldc     The leading dimension of the array C. ldc >= max(1,m).
- * @param[out]    rwork   Double precision array, dimension (2*m*n).
+ * @param[out]    rwork   Array of dimension (2*m*n).
  */
 void zlacrm(
     const INT m,

@@ -25,7 +25,7 @@
  * is passed to SLASQ3.
  *
  * @param[in]     n     The number of rows and columns in the matrix. `n>=0`.
- * @param[in,out] Z     Single precision array, dimension (4*n).
+ * @param[in,out] Z     Array of dimension (4*n).
  *                      On entry `Z` holds the qd array. On exit, entries `0` to
  *                      `n-1` hold the eigenvalues in decreasing order, `Z[2*n]`
  *                      holds the trace, and `Z[2*n+1]` holds the sum of the

@@ -29,7 +29,7 @@
  * @param[in]     n     The order of the matrix A. `n>=0`.
  * @param[in]     nrhs  The number of right hand sides, i.e., the number of
  *                      columns of the matrix B. `nrhs>=0`.
- * @param[in]     A     Complex array of dimension `(lda,n)`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
  *                      Diagonal of the block diagonal matrix D and factors
  *                      U or L as computed by `zsytrf_rk` or `zsytrf_bk`:
  *
@@ -42,7 +42,7 @@
  *                        of A. If `uplo='L'`: factor L in the subdiagonal
  *                        part of A.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in]     E     Complex array of dimension `n`.
+ * @param[in]     E     Array of dimension `n`.
  *                      On entry, contains the superdiagonal (or
  *                      subdiagonal) elements of the symmetric block
  *                      diagonal matrix D with 1-by-1 or 2-by-2 diagonal
@@ -56,7 +56,7 @@
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `zsytrf_rk` or `zsytrf_bk`.
- * @param[in,out] B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the right hand side matrix B.
  *                      On exit, the solution matrix X.
  * @param[in]     ldb   The leading dimension of the array B. `ldb>=max(1,n)`.

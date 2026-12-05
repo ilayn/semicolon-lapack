@@ -33,18 +33,18 @@
  *                       = 'T': Transpose, apply Q**T.
  * @param[in]     m      The number of rows of the matrix C. m >= 0.
  * @param[in]     n      The number of columns of the matrix C. n >= 0.
- * @param[in]     AP     Double precision array, dimension
+ * @param[in]     AP     Array of dimension
  *                       (m*(m+1)/2) if side = 'L'
  *                       (n*(n+1)/2) if side = 'R'
  *                       The vectors which define the elementary reflectors.
  *                       AP is modified by the routine but restored on exit.
- * @param[in]     tau    Double precision array, dimension (m-1) if side = 'L'
+ * @param[in]     tau    Array of dimension (m-1) if side = 'L'
  *                       or (n-1) if side = 'R'.
- * @param[in,out] C      Double precision array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C or Q**T*C or C*Q**T or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Double precision array, dimension (n) if side = 'L'
+ * @param[out]    work   Array of dimension (n) if side = 'L'
  *                       or (m) if side = 'R'.
  * @param[out]    info
  *                         - = 0: successful exit

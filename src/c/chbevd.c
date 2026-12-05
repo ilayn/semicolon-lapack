@@ -26,11 +26,11 @@
  * @param[out]    Z      If jobz='V', the orthonormal eigenvectors.
  *                       Array of dimension (ldz, n).
  * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and >= n if jobz='V'.
- * @param[out]    work   Complex workspace array of dimension (lwork).
+ * @param[out]    work   Workspace array of dimension (lwork).
  * @param[in]     lwork  The dimension of work. If lwork=-1, workspace query.
- * @param[out]    rwork  Single precision workspace array of dimension (lrwork).
+ * @param[out]    rwork  Workspace array of dimension (lrwork).
  * @param[in]     lrwork The dimension of rwork. If lrwork=-1, workspace query.
- * @param[out]    iwork  Integer workspace array of dimension (liwork).
+ * @param[out]    iwork  Workspace array of dimension (liwork).
  * @param[in]     liwork The dimension of iwork. If liwork=-1, workspace query.
  * @param[out]    info
  *                         - = 0: successful exit

@@ -22,7 +22,7 @@
  *                        = 5: Compute PL, PR and DIF (i.e. 0, 1 and 3 above).
  * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
  * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
- * @param[in]     select  Integer array of dimension (n). Specifies the eigenvalues
+ * @param[in]     select  Array of dimension (n). Specifies the eigenvalues
  *                        in the selected cluster.
  * @param[in]     n       The order of the matrices A and B. n >= 0.
  * @param[in,out] A       Array of dimension (lda, n). Upper quasi-triangular matrix.
@@ -44,7 +44,7 @@
  * @param[in]     lwork   The dimension of work. lwork >= 4*n+16.
  *                        If ijob = 1, 2 or 4, lwork >= max(4*n+16, 2*m*(n-m) + 1).
  *                        If ijob = 3 or 5, lwork >= max(4*n+16, 4*m*(n-m)).
- * @param[out]    iwork   Integer array of dimension (liwork).
+ * @param[out]    iwork   Array of dimension (liwork).
  * @param[in]     liwork  The dimension of iwork. liwork >= 1.
  * @param[out]    info
  *                         - = 0: successful exit

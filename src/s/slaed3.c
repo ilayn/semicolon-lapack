@@ -22,39 +22,39 @@
  *                        n >= k (deflation may result in n > k).
  * @param[in]     n1      The location of the last eigenvalue in the leading
  *                        submatrix. min(1,n) <= n1 <= n/2.
- * @param[out]    D       Double precision array, dimension (n).
+ * @param[out]    D       Array of dimension (n).
  *                        D[i] contains the updated eigenvalues for
  *                        0 <= i < k.
- * @param[out]    Q       Double precision array, dimension (ldq, n).
+ * @param[out]    Q       Array of dimension (ldq, n).
  *                        Initially the first k columns are used as workspace.
  *                        On output the columns 0 to k-1 contain
  *                        the updated eigenvectors.
  * @param[in]     ldq     The leading dimension of the array Q. ldq >= max(1,n).
  * @param[in]     rho     The value of the parameter in the rank one update
  *                        equation. rho >= 0 required.
- * @param[in]     dlambda Double precision array, dimension (k).
+ * @param[in]     dlambda Array of dimension (k).
  *                        The first k elements of this array contain the old
  *                        roots of the deflated updating problem. These are the
  *                        poles of the secular equation.
- * @param[in]     Q2      Double precision array, dimension (ldq2*n).
+ * @param[in]     Q2      Array of dimension (ldq2*n).
  *                        The first k columns of this matrix contain the
  *                        non-deflated eigenvectors for the split problem.
  *                        Stored as a contiguous packed array.
- * @param[in]     indx    Integer array, dimension (n).
+ * @param[in]     indx    Array of dimension (n).
  *                        The permutation used to arrange the columns of the
  *                        deflated Q matrix into three groups (see SLAED2).
  *                        The rows of the eigenvectors found by SLAED4 must be
  *                        likewise permuted before the matrix multiply can take
- *                        place. (0-based)
- * @param[in]     ctot    Integer array, dimension (4).
+ *                        place.
+ * @param[in]     ctot    Array of dimension (4).
  *                        A count of the total number of the various types of
  *                        columns in Q, as described in INDX. The fourth column
  *                        type is any column which has been deflated.
- * @param[in,out] W       Double precision array, dimension (k).
+ * @param[in,out] W       Array of dimension (k).
  *                        The first k elements of this array contain the
  *                        components of the deflation-adjusted updating vector.
  *                        Destroyed on output.
- * @param[out]    S       Double precision array, dimension (n1 + 1)*k.
+ * @param[out]    S       Array of dimension (n1 + 1)*k.
  *                        Will contain the eigenvectors of the repaired matrix
  *                        which will be multiplied by the previously accumulated
  *                        eigenvectors to update the system.

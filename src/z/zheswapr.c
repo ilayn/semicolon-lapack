@@ -15,13 +15,13 @@
  *                      - `'U'`: Upper triangular part of A is stored
  *                      - `'L'`: Lower triangular part of A is stored
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Double complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the Hermitian matrix A. On exit, rows
  *                      `i1` and `i2` and columns `i1` and `i2` are
  *                      interchanged. The unused triangle is not referenced.
  * @param[in]     lda   The leading dimension of A. `lda>=max(1,n)`.
- * @param[in]     i1    The 0-based index of the first row and column.
- * @param[in]     i2    The 0-based index of the second row and column.
+ * @param[in]     i1    The index of the first row and column.
+ * @param[in]     i2    The index of the second row and column.
  */
 void zheswapr(
     const char* uplo,

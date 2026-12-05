@@ -17,10 +17,10 @@
  *                  c + i*d
  * @endrst
  *
- * @param[in]  a Double precision scalar. The scalar a in the above expression.
- * @param[in]  b Double precision scalar. The scalar b in the above expression.
- * @param[in]  c Double precision scalar. The scalar c in the above expression.
- * @param[in]  d Double precision scalar. The scalar d in the above expression.
+ * @param[in]  a The scalar a in the above expression.
+ * @param[in]  b The scalar b in the above expression.
+ * @param[in]  c The scalar c in the above expression.
+ * @param[in]  d The scalar d in the above expression.
  * @param[out] p Receives the real part of the result.
  * @param[out] q Receives the imaginary part of the result.
  *

@@ -27,7 +27,7 @@
  * @param[out]    W      Eigenvalues in ascending order.
  * @param[out]    work   Workspace. On exit, work[0] = optimal LWORK.
  * @param[in]     lwork  Length of work. If -1, workspace query.
- * @param[out]    rwork  Real workspace, dimension max(1, 3*n-2).
+ * @param[out]    rwork  Workspace array of dimension max(1, 3*n-2).
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: CPOTRF/CHEEV error.
  */

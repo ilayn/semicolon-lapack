@@ -64,7 +64,7 @@
  *          M >= N >= 0.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix A.
  *          On exit:
  *          If JOBU = 'U' or JOBU = 'C':
@@ -106,7 +106,7 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[out] SVA
- *          Double precision array, dimension (n).
+ *          Array of dimension (n).
  *          On exit:
  *          If INFO = 0:
  *          depending on the value SCALE = WORK(1), we have:
@@ -127,7 +127,7 @@
  *          is applied to the first MV rows of V. See the description of JOBV.
  *
  * @param[in,out] V
- *          Double precision array, dimension (ldv, n).
+ *          Array of dimension (ldv, n).
  *          If JOBV = 'V', then V contains on exit the N-by-N matrix of
  *                         the right singular vectors;
  *          If JOBV = 'A', then V contains the product of the computed right
@@ -141,7 +141,7 @@
  *          If JOBV = 'A', then ldv >= max(1, mv).
  *
  * @param[in,out] work
- *          Double precision array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          On entry:
  *          If JOBU = 'C':
  *          work[0] = CTOL, where CTOL defines the threshold for convergence.

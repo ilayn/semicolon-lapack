@@ -28,8 +28,8 @@
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
  * @param[in]     vl      If RANGE='V', lower bound of interval. Not referenced otherwise.
  * @param[in]     vu      If RANGE='V', upper bound of interval. VL < VU. Not referenced otherwise.
- * @param[in]     il      If RANGE='I', index of smallest eigenvalue (0-based). Not referenced otherwise.
- * @param[in]     iu      If RANGE='I', index of largest eigenvalue (0-based). Not referenced otherwise.
+ * @param[in]     il      If RANGE='I', index of smallest eigenvalue. Not referenced otherwise.
+ * @param[in]     iu      If RANGE='I', index of largest eigenvalue. Not referenced otherwise.
  * @param[in]     abstol  Absolute error tolerance for eigenvalues.
  * @param[out]    m       The total number of eigenvalues found.
  * @param[out]    W       Array of dimension (n). The first M elements contain
@@ -41,7 +41,7 @@
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of work. LWORK >= 1 when N <= 1, otherwise 8*N.
  *                        If lwork = -1, workspace query only.
- * @param[out]    iwork   Integer workspace array, dimension (5*N).
+ * @param[out]    iwork   Workspace array of dimension (5*N).
  * @param[out]    ifail   If JOBZ = 'V', indices of eigenvectors that failed to converge.
  *                        If JOBZ = 'N', IFAIL is not referenced.
  * @param[out]    info

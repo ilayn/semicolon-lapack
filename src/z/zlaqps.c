@@ -28,7 +28,7 @@
  *                        in previous steps.
  * @param[in]     nb      The number of columns to factorize.
  * @param[out]    kb      The number of columns actually factorized.
- * @param[in,out] A       Complex*16 array, dimension (lda, n).
+ * @param[in,out] A       Array of dimension (lda, n).
  *                        On entry, the M-by-N matrix A.
  *                        On exit, block A(offset:m-1, 0:kb-1) is the triangular
  *                        factor obtained and block A(0:offset-1, 0:n-1) has been
@@ -36,18 +36,18 @@
  *                        The rest of the matrix, block A(offset:m-1, kb:n-1) has
  *                        been updated.
  * @param[in]     lda     The leading dimension of the array A. lda >= max(1, m).
- * @param[in,out] jpvt    Integer array, dimension (n).
+ * @param[in,out] jpvt    Array of dimension (n).
  *                        jpvt[i] = k <==> Column k of the full matrix A has been
  *                        permuted into position i in AP.
- * @param[out]    tau     Complex*16 array, dimension (kb).
+ * @param[out]    tau     Array of dimension (kb).
  *                        The scalar factors of the elementary reflectors.
- * @param[in,out] vn1     Double precision array, dimension (n).
+ * @param[in,out] vn1     Array of dimension (n).
  *                        The vector with the partial column norms.
- * @param[in,out] vn2     Double precision array, dimension (n).
+ * @param[in,out] vn2     Array of dimension (n).
  *                        The vector with the exact column norms.
- * @param[in,out] auxv    Complex*16 array, dimension (nb).
+ * @param[in,out] auxv    Array of dimension (nb).
  *                        Auxiliary vector.
- * @param[in,out] F       Complex*16 array, dimension (ldf, nb).
+ * @param[in,out] F       Array of dimension (ldf, nb).
  *                        Matrix F**H = L*Y**H*A.
  * @param[in]     ldf     The leading dimension of the array F. ldf >= max(1, n).
  */

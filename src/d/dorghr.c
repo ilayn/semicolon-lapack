@@ -18,8 +18,7 @@
  *                       previous call of DGEHRD. Q is equal to the unit
  *                       matrix except in the submatrix Q(ilo+1:ihi, ilo+1:ihi).
  *                       0 <= ilo <= ihi <= n-1, if n > 0; ilo=0 and ihi=-1, if n=0.
- *                       (0-based indexing)
- * @param[in]     ihi    See ilo. (0-based)
+ * @param[in]     ihi    See ilo.
  * @param[in,out] A      On entry, the vectors which define the elementary
  *                       reflectors, as returned by DGEHRD.
  *                       On exit, the n-by-n orthogonal matrix Q. Dimension (lda, n).

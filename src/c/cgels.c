@@ -37,15 +37,15 @@
  * @param[in]     m      The number of rows of A. m >= 0.
  * @param[in]     n      The number of columns of A. n >= 0.
  * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in,out] A      Complex*16 array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the m-by-n matrix A.
  *                       On exit, overwritten by its QR or LQ factorization.
  * @param[in]     lda    Leading dimension of A. lda >= max(1, m).
- * @param[in,out] B      Complex*16 array, dimension (ldb, nrhs).
+ * @param[in,out] B      Array of dimension (ldb, nrhs).
  *                       On entry, the right hand side matrix B.
  *                       On exit, overwritten by the solution vectors.
  * @param[in]     ldb    Leading dimension of B. ldb >= max(1, m, n).
- * @param[out]    work   Complex*16 array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, work[0] returns the optimal lwork.
  * @param[in]     lwork  Dimension of work. lwork >= max(1, mn + max(mn, nrhs)).
  *                       If lwork == -1, workspace query only.

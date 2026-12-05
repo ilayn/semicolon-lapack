@@ -14,7 +14,7 @@
  *
  * It is assumed that either sr1 = sr2 or si = 0.
  *
- * This is useful for starting f64 implicit shift bulges in the QZ algorithm.
+ * This is useful for starting double implicit shift bulges in the QZ algorithm.
  *
  * @param[in]     A       3x3 matrix A.
  * @param[in]     lda     Leading dimension of A.

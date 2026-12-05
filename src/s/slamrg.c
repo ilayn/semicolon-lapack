@@ -13,7 +13,7 @@
  *
  * @param[in]     n1     The length of the first sorted list.
  * @param[in]     n2     The length of the second sorted list.
- * @param[in]     A      Double precision array, dimension (n1+n2).
+ * @param[in]     A      Array of dimension (n1+n2).
  *                       The first n1 elements contain a list sorted in
  *                       ascending or descending order. Likewise for the
  *                       final n2 elements.
@@ -21,8 +21,8 @@
  *                       1 = ascending, -1 = descending.
  * @param[in]     dtrd2  Stride through the second subset of A.
  *                       1 = ascending, -1 = descending.
- * @param[out]    index  Integer array, dimension (n1+n2).
- *                       On exit, a permutation with 0-based indices such that if
+ * @param[out]    index  Array of dimension (n1+n2).
+ *                       On exit, a permutation such that if
  *                       B[i] = A[index[i]] for i=0,...,n1+n2-1,
  *                       then B is sorted in ascending order.
  */

@@ -35,7 +35,7 @@
  * @param[in]     nb     The block size used for the storage of T. k >= nb >= 1.
  *                       This must be the same value of nb used to generate T
  *                       in DGEQRT.
- * @param[in]     V      Double precision array, dimension (ldv, k).
+ * @param[in]     V      Array of dimension (ldv, k).
  *                       The i-th column must contain the vector which defines
  *                       the elementary reflector H(i), for i = 0,1,...,k-1,
  *                       as returned by DGEQRT in the first k columns of its
@@ -43,15 +43,15 @@
  * @param[in]     ldv    The leading dimension of the array V.
  *                       If SIDE = "L", ldv >= max(1, m);
  *                       if SIDE = "R", ldv >= max(1, n).
- * @param[in]     T      Double precision array, dimension (ldt, k).
+ * @param[in]     T      Array of dimension (ldt, k).
  *                       The upper triangular factors of the block reflectors
  *                       as returned by DGEQRT, stored as an nb-by-k matrix.
  * @param[in]     ldt    The leading dimension of the array T. ldt >= nb.
- * @param[in,out] C      Double precision array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C, Q^T*C, C*Q^T, or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Double precision workspace array.
+ * @param[out]    work   Workspace array.
  *                       Dimension is n*nb if SIDE = "L", or m*nb if SIDE = 'R'.
  * @param[out]    info
  *                         - = 0: successful exit

@@ -22,10 +22,10 @@
  *      ITER     isave[2]
  *
  * @param[in]     n     The order of the matrix. n >= 1.
- * @param[out]    V     Complex array, dimension (n).
+ * @param[out]    V     Array of dimension (n).
  *                      On the final return, V = A*W, where EST = norm(V)/norm(W)
  *                      (W is not returned).
- * @param[in,out] X     Complex array, dimension (n).
+ * @param[in,out] X     Array of dimension (n).
  *                      On an intermediate return, X should be overwritten by
  *                            A * X,   if kase=1,
  *                            A**H * X,  if kase=2,
@@ -38,7 +38,7 @@
  *                      On an intermediate return, kase will be 1 or 2, indicating
  *                      whether X should be overwritten by A * X or A**H * X.
  *                      On the final return from ZLACN2, kase will again be 0.
- * @param[in,out] isave Integer array of dimension 3 used to save variables
+ * @param[in,out] isave Array of dimension 3 used to save variables
  *                      between calls to ZLACN2.
  */
 void zlacn2(

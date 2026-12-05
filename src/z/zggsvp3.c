@@ -52,10 +52,10 @@
  * @param[in]     ldv     Leading dimension of V.
  * @param[out]    Q       Unitary matrix Q (dimension ldq,n).
  * @param[in]     ldq     Leading dimension of Q.
- * @param[out]    iwork   Integer workspace of dimension n.
- * @param[out]    rwork   Double precision workspace of dimension 2*n.
- * @param[out]    tau     Complex workspace of dimension n.
- * @param[out]    work    Complex workspace of dimension lwork.
+ * @param[out]    iwork   Workspace array of dimension n.
+ * @param[out]    rwork   Workspace array of dimension 2*n.
+ * @param[out]    tau     Workspace array of dimension n.
+ * @param[out]    work    Workspace array of dimension lwork.
  * @param[in]     lwork   Dimension of work.
  *                        If n > 0 and max(m,p) > 0, lwork >= max(m,p,n+1) if
  *                        jobv = 'V', and lwork >= max(m,n+1) otherwise.

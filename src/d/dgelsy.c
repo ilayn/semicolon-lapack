@@ -36,25 +36,25 @@
  * @param[in]     m      The number of rows of A. m >= 0.
  * @param[in]     n      The number of columns of A. n >= 0.
  * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in,out] A      Double precision array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the m-by-n matrix A.
  *                       On exit, overwritten by details of the complete
  *                       orthogonal factorization.
  * @param[in]     lda    Leading dimension of A. lda >= max(1, m).
- * @param[in,out] B      Double precision array, dimension (ldb, nrhs).
+ * @param[in,out] B      Array of dimension (ldb, nrhs).
  *                       On entry, the m-by-nrhs right hand side matrix.
  *                       On exit, the n-by-nrhs solution matrix X.
  * @param[in]     ldb    Leading dimension of B. ldb >= max(1, m, n).
- * @param[in,out] jpvt   Integer array, dimension (n).
+ * @param[in,out] jpvt   Array of dimension (n).
  *                       On entry, if jpvt[i] != 0, the i-th column of A is
  *                       permuted to the front of AP; otherwise column i is free.
  *                       On exit, if jpvt[i] = k, then the i-th column of A*P
- *                       was the k-th column of A (0-based).
+ *                       was the k-th column of A.
  * @param[in]     rcond  Used to determine effective rank of A. Columns
  *                       whose condition number exceeds 1/rcond are treated
  *                       as zero.
  * @param[out]    rank   The effective rank of A, i.e., the order of R11.
- * @param[out]    work   Double precision array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, work[0] returns the optimal lwork.
  * @param[in]     lwork  Dimension of work.
  *                       If lwork == -1, workspace query only.

@@ -15,7 +15,7 @@
  * @param[in]     id    = 'I': sort D in increasing order;
  *                       = 'D': sort D in decreasing order.
  * @param[in]     n     The length of the array D.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the array to be sorted.
  *                      On exit, D has been sorted into increasing order
  *                      (D[0] <= ... <= D[n-1]) or into decreasing order

@@ -46,7 +46,7 @@
  *          The number of columns of the matrix B. p >= n-m.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, m).
+ *          Array of dimension (lda, m).
  *          On entry, the N-by-M matrix A.
  *          On exit, the upper triangular part of the array A contains
  *          the M-by-M upper triangular matrix R.
@@ -55,7 +55,7 @@
  *          The leading dimension of the array A. lda >= max(1, n).
  *
  * @param[in,out] B
- *          Double precision array, dimension (ldb, p).
+ *          Array of dimension (ldb, p).
  *          On entry, the N-by-P matrix B.
  *          On exit, if n <= p, the upper triangle of the subarray
  *          B(1:n, p-n+1:p) contains the N-by-N upper triangular matrix T;
@@ -66,20 +66,20 @@
  *          The leading dimension of the array B. ldb >= max(1, n).
  *
  * @param[in,out] D
- *          Double precision array, dimension (n).
+ *          Array of dimension (n).
  *          On entry, D is the left hand side of the GLM equation.
  *          On exit, D is destroyed.
  *
  * @param[out] X
- *          Double precision array, dimension (m).
+ *          Array of dimension (m).
  *
  * @param[out] Y
- *          Double precision array, dimension (p).
+ *          Array of dimension (p).
  *
  *          On exit, X and Y are the solutions of the GLM problem.
  *
  * @param[out] work
- *          Double precision array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          On exit, if info = 0, work[0] returns the optimal lwork.
  *
  * @param[in] lwork

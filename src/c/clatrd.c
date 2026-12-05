@@ -27,17 +27,17 @@
  *                      = 'L': Lower triangular
  * @param[in]     n     The order of the matrix A. n >= 0.
  * @param[in]     nb    The number of rows and columns to be reduced.
- * @param[in,out] A     Complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the Hermitian matrix A.
  *                      On exit, if UPLO = 'U', the last NB columns have been
  *                      reduced to tridiagonal form; if UPLO = 'L', the first
  *                      NB columns have been reduced to tridiagonal form.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1,n).
- * @param[out]    E     Single precision array, dimension (n-1).
+ * @param[out]    E     Array of dimension (n-1).
  *                      The off-diagonal elements of the tridiagonal matrix.
- * @param[out]    tau   Complex array, dimension (n-1).
+ * @param[out]    tau   Array of dimension (n-1).
  *                      The scalar factors of the elementary reflectors.
- * @param[out]    W     Complex array, dimension (ldw, nb).
+ * @param[out]    W     Array of dimension (ldw, nb).
  *                      The n-by-nb matrix W.
  * @param[in]     ldw   The leading dimension of the array W. ldw >= max(1,n).
  */

@@ -25,7 +25,7 @@
  *                      - `'U'`: Upper triangle of A is stored
  *                      - `'L'`: Lower triangle of A is stored
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A. If `uplo='U'`, the
  *                      leading `n`-by-`n` upper triangular part of A
  *                      contains the upper triangular part of the matrix A,
@@ -37,7 +37,7 @@
  *                      On exit, L is stored below (or above) the
  *                      subdiagonal blocks, when `uplo='L'` (or `'U'`).
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[out]    TB    Complex array of dimension `max(1,ltb)`.
+ * @param[out]    TB    Array of dimension `max(1,ltb)`.
  *                      On exit, details of the LU factorization of the band
  *                      matrix.
  * @param[in]     ltb   The size of the array TB. `ltb>=max(1,4*n)`,
@@ -55,7 +55,7 @@
  *                      On exit, it contains the details of the
  *                      interchanges, i.e., the row and column `k` of T were
  *                      interchanged with the row and column `ipiv2[k]`.
- * @param[out]    work  Complex workspace of size `max(1,lwork)`.
+ * @param[out]    work  Workspace array of size `max(1,lwork)`.
  * @param[in]     lwork The size of `work`. `lwork>=max(1,n)`, internally
  *                      used to select `nb` such that `lwork>=n*nb`.
  *                      If `lwork=-1`, then a workspace query is assumed; the

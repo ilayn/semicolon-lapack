@@ -34,33 +34,33 @@
  * @param[in]     p        The number of rows in X11. 0 <= P <= M.
  * @param[in]     q        The number of columns in X11 and X21. 0 <= Q <= M and
  *                         M-Q <= min(P,M-P,Q).
- * @param[in,out] X11      Complex array, dimension (ldx11, q).
+ * @param[in,out] X11      Array of dimension (ldx11, q).
  *                         On entry, the top block of the matrix X to be reduced. On
  *                         exit, the columns of tril(X11) specify reflectors for P1 and
  *                         the rows of triu(X11,1) specify reflectors for Q1.
  * @param[in]     ldx11    The leading dimension of X11. ldx11 >= P.
- * @param[in,out] X21      Complex array, dimension (ldx21, q).
+ * @param[in,out] X21      Array of dimension (ldx21, q).
  *                         On entry, the bottom block of the matrix X to be reduced. On
  *                         exit, the columns of tril(X21) specify reflectors for P2.
  * @param[in]     ldx21    The leading dimension of X21. ldx21 >= M-P.
- * @param[out]    theta    Double precision array, dimension (q).
+ * @param[out]    theta    Array of dimension (q).
  *                         The entries of the bidiagonal blocks B11, B21 are defined by
  *                         THETA and PHI. See Further Details.
- * @param[out]    phi      Double precision array, dimension (q-1).
+ * @param[out]    phi      Array of dimension (q-1).
  *                         The entries of the bidiagonal blocks B11, B21 are defined by
  *                         THETA and PHI. See Further Details.
- * @param[out]    taup1    Complex array, dimension (m-q).
+ * @param[out]    taup1    Array of dimension (m-q).
  *                         The scalar factors of the elementary reflectors that define P1.
- * @param[out]    taup2    Complex array, dimension (m-q).
+ * @param[out]    taup2    Array of dimension (m-q).
  *                         The scalar factors of the elementary reflectors that define P2.
- * @param[out]    tauq1    Complex array, dimension (q).
+ * @param[out]    tauq1    Array of dimension (q).
  *                         The scalar factors of the elementary reflectors that define Q1.
- * @param[out]    phantom  Complex array, dimension (m).
+ * @param[out]    phantom  Array of dimension (m).
  *                         The routine computes an M-by-1 column vector Y that is
  *                         orthogonal to the columns of [ X11; X21 ]. PHANTOM(0:P-1) and
  *                         PHANTOM(P:M-1) contain Householder vectors for Y(0:P-1) and
  *                         Y(P:M-1), respectively.
- * @param[out]    work     Complex array, dimension (lwork).
+ * @param[out]    work     Array of dimension (lwork).
  * @param[in]     lwork    The dimension of the array WORK. lwork >= M-Q.
  *                         If lwork = -1, then a workspace query is assumed; the routine
  *                         only calculates the optimal size of the WORK array, returns

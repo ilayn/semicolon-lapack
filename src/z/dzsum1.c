@@ -1,7 +1,7 @@
 /**
  * @file dzsum1.c
  * @brief DZSUM1 takes the sum of the absolute values of a complex
- *        vector and returns a f64 precision result.
+ *        vector and returns a double precision result.
  */
 
 #include <complex.h>
@@ -10,13 +10,13 @@
 
 /**
  * DZSUM1 takes the sum of the absolute values of a complex
- * vector and returns a f64 precision result.
+ * vector and returns a double precision result.
  *
  * Based on DZASUM from the Level 1 BLAS.
  * The change is to use the 'genuine' absolute value.
  *
  * @param[in] n     The number of elements in the vector CX.
- * @param[in] CX    Complex array, dimension (n).
+ * @param[in] CX    Array of dimension (n).
  *                   The vector whose elements will be summed.
  * @param[in] incx  The spacing between successive values of CX. incx > 0.
  */

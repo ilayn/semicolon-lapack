@@ -77,8 +77,8 @@
  * @param[out]    rcondv  Reciprocal condition numbers for eigenvectors.
  * @param[out]    work    Workspace array.
  * @param[in]     lwork   The dimension of work.
- * @param[out]    iwork   Integer workspace array.
- * @param[out]    bwork   Integer array, dimension (n).
+ * @param[out]    iwork   Workspace array.
+ * @param[out]    bwork   Array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

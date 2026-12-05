@@ -59,26 +59,26 @@
  * @param[out]    DSIGMA  Array of dimension (`n`). Contains a copy of the diagonal
  *                        elements (`k-1` singular values and one zero) in the secular
  *                        equation.
- * @param[out]    IDX     Integer array of dimension (`n`). This will contain the
+ * @param[out]    IDX     Array of dimension (`n`). This will contain the
  *                        permutation used to sort the contents of `D` into ascending
  *                        order.
- * @param[out]    IDXP    Integer array of dimension (`n`). This will contain the
+ * @param[out]    IDXP    Array of dimension (`n`). This will contain the
  *                        permutation used to place deflated values of `D` at the end of
  *                        the array. On output `IDXP[1:k-1]` points to the nondeflated
  *                        D-values and `IDXP[k:n-1]` points to the deflated singular
  *                        values.
- * @param[in]     IDXQ    Integer array of dimension (`n`). This contains the permutation
+ * @param[in]     IDXQ    Array of dimension (`n`). This contains the permutation
  *                        which separately sorts the two sub-problems in `D` into
  *                        ascending order. Note that entries in the first half of this
  *                        permutation must first be moved one position backward; and
  *                        entries in the second half must first have `nl+1` added to
  *                        their values.
- * @param[out]    PERM    Integer array of dimension (`n`). The permutations (from
+ * @param[out]    PERM    Array of dimension (`n`). The permutations (from
  *                        deflation and sorting) to be applied to each singular block.
  *                        Not referenced if `icompq=0`.
  * @param[out]    givptr  The number of Givens rotations which took place in this
  *                        subproblem. Not referenced if `icompq=0`.
- * @param[out]    GIVCOL  Integer array of dimension (`ldgcol`, 2). Each pair of numbers
+ * @param[out]    GIVCOL  Array of dimension (`ldgcol`, 2). Each pair of numbers
  *                        indicates a pair of columns to take place in a Givens rotation.
  *                        Not referenced if `icompq=0`.
  * @param[in]     ldgcol  The leading dimension of `GIVCOL`, must be at least `n`.

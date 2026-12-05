@@ -43,7 +43,7 @@
  * @param[in]     p       The number of rows in X11 and X12. 0 <= P <= M.
  * @param[in]     q       The number of columns in X11 and X21. 0 <= Q <=
  *                        MIN(P,M-P,M-Q).
- * @param[in,out] X11     Complex*16 array, dimension (LDX11,Q).
+ * @param[in,out] X11     Array of dimension (LDX11,Q).
  *                        On entry, the top-left block of the unitary matrix to be
  *                        reduced. On exit, the form depends on TRANS:
  *                        If TRANS = 'N', then
@@ -54,7 +54,7 @@
  *                           the columns of tril(X11,-1) specify reflectors for Q1.
  * @param[in]     ldx11   The leading dimension of X11. If TRANS = 'N', then
  *                        LDX11 >= P; else LDX11 >= Q.
- * @param[in,out] X12     Complex*16 array, dimension (LDX12,M-Q).
+ * @param[in,out] X12     Array of dimension (LDX12,M-Q).
  *                        On entry, the top-right block of the unitary matrix to
  *                        be reduced. On exit, the form depends on TRANS:
  *                        If TRANS = 'N', then
@@ -65,7 +65,7 @@
  *                           for Q2.
  * @param[in]     ldx12   The leading dimension of X12. If TRANS = 'N', then
  *                        LDX12 >= P; else LDX12 >= M-Q.
- * @param[in,out] X21     Complex*16 array, dimension (LDX21,Q).
+ * @param[in,out] X21     Array of dimension (LDX21,Q).
  *                        On entry, the bottom-left block of the unitary matrix to
  *                        be reduced. On exit, the form depends on TRANS:
  *                        If TRANS = 'N', then
@@ -74,7 +74,7 @@
  *                           the rows of triu(X21) specify reflectors for P2.
  * @param[in]     ldx21   The leading dimension of X21. If TRANS = 'N', then
  *                        LDX21 >= M-P; else LDX21 >= Q.
- * @param[in,out] X22     Complex*16 array, dimension (LDX22,M-Q).
+ * @param[in,out] X22     Array of dimension (LDX22,M-Q).
  *                        On entry, the bottom-right block of the unitary matrix to
  *                        be reduced. On exit, the form depends on TRANS:
  *                        If TRANS = 'N', then
@@ -85,27 +85,27 @@
  *                           M-P-Q reflectors for P2.
  * @param[in]     ldx22   The leading dimension of X22. If TRANS = 'N', then
  *                        LDX22 >= M-P; else LDX22 >= M-Q.
- * @param[out]    theta   Single precision array, dimension (Q).
+ * @param[out]    theta   Array of dimension (Q).
  *                        The entries of the bidiagonal blocks B11, B12, B21, B22 can
  *                        be computed from the angles THETA and PHI. See Further
  *                        Details.
- * @param[out]    phi     Single precision array, dimension (Q-1).
+ * @param[out]    phi     Array of dimension (Q-1).
  *                        The entries of the bidiagonal blocks B11, B12, B21, B22 can
  *                        be computed from the angles THETA and PHI. See Further
  *                        Details.
- * @param[out]    taup1   Complex*16 array, dimension (P).
+ * @param[out]    taup1   Array of dimension (P).
  *                        The scalar factors of the elementary reflectors that define
  *                        P1.
- * @param[out]    taup2   Complex*16 array, dimension (M-P).
+ * @param[out]    taup2   Array of dimension (M-P).
  *                        The scalar factors of the elementary reflectors that define
  *                        P2.
- * @param[out]    tauq1   Complex*16 array, dimension (Q).
+ * @param[out]    tauq1   Array of dimension (Q).
  *                        The scalar factors of the elementary reflectors that define
  *                        Q1.
- * @param[out]    tauq2   Complex*16 array, dimension (M-Q).
+ * @param[out]    tauq2   Array of dimension (M-Q).
  *                        The scalar factors of the elementary reflectors that define
  *                        Q2.
- * @param[out]    work    Complex*16 array, dimension (LWORK).
+ * @param[out]    work    Array of dimension (LWORK).
  * @param[in]     lwork   The dimension of the array WORK. LWORK >= M-Q.
  *                        If LWORK = -1, then a workspace query is assumed; the routine
  *                        only calculates the optimal size of the WORK array, returns

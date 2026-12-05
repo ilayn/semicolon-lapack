@@ -19,7 +19,7 @@
  * @param[in]     n      The order of the matrix A.
  * @param[in]     k      The offset for the reduction. Elements below the k-th
  *                       subdiagonal in the first NB columns are reduced to zero.
- *                       k < n. (0-based)
+ *                       k < n.
  * @param[in]     nb     The number of columns to be reduced.
  * @param[in,out] A      On entry, the n-by-(n-k) general matrix A.
  *                       On exit, the elements on and above the k-th subdiagonal

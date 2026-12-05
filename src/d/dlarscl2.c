@@ -15,9 +15,9 @@
  *
  * @param[in]     m     The number of rows of D and X. m >= 0.
  * @param[in]     n     The number of columns of X. n >= 0.
- * @param[in]     D     Double precision array, length m.
+ * @param[in]     D     Array of length m.
  *                      Diagonal matrix D, stored as a vector of length m.
- * @param[in,out] X     Double precision array, dimension (ldx, n).
+ * @param[in,out] X     Array of dimension (ldx, n).
  *                      On entry, the matrix X to be scaled by D.
  *                      On exit, the scaled matrix.
  * @param[in]     ldx   The leading dimension of the matrix X. ldx >= m.

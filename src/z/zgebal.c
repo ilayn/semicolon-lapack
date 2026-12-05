@@ -26,7 +26,7 @@
  *                       = 'S': scale only;
  *                       = 'B': both permute and scale.
  * @param[in]     n      The order of the matrix A. N >= 0.
- * @param[in,out] A      Double complex array, dimension (LDA,N).
+ * @param[in,out] A      Array of dimension (LDA,N).
  *                       On entry, the input matrix A.
  *                       On exit, A is overwritten by the balanced matrix.
  *                       If JOB = 'N', A is not referenced.
@@ -34,9 +34,8 @@
  * @param[out]    ilo    ILO and IHI are set to integers such that on exit
  *                       A(i,j) = 0 if i > j and j = 0,...,ILO-1 or I = IHI+1,...,N-1.
  *                       If JOB = 'N' or 'S', ILO = 0 and IHI = N-1.
- *                       Uses 0-based indexing.
- * @param[out]    ihi    See ILO. Uses 0-based indexing.
- * @param[out]    scale  Double precision array, dimension (N).
+ * @param[out]    ihi    See ILO.
+ * @param[out]    scale  Array of dimension (N).
  *                       Details of the permutations and scaling factors applied to A.
  *                       If P(j) is the index of the row and column interchanged
  *                       with row and column j and D(j) is the scaling factor
@@ -45,7 +44,7 @@
  *                                = D(j)    for j = ILO,...,IHI
  *                                = P(j)    for j = IHI+1,...,N-1.
  *                       The order in which the interchanges are made is N-1 to IHI+1,
- *                       then 0 to ILO-1. Permutation indices are 0-based.
+ *                       then 0 to ILO-1.
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if INFO = -i, the i-th argument had an illegal value.

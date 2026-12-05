@@ -24,7 +24,7 @@
  * @param[in]     kd      The number of superdiagonals of the matrix A if
  *                         UPLO = 'U', or the number of subdiagonals if
  *                         UPLO = 'L'.  KD >= 0.
- * @param[in,out] AB      Complex*16 array, dimension (ldab, n).
+ * @param[in,out] AB      Array of dimension (ldab, n).
  *                         On entry, the upper or lower triangle of the
  *                         Hermitian band matrix A, stored in the first KD+1
  *                         rows of the array.
@@ -32,23 +32,23 @@
  *                         during the reduction to tridiagonal form.
  * @param[in]     ldab    The leading dimension of the array AB.
  *                         LDAB >= KD + 1.
- * @param[out]    W       Single precision array, dimension (n).
+ * @param[out]    W       Array of dimension (n).
  *                         If INFO = 0, the eigenvalues in ascending order.
- * @param[out]    Z       Complex*16 array, dimension (ldz, n).
+ * @param[out]    Z       Array of dimension (ldz, n).
  *                         If JOBZ = 'V', then if INFO = 0, Z contains the
  *                         orthonormal eigenvectors of the matrix A.
  *                         If JOBZ = 'N', then Z is not referenced.
  * @param[in]     ldz     The leading dimension of the array Z.  LDZ >= 1,
  *                         and if JOBZ = 'V', LDZ >= max(1,N).
- * @param[out]    work    Complex*16 array, dimension (max(1,lwork)).
+ * @param[out]    work    Array of dimension (max(1,lwork)).
  *                         On exit, if INFO = 0, WORK(0) returns the optimal
  *                         LWORK.
  * @param[in]     lwork   The length of the array WORK.
- * @param[out]    rwork   Single precision array, dimension (lrwork).
+ * @param[out]    rwork   Array of dimension (lrwork).
  *                         On exit, if INFO = 0, RWORK(0) returns the optimal
  *                         LRWORK.
  * @param[in]     lrwork  The dimension of array RWORK.
- * @param[out]    iwork   Integer array, dimension (max(1,liwork)).
+ * @param[out]    iwork   Array of dimension (max(1,liwork)).
  *                         On exit, if INFO = 0, IWORK(0) returns the optimal
  *                         LIWORK.
  * @param[in]     liwork  The dimension of array IWORK.

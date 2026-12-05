@@ -32,7 +32,7 @@
  * @param[in]     n      The order of the elementary reflector.
  * @param[in,out] alpha  On entry, the value alpha.
  *                       On exit, it is overwritten with the value beta.
- * @param[in,out] x      Double complex array, dimension (1+(n-2)*abs(incx)).
+ * @param[in,out] x      Array of dimension (1+(n-2)*abs(incx)).
  *                       On entry, the vector x.
  *                       On exit, it is overwritten with the vector v.
  * @param[in]     incx   The increment between elements of x. incx > 0.

@@ -44,11 +44,11 @@
  *                        eigenvectors. If JOBZ = 'N', Z is not referenced.
  * @param[in]     ldz     Leading dimension of Z. LDZ >= 1, and if JOBZ = 'V', LDZ >= N.
  * @param[out]    isuppz  Support of eigenvectors in Z. Dimension (2*max(1,M)).
- * @param[out]    work    Complex workspace. On exit, work[0] = optimal LWORK.
+ * @param[out]    work    Workspace. On exit, work[0] = optimal LWORK.
  * @param[in]     lwork   Length of work. If -1, workspace query.
- * @param[out]    rwork   Double precision workspace. On exit, rwork[0] = optimal LRWORK.
+ * @param[out]    rwork   Workspace. On exit, rwork[0] = optimal LRWORK.
  * @param[in]     lrwork  Length of rwork. If -1, workspace query.
- * @param[out]    iwork   Integer workspace. On exit, iwork[0] = optimal LIWORK.
+ * @param[out]    iwork   Workspace. On exit, iwork[0] = optimal LIWORK.
  * @param[in]     liwork  Length of iwork. If -1, workspace query.
  * @param[out]    info
  *                         - = 0: successful exit

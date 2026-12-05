@@ -26,16 +26,16 @@
  * @param[in]     mb      The block size used for the storage of T. k >= mb >= 1.
  *                        This must be the same value of mb used to generate T
  *                        in STPLQT.
- * @param[in]     V       Double precision array, dimension (ldv,k).
+ * @param[in]     V       Array of dimension (ldv,k).
  *                        The i-th row must contain the vector which defines
  *                        the elementary reflector H(i), as returned by STPLQT
  *                        in B.
  * @param[in]     ldv     The leading dimension of V. ldv >= k.
- * @param[in]     T       Double precision array, dimension (ldt,k).
+ * @param[in]     T       Array of dimension (ldt,k).
  *                        The upper triangular factors of the block reflectors
  *                        as returned by STPLQT, stored as a mb-by-k matrix.
  * @param[in]     ldt     The leading dimension of T. ldt >= mb.
- * @param[in,out] A       Double precision array, dimension (lda,n) if side='L'
+ * @param[in,out] A       Array of dimension (lda,n) if side='L'
  *                        or (lda,k) if side='R'.
  *                        On entry, the k-by-n or m-by-k matrix A.
  *                        On exit, A is overwritten by the corresponding block
@@ -43,12 +43,12 @@
  * @param[in]     lda     The leading dimension of A.
  *                        If side = 'L', lda >= max(1,k);
  *                        if side = 'R', lda >= max(1,m).
- * @param[in,out] B       Double precision array, dimension (ldb,n).
+ * @param[in,out] B       Array of dimension (ldb,n).
  *                        On entry, the m-by-n matrix B.
  *                        On exit, B is overwritten by the corresponding block
  *                        of Q*C or Q**T*C or C*Q or C*Q**T.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1,m).
- * @param[out]    work    Double precision array. Dimension is n*mb if side='L',
+ * @param[out]    work    Array. Dimension is n*mb if side='L',
  *                        or m*mb if side='R'.
  * @param[out]    info
  *                         - = 0: successful exit.

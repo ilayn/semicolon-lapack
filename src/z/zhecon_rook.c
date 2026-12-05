@@ -18,18 +18,18 @@
  *                      - `'U'`: Upper triangular, form is A = U*D*U**H
  *                      - `'L'`: Lower triangular, form is A = L*D*L**H
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in]     A     Double complex array of dimension `(lda,n)`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
  *                      The block diagonal matrix D and the multipliers used
  *                      to obtain U or L, as computed by `zhetrf_rook`.
  * @param[in]     lda   The leading dimension of A. `lda>=max(1,n)`.
- * @param[in]     ipiv  Integer array of dimension `n`. Details of the
+ * @param[in]     ipiv  Array of dimension `n`. Details of the
  *                      interchanges and block structure of D determined by
  *                      `zhetrf_rook`.
  * @param[in]     anorm The 1-norm of the original matrix A.
  * @param[out]    rcond The reciprocal condition number, computed as
  *                      `rcond=1/(anorm*ainvnm)`, where `ainvnm` estimates
  *                      the 1-norm of `inv(A)`.
- * @param[out]    work  Double complex workspace of dimension `2*n`.
+ * @param[out]    work  Workspace array of dimension `2*n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an

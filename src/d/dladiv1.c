@@ -13,10 +13,10 @@
  * This function computes the real and imaginary parts of `(a + i*b)/(c + i*d)`
  * when `|d| <= |c|`.
  *
- * @param[in]  a Double precision scalar, real part of the numerator.
- * @param[in]  b Double precision scalar, imaginary part of the numerator.
- * @param[in]  c Double precision scalar, real part of the denominator.
- * @param[in]  d Double precision scalar, imaginary part of the denominator.
+ * @param[in]  a Real part of the numerator.
+ * @param[in]  b Imaginary part of the numerator.
+ * @param[in]  c Real part of the denominator.
+ * @param[in]  d Imaginary part of the denominator.
  * @param[out] p Receives the real part of the result.
  * @param[out] q Receives the imaginary part of the result.
  *

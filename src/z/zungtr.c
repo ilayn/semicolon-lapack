@@ -22,15 +22,15 @@
  *                         = 'L': Lower triangle of A contains elementary reflectors
  *                              from ZHETRD.
  * @param[in]     n      The order of the matrix Q. n >= 0.
- * @param[in,out] A      Complex*16 array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the vectors which define the elementary reflectors,
  *                       as returned by ZHETRD.
  *                       On exit, the N-by-N unitary matrix Q.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, n).
- * @param[in]     tau    Complex*16 array, dimension (n-1).
+ * @param[in]     tau    Array of dimension (n-1).
  *                       TAU(i) must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by ZHETRD.
- * @param[out]    work   Complex*16 array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of the array work. lwork >= max(1, n-1).
  *                       For optimum performance lwork >= (n-1)*nb, where nb is

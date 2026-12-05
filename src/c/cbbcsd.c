@@ -41,61 +41,61 @@
  *          0 <= q <= min(p, m-p, m-q).
  *
  * @param[in,out] theta
- *          Single precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[in,out] phi
- *          Single precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *
  * @param[in,out] U1
- *          Complex*16 array, dimension (ldu1, p).
+ *          Array of dimension (ldu1, p).
  *
  * @param[in] ldu1
  *          The leading dimension of U1. ldu1 >= max(1, p).
  *
  * @param[in,out] U2
- *          Complex*16 array, dimension (ldu2, m-p).
+ *          Array of dimension (ldu2, m-p).
  *
  * @param[in] ldu2
  *          The leading dimension of U2. ldu2 >= max(1, m-p).
  *
  * @param[in,out] V1T
- *          Complex*16 array, dimension (ldv1t, q).
+ *          Array of dimension (ldv1t, q).
  *
  * @param[in] ldv1t
  *          The leading dimension of V1T. ldv1t >= max(1, q).
  *
  * @param[in,out] V2T
- *          Complex*16 array, dimension (ldv2t, m-q).
+ *          Array of dimension (ldv2t, m-q).
  *
  * @param[in] ldv2t
  *          The leading dimension of V2T. ldv2t >= max(1, m-q).
  *
  * @param[out] B11D
- *          Single precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[out] B11E
- *          Single precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *
  * @param[out] B12D
- *          Single precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[out] B12E
- *          Single precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *
  * @param[out] B21D
- *          Single precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[out] B21E
- *          Single precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *
  * @param[out] B22D
- *          Single precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[out] B22E
- *          Single precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *
  * @param[out] rwork
- *          Single precision array, dimension (lrwork).
+ *          Array of dimension (lrwork).
  *
  * @param[in] lrwork
  *          The dimension of the array rwork. lrwork >= max(1, 8*q).

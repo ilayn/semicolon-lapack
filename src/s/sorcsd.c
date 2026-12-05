@@ -58,7 +58,7 @@
  *          The number of columns in X11 and X21. 0 <= q <= m.
  *
  * @param[in,out] X11
- *          Double precision array, dimension (ldx11, q).
+ *          Array of dimension (ldx11, q).
  *          On entry, part of the orthogonal matrix whose CSD is desired.
  *
  * @param[in] ldx11
@@ -66,28 +66,28 @@
  *          or ldx11 >= max(1, q) (row-major).
  *
  * @param[in,out] X12
- *          Double precision array, dimension (ldx12, m-q).
+ *          Array of dimension (ldx12, m-q).
  *          On entry, part of the orthogonal matrix whose CSD is desired.
  *
  * @param[in] ldx12
  *          The leading dimension of X12.
  *
  * @param[in,out] X21
- *          Double precision array, dimension (ldx21, q).
+ *          Array of dimension (ldx21, q).
  *          On entry, part of the orthogonal matrix whose CSD is desired.
  *
  * @param[in] ldx21
  *          The leading dimension of X21.
  *
  * @param[in,out] X22
- *          Double precision array, dimension (ldx22, m-q).
+ *          Array of dimension (ldx22, m-q).
  *          On entry, part of the orthogonal matrix whose CSD is desired.
  *
  * @param[in] ldx22
  *          The leading dimension of X22.
  *
  * @param[out] theta
- *          Double precision array, dimension (r), where r = min(p, m-p, q, m-q).
+ *          Array of dimension (r), where r = min(p, m-p, q, m-q).
  *          C = DIAG( COS(THETA(1)), ... , COS(THETA(R)) ) and
  *          S = DIAG( SIN(THETA(1)), ... , SIN(THETA(R)) ).
  *
@@ -116,7 +116,7 @@
  *          The leading dimension of V2T.
  *
  * @param[out] work
- *          Double precision array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          On exit, if info = 0, work[0] returns the optimal lwork.
  *
  * @param[in] lwork
@@ -124,7 +124,7 @@
  *          If lwork = -1, a workspace query is assumed.
  *
  * @param[out] iwork
- *          Integer array, dimension (m - min(p, m-p, q, m-q)).
+ *          Array of dimension (m - min(p, m-p, q, m-q)).
  *
  * @param[out] info
  *                         - = 0: successful exit.

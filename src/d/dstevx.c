@@ -22,32 +22,32 @@
  *                         = 'I': the il-th through iu-th eigenvalues will be
  *                                found.
  * @param[in]     n      The order of the matrix. n >= 0.
- * @param[in,out] D      Double precision array, dimension (n).
+ * @param[in,out] D      Array of dimension (n).
  *                       On entry, the n diagonal elements of the tridiagonal
  *                       matrix A. On exit, D may be multiplied by a constant
  *                       factor chosen to avoid over/underflow.
- * @param[in,out] E      Double precision array, dimension (max(1,n-1)).
+ * @param[in,out] E      Array of dimension (max(1,n-1)).
  *                       On entry, the (n-1) subdiagonal elements. On exit, E
  *                       may be multiplied by a constant factor.
  * @param[in]     vl     If range='V', the lower bound of the interval.
  * @param[in]     vu     If range='V', the upper bound of the interval.
  * @param[in]     il     If range='I', the index of the smallest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  * @param[in]     iu     If range='I', the index of the largest eigenvalue
- *                       to be returned (0-based).
+ *                       to be returned.
  * @param[in]     abstol The absolute error tolerance for the eigenvalues.
  * @param[out]    m      The total number of eigenvalues found.
- * @param[out]    W      Double precision array, dimension (n). The first m
+ * @param[out]    W      Array of dimension (n). The first m
  *                       elements contain the selected eigenvalues in ascending
  *                       order.
- * @param[out]    Z      Double precision array, dimension (ldz, max(1,m)).
+ * @param[out]    Z      Array of dimension (ldz, max(1,m)).
  *                       If jobz='V', the first m columns contain the
  *                       orthonormal eigenvectors.
  * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and if
  *                       jobz='V', ldz >= max(1,n).
- * @param[out]    work   Double precision array, dimension (5*n).
- * @param[out]    iwork  Integer array, dimension (5*n).
- * @param[out]    ifail  Integer array, dimension (n). If jobz='V', on normal
+ * @param[out]    work   Array of dimension (5*n).
+ * @param[out]    iwork  Array of dimension (5*n).
+ * @param[out]    ifail  Array of dimension (n). If jobz='V', on normal
  *                       exit all elements are zero. If info > 0, contains
  *                       indices of eigenvectors that failed to converge.
  * @param[out]    info

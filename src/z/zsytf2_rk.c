@@ -27,7 +27,7 @@
  *                       - `'U'`: Upper triangular
  *                       - `'L'`: Lower triangular
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A.
  *                      On exit, contains:
  *
@@ -39,7 +39,7 @@
  *                        of A. If `uplo='L'`: factor L in the subdiagonal
  *                        part of A.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[out]    E     Complex array of dimension `n`.
+ * @param[out]    E     Array of dimension `n`.
  *                      On exit, contains the superdiagonal (or subdiagonal)
  *                      elements of the symmetric block diagonal matrix D
  *                      with 1-by-1 or 2-by-2 diagonal blocks, where
@@ -48,7 +48,7 @@
  *                      `E[n-1]` is set to 0.
  *                      For a 1-by-1 diagonal block `D(k)`, the element `E[k]`
  *                      is set to 0 in both `uplo='U'` and `uplo='L'` cases.
- * @param[out]    ipiv  Array of dimension `n`. Pivot indices (0-based).
+ * @param[out]    ipiv  Array of dimension `n`. Pivot indices.
  *                      If `uplo='U'`:
  *
  *                      - If `ipiv[k]>=0`, then rows and columns `k` and

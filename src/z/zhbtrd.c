@@ -21,7 +21,7 @@
  * @param[in]     n      The order of the matrix A. n >= 0.
  * @param[in]     kd     The number of super-diagonals (if uplo='U') or
  *                       sub-diagonals (if uplo='L'). kd >= 0.
- * @param[in,out] AB     Complex*16 array, dimension (ldab, n).
+ * @param[in,out] AB     Array of dimension (ldab, n).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       band matrix A, stored in the first kd+1 rows.
  *                       On exit, the diagonal elements are overwritten by the
@@ -31,18 +31,18 @@
  *                       elements of T; the rest is overwritten by values
  *                       generated during the reduction.
  * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
- * @param[out]    D      Double precision array, dimension (n).
+ * @param[out]    D      Array of dimension (n).
  *                       The diagonal elements of T.
- * @param[out]    E      Double precision array, dimension (n-1).
+ * @param[out]    E      Array of dimension (n-1).
  *                       The off-diagonal elements of T.
- * @param[in,out] Q      Complex*16 array, dimension (ldq, n).
+ * @param[in,out] Q      Array of dimension (ldq, n).
  *                       On entry, if vect='U', an n-by-n matrix X.
  *                       On exit, if vect='V', the unitary Q.
  *                       If vect='U', the product X*Q.
  *                       If vect='N', not referenced.
  * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and
  *                       ldq >= n if vect='V' or 'U'.
- * @param[out]    work   Complex*16 workspace array, dimension (n).
+ * @param[out]    work   Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an

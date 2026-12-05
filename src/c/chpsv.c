@@ -48,7 +48,7 @@
  *                       computed by `chptrf`, stored as a packed triangular
  *                       matrix in the same storage format as A.
  * @param[out]    ipiv   Array of dimension `n`. The pivot indices from
- *                       `chptrf` (0-based).
+ *                       `chptrf`.
  * @param[in,out] B      Array of dimension `(ldb,nrhs)`.
  *                       On entry, the n-by-nrhs right hand side matrix B.
  *                       On exit, if `info=0`, the n-by-nrhs solution matrix X.

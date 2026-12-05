@@ -42,7 +42,7 @@
  * @param[in]     l     The number of columns of the matrix A containing the
  *                      meaningful part of the Householder vectors.
  *                      N-M >= l >= 0.
- * @param[in,out] A     Complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the leading M-by-N upper trapezoidal part of
  *                      the array A must contain the matrix to be factorized.
  *                      On exit, the leading M-by-M upper triangular part of A
@@ -51,9 +51,9 @@
  *                      TAU, represent the unitary matrix Z as a product of
  *                      M elementary reflectors.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    tau   Complex array, dimension (m).
+ * @param[out]    tau   Array of dimension (m).
  *                      The scalar factors of the elementary reflectors.
- * @param[out]    work  Complex array, dimension (m).
+ * @param[out]    work  Array of dimension (m).
  */
 void clatrz(const INT m, const INT n, const INT l,
             c64* restrict A, const INT lda,

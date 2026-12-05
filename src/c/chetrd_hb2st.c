@@ -32,7 +32,7 @@
  * @param[in]     kd      The number of superdiagonals of the matrix A if
  *                         UPLO = 'U', or the number of subdiagonals if
  *                         UPLO = 'L'.  KD >= 0.
- * @param[in,out] AB      Single complex array, dimension (LDAB,N).
+ * @param[in,out] AB      Array of dimension (LDAB,N).
  *                         On entry, the upper or lower triangle of the
  *                         Hermitian band matrix A, stored in the first KD+1
  *                         rows of the array.  The j-th column of A is stored
@@ -49,19 +49,19 @@
  *                         elements of T; the rest of AB is overwritten by
  *                         values generated during the reduction.
  * @param[in]     ldab    The leading dimension of the array AB.  LDAB >= KD+1.
- * @param[out]    D       Single precision array, dimension (N).
+ * @param[out]    D       Array of dimension (N).
  *                         The diagonal elements of the tridiagonal matrix T.
- * @param[out]    E       Single precision array, dimension (N-1).
+ * @param[out]    E       Array of dimension (N-1).
  *                         The off-diagonal elements of the tridiagonal matrix T:
  *                         E(i) = T(i,i+1) if UPLO = 'U';
  *                         E(i) = T(i+1,i) if UPLO = 'L'.
- * @param[out]    hous    Single complex array, dimension (MAX(1,LHOUS)).
+ * @param[out]    hous    Array of dimension (MAX(1,LHOUS)).
  *                         Stores the Householder representation.
  * @param[in]     lhous   The dimension of the array HOUS.
  *                         If N = 0 or KD <= 1, LHOUS >= 1, else
  *                         LHOUS = MAX(1, dimension) where
  *                         dimension = 4*N if VECT='N'.
- * @param[out]    work    Single complex array, dimension (MAX(1,LWORK)).
+ * @param[out]    work    Array of dimension (MAX(1,LWORK)).
  *                         On exit, if INFO = 0, WORK(1) returns the optimal
  *                         LWORK.
  * @param[in]     lwork   The dimension of the array WORK.

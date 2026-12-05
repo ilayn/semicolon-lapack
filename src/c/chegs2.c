@@ -25,7 +25,7 @@
  *                      = 'U':  Upper triangular
  *                      = 'L':  Lower triangular
  * @param[in]     n     The order of the matrices A and B.  N >= 0.
- * @param[in,out] A     Complex*16 array, dimension (LDA,N).
+ * @param[in,out] A     Array of dimension (LDA,N).
  *                      On entry, the Hermitian matrix A.  If UPLO = 'U', the leading
  *                      n by n upper triangular part of A contains the upper
  *                      triangular part of the matrix A, and the strictly lower
@@ -36,7 +36,7 @@
  *                      On exit, if INFO = 0, the transformed matrix, stored in the
  *                      same format as A.
  * @param[in]     lda   The leading dimension of the array A.  LDA >= max(1,N).
- * @param[in,out] B     Complex*16 array, dimension (LDB,N).
+ * @param[in,out] B     Array of dimension (LDB,N).
  *                      The triangular factor from the Cholesky factorization of B,
  *                      as returned by CPOTRF.
  *                      B is modified by the routine but restored on exit.

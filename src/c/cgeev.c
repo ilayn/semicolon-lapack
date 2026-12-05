@@ -32,7 +32,7 @@
  * @param[in,out] A  On entry, the N-by-N matrix A.
  *                   On exit, A has been overwritten. Dimension (lda, n).
  * @param[in] lda    The leading dimension of A. lda >= max(1, n).
- * @param[out] W     Complex array, dimension (n). Contains the computed
+ * @param[out] W     Array of dimension (n). Contains the computed
  *                   eigenvalues.
  * @param[out] VL    If jobvl = 'V', the left eigenvectors u(j) are stored
  *                   one after another in the columns of VL, in the same
@@ -48,12 +48,12 @@
  *                   Dimension (ldvr, n).
  * @param[in] ldvr   The leading dimension of VR. ldvr >= 1;
  *                   if jobvr = 'V', ldvr >= n.
- * @param[out] work  Complex workspace array, dimension (max(1, lwork)).
+ * @param[out] work  Workspace array of dimension (max(1, lwork)).
  *                   On exit, if info = 0, work[0] returns optimal lwork.
  * @param[in] lwork  The dimension of work. lwork >= max(1, 2*n).
  *                   For good performance, lwork must generally be larger.
  *                   If lwork = -1, a workspace query is assumed.
- * @param[out] rwork Single precision array, dimension (2*n).
+ * @param[out] rwork Array of dimension (2*n).
  * @param[out] info
  *                   - = 0: successful exit
  *                   - < 0: if info = -i, the i-th argument had an illegal value.
