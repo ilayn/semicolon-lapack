@@ -124,6 +124,20 @@ jobs:
           echo "=== MKL ==="
           pkg-config --modversion mkl-dynamic-lp64-seq
 
+      # Some LAPACK tests compare results bit for bit, such as the eigenvalues
+      # computed with and without eigenvectors. On Intel CPUs MKL 2026.2 rounds
+      # DNRM2 and DZNRM2 differently with the memory alignment of the vector,
+      # unless its CNR mode is on. On AMD CPUs the default mode passes, and CNR
+      # mode pushes one xSTEIN orthogonality ratio (SDRVST type 10) past THRESH.
+      - name: Use MKL's CNR mode on Intel CPUs
+        run: |
+          if grep -q GenuineIntel /proc/cpuinfo; then
+            echo "MKL_CBWR=AUTO,STRICT" >> "$GITHUB_ENV"
+            echo "Intel CPU: MKL_CBWR=AUTO,STRICT"
+          else
+            echo "Not an Intel CPU: MKL_CBWR not set"
+          fi
+
       - name: Configure
         run: meson setup builddir -Dblas=mkl-dynamic-lp64-seq -DSYMBOL_MANGLING='SC_##name'
 
