@@ -8,44 +8,100 @@
 
 /**
  * SGELQ computes an LQ factorization of a real M-by-N matrix A:
+ * @rst
+ * .. code-block:: text
  *
- *    A = ( L 0 ) *  Q
- *
+ *     A = ( L 0 ) *  Q
+ * @endrst
  * where:
+ * - Q is a N-by-N orthogonal matrix;
+ * - L is a lower-triangular M-by-M matrix;
+ * - 0 is a M-by-(N-M) zero matrix, if `m<n`.
  *
- *    Q is a N-by-N orthogonal matrix;
- *    L is a lower-triangular M-by-M matrix;
- *    0 is a M-by-(N-M) zero matrix, if M < N.
- *
- * @param[in]     m      The number of rows of the matrix A. m >= 0.
- * @param[in]     n      The number of columns of the matrix A. n >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       On entry, the M-by-N matrix A.
- *                       On exit, the elements on and below the diagonal
- *                       contain the M-by-min(M,N) lower trapezoidal matrix L;
- *                       the elements above the diagonal are used to store
- *                       part of the data structure to represent Q.
- * @param[in]     lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T      Array of dimension (max(5, tsize)).
- *                       On exit, if info = 0, T[0] returns optimal (or minimal)
- *                       tsize. Remaining T contains part of the data structure
- *                       used to represent Q.
- * @param[in]     tsize  If tsize >= 5, the dimension of the array T.
- *                       If tsize = -1 or -2, then a workspace query is assumed.
- *                       If tsize = -1, calculates optimal size for T.
- *                       If tsize = -2, calculates minimal size for T.
- * @param[out]    work   Workspace array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] contains optimal (or minimal)
- *                       lwork.
- * @param[in]     lwork  The dimension of the array work.
- *                       lwork >= max(1, m), and lwork >= max(1, mb*m) for the
- *                       blocked code, where mb is the row block size.
- *                       If lwork = -1 or -2, then a workspace query is assumed.
- *                       If lwork = -1, calculates optimal size for work.
- *                       If lwork = -2, calculates minimal size for work.
+ * @param[in]     m     The number of rows of the matrix A. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the M-by-N matrix A.
+ *                      On exit, the elements on and below the diagonal of the array
+ *                      contain the M-by-min(M,N) lower trapezoidal matrix L
+ *                      (L is lower triangular if `m<=n`);
+ *                      the elements above the diagonal are used to store part of the
+ *                      data structure to represent Q.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    T     Array of dimension (`max(5,tsize)`).
+ *                      On exit, if `info=0`, `T[0]` returns optimal (or either minimal
+ *                      or optimal, if query is assumed) `tsize`. See `tsize` for details.
+ *                      Remaining `T` contains part of the data structure used to
+ *                      represent Q. If one wants to apply or construct Q, then one needs
+ *                      to keep `T` (in addition to `A`) and pass it to further
+ *                      subroutines.
+ * @param[in]     tsize If `tsize>=5`, the dimension of the array `T`.
+ *                      If `tsize=-1` or `-2`, then a workspace query is assumed. The
+ *                      routine only calculates the sizes of the `T` and `work` arrays,
+ *                      returns these values as the first entries of the `T` and `work`
+ *                      arrays, and no error message related to `T` or `work` is issued
+ *                      by XERBLA.
+ *                      If `tsize=-1`, the routine calculates optimal size of `T` for
+ *                      the optimum performance and returns this value in `T[0]`.
+ *                      If `tsize=-2`, the routine calculates minimal size of `T` and
+ *                      returns this value in `T[0]`.
+ * @param[out]    work  Workspace array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` contains optimal (or either
+ *                      minimal or optimal, if query was assumed) `lwork`.
+ *                      See `lwork` for details.
+ * @param[in]     lwork The dimension of the array `work`.
+ *                      `lwork>=max(1,m)`, and `lwork>=max(1,MB*m)` for the blocked
+ *                      code, where MB is the row block size (see Further Details).
+ *                      If `lwork=-1` or `-2`, then a workspace query is assumed. The
+ *                      routine only calculates the sizes of the `T` and `work` arrays,
+ *                      returns these values as the first entries of the `T` and `work`
+ *                      arrays, and no error message related to `T` or `work` is issued
+ *                      by XERBLA.
+ *                      If `lwork=-1`, the routine calculates optimal size of `work` for
+ *                      the optimal performance and returns this value in `work[0]`.
+ *                      If `lwork=-2`, the routine calculates minimal size of `work` and
+ *                      returns this value in `work[0]`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The goal of the interface is to give maximum freedom to the developers for
+ * creating any LQ factorization algorithm they wish. The triangular
+ * (trapezoidal) L has to be stored in the lower part of A. The upper part of A
+ * and the array ``T`` can be used to store any relevant information for applying
+ * or constructing the Q factor. The ``work`` array can safely be discarded after
+ * exit.
+ *
+ * Caution: One should not expect the sizes of ``T`` and ``work`` to be the same
+ * from one LAPACK implementation to the other, or even from one execution to the
+ * other. A workspace query (for ``T`` and ``work``) is needed at each execution.
+ * However, for a given execution, the size of ``T`` and ``work`` are fixed and
+ * will not change from one query to the next.
+ * @endrst
+ *
+ * @par Further Details particular to this LAPACK implementation:
+ * @rst
+ * These details are particular for this LAPACK implementation. Users should not
+ * take them for granted. These details may change in the future, and are not
+ * likely true for another LAPACK implementation. These details are relevant if one
+ * wants to try to understand the code. They are not part of the interface.
+ *
+ * In this version,
+ *
+ * .. code-block:: text
+ *
+ *     T[1]: row block size (MB)
+ *     T[2]: column block size (NB)
+ *     T[5:tsize-1]: data structure needed for Q, computed by
+ *                   SLASWLQ or SGELQT
+ *
+ * Depending on the matrix dimensions M and N, and row and column
+ * block sizes MB and NB returned by ILAENV, SGELQ will use either
+ * SLASWLQ (if the matrix is short-and-wide) or SGELQT to compute
+ * the LQ factorization.
+ * @endrst
  */
 void sgelq(const INT m, const INT n,
            f32* restrict A, const INT lda,

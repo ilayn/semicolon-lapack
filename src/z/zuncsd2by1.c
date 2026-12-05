@@ -8,108 +8,94 @@
 #include "semicolon_lapack_complex_double.h"
 
 /**
- * ZUNCSD2BY1 computes the CS decomposition of an M-by-Q matrix X with
+ * ZUNCSD2BY1 computes the CS decomposition of an `m`-by-`q` matrix X with
  * orthonormal columns that has been partitioned into a 2-by-1 block
  * structure:
+ * @rst
+ * .. code-block:: text
  *
- *                                [  I1 0  0 ]
- *                                [  0  C  0 ]
- *          [ X11 ]   [ U1 |    ] [  0  0  0 ]
- *      X = [-----] = [---------] [----------] V1**H .
- *          [ X21 ]   [    | U2 ] [  0  0  0 ]
- *                                [  0  S  0 ]
- *                                [  0  0  I2]
- *
- * X11 is P-by-Q. The unitary matrices U1, U2, and V1 are P-by-P,
- * (M-P)-by-(M-P), and Q-by-Q, respectively. C and S are R-by-R
+ *                                    [  I1 0  0 ]
+ *                                    [  0  C  0 ]
+ *              [ X11 ]   [ U1 |    ] [  0  0  0 ]
+ *          X = [-----] = [---------] [----------] V1**T .
+ *              [ X21 ]   [    | U2 ] [  0  0  0 ]
+ *                                    [  0  S  0 ]
+ *                                    [  0  0  I2]
+ * @endrst
+ * X11 is `p`-by-`q`. The unitary matrices U1, U2, and V1 are `p`-by-`p`,
+ * (`m-p`)-by-(`m-p`), and `q`-by-`q`, respectively. C and S are `r`-by-`r`
  * nonnegative diagonal matrices satisfying C^2 + S^2 = I, in which
- * R = MIN(P,M-P,Q,M-Q). I1 is a K1-by-K1 identity matrix and I2 is a
- * K2-by-K2 identity matrix, where K1 = MAX(Q+P-M,0), K2 = MAX(Q-P,0).
+ * `r=min(p,m-p,q,m-q)`. I1 is a K1-by-K1 identity matrix and I2 is a
+ * K2-by-K2 identity matrix, where `K1=max(q+p-m,0)`, `K2=max(q-p,0)`.
  *
- * @param[in] jobu1
- *          = 'Y': U1 is computed;
- *          otherwise: U1 is not computed.
+ * @param[in]     jobu1
+ *                        - `'Y'`: U1 is computed;
+ *                        - otherwise: U1 is not computed.
+ * @param[in]     jobu2
+ *                        - `'Y'`: U2 is computed;
+ *                        - otherwise: U2 is not computed.
+ * @param[in]     jobv1t
+ *                        - `'Y'`: V1T is computed;
+ *                        - otherwise: V1T is not computed.
+ * @param[in]     m       The number of rows in X.
+ * @param[in]     p       The number of rows in X11. `0<=p<=m`.
+ * @param[in]     q       The number of columns in X11 and X21. `0<=q<=m`.
+ * @param[in,out] X11     Array of dimension (`ldx11`,`q`).
+ *                        On entry, part of the unitary matrix whose CSD is desired.
+ * @param[in]     ldx11   The leading dimension of `X11`. `ldx11>=max(1,p)`.
+ * @param[in,out] X21     Array of dimension (`ldx21`,`q`).
+ *                        On entry, part of the unitary matrix whose CSD is desired.
+ * @param[in]     ldx21   The leading dimension of `X21`. `ldx21>=max(1,m-p)`.
+ * @param[out]    theta   Array of dimension (`r`), in which `r=min(p,m-p,q,m-q)`.
+ *                        `C = diag( cos(theta[0]), ..., cos(theta[r-1]) )` and
+ *                        `S = diag( sin(theta[0]), ..., sin(theta[r-1]) )`.
+ * @param[out]    U1      Array of dimension (`ldu1`,`p`).
+ *                        If `jobu1='Y'`, `U1` contains the `p`-by-`p` unitary matrix U1.
+ * @param[in]     ldu1    The leading dimension of `U1`. If `jobu1='Y'`,
+ *                        `ldu1>=max(1,p)`.
+ * @param[out]    U2      Array of dimension (`ldu2`,`m-p`).
+ *                        If `jobu2='Y'`, `U2` contains the (`m-p`)-by-(`m-p`) unitary
+ *                        matrix U2.
+ * @param[in]     ldu2    The leading dimension of `U2`. If `jobu2='Y'`,
+ *                        `ldu2>=max(1,m-p)`.
+ * @param[out]    V1T     Array of dimension (`ldv1t`,`q`).
+ *                        If `jobv1t='Y'`, `V1T` contains the `q`-by-`q` unitary
+ *                        matrix `V1**T`.
+ * @param[in]     ldv1t   The leading dimension of `V1T`. If `jobv1t='Y'`,
+ *                        `ldv1t>=max(1,q)`.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` and `rwork`
+ *                        arrays, returns this value as the first entry of the `work`
+ *                        and `rwork` array, respectively, and no error message related
+ *                        to `lwork` or `lrwork` is issued by XERBLA.
+ * @param[out]    rwork   Array of dimension (`max(1,lrwork)`).
+ *                        On exit, if `info=0`, `rwork[0]` returns the optimal `lrwork`.
+ *                        If `info>0` on exit, `rwork[1:r-1]` contains the values
+ *                        `PHI[0]`, ..., `PHI[r-2]` that, together with `theta[0]`, ...,
+ *                        `theta[r-1]`, define the matrix in intermediate bidiagonal-block
+ *                        form remaining after nonconvergence. `info` specifies the number
+ *                        of nonzero PHI's.
+ * @param[in]     lrwork  The dimension of the array `rwork`.
+ *                        If `lrwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` and `rwork`
+ *                        arrays, returns this value as the first entry of the `work`
+ *                        and `rwork` array, respectively, and no error message related
+ *                        to `lwork` or `lrwork` is issued by XERBLA.
+ * @param[out]    iwork   Array of dimension (`m-min(p,m-p,q,m-q)`).
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: ZBBCSD did not converge. See the description of
+ *                          `rwork` above for details.
  *
- * @param[in] jobu2
- *          = 'Y': U2 is computed;
- *          otherwise: U2 is not computed.
- *
- * @param[in] jobv1t
- *          = 'Y': V1T is computed;
- *          otherwise: V1T is not computed.
- *
- * @param[in] m
- *          The number of rows in X.
- *
- * @param[in] p
- *          The number of rows in X11. 0 <= p <= m.
- *
- * @param[in] q
- *          The number of columns in X11 and X21. 0 <= q <= m.
- *
- * @param[in,out] X11
- *          Array of dimension (ldx11, q).
- *          On entry, part of the unitary matrix whose CSD is desired.
- *
- * @param[in] ldx11
- *          The leading dimension of X11. ldx11 >= max(1, p).
- *
- * @param[in,out] X21
- *          Array of dimension (ldx21, q).
- *          On entry, part of the unitary matrix whose CSD is desired.
- *
- * @param[in] ldx21
- *          The leading dimension of X21. ldx21 >= max(1, m-p).
- *
- * @param[out] theta
- *          Array of dimension (r), where r = min(p, m-p, q, m-q).
- *          C = DIAG( COS(THETA(1)), ... , COS(THETA(R)) ) and
- *          S = DIAG( SIN(THETA(1)), ... , SIN(THETA(R)) ).
- *
- * @param[out] U1
- *          Array of dimension (ldu1, p).
- *          If jobu1 = 'Y', U1 contains the P-by-P unitary matrix U1.
- *
- * @param[in] ldu1
- *          The leading dimension of U1. If jobu1 = 'Y', ldu1 >= max(1, p).
- *
- * @param[out] U2
- *          Array of dimension (ldu2, m-p).
- *          If jobu2 = 'Y', U2 contains the (M-P)-by-(M-P) unitary matrix U2.
- *
- * @param[in] ldu2
- *          The leading dimension of U2. If jobu2 = 'Y', ldu2 >= max(1, m-p).
- *
- * @param[out] V1T
- *          Array of dimension (ldv1t, q).
- *          If jobv1t = 'Y', V1T contains the Q-by-Q unitary matrix V1**H.
- *
- * @param[in] ldv1t
- *          The leading dimension of V1T. If jobv1t = 'Y', ldv1t >= max(1, q).
- *
- * @param[out] work
- *          Array of dimension (max(1, lwork)).
- *          On exit, if info = 0, work[0] returns the optimal lwork.
- *
- * @param[in] lwork
- *          The dimension of the array work.
- *          If lwork = -1, a workspace query is assumed.
- *
- * @param[out] rwork
- *          Array of dimension (max(1, lrwork)).
- *          On exit, if info = 0, rwork[0] returns the optimal lrwork.
- *
- * @param[in] lrwork
- *          The dimension of the array rwork.
- *          If lrwork = -1, a workspace query is assumed.
- *
- * @param[out] iwork
- *          Array of dimension (m - min(p, m-p, q, m-q)).
- *
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: ZBBCSD did not converge.
+ * @par References:
+ * @rst
+ * [1] Brian D. Sutton. Computing the complete CS decomposition. Numer.
+ * Algorithms, 50(1):33-65, 2009.
+ * @endrst
  */
 void zuncsd2by1(
     const char* jobu1,

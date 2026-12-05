@@ -9,45 +9,59 @@
 
 /**
  * DORM2L overwrites the general real m by n matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *    Q * C   if SIDE = 'L' and TRANS = "N", or
- *    Q^T * C if SIDE = 'L' and TRANS = "T", or
- *    C * Q   if SIDE = 'R' and TRANS = "N", or
- *    C * Q^T if SIDE = 'R' and TRANS = "T",
+ *     Q * C     if side = 'L' and trans = 'N', or
  *
+ *     Q**T * C  if side = 'L' and trans = 'T', or
+ *
+ *     C * Q     if side = 'R' and trans = 'N', or
+ *
+ *     C * Q**T  if side = 'R' and trans = 'T',
+ * @endrst
  * where Q is a real orthogonal matrix defined as the product of k
  * elementary reflectors
+ * @rst
+ * .. code-block:: text
  *
- *    Q = H(k-1) . . . H(1) H(0)
+ *     Q = H(k-1) . . . H(1) H(0)
+ * @endrst
+ * as returned by DGEQLF. Q is of order m if `side='L'` and of order n
+ * if `side='R'`.
  *
- * as returned by DGEQLF. Q is of order m if SIDE = 'L' and of order n
- * if SIDE = 'R'.
- *
- * @param[in]     side   'L': apply Q or Q^T from the Left;
- *                       'R': apply Q or Q^T from the Right.
- * @param[in]     trans  'N': apply Q (No transpose);
- *                       'T': apply Q^T (Transpose).
- * @param[in]     m      The number of rows of C. m >= 0.
- * @param[in]     n      The number of columns of C. n >= 0.
- * @param[in]     k      The number of elementary reflectors.
- *                       If SIDE = "L", m >= k >= 0;
- *                       if SIDE = "R", n >= k >= 0.
- * @param[in]     A      The i-th column must contain the vector which defines
- *                       the elementary reflector H(i), as returned by DGEQLF
- *                       in the last k columns. Dimension (lda, k).
- * @param[in]     lda    Leading dimension of A.
- *                       If SIDE = "L", lda >= max(1, m);
- *                       if SIDE = "R", lda >= max(1, n).
- * @param[in]     tau    Array of dimension (k). TAU(i) is the scalar factor
- *                       of H(i), as returned by DGEQLF.
- * @param[in,out] C      On entry, the m-by-n matrix C.
- *                       On exit, C is overwritten by Q*C or Q^T*C or C*Q^T or C*Q.
- * @param[in]     ldc    Leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Workspace, dimension (n) if SIDE = "L",
- *                                   dimension (m) if SIDE = 'R'.
+ * @param[in]     side
+ *                      - `'L'`: apply Q or `Q**T` from the Left
+ *                      - `'R'`: apply Q or `Q**T` from the Right
+ * @param[in]     trans
+ *                      - `'N'`: apply Q  (No transpose)
+ *                      - `'T'`: apply `Q**T` (Transpose)
+ * @param[in]     m     The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix C. `n>=0`.
+ * @param[in]     k     The number of elementary reflectors whose product defines
+ *                      the matrix Q.
+ *                      If `side='L'`, `m>=k>=0`;
+ *                      if `side='R'`, `n>=k>=0`.
+ * @param[in]     A     Array of dimension (`lda`, `k`).
+ *                      Column `i` must contain the vector which defines the
+ *                      elementary reflector H(i), for i = 0, 1, ..., k-1, as returned by
+ *                      DGEQLF in the last k columns of its array argument `A`.
+ * @param[in]     lda   The leading dimension of the array `A`.
+ *                      If `side='L'`, `lda>=max(1,m)`;
+ *                      if `side='R'`, `lda>=max(1,n)`.
+ * @param[in]     tau   Array of dimension (`k`).
+ *                      `tau[i]` must contain the scalar factor of the elementary
+ *                      reflector H(i), as returned by DGEQLF.
+ * @param[in,out] C     Array of dimension (`ldc`, `n`).
+ *                      On entry, the m by n matrix C.
+ *                      On exit, C is overwritten by `Q*C` or `Q**T*C` or `C*Q**T` or `C*Q`.
+ * @param[in]     ldc   The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work  Array of dimension
+ *                      (`n`) if `side='L'`,
+ *                      (`m`) if `side='R'`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void dorm2l(const char* side, const char* trans,
             const INT m, const INT n, const INT k,

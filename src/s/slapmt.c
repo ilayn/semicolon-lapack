@@ -7,22 +7,34 @@
 #include "semicolon_cblas.h"
 
 /**
- * SLAPMT rearranges the columns of the M by N matrix X as specified
- * by the permutation K(1),K(2),...,K(N) of the integers 1,...,N.
+ * SLAPMT rearranges the columns of the `m` by `n` matrix X as specified
+ * by the permutation `K[0]`, `K[1]`, ..., `K[n-1]` of the integers 0, ..., n-1.
+ * If `forwrd` is nonzero, forward permutation:
+ * @rst
+ * .. code-block:: text
  *
- * If FORWRD = 1 (true), forward permutation:
- *      X(*,K(J)) is moved to X(*,J) for J = 1,2,...,N.
+ *     X(*,K[j]) is moved to X(*,j) for j = 0,1,...,n-1.
+ * @endrst
+ * If `forwrd=0`, backward permutation:
+ * @rst
+ * .. code-block:: text
  *
- * If FORWRD = 0 (false), backward permutation:
- *      X(*,J) is moved to X(*,K(J)) for J = 1,2,...,N.
+ *     X(*,j) is moved to X(*,K[j]) for j = 0,1,...,n-1.
+ * @endrst
  *
- * @param[in]     forwrd  = 1: forward permutation. = 0: backward permutation.
- * @param[in]     m       Number of rows of X. m >= 0.
- * @param[in]     n       Number of columns of X. n >= 0.
- * @param[in,out] X       Array (ldx, n). On exit, the permuted matrix.
- * @param[in]     ldx     Leading dimension of X. ldx >= max(1,m).
- * @param[in,out] K       Array (n). Permutation indices.
- *                        On exit, modified internally and then restored.
+ * @param[in]     forwrd
+ *                        - nonzero: forward permutation;
+ *                        - `0`: backward permutation.
+ * @param[in]     m       The number of rows of the matrix X. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix X. `n>=0`.
+ * @param[in,out] X       Array of dimension (`ldx`,`n`).
+ *                        On entry, the `m` by `n` matrix X.
+ *                        On exit, `X` contains the permuted matrix X.
+ * @param[in]     ldx     The leading dimension of the array `X`, `ldx>=max(1,m)`.
+ * @param[in,out] K       Array of dimension (`n`).
+ *                        On entry, `K` contains the permutation vector. `K` is used as
+ *                        internal workspace, but reset to its original value on
+ *                        output.
  */
 void slapmt(const INT forwrd, const INT m, const INT n,
             f32* restrict X, const INT ldx,

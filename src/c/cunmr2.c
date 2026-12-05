@@ -10,57 +10,60 @@
 
 /**
  * CUNMR2 overwrites the general complex m-by-n matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *    Q * C   if SIDE = 'L' and TRANS = 'N', or
+ *     Q * C     if side = 'L' and trans = 'N', or
  *
- *    Q**H* C if SIDE = 'L' and TRANS = 'C', or
+ *     Q**H * C  if side = 'L' and trans = 'C', or
  *
- *    C * Q   if SIDE = 'R' and TRANS = 'N', or
+ *     C * Q     if side = 'R' and trans = 'N', or
  *
- *    C * Q**H if SIDE = 'R' and TRANS = 'C',
- *
+ *     C * Q**H  if side = 'R' and trans = 'C',
+ * @endrst
  * where Q is a complex unitary matrix defined as the product of k
  * elementary reflectors
+ * @rst
+ * .. code-block:: text
  *
- *    Q = H(1)**H H(2)**H . . . H(k)**H
+ *     Q = H(0)**H H(1)**H . . . H(k-1)**H
+ * @endrst
+ * as returned by CGERQF. Q is of order m if `side='L'` and of order n
+ * if `side='R'`.
  *
- * as returned by CGERQF. Q is of order m if SIDE = 'L' and of order n
- * if SIDE = 'R'.
- *
- * @param[in]     side   'L': apply Q or Q**H from the Left;
- *                       'R': apply Q or Q**H from the Right.
- * @param[in]     trans  'N': apply Q (No transpose);
- *                       'C': apply Q**H (Conjugate transpose).
- * @param[in]     m      The number of rows of C. m >= 0.
- * @param[in]     n      The number of columns of C. n >= 0.
- * @param[in]     k      The number of elementary reflectors whose product
- *                       defines the matrix Q.
- *                       If SIDE = 'L', m >= k >= 0;
- *                       if SIDE = 'R', n >= k >= 0.
- * @param[in]     A      Array of dimension
- *                       (lda, m) if SIDE = 'L',
- *                       (lda, n) if SIDE = 'R'.
- *                       The i-th row must contain the vector which defines
- *                       the elementary reflector H(i), for i = 0,1,...,k-1,
- *                       as returned by CGERQF in the last k rows of its
- *                       array argument A.
- *                       A is modified by the routine but restored on exit.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, k).
- * @param[in]     tau    Array of dimension (k).
- *                       tau[i] must contain the scalar factor of the
- *                       elementary reflector H(i), as returned by CGERQF.
- * @param[in,out] C      Array of dimension (ldc, n).
- *                       On entry, the m-by-n matrix C.
- *                       On exit, C is overwritten by Q*C or Q**H*C or
- *                       C*Q**H or C*Q.
- * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Array of dimension
- *                       (n) if SIDE = 'L',
- *                       (m) if SIDE = 'R'.
+ * @param[in]     side
+ *                      - `'L'`: apply Q or `Q**H` from the Left
+ *                      - `'R'`: apply Q or `Q**H` from the Right
+ * @param[in]     trans
+ *                      - `'N'`: apply Q  (No transpose)
+ *                      - `'C'`: apply `Q**H` (Conjugate transpose)
+ * @param[in]     m     The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n     The number of columns of the matrix C. `n>=0`.
+ * @param[in]     k     The number of elementary reflectors whose product defines
+ *                      the matrix Q.
+ *                      If `side='L'`, `m>=k>=0`;
+ *                      if `side='R'`, `n>=k>=0`.
+ * @param[in]     A     Array of dimension
+ *                      (`lda`, `m`) if `side='L'`,
+ *                      (`lda`, `n`) if `side='R'`.
+ *                      Row `i` must contain the vector which defines the
+ *                      elementary reflector H(i), for i = 0, 1, ..., k-1, as returned by
+ *                      CGERQF in the last k rows of its array argument `A`.
+ *                      `A` is modified by the routine but restored on exit.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,k)`.
+ * @param[in]     tau   Array of dimension (`k`).
+ *                      `tau[i]` must contain the scalar factor of the elementary
+ *                      reflector H(i), as returned by CGERQF.
+ * @param[in,out] C     Array of dimension (`ldc`, `n`).
+ *                      On entry, the m-by-n matrix C.
+ *                      On exit, C is overwritten by `Q*C` or `Q**H*C` or `C*Q**H` or `C*Q`.
+ * @param[in]     ldc   The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work  Array of dimension
+ *                      (`n`) if `side='L'`,
+ *                      (`m`) if `side='R'`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an
- *                                illegal value.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void cunmr2(const char* side, const char* trans,
             const INT m, const INT n, const INT k,
