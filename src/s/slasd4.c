@@ -2,6 +2,7 @@
  * @file slasd4.c
  * @brief SLASD4 computes the square root of the i-th updated eigenvalue of a
  *        positive symmetric rank-one modification to a positive diagonal matrix.
+ *        Used by SBDSDC.
  */
 
 #include "semicolon_lapack_single.h"
@@ -18,22 +19,64 @@ static const f32 TEN = 10.0f;
 static const INT MAXIT = 400;
 
 /**
- * SLASD4 computes the square root of the I-th updated eigenvalue of a positive
- * symmetric rank-one modification to a positive diagonal matrix whose entries
- * are given as the squares of the corresponding entries in the array D.
+ * This subroutine computes the square root of the `i`-th updated
+ * eigenvalue of a positive symmetric rank-one modification to
+ * a positive diagonal matrix whose entries are given as the squares
+ * of the corresponding entries in the array `D`, and that
+ * @rst
+ * .. code-block:: text
  *
- * The rank-one modified system is: diag(D) * diag(D) + RHO * Z * Z^T
+ *     0 <= D[i] < D[j]  for  i < j
+ * @endrst
+ * and that `rho > 0`. This is arranged by the calling routine, and is
+ * no loss in generality.  The rank-one modified system is thus
+ * @rst
+ * .. code-block:: text
+ *
+ *     diag( D ) * diag( D ) +  RHO * Z * Z_transpose.
+ * @endrst
+ * where we assume the Euclidean norm of Z is 1.
+ *
+ * The method consists of approximating the rational functions in the
+ * secular equation by simpler interpolating rational functions.
  *
  * @param[in]     n       The length of all arrays.
- * @param[in]     i       The index of the eigenvalue to be computed. 0 <= i <= n-1.
- * @param[in]     D       Array of dimension n. The original eigenvalues, 0 <= D[j] < D[k] for j < k.
- * @param[in]     Z       Array of dimension n. The components of the updating vector.
- * @param[out]    delta   Array of dimension n. Contains (D[j] - sigma_i) in component j.
+ * @param[in]     i       The index of the eigenvalue to be computed.  `0<=i<=n-1`.
+ * @param[in]     D       Array of dimension (`n`).
+ *                        The original eigenvalues.  It is assumed that they are in
+ *                        order, `0 <= D[i] < D[j]` for `i < j`.
+ * @param[in]     Z       Array of dimension (`n`).
+ *                        The components of the updating vector.
+ * @param[out]    delta   Array of dimension (`n`).
+ *                        If `n != 1`, `delta[j]` contains (`D[j] - sigma_i`).
+ *                        If `n=1`, then `delta[0] = 1`.  The vector `delta`
+ *                        contains the information necessary to construct the
+ *                        (singular) eigenvectors.
  * @param[in]     rho     The scalar in the symmetric updating formula.
- * @param[out]    sigma   The computed sigma_i, the i-th updated eigenvalue.
- * @param[out]    work    Array of dimension n. Contains (D[j] + sigma_i) in component j.
+ * @param[out]    sigma   The computed sigma_i, the `i`-th updated eigenvalue.
+ * @param[out]    work    Array of dimension (`n`).
+ *                        If `n != 1`, `work[j]` contains (`D[j] + sigma_i`).
+ *                        If `n=1`, then `work[0] = 1`.
  * @param[out]    info
- *                         - = 0: successful exit. > 0: if info = 1, the updating process failed.
+ *                        - `info=0`: successful exit
+ *                        - `info>0`: if `info=1`, the updating process failed.
+ *
+ * @par Internal Parameters:
+ * @rst
+ * Logical variable ``orgati`` (origin-at-i?) is used for distinguishing
+ * whether ``D[i]`` or ``D[i+1]`` is treated as the origin.
+ *
+ * .. code-block:: text
+ *
+ *     orgati = 1    origin at i
+ *     orgati = 0    origin at i+1
+ *
+ * Logical variable ``swtch3`` (switch-for-3-poles?) is for noting
+ * if we are working with THREE poles!
+ *
+ * ``MAXIT`` is the maximum number of iterations allowed for each
+ * eigenvalue.
+ * @endrst
  */
 void slasd4(const INT n, const INT i, const f32* restrict D,
             const f32* restrict Z, f32* restrict delta,

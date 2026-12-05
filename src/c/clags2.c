@@ -9,29 +9,36 @@
 
 /**
  * CLAGS2 computes 2-by-2 unitary matrices U, V and Q, such
- * that if ( UPPER ) then
+ * that if (`upper`) then
+ * @rst
+ * .. code-block:: text
  *
- *           U**H *A*Q = U**H *( A1 A2 )*Q = ( x  0  )
- *                             ( 0  A3 )     ( x  x  )
- * and
- *           V**H*B*Q = V**H *( B1 B2 )*Q = ( x  0  )
- *                            ( 0  B3 )     ( x  x  )
+ *     U**H *A*Q = U**H *( A1 A2 )*Q = ( x  0  )
+ *                       ( 0  A3 )     ( x  x  )
+ *     and
+ *     V**H*B*Q = V**H *( B1 B2 )*Q = ( x  0  )
+ *                      ( 0  B3 )     ( x  x  )
+ * @endrst
+ * or if (`!upper`) then
+ * @rst
+ * .. code-block:: text
  *
- * or if ( .NOT.UPPER ) then
- *
- *           U**H *A*Q = U**H *( A1 0  )*Q = ( x  x  )
- *                             ( A2 A3 )     ( 0  x  )
- * and
- *           V**H *B*Q = V**H *( B1 0  )*Q = ( x  x  )
- *                             ( B2 B3 )     ( 0  x  )
+ *     U**H *A*Q = U**H *( A1 0  )*Q = ( x  x  )
+ *                       ( A2 A3 )     ( 0  x  )
+ *     and
+ *     V**H *B*Q = V**H *( B1 0  )*Q = ( x  x  )
+ *                       ( B2 B3 )     ( 0  x  )
+ * @endrst
  * where
+ * @rst
+ * .. code-block:: text
  *
- *   U = (   CSU    SNU ), V = (  CSV    SNV ),
- *       ( -SNU**H  CSU )      ( -SNV**H CSV )
+ *     U = (   CSU    SNU ), V = (  CSV    SNV ),
+ *         ( -SNU**H  CSU )      ( -SNV**H CSV )
  *
- *   Q = (   CSQ    SNQ )
- *       ( -SNQ**H  CSQ )
- *
+ *     Q = (   CSQ    SNQ )
+ *         ( -SNQ**H  CSQ )
+ * @endrst
  * The rows of the transformed A and B are parallel. Moreover, if the
  * input 2-by-2 matrix A is not zero, then the transformed (1,1) entry
  * of A is not zero. If the input matrices A and B are both not zero,
@@ -39,19 +46,22 @@
  * first rows of input A and B are parallel and the second rows are
  * zero.
  *
- * @param[in]  upper  = nonzero: the input matrices A and B are upper triangular.
- *                    = 0: the input matrices A and B are lower triangular.
- * @param[in]  a1     Element of the input 2-by-2 upper (lower) triangular matrix A.
- * @param[in]  a2     Element of the input 2-by-2 upper (lower) triangular matrix A.
- * @param[in]  a3     Element of the input 2-by-2 upper (lower) triangular matrix A.
- * @param[in]  b1     Element of the input 2-by-2 upper (lower) triangular matrix B.
- * @param[in]  b2     Element of the input 2-by-2 upper (lower) triangular matrix B.
- * @param[in]  b3     Element of the input 2-by-2 upper (lower) triangular matrix B.
- * @param[out] csu    The desired unitary matrix U.
+ * @param[in]  upper
+ *                    - `upper!=0`: the input matrices A and B are upper triangular.
+ *                    - `upper=0`: the input matrices A and B are lower triangular.
+ * @param[in]  a1
+ * @param[in]  a2
+ * @param[in]  a3     On entry, `a1`, `a2` and `a3` are elements of the input 2-by-2
+ *                    upper (lower) triangular matrix A.
+ * @param[in]  b1
+ * @param[in]  b2
+ * @param[in]  b3     On entry, `b1`, `b2` and `b3` are elements of the input 2-by-2
+ *                    upper (lower) triangular matrix B.
+ * @param[out] csu
  * @param[out] snu    The desired unitary matrix U.
- * @param[out] csv    The desired unitary matrix V.
+ * @param[out] csv
  * @param[out] snv    The desired unitary matrix V.
- * @param[out] csq    The desired unitary matrix Q.
+ * @param[out] csq
  * @param[out] snq    The desired unitary matrix Q.
  */
 void clags2(const INT upper,

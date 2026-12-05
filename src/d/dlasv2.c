@@ -9,28 +9,54 @@
 /**
  * DLASV2 computes the singular value decomposition of a 2-by-2
  * triangular matrix
- *    [  F   G  ]
- *    [  0   H  ].
- * On return, abs(SSMAX) is the larger singular value, abs(SSMIN) is the
- * smaller singular value, and (CSL,SNL) and (CSR,SNR) are the left and
- * right singular vectors for abs(SSMAX), giving the decomposition
+ * @rst
+ * .. code-block:: text
  *
- *    [ CSL  SNL ] [  F   G  ] [ CSR -SNR ]  =  [ SSMAX   0   ]
- *    [-SNL  CSL ] [  0   H  ] [ SNR  CSR ]     [  0    SSMIN ].
+ *     [  F   G  ]
+ *     [  0   H  ].
+ * @endrst
+ * On return, `abs(SSMAX)` is the larger singular value, `abs(SSMIN)` is the
+ * smaller singular value, and (CSL,SNL) and (CSR,SNR) are the left and
+ * right singular vectors for `abs(SSMAX)`, giving the decomposition
+ * @rst
+ * .. code-block:: text
+ *
+ *     [ CSL  SNL ] [  F   G  ] [ CSR -SNR ]  =  [ SSMAX   0   ]
+ *     [-SNL  CSL ] [  0   H  ] [ SNR  CSR ]     [  0    SSMIN ].
+ * @endrst
  *
  * @param[in]  f      The (1,1) element of the 2-by-2 matrix.
  * @param[in]  g      The (1,2) element of the 2-by-2 matrix.
  * @param[in]  h      The (2,2) element of the 2-by-2 matrix.
- * @param[out] ssmin  abs(SSMIN) is the smaller singular value.
- * @param[out] ssmax  abs(SSMAX) is the larger singular value.
- * @param[out] snr    The vector (CSR, SNR) is a unit right singular vector
- *                    for the singular value abs(SSMAX).
- * @param[out] csr    The vector (CSR, SNR) is a unit right singular vector
- *                    for the singular value abs(SSMAX).
- * @param[out] snl    The vector (CSL, SNL) is a unit left singular vector
- *                    for the singular value abs(SSMAX).
- * @param[out] csl    The vector (CSL, SNL) is a unit left singular vector
- *                    for the singular value abs(SSMAX).
+ * @param[out] ssmin  `abs(SSMIN)` is the smaller singular value.
+ * @param[out] ssmax  `abs(SSMAX)` is the larger singular value.
+ * @param[out] snr    The vector (CSR, SNR) is a unit right singular vector for the
+ *                    singular value `abs(SSMAX)`.
+ * @param[out] csr    The vector (CSR, SNR) is a unit right singular vector for the
+ *                    singular value `abs(SSMAX)`.
+ * @param[out] snl    The vector (CSL, SNL) is a unit left singular vector for the
+ *                    singular value `abs(SSMAX)`.
+ * @param[out] csl    The vector (CSL, SNL) is a unit left singular vector for the
+ *                    singular value `abs(SSMAX)`.
+ *
+ * @par Further Details:
+ * @rst
+ * Any input parameter may be aliased with any output parameter.
+ *
+ * Barring over/underflow and assuming a guard digit in subtraction, all
+ * output quantities are correct to within a few units in the last
+ * place (ulps).
+ *
+ * In IEEE arithmetic, the code works correctly if one matrix element is
+ * infinite.
+ *
+ * Overflow will not occur unless the largest singular value itself
+ * overflows or is within a few ulps of overflow.
+ *
+ * Underflow is harmless if underflow is gradual. Otherwise, results
+ * may correspond to a matrix modified by perturbations of size near
+ * the underflow threshold.
+ * @endrst
  */
 void dlasv2(const f64 f, const f64 g, const f64 h,
             f64* ssmin, f64* ssmax,

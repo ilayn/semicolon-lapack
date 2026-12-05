@@ -12,69 +12,83 @@
 /**
  * CBDSQR computes the singular values and, optionally, the right and/or
  * left singular vectors from the singular value decomposition (SVD) of
- * a real N-by-N (upper or lower) bidiagonal matrix B using the implicit
- * zero-shift QR algorithm.  The SVD of B has the form
+ * a real `n`-by-`n` (upper or lower) bidiagonal matrix B using the implicit
+ * zero-shift QR algorithm. The SVD of B has the form
+ * @rst
+ * .. code-block:: text
  *
- *    B = Q * S * P**H
- *
+ *     B = Q * S * P**H
+ * @endrst
  * where S is the diagonal matrix of singular values, Q is an orthogonal
  * matrix of left singular vectors, and P is an orthogonal matrix of
- * right singular vectors.  If left singular vectors are requested, this
+ * right singular vectors. If left singular vectors are requested, this
  * subroutine actually returns U*Q instead of Q, and, if right singular
  * vectors are requested, this subroutine returns P**H*VT instead of
- * P**H, for given complex input matrices U and VT.  When U and VT are
+ * P**H, for given complex input matrices U and VT. When U and VT are
  * the unitary matrices that reduce a general matrix A to bidiagonal
- * form:  A = U*B*VT, as computed by CGEBRD, then
+ * form: A = U*B*VT, as computed by CGEBRD, then
+ * @rst
+ * .. code-block:: text
  *
- *    A = (U*Q) * S * (P**H*VT)
- *
- * is the SVD of A.  Optionally, the subroutine may also compute Q**H*C
+ *     A = (U*Q) * S * (P**H*VT)
+ * @endrst
+ * is the SVD of A. Optionally, the subroutine may also compute Q**H*C
  * for a given complex input matrix C.
  *
- * @param[in]     uplo  = 'U': B is upper bidiagonal;
- *                      = 'L': B is lower bidiagonal.
- * @param[in]     n     The order of the matrix B. n >= 0.
- * @param[in]     ncvt  The number of columns of the matrix VT. ncvt >= 0.
- * @param[in]     nru   The number of rows of the matrix U. nru >= 0.
- * @param[in]     ncc   The number of columns of the matrix C. ncc >= 0.
- * @param[in,out] D     Array of dimension (n).
+ * See "Computing Small Singular Values of Bidiagonal Matrices With
+ * Guaranteed High Relative Accuracy," by J. Demmel and W. Kahan,
+ * LAPACK Working Note #3 (or SIAM J. Sci. Statist. Comput. vol. 11,
+ * no. 5, pp. 873-912, Sept 1990) and
+ * "Accurate singular values and differential qd algorithms," by
+ * B. Parlett and V. Fernando, Technical Report CPAM-554, Mathematics
+ * Department, University of California at Berkeley, July 1992
+ * for a detailed description of the algorithm.
+ *
+ * @param[in]     uplo
+ *                      - `'U'`: B is upper bidiagonal;
+ *                      - `'L'`: B is lower bidiagonal.
+ * @param[in]     n     The order of the matrix B. `n>=0`.
+ * @param[in]     ncvt  The number of columns of the matrix VT. `ncvt>=0`.
+ * @param[in]     nru   The number of rows of the matrix U. `nru>=0`.
+ * @param[in]     ncc   The number of columns of the matrix C. `ncc>=0`.
+ * @param[in,out] D     Array of dimension `n`.
  *                      On entry, the n diagonal elements of the bidiagonal matrix B.
- *                      On exit, if info=0, the singular values of B in decreasing
+ *                      On exit, if `info=0`, the singular values of B in decreasing
  *                      order.
- * @param[in,out] E     Array of dimension (n-1).
- *                      On entry, the N-1 offdiagonal elements of the bidiagonal
+ * @param[in,out] E     Array of dimension `n-1`.
+ *                      On entry, the n-1 offdiagonal elements of the bidiagonal
  *                      matrix B.
- *                      On exit, if info = 0, E is destroyed; if info > 0, D and E
+ *                      On exit, if `info=0`, `E` is destroyed; if `info>0`, `D` and `E`
  *                      will contain the diagonal and superdiagonal elements of a
  *                      bidiagonal matrix orthogonally equivalent to the one given
  *                      as input.
- * @param[in,out] VT    Array of dimension (ldvt, ncvt).
- *                      On entry, an N-by-NCVT matrix VT.
- *                      On exit, VT is overwritten by P**H * VT.
- *                      Not referenced if ncvt = 0.
- * @param[in]     ldvt  The leading dimension of the array VT.
- *                      ldvt >= max(1,n) if ncvt > 0; ldvt >= 1 if ncvt = 0.
- * @param[in,out] U     Array of dimension (ldu, n).
- *                      On entry, an NRU-by-N matrix U.
- *                      On exit, U is overwritten by U * Q.
- *                      Not referenced if nru = 0.
- * @param[in]     ldu   The leading dimension of the array U. ldu >= max(1,nru).
- * @param[in,out] C     Array of dimension (ldc, ncc).
- *                      On entry, an N-by-NCC matrix C.
- *                      On exit, C is overwritten by Q**H * C.
- *                      Not referenced if ncc = 0.
- * @param[in]     ldc   The leading dimension of the array C.
- *                      ldc >= max(1,n) if ncc > 0; ldc >=1 if ncc = 0.
- * @param[out]    rwork Array of dimension (lrwork).
- *                      lrwork = 4*n if ncvt = nru = ncc = 0,
- *                      lrwork = 4*(n-1) otherwise.
+ * @param[in,out] VT    Array of dimension `(ldvt,ncvt)`.
+ *                      On entry, an `n`-by-`ncvt` matrix VT.
+ *                      On exit, `VT` is overwritten by P**H * VT.
+ *                      Not referenced if `ncvt=0`.
+ * @param[in]     ldvt  The leading dimension of the array `VT`.
+ *                      `ldvt>=max(1,n)` if `ncvt>0`; `ldvt>=1` if `ncvt=0`.
+ * @param[in,out] U     Array of dimension `(ldu,n)`.
+ *                      On entry, an `nru`-by-`n` matrix U.
+ *                      On exit, `U` is overwritten by U * Q.
+ *                      Not referenced if `nru=0`.
+ * @param[in]     ldu   The leading dimension of the array `U`. `ldu>=max(1,nru)`.
+ * @param[in,out] C     Array of dimension `(ldc,ncc)`.
+ *                      On entry, an `n`-by-`ncc` matrix C.
+ *                      On exit, `C` is overwritten by Q**H * C.
+ *                      Not referenced if `ncc=0`.
+ * @param[in]     ldc   The leading dimension of the array `C`.
+ *                      `ldc>=max(1,n)` if `ncc>0`; `ldc>=1` if `ncc=0`.
+ * @param[out]    rwork Array of dimension (LRWORK).
+ *                      LRWORK = `4*n`, if `ncvt=nru=ncc=0`, and
+ *                      LRWORK = `4*(n-1)`, otherwise.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: the algorithm did not converge; D and E contain the
- *                           elements of a bidiagonal matrix which is orthogonally
- *                           similar to the input matrix B; if info = i, i
- *                           elements of E have not converged to zero.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: If `info=-i`, the i-th argument had an illegal value
+ *                      - `info>0`: the algorithm did not converge; `D` and `E` contain the
+ *                        elements of a bidiagonal matrix which is orthogonally
+ *                        similar to the input matrix B; if `info=i`, i
+ *                        elements of `E` have not converged to zero.
  */
 void cbdsqr(const char* uplo, const INT n, const INT ncvt, const INT nru,
             const INT ncc, f32* restrict D, f32* restrict E,

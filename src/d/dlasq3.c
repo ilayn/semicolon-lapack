@@ -1,5 +1,7 @@
-/** @file dlasq3.c
- * @brief DLASQ3 checks for deflation, computes shift and calls dqds.
+/**
+ * @file dlasq3.c
+ * @brief DLASQ3 checks for deflation, computes a shift and calls dqds. Used by
+ *        DBDSQR.
  */
 
 #include <math.h>
@@ -13,29 +15,31 @@
  *
  * @param[in]     i0     First index.
  * @param[in,out] n0     Last index.
- * @param[in,out] Z      Array of dimension (4*n0).
- *                        `Z` holds the qd array.
- * @param[in,out] pp     `pp=0` for ping, `pp=1` for pong.
- *                        `pp=2` indicates that flipping was applied to the `Z`
- *                        array and that the initial tests for deflation should
- *                        not be performed.
+ * @param[in,out] Z      Array of dimension (`4*(n0+1)`).
+ *                       `Z` holds the qd array.
+ * @param[in,out] pp
+ *                       - `pp=0`: for ping.
+ *                       - `pp=1`: for pong.
+ *                       - `pp=2`: indicates that flipping was applied to the `Z` array
+ *                         and that the initial tests for deflation should not be
+ *                         performed.
  * @param[out]    dmin   Minimum value of d.
  * @param[out]    sigma  Sum of shifts used in current segment.
- * @param[in,out] desig  Lower order part of `sigma`.
+ * @param[in,out] desig  Lower order part of `sigma`
  * @param[in,out] qmax   Maximum value of q.
  * @param[in,out] nfail  Increment `nfail` by 1 each time the shift was too big.
  * @param[in,out] iter   Increment `iter` by 1 for each iteration.
  * @param[in,out] ndiv   Increment `ndiv` by 1 for each division.
  * @param[in]     ieee   Flag for IEEE or non IEEE arithmetic (passed to DLASQ5).
  * @param[in,out] ttype  Shift type.
- * @param[in,out] dmin1  Minimum value of d, excluding `d[n0]`.
- * @param[in,out] dmin2  Minimum value of d, excluding `d[n0]` and `d[n0-1]`.
- * @param[in,out] dn     `d[n0]`.
- * @param[in,out] dn1    `d[n0-1]`.
- * @param[in,out] dn2    `d[n0-2]`.
- * @param[in,out] g      `g` is passed as an argument in order to save its
- *                        value between calls to DLASQ3.
- * @param[in,out] tau    This is the shift.
+ * @param[in,out] dmin1
+ * @param[in,out] dmin2
+ * @param[in,out] dn
+ * @param[in,out] dn1
+ * @param[in,out] dn2
+ * @param[in,out] g
+ * @param[in,out] tau    These are passed as arguments in order to save their values
+ *                       between calls to DLASQ3.
  */
 void dlasq3(const INT i0, INT* n0, f64* restrict Z,
             INT* pp, f64* dmin, f64* sigma, f64* desig, f64* qmax,

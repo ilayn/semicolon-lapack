@@ -1,6 +1,7 @@
 /**
  * @file dlasq6.c
- * @brief DLASQ6 computes one dqd transform in ping-pong form.
+ * @brief DLASQ6 computes one dqd transform in ping-pong form. Used by DBDSQR
+ *        and DSTEGR.
  */
 
 #include <math.h>
@@ -12,16 +13,18 @@
  *
  * @param[in]     i0     First index.
  * @param[in]     n0     Last index.
- * @param[in,out] Z      Array of dimension (4*N).
- *                        Z holds the qd array. EMIN is stored in Z(4*N0)
- *                        to avoid an extra argument.
- * @param[in]     pp     PP=0 for ping, PP=1 for pong.
+ * @param[in,out] Z      Array of dimension (`4*(n0+1)`).
+ *                       `Z` holds the qd array. EMIN is stored in `Z[4*n0+3]` to avoid
+ *                       an extra argument.
+ * @param[in]     pp
+ *                       - `pp=0`: for ping.
+ *                       - `pp=1`: for pong.
  * @param[out]    dmin   Minimum value of d.
- * @param[out]    dmin1  Minimum value of d, excluding D(N0).
- * @param[out]    dmin2  Minimum value of d, excluding D(N0) and D(N0-1).
- * @param[out]    dn     d(N0), the last value of d.
- * @param[out]    dnm1   d(N0-1).
- * @param[out]    dnm2   d(N0-2).
+ * @param[out]    dmin1  Minimum value of d, excluding `d[n0]`.
+ * @param[out]    dmin2  Minimum value of d, excluding `d[n0]` and `d[n0-1]`.
+ * @param[out]    dn     `d[n0]`, the last value of d.
+ * @param[out]    dnm1   `d[n0-1]`.
+ * @param[out]    dnm2   `d[n0-2]`.
  */
 void dlasq6(const INT i0, const INT n0, f64* restrict Z,
             const INT pp, f64* dmin, f64* dmin1, f64* dmin2,

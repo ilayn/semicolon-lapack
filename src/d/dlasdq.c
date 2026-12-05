@@ -1,7 +1,7 @@
 /**
  * @file dlasdq.c
  * @brief DLASDQ computes the SVD of a real bidiagonal matrix with diagonal d
- *        and off-diagonal e.
+ *        and off-diagonal e. Used by DBDSDC.
  */
 
 #include "semicolon_lapack_double.h"
@@ -11,31 +11,78 @@ static const f64 ZERO = 0.0;
 
 /**
  * DLASDQ computes the singular value decomposition (SVD) of a real
- * (upper or lower) bidiagonal matrix with diagonal D and offdiagonal
- * E, accumulating the transformations if desired. The singular values
- * S are overwritten on D.
+ * (upper or lower) bidiagonal matrix with diagonal `D` and offdiagonal
+ * `E`, accumulating the transformations if desired. Letting B denote
+ * the input bidiagonal matrix, the algorithm computes orthogonal
+ * matrices Q and P such that B = Q * S * P**T (P**T denotes the transpose
+ * of P). The singular values S are overwritten on `D`.
  *
- * @param[in]     uplo    'U' or 'u': B is upper bidiagonal.
- *                        'L' or 'l': B is lower bidiagonal.
- * @param[in]     sqre    = 0: input matrix is N-by-N.
- *                        = 1: input matrix is N-by-(N+1) if uplo='U',
- *                             or (N+1)-by-N if uplo='L'.
- * @param[in]     n       Number of rows and columns. n >= 0.
- * @param[in]     ncvt    Number of columns of VT. ncvt >= 0.
- * @param[in]     nru     Number of rows of U. nru >= 0.
- * @param[in]     ncc     Number of columns of C. ncc >= 0.
- * @param[in,out] D       Array of dimension n. Diagonal entries on entry,
- *                        singular values in ascending order on exit.
- * @param[in,out] E       Array. Offdiagonal entries on entry, zeroed on exit.
- * @param[in,out] VT      Array (ldvt, ncvt). Premultiplied by P^T.
- * @param[in]     ldvt    Leading dimension of VT. ldvt >= 1, >= n if ncvt > 0.
- * @param[in,out] U       Array (ldu, n). Postmultiplied by Q.
- * @param[in]     ldu     Leading dimension of U. ldu >= max(1, nru).
- * @param[in,out] C       Array (ldc, ncc). Premultiplied by Q^T.
- * @param[in]     ldc     Leading dimension of C. ldc >= 1, >= n if ncc > 0.
- * @param[out]    work    Array of dimension 4*n.
+ * The input matrix U  is changed to U  * Q  if desired.
+ * The input matrix VT is changed to P**T * VT if desired.
+ * The input matrix C  is changed to Q**T * C  if desired.
+ *
+ * See "Computing  Small Singular Values of Bidiagonal Matrices With
+ * Guaranteed High Relative Accuracy," by J. Demmel and W. Kahan,
+ * LAPACK Working Note #3, for a detailed description of the algorithm.
+ *
+ * @param[in]     uplo    On entry, `uplo` specifies whether the input bidiagonal matrix
+ *                        is upper or lower bidiagonal, and whether it is square or
+ *                        not.
+ *                        - `'U'` or `'u'`: B is upper bidiagonal.
+ *                        - `'L'` or `'l'`: B is lower bidiagonal.
+ * @param[in]     sqre    The bidiagonal matrix has `n = nl + nr + 1` rows and
+ *                        `m = n + sqre >= n` columns.
+ *                        - `sqre=0`: then the input matrix is `n`-by-`n`.
+ *                        - `sqre=1`: then the input matrix is `n`-by-(`n+1`) if `uplo='U'` and
+ *                          (`n+1`)-by-`n` if `uplo='L'`.
+ * @param[in]     n       On entry, `n` specifies the number of rows and columns
+ *                        in the matrix. `n` must be at least 0.
+ * @param[in]     ncvt    On entry, `ncvt` specifies the number of columns of
+ *                        the matrix `VT`. `ncvt` must be at least 0.
+ * @param[in]     nru     On entry, `nru` specifies the number of rows of
+ *                        the matrix `U`. `nru` must be at least 0.
+ * @param[in]     ncc     On entry, `ncc` specifies the number of columns of
+ *                        the matrix `C`. `ncc` must be at least 0.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry, `D` contains the diagonal entries of the
+ *                        bidiagonal matrix whose SVD is desired. On normal exit,
+ *                        `D` contains the singular values in ascending order.
+ * @param[in,out] E       Array of dimension (`n-1`) if `sqre=0` and `n` if `sqre=1`.
+ *                        On entry, the entries of `E` contain the offdiagonal entries
+ *                        of the bidiagonal matrix whose SVD is desired. On normal
+ *                        exit, `E` will contain 0. If the algorithm does not converge,
+ *                        `D` and `E` will contain the diagonal and superdiagonal entries
+ *                        of a bidiagonal matrix orthogonally equivalent to the one
+ *                        given as input.
+ * @param[in,out] VT      Array of dimension (`ldvt`, `ncvt`).
+ *                        On entry, contains a matrix which on exit has been
+ *                        premultiplied by P**T, dimension `n`-by-`ncvt` if `sqre=0`
+ *                        and (`n+1`)-by-`ncvt` if `sqre=1` (not referenced if `ncvt=0`).
+ * @param[in]     ldvt    On entry, `ldvt` specifies the leading dimension of `VT` as
+ *                        declared in the calling (sub) program. `ldvt` must be at
+ *                        least 1. If `ncvt` is nonzero `ldvt` must also be at least `n`.
+ * @param[in,out] U       Array of dimension (`ldu`, `n`).
+ *                        On entry, contains a  matrix which on exit has been
+ *                        postmultiplied by Q, dimension `nru`-by-`n` if `sqre=0`
+ *                        and `nru`-by-(`n+1`) if `sqre=1` (not referenced if `nru=0`).
+ * @param[in]     ldu     On entry, `ldu` specifies the leading dimension of `U` as
+ *                        declared in the calling (sub) program. `ldu` must be at
+ *                        least `max(1,nru)`.
+ * @param[in,out] C       Array of dimension (`ldc`, `ncc`).
+ *                        On entry, contains an `n`-by-`ncc` matrix which on exit
+ *                        has been premultiplied by Q**T  dimension `n`-by-`ncc` if `sqre=0`
+ *                        and (`n+1`)-by-`ncc` if `sqre=1` (not referenced if `ncc=0`).
+ * @param[in]     ldc     On entry, `ldc` specifies the leading dimension of `C` as
+ *                        declared in the calling (sub) program. `ldc` must be at
+ *                        least 1. If `ncc` is nonzero, `ldc` must also be at least `n`.
+ * @param[out]    work    Workspace array of dimension (`4*n`).
+ *                        Only referenced if one of `ncvt`, `nru`, or `ncc` is
+ *                        nonzero, and if `n` is at least 2.
  * @param[out]    info
- *                         - = 0: success. < 0: illegal argument. > 0: not converged.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: argument number `-info` is illegal.
+ *                        - `info>0`: the algorithm did not converge, and `info`
+ *                          specifies how many superdiagonals did not converge.
  */
 void dlasdq(const char* uplo, const INT sqre, const INT n, const INT ncvt,
             const INT nru, const INT ncc, f64* restrict D,

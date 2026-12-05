@@ -17,7 +17,7 @@ static const f32 FUDGE = 2.0f;
 
 /**
  * SBDSVDX computes the singular value decomposition (SVD) of a real
- * N-by-N (upper or lower) bidiagonal matrix B:  B = U * S * VT,
+ * `n`-by-`n` (upper or lower) bidiagonal matrix B, `B = U * S * VT`,
  * where S is a diagonal matrix with non-negative diagonal elements
  * (the singular values of B), and U and VT are orthogonal matrices
  * of left and right singular vectors, respectively.
@@ -26,41 +26,100 @@ static const f32 FUDGE = 2.0f;
  * and superdiagonal E = [ e_1 e_2 ... e_N-1 ], SBDSVDX computes the
  * singular value decomposition of B through the eigenvalues and
  * eigenvectors of the N*2-by-N*2 tridiagonal matrix
+ * @rst
+ * .. code-block:: text
  *
- *        |  0  d_1                |
- *        | d_1  0  e_1            |
- *  TGK = |     e_1  0  d_2        |
- *        |         d_2  .   .     |
- *        |              .   .   . |
+ *           |  0  d_1                |
+ *           | d_1  0  e_1            |
+ *     TGK = |     e_1  0  d_2        |
+ *           |         d_2  .   .     |
+ *           |              .   .   . |
+ * @endrst
+ * If (s,u,v) is a singular triplet of B with ||u|| = ||v|| = 1, then
+ * (+/-s,q), ||q|| = 1, are eigenpairs of TGK, with q = P * ( u' +/-v' ) /
+ * sqrt(2) = ( v_1 u_1 v_2 u_2 ... v_n u_n ) / sqrt(2), and
+ * P = [ e_{n+1} e_{1} e_{n+2} e_{2} ... ].
  *
- * @param[in]     uplo    = 'U': B is upper bidiagonal.
- *                         = 'L': B is lower bidiagonal.
- * @param[in]     jobz    = 'N': Compute singular values only.
- *                         = 'V': Compute singular values and singular vectors.
- * @param[in]     range   = 'A': all singular values will be found.
- *                         = 'V': all singular values in [VL,VU) will be found.
- *                         = 'I': the IL-th through IU-th singular values.
- * @param[in]     n       The order of the bidiagonal matrix. n >= 0.
- * @param[in,out] D       Array of dimension n. Diagonal elements.
- *                         On exit, very small entries are set to 0.
- * @param[in,out] E       Array of dimension max(1,n-1). Superdiagonal elements.
- *                         On exit, very small entries are set to 0.
- * @param[in]     vl      If range='V', lower bound of interval for singular values.
- * @param[in]     vu      If range='V', upper bound of interval. vu > vl.
- * @param[in]     il      If range='I', index of smallest singular value.
- * @param[in]     iu      If range='I', index of largest singular value.
- * @param[out]    ns      Number of singular values found. 0 <= ns <= n.
- * @param[out]    S       Array (n+1). First ns elements contain selected singular values.
- *                        S[n] may be used as workspace.
- * @param[out]    Z       Array (ldz, K). If jobz='V', singular vectors stored as
- *                        Z = [U; V] with U in rows 1..n and V in rows n+1..2*n.
- * @param[in]     ldz     Leading dimension of Z. ldz >= 1, ldz >= 2*n if jobz='V'.
- * @param[out]    work    Array of dimension 14*n.
- * @param[out]    iwork   Array of dimension 12*n.
+ * Given a TGK matrix, one can either a) compute -s,-v and change signs
+ * so that the singular values (and corresponding vectors) are already in
+ * descending order (as in SGESVD/SGESDD) or b) compute s,v and reorder
+ * the values (and corresponding vectors). SBDSVDX implements a) by
+ * calling SSTEVX (bisection plus inverse iteration, to be replaced
+ * with a version of the Multiple Relative Robust Representation
+ * algorithm. (See P. Willems and B. Lang, A framework for the MR^3
+ * algorithm: theory and implementation, SIAM J. Sci. Comput.,
+ * 35:740-766, 2013.)
+ *
+ * @param[in]     uplo
+ *                        - `'U'`: B is upper bidiagonal;
+ *                        - `'L'`: B is lower bidiagonal.
+ * @param[in]     jobz
+ *                        - `'N'`: Compute singular values only;
+ *                        - `'V'`: Compute singular values and singular vectors.
+ * @param[in]     range
+ *                        - `'A'`: all singular values will be found.
+ *                        - `'V'`: all singular values in the half-open interval
+ *                          [`vl`,`vu`) will be found.
+ *                        - `'I'`: the il-th through iu-th singular values will be found.
+ * @param[in]     n       The order of the bidiagonal matrix. `n>=0`.
+ * @param[in,out] D       Array of dimension `n`.
+ *                        The n diagonal elements of the bidiagonal matrix B.
+ *                        On exit, very small entries are set to 0.
+ * @param[in,out] E       Array of dimension `max(1,n-1)`.
+ *                        The (n-1) superdiagonal elements of the bidiagonal matrix
+ *                        B in elements `E[0:n-2]`.
+ *                        On exit, very small entries are set to 0.
+ * @param[in]     vl      If `range='V'`, the lower bound of the interval to
+ *                        be searched for singular values. `vu>vl`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu      If `range='V'`, the upper bound of the interval to
+ *                        be searched for singular values. `vu>vl`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest singular value to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest singular value to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[out]    ns      The total number of singular values found. `0<=ns<=n`.
+ *                        If `range='A'`, `ns=n`, and if `range='I'`, `ns=iu-il+1`.
+ * @param[out]    S       Array of dimension `2*n`.
+ *                        The first `ns` elements contain the selected singular values in
+ *                        descending order.
+ *                        With `range='V'` and `vl=0`, up to `2*n` entries are written,
+ *                        because each zero singular value is counted twice.
+ * @param[out]    Z       Array of dimension `(2*n,K)`.
+ *                        If `jobz='V'`, then if `info=0` the first `ns` columns of `Z`
+ *                        contain the singular vectors of the matrix B corresponding to
+ *                        the selected singular values, with U in rows 0 to `n-1` and V
+ *                        in rows `n` to `2*n-1`, i.e.
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            Z = [ U ]
+ *                                [ V ]
+ *                        @endrst
+ *                        If `jobz='N'`, then `Z` is not referenced.
+ *                        Note: The user must ensure that at least K = `ns+1` columns are
+ *                        supplied in the array `Z`; if `range='V'`, the exact value of
+ *                        `ns` is not known in advance and an upper bound must be used.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                        `jobz='V'`, `ldz>=max(2,n*2)`.
+ * @param[out]    work    Array of dimension `14*n`.
+ * @param[out]    iwork   Array of dimension `12*n`.
+ *                        If `jobz='V'`, then if `info=0`, the first `ns` elements of
+ *                        `iwork` are -1. If `info>0`, then `iwork` contains the indices
+ *                        of the eigenvectors that failed to converge in SSTEVX.
  * @param[out]    info
- *                         - = 0: success.
- *                         - < 0: illegal argument.
- *                         - > 0: i eigenvectors failed to converge in SSTEVX.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info>0`: if `info=i`, then i eigenvectors failed to converge
+ *                          in SSTEVX. The indices of the eigenvectors
+ *                          (as returned by SSTEVX) are stored in the
+ *                          array `iwork`.
+ *                          If `info=n*2+1`, an internal error occurred.
  */
 void sbdsvdx(const char* uplo, const char* jobz, const char* range, const INT n,
              f32* restrict D, f32* restrict E,

@@ -6,63 +6,62 @@
 #include "semicolon_lapack_double.h"
 
 /**
- * DORGBR generates one of the real orthogonal matrices Q or P**T
+ * DORGBR generates one of the real orthogonal matrices Q or `P**T`
  * determined by DGEBRD when reducing a real matrix A to bidiagonal
- * form: A = Q * B * P**T.  Q and P**T are defined as products of
+ * form: `A = Q * B * P**T`. Q and `P**T` are defined as products of
  * elementary reflectors H(i) or G(i) respectively.
  *
- * If VECT = 'Q', A is assumed to have been an M-by-K matrix, and Q
+ * If `vect='Q'`, A is assumed to have been an M-by-K matrix, and Q
  * is of order M:
- * if m >= k, Q = H(1) H(2) . . . H(k) and DORGBR returns the first n
- * columns of Q, where m >= n >= k;
- * if m < k, Q = H(1) H(2) . . . H(m-1) and DORGBR returns Q as an
- * M-by-M matrix.
+ * - if `m>=k`, Q = H(0) H(1) . . . H(k-1) and DORGBR returns the first n
+ *   columns of Q, where `m>=n>=k`;
+ * - if `m<k`, Q = H(0) H(1) . . . H(m-2) and DORGBR returns Q as an
+ *   M-by-M matrix.
  *
- * If VECT = 'P', A is assumed to have been a K-by-N matrix, and P**T
+ * If `vect='P'`, A is assumed to have been a K-by-N matrix, and `P**T`
  * is of order N:
- * if k < n, P**T = G(k) . . . G(2) G(1) and DORGBR returns the first m
- * rows of P**T, where n >= m >= k;
- * if k >= n, P**T = G(n-1) . . . G(2) G(1) and DORGBR returns P**T as
- * an N-by-N matrix.
+ * - if `k<n`, `P**T` = G(k-1) . . . G(1) G(0) and DORGBR returns the first m
+ *   rows of `P**T`, where `n>=m>=k`;
+ * - if `k>=n`, `P**T` = G(n-2) . . . G(1) G(0) and DORGBR returns `P**T` as
+ *   an N-by-N matrix.
  *
- * @param[in]     vect  Specifies whether the matrix Q or the matrix P**T is
+ * @param[in]     vect  Specifies whether the matrix Q or the matrix `P**T` is
  *                      required, as defined in the transformation applied by DGEBRD:
- *                      = 'Q': generate Q;
- *                      = 'P': generate P**T.
- * @param[in]     m     The number of rows of the matrix Q or P**T to be returned.
- *                      m >= 0.
- * @param[in]     n     The number of columns of the matrix Q or P**T to be returned.
- *                      n >= 0.
- *                      If vect = 'Q', m >= n >= min(m,k);
- *                      if vect = 'P', n >= m >= min(n,k).
- * @param[in]     k     If vect = 'Q', the number of columns in the original M-by-K
+ *                      - `'Q'`: generate Q;
+ *                      - `'P'`: generate `P**T`.
+ * @param[in]     m     The number of rows of the matrix Q or `P**T` to be returned.
+ *                      `m>=0`.
+ * @param[in]     n     The number of columns of the matrix Q or `P**T` to be returned.
+ *                      `n>=0`.
+ *                      If `vect='Q'`, `m>=n>=min(m,k)`;
+ *                      if `vect='P'`, `n>=m>=min(n,k)`.
+ * @param[in]     k     If `vect='Q'`, the number of columns in the original M-by-K
  *                      matrix reduced by DGEBRD.
- *                      If vect = 'P', the number of rows in the original K-by-N
+ *                      If `vect='P'`, the number of rows in the original K-by-N
  *                      matrix reduced by DGEBRD.
- *                      k >= 0.
- * @param[in,out] A     Array of dimension (lda, n).
+ *                      `k>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
  *                      On entry, the vectors which define the elementary reflectors,
  *                      as returned by DGEBRD.
- *                      On exit, the M-by-N matrix Q or P**T.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1,m).
- * @param[in]     tau   Array of dimension
- *                      (min(m,k)) if vect = 'Q'
- *                      (min(n,k)) if vect = 'P'
- *                      tau[i] must contain the scalar factor of the elementary
- *                      reflector H(i) or G(i), which determines Q or P**T, as
- *                      returned by DGEBRD in its array argument TAUQ or TAUP.
- * @param[out]    work  Array of dimension (max(1,lwork)).
- *                      On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork The dimension of the array work. lwork >= max(1,min(m,n)).
- *                      For optimum performance lwork >= min(m,n)*NB, where NB
+ *                      On exit, the M-by-N matrix Q or `P**T`.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in]     tau   Array of dimension (`min(m,k)`) if `vect='Q'`, or
+ *                      (`min(n,k)`) if `vect='P'`.
+ *                      `tau[i]` must contain the scalar factor of the elementary
+ *                      reflector H(i) or G(i), which determines Q or `P**T`, as
+ *                      returned by DGEBRD in its array argument `tauq` or `taup`.
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork The dimension of the array `work`. `lwork>=max(1,min(m,n))`.
+ *                      For optimum performance `lwork>=min(m,n)*NB`, where NB
  *                      is the optimal blocksize.
- *                      If lwork = -1, then a workspace query is assumed; the routine
- *                      only calculates the optimal size of the work array, returns
- *                      this value as the first entry of the work array, and no error
- *                      message related to lwork is issued by xerbla.
+ *                      If `lwork=-1`, then a workspace query is assumed; the routine
+ *                      only calculates the optimal size of the `work` array, returns
+ *                      this value as the first entry of the `work` array, and no error
+ *                      message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void dorgbr(const char* vect, const INT m, const INT n, const INT k,
             f64* restrict A, const INT lda,

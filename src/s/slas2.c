@@ -8,8 +8,12 @@
 
 /**
  * SLAS2 computes the singular values of the 2-by-2 matrix
- *    [  F   G  ]
- *    [  0   H  ].
+ * @rst
+ * .. code-block:: text
+ *
+ *     [  F   G  ]
+ *     [  0   H  ].
+ * @endrst
  * On return, SSMIN is the smaller singular value and SSMAX is the
  * larger singular value.
  *
@@ -18,6 +22,23 @@
  * @param[in]  h      The (2,2) element of the 2-by-2 matrix.
  * @param[out] ssmin  The smaller singular value.
  * @param[out] ssmax  The larger singular value.
+ *
+ * @par Further Details:
+ * @rst
+ * Barring over/underflow, all output quantities are correct to within
+ * a few units in the last place (ulps), even in the absence of a guard
+ * digit in addition/subtraction.
+ *
+ * In IEEE arithmetic, the code works correctly if one matrix element is
+ * infinite.
+ *
+ * Overflow will not occur unless the largest singular value itself
+ * overflows, or is within a few ulps of overflow.
+ *
+ * Underflow is harmless if underflow is gradual. Otherwise, results
+ * may correspond to a matrix modified by perturbations of size near
+ * the underflow threshold.
+ * @endrst
  */
 void slas2(const f32 f, const f32 g, const f32 h,
            f32* ssmin, f32* ssmax)

@@ -61,12 +61,6 @@
  * [1] using complete pivoting in the LU factorization.
  * @endrst
  *
- * @par Contributors:
- * @rst
- * | Bo Kagstrom and Peter Poromaa, Department of Computing Science,
- *   Umea University, S-901 87 Umea, Sweden.
- * @endrst
- *
  * @par References:
  * @rst
  * [1] Bo Kagstrom and Lars Westin, Generalized Schur Methods with Condition

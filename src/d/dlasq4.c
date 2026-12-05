@@ -1,31 +1,39 @@
 /**
  * @file dlasq4.c
- * @brief DLASQ4 computes an approximation to the smallest eigenvalue using values of d from the previous transform.
+ * @brief DLASQ4 computes an approximation to the smallest eigenvalue using
+ *        values of d from the previous transform. Used by DBDSQR.
  */
 
 #include <math.h>
 #include "semicolon_lapack_double.h"
 
 /**
- * DLASQ4 computes an approximation TAU to the smallest eigenvalue
+ * DLASQ4 computes an approximation `tau` to the smallest eigenvalue
  * using values of d from the previous transform.
  *
  * @param[in]     i0     First index.
  * @param[in]     n0     Last index.
- * @param[in]     Z      Array of dimension (4*N).
- *                        Z holds the qd array.
- * @param[in]     pp     PP=0 for ping, PP=1 for pong.
- * @param[in]     n0in   The value of N0 at start of EIGTEST.
+ * @param[in]     Z      Array of dimension (`4*(n0+1)`).
+ *                       `Z` holds the qd array.
+ * @param[in]     pp
+ *                       - `pp=0`: for ping.
+ *                       - `pp=1`: for pong.
+ * @param[in]     n0in   The value of `n0` at start of EIGTEST.
  * @param[in]     dmin   Minimum value of d.
- * @param[in]     dmin1  Minimum value of d, excluding D(N0).
- * @param[in]     dmin2  Minimum value of d, excluding D(N0) and D(N0-1).
- * @param[in]     dn     d(N0).
- * @param[in]     dn1    d(N0-1).
- * @param[in]     dn2    d(N0-2).
+ * @param[in]     dmin1  Minimum value of d, excluding `d[n0]`.
+ * @param[in]     dmin2  Minimum value of d, excluding `d[n0]` and `d[n0-1]`.
+ * @param[in]     dn     `d[n0]`
+ * @param[in]     dn1    `d[n0-1]`
+ * @param[in]     dn2    `d[n0-2]`
  * @param[out]    tau    This is the shift.
  * @param[out]    ttype  Shift type.
- * @param[in,out] g      G is passed as an argument in order to save its
- *                        value between calls to DLASQ4.
+ * @param[in,out] g      `g` is passed as an argument in order to save its value between
+ *                       calls to DLASQ4.
+ *
+ * @par Further Details:
+ * @rst
+ * CNST1 = 9/16
+ * @endrst
  */
 void dlasq4(const INT i0, const INT n0, const f64* restrict Z,
             const INT pp, const INT n0in, const f64 dmin,

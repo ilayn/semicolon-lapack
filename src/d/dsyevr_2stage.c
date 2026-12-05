@@ -192,14 +192,6 @@
  *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  *                       - `info>0`: Internal error
  *
- * @par Contributors:
- * @rst
- * | Inderjit Dhillon, IBM Almaden, USA
- * | Osni Marques, LBNL/NERSC, USA
- * | Ken Stanley, Computer Science Division, University of California at Berkeley, USA
- * | Jason Riedy, Computer Science Division, University of California at Berkeley, USA
- * @endrst
- *
  * @par Further Details:
  * @rst
  * All details about the 2stage techniques are available in:

@@ -19,270 +19,278 @@ static inline INT max3i(INT a, INT b, INT c) {
 /** @endcond */
 
 /**
- * DGEJSV computes the singular value decomposition (SVD) of a real M-by-N
- * matrix [A], where M >= N. The SVD of [A] is written as
+ * DGEJSV computes the singular value decomposition (SVD) of a real `m`-by-`n`
+ * matrix [A], where `m>=n`. The SVD of [A] is written as
+ * @rst
+ * .. code-block:: text
  *
- *              [A] = [U] * [SIGMA] * [V]^t,
- *
+ *     [A] = [U] * [SIGMA] * [V]^t,
+ * @endrst
  * where [SIGMA] is an N-by-N (M-by-N) matrix which is zero except for its N
  * diagonal elements, [U] is an M-by-N (or M-by-M) orthonormal matrix, and
  * [V] is an N-by-N orthogonal matrix. The diagonal elements of [SIGMA] are
  * the singular values of [A]. The columns of [U] and [V] are the left and
  * the right singular vectors of [A], respectively. The matrices [U] and [V]
- * are computed and stored in the arrays U and V, respectively. The diagonal
- * of [SIGMA] is computed and stored in the array SVA.
+ * are computed and stored in the arrays `U` and `V`, respectively. The diagonal
+ * of [SIGMA] is computed and stored in the array `SVA`.
+ * DGEJSV can sometimes compute tiny singular values and their singular vectors much
+ * more accurately than other SVD routines, see below under Further Details.
  *
- * DGEJSV can sometimes compute tiny singular values and their singular vectors
- * much more accurately than other SVD routines, see below under Further Details.
+ * @param[in]     joba    Specifies the level of accuracy:
+ *                        - `'C'`: This option works well (high relative accuracy) if
+ *                          `A = B * D`, with well-conditioned B and arbitrary diagonal
+ *                          matrix D. The accuracy cannot be spoiled by COLUMN scaling.
+ *                          The accuracy of the computed output depends on the condition
+ *                          of B, and the procedure aims at the best theoretical accuracy.
+ *                          The relative error `max_{i=1:N}|d sigma_i| / sigma_i` is
+ *                          bounded by `f(M,N)*epsilon*cond(B)`, independent of D.
+ *                          The input matrix is preprocessed with the QRF with column
+ *                          pivoting. This initial preprocessing and preconditioning by
+ *                          a rank revealing QR factorization is common for all values of
+ *                          `joba`. Additional actions are specified as follows:
+ *                        - `'E'`: Computation as with `'C'` with an additional estimate of
+ *                          the condition number of B. It provides a realistic error bound.
+ *                        - `'F'`: If `A = D1 * C * D2` with ill-conditioned diagonal
+ *                          scalings D1, D2, and well-conditioned matrix C, this option
+ *                          gives higher accuracy than the `'C'` option. If the structure
+ *                          of the input matrix is not known, and relative accuracy is
+ *                          desirable, then this option is advisable. The input matrix A
+ *                          is preprocessed with QR factorization with FULL (row and
+ *                          column) pivoting.
+ *                        - `'G'`: Computation as with `'F'` with an additional estimate of
+ *                          the condition number of B, where `A=D*B`. If A has heavily
+ *                          weighted rows, then using this condition number gives too
+ *                          pessimistic error bound.
+ *                        - `'A'`: Small singular values are the noise and the matrix is
+ *                          treated as numerically rank deficient. The error in the
+ *                          computed singular values is bounded by `f(m,n)*epsilon*||A||`.
+ *                          The computed SVD `A = U * S * V^t` restores A up to
+ *                          `f(m,n)*epsilon*||A||`.
+ *                          This gives the procedure the licence to discard (set to zero)
+ *                          all singular values below `N*epsilon*||A||`.
+ *                        - `'R'`: Similar as in `'A'`. Rank revealing property of the
+ *                          initial QR factorization is used do reveal (using triangular
+ *                          factor) a gap `sigma_{r+1} < epsilon * sigma_r` in which case
+ *                          the numerical RANK is declared to be r. The SVD is computed
+ *                          with absolute error bounds, but more accurately than with `'A'`.
+ * @param[in]     jobu    Specifies whether to compute the columns of U:
+ *                        - `'U'`: N columns of U are returned in the array `U`.
+ *                        - `'F'`: full set of M left sing. vectors is returned in the
+ *                          array `U`.
+ *                        - `'W'`: `U` may be used as workspace of length `m*n`. See the
+ *                          description of `U`.
+ *                        - `'N'`: U is not computed.
+ * @param[in]     jobv    Specifies whether to compute the matrix V:
+ *                        - `'V'`: N columns of V are returned in the array `V`; Jacobi
+ *                          rotations are not explicitly accumulated.
+ *                        - `'J'`: N columns of V are returned in the array `V`, but they
+ *                          are computed as the product of Jacobi rotations. This option
+ *                          is allowed only if `jobu!='N'`, i.e. in computing the full SVD.
+ *                        - `'W'`: `V` may be used as workspace of length `n*n`. See the
+ *                          description of `V`.
+ *                        - `'N'`: V is not computed.
+ * @param[in]     jobr    Specifies the RANGE for the singular values. Issues the licence to
+ *                        set to zero small positive singular values if they are outside
+ *                        specified range. If `A!=0` is scaled so that the largest singular
+ *                        value of c*A is around sqrt(BIG), `BIG=DLAMCH('O')`, then `jobr`
+ *                        issues the licence to kill columns of A whose norm in c*A is less
+ *                        than sqrt(SFMIN) (for `jobr='R'`), or less than `SMALL=SFMIN/EPSLN`,
+ *                        where `SFMIN=DLAMCH('S')`, `EPSLN=DLAMCH('E')`.
+ *                        - `'N'`: Do not kill small columns of c*A. This option assumes
+ *                          that BLAS and QR factorizations and triangular solvers are
+ *                          implemented to work in that range. If the condition of A
+ *                          is greater than BIG, use DGESVJ.
+ *                        - `'R'`: RESTRICTED range for sigma(c*A) is [sqrt(SFMIN), sqrt(BIG)]
+ *                          (roughly, as described above). This option is recommended.
+ *                        .
+ *                        For computing the singular values in the FULL range [SFMIN,BIG]
+ *                        use DGESVJ.
+ * @param[in]     jobt    If the matrix is square then the procedure may determine to use
+ *                        transposed A if A^t seems to be better with respect to convergence.
+ *                        If the matrix is not square, `jobt` is ignored. This is subject to
+ *                        changes in the future.
+ *                        The decision is based on two values of entropy over the adjoint
+ *                        orbit of `A^t * A`. See the descriptions of `work[5]` and `work[6]`.
+ *                        - `'T'`: transpose if entropy test indicates possibly faster
+ *                          convergence of Jacobi process if A^t is taken as input. If A is
+ *                          replaced with A^t, then the row pivoting is included
+ *                          automatically.
+ *                        - `'N'`: do not speculate.
+ *                        .
+ *                        This option can be used to compute only the singular values, or the
+ *                        full SVD (U, SIGMA and V). For only one set of singular vectors
+ *                        (U or V), the caller should provide both `U` and `V`, as one of the
+ *                        matrices is used as workspace if the matrix A is transposed.
+ *                        The implementer can easily remove this constraint and make the
+ *                        code more complicated. See the descriptions of `U` and `V`.
+ * @param[in]     jobp    Issues the licence to introduce structured perturbations to drown
+ *                        denormalized numbers. This licence should be active if the
+ *                        denormals are poorly implemented, causing slow computation,
+ *                        especially in cases of fast convergence (!). For details see [1,2].
+ *                        For the sake of simplicity, this perturbations are included only
+ *                        when the full SVD or only the singular values are requested. The
+ *                        implementer/user can easily add the perturbation for the cases of
+ *                        computing one set of singular vectors.
+ *                        - `'P'`: introduce perturbation
+ *                        - `'N'`: do not perturb
+ * @param[in]     m       The number of rows of the input matrix `A`. `m>=0`.
+ * @param[in]     n       The number of columns of the input matrix `A`. `m>=n>=0`.
+ * @param[in,out] A       Array of dimension `(lda,n)`.
+ *                        On entry, the `m`-by-`n` matrix `A`.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[out]    SVA     Array of dimension `n`.
+ *                        On exit,
+ *                        - For `work[0]/work[1]` = ONE: The singular values of A. During
+ *                          the computation `SVA` contains Euclidean column norms of the
+ *                          iterated matrices in the array `A`.
+ *                        - For `work[0]!=work[1]`: The singular values of A are
+ *                          `(work[0]/work[1]) * SVA[0:n-1]`. This factored form is used if
+ *                          sigma_max(A) overflows or if small singular values have been
+ *                          saved from underflow by scaling the input matrix A.
+ *                        - If `jobr='R'` then some of the singular values may be returned
+ *                          as exact zeros obtained by "set to zero" because they are
+ *                          below the numerical rank threshold or are denormalized numbers.
+ * @param[out]    U       Array of dimension `(ldu,n)` or `(ldu,m)`.
+ *                        - If `jobu='U'`, then `U` contains on exit the `m`-by-`n` matrix of
+ *                          the left singular vectors.
+ *                        - If `jobu='F'`, then `U` contains on exit the `m`-by-`m` matrix of
+ *                          the left singular vectors, including an ONB
+ *                          of the orthogonal complement of the Range(A).
+ *                        - If `jobu='W'` and (`jobv='V'` and `jobt='T'` and `m=n`),
+ *                          then `U` is used as workspace if the procedure
+ *                          replaces A with A^t. In that case, [V] is computed
+ *                          in `U` as left singular vectors of A^t and then
+ *                          copied back to the `V` array. This `'W'` option is just
+ *                          a reminder to the caller that in this case `U` is
+ *                          reserved as workspace of length `n*n`.
+ *                        - If `jobu='N'`, `U` is not referenced, unless `jobt='T'`.
+ * @param[in]     ldu     The leading dimension of the array `U`, `ldu>=1`.
+ *                        If `jobu='U'` or `'F'` or `'W'`, then `ldu>=m`.
+ * @param[out]    V       Array of dimension `(ldv,n)`.
+ *                        - If `jobv='V'`, `'J'` then `V` contains on exit the `n`-by-`n`
+ *                          matrix of the right singular vectors;
+ *                        - If `jobv='W'`, and (`jobu='U'` and `jobt='T'` and `m=n`),
+ *                          then `V` is used as workspace if the procedure
+ *                          replaces A with A^t. In that case, [U] is computed
+ *                          in `V` as right singular vectors of A^t and then
+ *                          copied back to the `U` array. This `'W'` option is just
+ *                          a reminder to the caller that in this case `V` is
+ *                          reserved as workspace of length `n*n`.
+ *                        - If `jobv='N'`, `V` is not referenced, unless `jobt='T'`.
+ * @param[in]     ldv     The leading dimension of the array `V`, `ldv>=1`.
+ *                        If `jobv='V'` or `'J'` or `'W'`, then `ldv>=n`.
+ * @param[out]    work    Array of dimension `max(7,lwork)`.
+ *                        On exit, if `n>0` and `m>0` (else not referenced),
+ *                        @rst
+ *                        .. code-block:: text
  *
- * @param[in] joba
- *        Specifies the level of accuracy:
- *        - 'C': This option works well (high relative accuracy) if A = B * D,
- *              with well-conditioned B and arbitrary diagonal matrix D.
- *              The accuracy cannot be spoiled by COLUMN scaling. The
- *              accuracy of the computed output depends on the condition of
- *              B, and the procedure aims at the best theoretical accuracy.
- *              The relative error max_{i=1:N}|d sigma_i| / sigma_i is
- *              bounded by f(M,N)*epsilon* cond(B), independent of D.
- *              The input matrix is preprocessed with the QRF with column
- *              pivoting. This initial preprocessing and preconditioning by
- *              a rank revealing QR factorization is common for all values of
- *              JOBA. Additional actions are specified as follows:
- *        - 'E': Computation as with 'C' with an additional estimate of the
- *              condition number of B. It provides a realistic error bound.
- *        - 'F': If A = D1 * C * D2 with ill-conditioned diagonal scalings
- *              D1, D2, and well-conditioned matrix C, this option gives
- *              higher accuracy than the 'C' option. If the structure of the
- *              input matrix is not known, and relative accuracy is
- *              desirable, then this option is advisable. The input matrix A
- *              is preprocessed with QR factorization with FULL (row and
- *              column) pivoting.
- *        - 'G': Computation as with 'F' with an additional estimate of the
- *              condition number of B, where A=D*B. If A has heavily weighted
- *              rows, then using this condition number gives too pessimistic
- *              error bound.
- *        - 'A': Small singular values are the noise and the matrix is treated
- *              as numerically rank deficient. The error in the computed
- *              singular values is bounded by f(m,n)*epsilon*||A||.
- *              The computed SVD A = U * S * V^t restores A up to
- *              f(m,n)*epsilon*||A||.
- *              This gives the procedure the licence to discard (set to zero)
- *              all singular values below N*epsilon*||A||.
- *        - 'R': Similar as in 'A'. Rank revealing property of the initial
- *              QR factorization is used do reveal (using triangular factor)
- *              a gap sigma_{r+1} < epsilon * sigma_r in which case the
- *              numerical RANK is declared to be r. The SVD is computed with
- *              absolute error bounds, but more accurately than with 'A'.
+ *                            work[0] = SCALE = work[1] / work[0] is the scaling factor such
+ *                                      that SCALE*SVA[0:n-1] are the computed singular values
+ *                                      of A. (See the description of SVA.)
+ *                            work[1] = See the description of work[0].
+ *                            work[2] = SCONDA is an estimate for the condition number of
+ *                                      column equilibrated A. (If joba = 'E' or 'G')
+ *                                      SCONDA is an estimate of sqrt(||(R^t * R)^(-1)||_1).
+ *                                      It is computed using DPOCON. It holds
+ *                                      N^(-1/4) * SCONDA <= ||R^(-1)||_2 <= N^(1/4) * SCONDA
+ *                                      where R is the triangular factor from the QRF of A.
+ *                                      However, if R is truncated and the numerical rank is
+ *                                      determined to be strictly smaller than N, SCONDA is
+ *                                      returned as -1, thus indicating that the smallest
+ *                                      singular values might be lost.
  *
- * @param[in] jobu
- *        Specifies whether to compute the columns of U:
- *        - 'U': N columns of U are returned in the array U.
- *        - 'F': full set of M left sing. vectors is returned in the array U.
- *        - 'W': U may be used as workspace of length M*N. See the description
- *              of U.
- *        - 'N': U is not computed.
+ *                        If full SVD is needed, the following two condition numbers are
+ *                        useful for the analysis of the algorithm. They are provided for
+ *                        a developer/implementer who is familiar with the details of
+ *                        the method.
  *
- * @param[in] jobv
- *        Specifies whether to compute the matrix V:
- *        - 'V': N columns of V are returned in the array V; Jacobi rotations
- *              are not explicitly accumulated.
- *        - 'J': N columns of V are returned in the array V, but they are
- *              computed as the product of Jacobi rotations. This option is
- *              allowed only if JOBU .NE. 'N', i.e. in computing the full SVD.
- *        - 'W': V may be used as workspace of length N*N. See the description
- *              of V.
- *        - 'N': V is not computed.
+ *                        .. code-block:: text
  *
- * @param[in] jobr
- *        Specifies the RANGE for the singular values. Issues the licence to
- *        set to zero small positive singular values if they are outside
- *        specified range. If A .NE. 0 is scaled so that the largest singular
- *        value of c*A is around sqrt(BIG), BIG=DLAMCH('O'), then JOBR issues
- *        the licence to kill columns of A whose norm in c*A is less than
- *        sqrt(SFMIN) (for JOBR = 'R'), or less than SMALL=SFMIN/EPSLN,
- *        where SFMIN=DLAMCH('S'), EPSLN=DLAMCH('E').
- *        - 'N': Do not kill small columns of c*A. This option assumes that
- *              BLAS and QR factorizations and triangular solvers are
- *              implemented to work in that range. If the condition of A
- *              is greater than BIG, use DGESVJ.
- *        - 'R': RESTRICTED range for sigma(c*A) is [sqrt(SFMIN), sqrt(BIG)]
- *              (roughly, as described above). This option is recommended.
- *        For computing the singular values in the FULL range [SFMIN,BIG]
- *        use DGESVJ.
+ *                            work[3] = an estimate of the scaled condition number of the
+ *                                      triangular factor in the first QR factorization.
+ *                            work[4] = an estimate of the scaled condition number of the
+ *                                      triangular factor in the second QR factorization.
  *
- * @param[in] jobt
- *        If the matrix is square then the procedure may determine to use
- *        transposed A if A^t seems to be better with respect to convergence.
- *        If the matrix is not square, JOBT is ignored. This is subject to
- *        changes in the future.
- *        The decision is based on two values of entropy over the adjoint
- *        orbit of A^t * A. See the descriptions of work[5] and work[6].
- *        - 'T': transpose if entropy test indicates possibly faster
- *              convergence of Jacobi process if A^t is taken as input. If A is
- *              replaced with A^t, then the row pivoting is included automatically.
- *        - 'N': do not speculate.
- *        This option can be used to compute only the singular values, or the
- *        full SVD (U, SIGMA and V). For only one set of singular vectors
- *        (U or V), the caller should provide both U and V, as one of the
- *        matrices is used as workspace if the matrix A is transposed.
- *        The implementer can easily remove this constraint and make the
- *        code more complicated. See the descriptions of U and V.
+ *                        The following two parameters are computed if ``jobt='T'``.
+ *                        They are provided for a developer/implementer who is familiar
+ *                        with the details of the method.
  *
- * @param[in] jobp
- *        Issues the licence to introduce structured perturbations to drown
- *        denormalized numbers. This licence should be active if the
- *        denormals are poorly implemented, causing slow computation,
- *        especially in cases of fast convergence (!). For details see [1,2].
- *        For the sake of simplicity, this perturbations are included only
- *        when the full SVD or only the singular values are requested. The
- *        implementer/user can easily add the perturbation for the cases of
- *        computing one set of singular vectors.
- *        - 'P': introduce perturbation
- *        - 'N': do not perturb
+ *                        .. code-block:: text
  *
- * @param[in] m
- *        The number of rows of the input matrix A. M >= 0.
+ *                            work[5] = the entropy of A^t*A :: this is the Shannon entropy
+ *                                      of diag(A^t*A) / Trace(A^t*A) taken as point in the
+ *                                      probability simplex.
+ *                            work[6] = the entropy of A*A^t.
+ *                        @endrst
+ * @param[in]     lwork   Length of `work` to confirm proper allocation of work space.
+ *                        `lwork` depends on the job:
+ *                        @rst
+ *                        .. code-block:: text
  *
- * @param[in] n
- *        The number of columns of the input matrix A. M >= N >= 0.
+ *                            If only SIGMA is needed (jobu = 'N', jobv = 'N') and
+ *                              -> .. no scaled condition estimate required (JOBE = 'N'):
+ *                                 lwork >= max(2*m+n,4*n+1,7). This is the minimal requirement.
+ *                                 ->> For optimal performance (blocked code) the optimal value
+ *                                 is lwork >= max(2*m+n,3*n+(n+1)*NB,7). Here NB is the optimal
+ *                                 block size for DGEQP3 and DGEQRF.
+ *                                 In general, optimal lwork is computed as
+ *                                 lwork >= max(2*m+n,n+LWORK(DGEQP3),n+LWORK(DGEQRF), 7).
+ *                              -> .. an estimate of the scaled condition number of A is
+ *                                 required (joba='E', 'G'). In this case, lwork is the maximum
+ *                                 of the above and n*n+4*n, i.e. lwork >= max(2*m+n,n*n+4*n,7).
+ *                                 ->> For optimal performance (blocked code) the optimal value
+ *                                 is lwork >= max(2*m+n,3*n+(n+1)*NB, n*n+4*n, 7).
+ *                                 In general, the optimal length lwork is computed as
+ *                                 lwork >= max(2*m+n,n+LWORK(DGEQP3),n+LWORK(DGEQRF),
+ *                                                                       n+n*n+LWORK(DPOCON),7).
  *
- * @param[in,out] A
- *        Array of dimension (lda, n).
- *        On entry, the M-by-N matrix A.
+ *                            If SIGMA and the right singular vectors are needed (jobv = 'V'),
+ *                              -> the minimal requirement is lwork >= max(2*m+n,4*n+1,7).
+ *                              -> For optimal performance, lwork >= max(2*m+n,3*n+(n+1)*NB,7),
+ *                                 where NB is the optimal block size for DGEQP3, DGEQRF, DGELQF,
+ *                                 DORMLQ. In general, the optimal length lwork is computed as
+ *                                 lwork >= max(2*m+n,n+LWORK(DGEQP3), n+LWORK(DPOCON),
+ *                                         n+LWORK(DGELQF), 2*n+LWORK(DGEQRF), n+LWORK(DORMLQ)).
  *
- * @param[in] lda
- *        The leading dimension of the array A. lda >= max(1, m).
+ *                            If SIGMA and the left singular vectors are needed
+ *                              -> the minimal requirement is lwork >= max(2*m+n,4*n+1,7).
+ *                              -> For optimal performance:
+ *                                 if jobu = 'U' :: lwork >= max(2*m+n,3*n+(n+1)*NB,7),
+ *                                 if jobu = 'F' :: lwork >= max(2*m+n,3*n+(n+1)*NB,n+m*NB,7),
+ *                                 where NB is the optimal block size for DGEQP3, DGEQRF, DORMQR.
+ *                                 In general, the optimal length lwork is computed as
+ *                                 lwork >= max(2*m+n,n+LWORK(DGEQP3),n+LWORK(DPOCON),
+ *                                          2*n+LWORK(DGEQRF), n+LWORK(DORMQR)).
+ *                                 Here LWORK(DORMQR) equals n*NB (for jobu = 'U') or
+ *                                 m*NB (for jobu = 'F').
  *
- * @param[out] SVA
- *        Array of dimension (n).
- *        On exit:
- *        - For work[0]/work[1] = 1: The singular values of A. During the
- *          computation SVA contains Euclidean column norms of the
- *          iterated matrices in the array A.
- *        - For work[0] != work[1]: The singular values of A are
- *          (work[0]/work[1]) * SVA[0:n-1]. This factored form is used if
- *          sigma_max(A) overflows or if small singular values have been
- *          saved from underflow by scaling the input matrix A.
- *        - If JOBR='R' then some of the singular values may be returned
- *          as exact zeros obtained by "set to zero" because they are
- *          below the numerical rank threshold or are denormalized numbers.
+ *                            If the full SVD is needed: (jobu = 'U' or jobu = 'F') and
+ *                              -> if jobv = 'V'
+ *                                 the minimal requirement is lwork >= max(2*m+n,6*n+2*n*n).
+ *                              -> if jobv = 'J' the minimal requirement is
+ *                                 lwork >= max(2*m+n, 4*n+n*n,2*n+n*n+6).
+ *                              -> For optimal performance, lwork should be additionally
+ *                                 larger than n+m*NB, where NB is the optimal block size
+ *                                 for DORMQR.
+ *                        @endrst
+ * @param[out]    iwork   Array of dimension `max(3,m+3*n)`.
+ *                        On exit,
+ *                        - `iwork[0]` = the numerical rank determined after the initial
+ *                          QR factorization with pivoting. See the descriptions
+ *                          of `joba` and `jobr`.
+ *                        - `iwork[1]` = the number of the computed nonzero singular values
+ *                        - `iwork[2]` = if nonzero, a warning message:
+ *                          If `iwork[2]=1` then some of the column norms of A
+ *                          were denormalized floats. The requested high accuracy
+ *                          is not warranted by the data.
+ * @param[out]    info
+ *                        - `info<0`: if `info=-i`, then the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit;
+ *                        - `info>0`: DGEJSV did not converge in the maximal allowed number
+ *                          of sweeps. The computed values may be inaccurate.
  *
- * @param[out] U
- *        Array of dimension (ldu, n) or (ldu, m).
- *        - If JOBU = 'U', then U contains on exit the M-by-N matrix of
- *          the left singular vectors.
- *        - If JOBU = 'F', then U contains on exit the M-by-M matrix of
- *          the left singular vectors, including an ONB of the orthogonal
- *          complement of the Range(A).
- *        - If JOBU = 'W' and (JOBV = 'V' and JOBT = 'T' and M = N),
- *          then U is used as workspace if the procedure replaces A with A^t.
- *          In that case, [V] is computed in U as left singular vectors of A^t
- *          and then copied back to the V array. This 'W' option is just
- *          a reminder to the caller that in this case U is reserved as
- *          workspace of length N*N.
- *        - If JOBU = 'N', U is not referenced, unless JOBT='T'.
- *
- * @param[in] ldu
- *        The leading dimension of the array U. ldu >= 1.
- *        If JOBU = 'U' or 'F' or 'W', then ldu >= m.
- *
- * @param[out] V
- *        Array of dimension (ldv, n).
- *        - If JOBV = 'V' or 'J', then V contains on exit the N-by-N matrix of
- *          the right singular vectors.
- *        - If JOBV = 'W' and (JOBU = 'U' and JOBT = 'T' and M = N),
- *          then V is used as workspace if the procedure replaces A with A^t.
- *          In that case, [U] is computed in V as right singular vectors of A^t
- *          and then copied back to the U array. This 'W' option is just
- *          a reminder to the caller that in this case V is reserved as
- *          workspace of length N*N.
- *        - If JOBV = 'N', V is not referenced, unless JOBT='T'.
- *
- * @param[in] ldv
- *        The leading dimension of the array V. ldv >= 1.
- *        If JOBV = 'V' or 'J' or 'W', then ldv >= n.
- *
- * @param[out] work
- *        Array of dimension (max(7, lwork)).
- *        On exit, if n > 0 and m > 0 (else not referenced):
- *        - work[0] = SCALE = work[1] / work[0] is the scaling factor such
- *                   that SCALE*SVA[0:n-1] are the computed singular values
- *                   of A. (See the description of SVA.)
- *        - work[1] = See the description of work[0].
- *        - work[2] = SCONDA is an estimate for the condition number of
- *                   column equilibrated A. (If JOBA = 'E' or 'G')
- *                   SCONDA is an estimate of sqrt(||(R^t * R)^(-1)||_1).
- *                   It is computed using DPOCON. It holds
- *                   N^(-1/4) * SCONDA <= ||R^(-1)||_2 <= N^(1/4) * SCONDA
- *                   where R is the triangular factor from the QRF of A.
- *                   However, if R is truncated and the numerical rank is
- *                   determined to be strictly smaller than N, SCONDA is
- *                   returned as -1, thus indicating that the smallest
- *                   singular values might be lost.
- *
- *        If full SVD is needed, the following two condition numbers are
- *        useful for the analysis of the algorithm. They are provided for
- *        a developer/implementer who is familiar with the details of
- *        the method.
- *
- *        - work[3] = an estimate of the scaled condition number of the
- *                   triangular factor in the first QR factorization.
- *        - work[4] = an estimate of the scaled condition number of the
- *                   triangular factor in the second QR factorization.
- *
- *        The following two parameters are computed if JOBT = 'T'.
- *        They are provided for a developer/implementer who is familiar
- *        with the details of the method.
- *
- *        - work[5] = the entropy of A^t*A :: this is the Shannon entropy
- *                   of diag(A^t*A) / Trace(A^t*A) taken as point in the
- *                   probability simplex.
- *        - work[6] = the entropy of A*A^t.
- *
- * @param[in] lwork
- *        Length of work to confirm proper allocation of work space.
- *        LWORK depends on the job:
- *
- *        If only SIGMA is needed (JOBU = 'N', JOBV = 'N') and
- *          - no scaled condition estimate required (JOBA != 'E','G'):
- *            lwork >= max(2*m+n, 4*n+1, 7). This is the minimal requirement.
- *            For optimal performance (blocked code) the optimal value
- *            is lwork >= max(2*m+n, 3*n+(n+1)*NB, 7). Here NB is the optimal
- *            block size for DGEQP3 and DGEQRF.
- *          - an estimate of the scaled condition number of A is
- *            required (JOBA='E', 'G'). In this case, lwork is the maximum
- *            of the above and n*n+4*n, i.e. lwork >= max(2*m+n, n*n+4*n, 7).
- *
- *        If SIGMA and the right singular vectors are needed (JOBV = 'V'):
- *            lwork >= max(2*m+n, 4*n+1, 7).
- *
- *        If SIGMA and the left singular vectors are needed:
- *            lwork >= max(2*m+n, 4*n+1, 7).
- *            if JOBU = 'F': lwork >= max(2*m+n, 3*n+(n+1)*NB, n+m*NB, 7).
- *
- *        If the full SVD is needed: (JOBU = 'U' or JOBU = 'F') and
- *          - if JOBV = 'V': lwork >= max(2*m+n, 6*n+2*n*n).
- *          - if JOBV = 'J': lwork >= max(2*m+n, 4*n+n*n, 2*n+n*n+6).
- *
- * @param[out] iwork
- *        Array of dimension (max(3, m+3*n)).
- *        On exit:
- *        - iwork[0] = the numerical rank determined after the initial
- *                    QR factorization with pivoting. See the descriptions
- *                    of JOBA and JOBR.
- *        - iwork[1] = the number of the computed nonzero singular values
- *        - iwork[2] = if nonzero, a warning message:
- *                    If iwork[2] = 1 then some of the column norms of A
- *                    were denormalized floats. The requested high accuracy
- *                    is not warranted by the data.
- *
- * @param[out] info
- *                           - < 0: if info = -i, then the i-th argument had an illegal value.
- *                           - = 0: successful exit.
- *                           - > 0: DGEJSV did not converge in the maximal allowed number
- *                           of sweeps. The computed values may be inaccurate.
  * @par Further Details:
- *
+ * @rst
  * DGEJSV implements a preconditioned Jacobi SVD algorithm. It uses DGEQP3,
  * DGEQRF, and DGELQF as preprocessors and preconditioners. Optionally, an
  * additional row pivoting can be used as a preprocessor, which in some
@@ -297,14 +305,14 @@ static inline INT max3i(INT a, INT b, INT c) {
  * in software, independent of D. For more details see [1], [2].
  *
  * The computational range for the singular values can be the full range
- * (UNDERFLOW, OVERFLOW), provided that the machine arithmetic and the BLAS
+ * ( UNDERFLOW,OVERFLOW ), provided that the machine arithmetic and the BLAS
  * & LAPACK routines called by DGEJSV are implemented to work in that range.
  * If that is not the case, then the restriction for safe computation with
  * the singular values in the range of normalized IEEE numbers is that the
  * spectral condition number kappa(A)=sigma_max(A)/sigma_min(A) does not
  * overflow. This code (DGEJSV) is best used in this restricted range,
- * meaning that singular values of magnitude below ||A||_2 / DLAMCH('O') are
- * returned as zeros. See JOBR for details on this.
+ * meaning that singular values of magnitude below ``||A||_2 / DLAMCH('O')`` are
+ * returned as zeros. See ``jobr`` for details on this.
  *
  * Further, this implementation is somewhat slower than the one described
  * in [1,2] due to replacement of some non-LAPACK components, and because
@@ -324,31 +332,27 @@ static inline INT max3i(INT a, INT b, INT c) {
  * this extra QRF step easily. The implementer can also improve data movement
  * (matrix transpose, matrix copy, matrix transposed copy) - this
  * implementation of DGEJSV uses only the simplest, naive data movement.
- *
- * @par Contributors:
- * Zlatko Drmac (Zagreb, Croatia) and Kresimir Veselic (Hagen, Germany)
+ * @endrst
  *
  * @par References:
+ * @rst
  * [1] Z. Drmac and K. Veselic: New fast and accurate Jacobi SVD algorithm I.
- *     SIAM J. Matrix Anal. Appl. Vol. 35, No. 2 (2008), pp. 1322-1342.
- *     LAPACK Working note 169.
+ * SIAM J. Matrix Anal. Appl. Vol. 35, No. 2 (2008), pp. 1322-1342.
+ * LAPACK Working note 169.
  *
  * [2] Z. Drmac and K. Veselic: New fast and accurate Jacobi SVD algorithm II.
- *     SIAM J. Matrix Anal. Appl. Vol. 35, No. 2 (2008), pp. 1343-1362.
- *     LAPACK Working note 170.
+ * SIAM J. Matrix Anal. Appl. Vol. 35, No. 2 (2008), pp. 1343-1362.
+ * LAPACK Working note 170.
  *
  * [3] Z. Drmac and Z. Bujanovic: On the failure of rank-revealing QR
- *     factorization software - a case study.
- *     ACM Trans. Math. Softw. Vol. 35, No 2 (2008), pp. 1-28.
- *     LAPACK Working note 176.
+ * factorization software - a case study.
+ * ACM Trans. Math. Softw. Vol. 35, No 2 (2008), pp. 1-28.
+ * LAPACK Working note 176.
  *
  * [4] Z. Drmac: SIGMA - mathematical software library for accurate SVD, PSV,
- *     QSVD, (H,K)-SVD computations.
- *     Department of Mathematics, University of Zagreb, 2008.
- *
- * @par Bugs, examples and comments:
- * Please report all bugs and send interesting examples and/or comments to
- * drmac@math.hr. Thank you.
+ * QSVD, (H,K)-SVD computations.
+ * Department of Mathematics, University of Zagreb, 2008.
+ * @endrst
  */
 void dgejsv(const char* joba, const char* jobu, const char* jobv,
             const char* jobr, const char* jobt, const char* jobp,

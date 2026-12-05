@@ -10,22 +10,26 @@
 
 /**
  * Given two column vectors X and Y, let
+ * @rst
+ * .. code-block:: text
  *
- *                      A = ( X Y ).
- *
+ *     A = ( X Y ).
+ * @endrst
  * The subroutine first computes the QR factorization of A = Q*R,
  * and then computes the SVD of the 2-by-2 upper triangular matrix R.
- * The smaller singular value of R is returned in SSMIN, which is used
+ * The smaller singular value of R is returned in `ssmin`, which is used
  * as the measurement of the linear dependency of the vectors X and Y.
  *
  * @param[in]     n      The length of the vectors X and Y.
- * @param[in,out] x      On entry, X contains the N-vector X.
- *                       On exit, X is overwritten.
- * @param[in]     incx   The increment between successive elements of X. INCX > 0.
- * @param[in,out] y      On entry, Y contains the N-vector Y.
- *                       On exit, Y is overwritten.
- * @param[in]     incy   The increment between successive elements of Y. INCY > 0.
- * @param[out]    ssmin  The smallest singular value of the N-by-2 matrix A = ( X Y ).
+ * @param[in,out] x      Array of dimension (`1+(n-1)*incx`).
+ *                       On entry, `x` contains the `n`-vector X.
+ *                       On exit, `x` is overwritten.
+ * @param[in]     incx   The increment between successive elements of `x`. `incx>0`.
+ * @param[in,out] y      Array of dimension (`1+(n-1)*incy`).
+ *                       On entry, `y` contains the `n`-vector Y.
+ *                       On exit, `y` is overwritten.
+ * @param[in]     incy   The increment between successive elements of `y`. `incy>0`.
+ * @param[out]    ssmin  The smallest singular value of the `n`-by-2 matrix A = ( X Y ).
  */
 void zlapll(const INT n, c128* restrict x, const INT incx,
             c128* restrict y, const INT incy, f64* ssmin)

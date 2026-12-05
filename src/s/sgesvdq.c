@@ -13,15 +13,6 @@ static const f32 ONE = 1.0f;
 
 /**
  * SGESVDQ computes the singular value decomposition (SVD) of a real
- * M-by-N matrix A, where M >= N. The SVD of A is written as
- *
- *              A = U * SIGMA * V**T
- *
- * where SIGMA is an N-by-N diagonal matrix, U is an M-by-N orthonormal
- * matrix, and V is an N-by-N orthogonal matrix.
- */
-/**
- * SGESVDQ computes the singular value decomposition (SVD) of a real
  * `m`-by-`n` matrix `A`, where `m>=n`. The SVD of `A` is written as
  * @rst
  * .. code-block:: text
@@ -36,54 +27,58 @@ static const f32 ONE = 1.0f;
  * left and the right singular vectors of `A`, respectively.
  *
  * @param[in]     joba  Specifies the level of accuracy in the computed SVD.
- *                      `joba='A'`: The requested accuracy corresponds to having the
- *                      backward error bounded by `|| delta A ||_F <= f(m,n)*EPS*|| A ||_F`,
- *                      where `EPS = slamch("Epsilon")`. This authorises SGESVDQ to
- *                      truncate the computed triangular factor in a rank revealing
- *                      QR factorization whenever the truncated part is below the
- *                      threshold of the order of `EPS * ||A||_F`. This is aggressive
- *                      truncation level.
- *                      `joba='M'`: Similarly as with `'A'`, but the truncation is more
- *                      gentle: it is allowed only when there is a drop on the diagonal
- *                      of the triangular factor in the QR factorization. This is medium
- *                      truncation level.
- *                      `joba='H'`: High accuracy requested. No numerical rank
- *                      determination based on the rank revealing QR factorization is
- *                      attempted.
- *                      `joba='E'`: Same as `'H'`, and in addition the condition number
- *                      of column scaled `A` is estimated and returned in `rwork[0]`.
- *                      `N^(-1/4)*rwork[0] <= ||pinv(A_scaled)||_2 <= N^(1/4)*rwork[0]`.
- * @param[in]     jobp  `jobp='P'`: The rows of `A` are ordered in decreasing order with
- *                      respect to `||A(i,:)||_\infty`. This enhances numerical accuracy
- *                      at the cost of extra data movement. Recommended for numerical
- *                      robustness.
- *                      `jobp='N'`: No row pivoting.
- * @param[in]     jobr  `jobr='T'`: After the initial pivoted QR factorization, SGESVD is
- *                      applied to the transposed `R**T` of the computed triangular factor
- *                      R. This involves some extra data movement (matrix transpositions).
- *                      Useful for experiments, research and development.
- *                      `jobr='N'`: The triangular factor R is given as input to SGESVD.
- *                      This may be preferred as it involves less data movement.
- * @param[in]     jobu  `jobu='A'`: All `m` left singular vectors are computed and returned
- *                      in the matrix `U`. See the description of `U`.
- *                      `jobu='S'` or `jobu='U'`: `n = min(m,n)` left singular vectors are
- *                      computed and returned in the matrix `U`. See the description of `U`.
- *                      `jobu='R'`: Numerical rank `numrank` is determined and only
- *                      `numrank` left singular vectors are computed and returned in the
- *                      matrix `U`.
- *                      `jobu='F'`: The `n` left singular vectors are returned in factored
- *                      form as the product of the Q factor from the initial QR
- *                      factorization and the `n` left singular vectors of `(R**T, 0)**T`.
- *                      If row pivoting is used, then the necessary information on the row
- *                      pivoting is stored in `iwork[n:n+m-2]`.
- *                      `jobu='N'`: The left singular vectors are not computed.
- * @param[in]     jobv  `jobv='A'` or `jobv='V'`: All `n` right singular vectors are
- *                      computed and returned in the matrix `V`.
- *                      `jobv='R'`: Numerical rank `numrank` is determined and only
- *                      `numrank` right singular vectors are computed and returned in the
- *                      matrix `V`. This option is allowed only if `jobu='R'` or `jobu='N'`;
- *                      otherwise it is illegal.
- *                      `jobv='N'`: The right singular vectors are not computed.
+ *                      - `'A'`: The requested accuracy corresponds to having the
+ *                        backward error bounded by `|| delta A ||_F <= f(m,n)*EPS*|| A ||_F`,
+ *                        where `EPS = slamch("Epsilon")`. This authorises SGESVDQ to
+ *                        truncate the computed triangular factor in a rank revealing
+ *                        QR factorization whenever the truncated part is below the
+ *                        threshold of the order of `EPS * ||A||_F`. This is aggressive
+ *                        truncation level.
+ *                      - `'M'`: Similarly as with `'A'`, but the truncation is more
+ *                        gentle: it is allowed only when there is a drop on the diagonal
+ *                        of the triangular factor in the QR factorization. This is medium
+ *                        truncation level.
+ *                      - `'H'`: High accuracy requested. No numerical rank
+ *                        determination based on the rank revealing QR factorization is
+ *                        attempted.
+ *                      - `'E'`: Same as `'H'`, and in addition the condition number
+ *                        of column scaled `A` is estimated and returned in `rwork[0]`.
+ *                        `N^(-1/4)*rwork[0] <= ||pinv(A_scaled)||_2 <= N^(1/4)*rwork[0]`.
+ * @param[in]     jobp
+ *                      - `'P'`: The rows of `A` are ordered in decreasing order with
+ *                        respect to `||A(i,:)||_\infty`. This enhances numerical accuracy
+ *                        at the cost of extra data movement. Recommended for numerical
+ *                        robustness.
+ *                      - `'N'`: No row pivoting.
+ * @param[in]     jobr
+ *                      - `'T'`: After the initial pivoted QR factorization, SGESVD is
+ *                        applied to the transposed `R**T` of the computed triangular factor
+ *                        R. This involves some extra data movement (matrix transpositions).
+ *                        Useful for experiments, research and development.
+ *                      - `'N'`: The triangular factor R is given as input to SGESVD.
+ *                        This may be preferred as it involves less data movement.
+ * @param[in]     jobu
+ *                      - `'A'`: All `m` left singular vectors are computed and returned
+ *                        in the matrix `U`. See the description of `U`.
+ *                      - `'S'` or `'U'`: `n = min(m,n)` left singular vectors are
+ *                        computed and returned in the matrix `U`. See the description of `U`.
+ *                      - `'R'`: Numerical rank `numrank` is determined and only
+ *                        `numrank` left singular vectors are computed and returned in the
+ *                        matrix `U`.
+ *                      - `'F'`: The `n` left singular vectors are returned in factored
+ *                        form as the product of the Q factor from the initial QR
+ *                        factorization and the `n` left singular vectors of `(R**T, 0)**T`.
+ *                        If row pivoting is used, then the necessary information on the row
+ *                        pivoting is stored in `iwork[n:n+m-2]`.
+ *                      - `'N'`: The left singular vectors are not computed.
+ * @param[in]     jobv
+ *                      - `'A'`, `'V'`: All `n` right singular vectors are
+ *                        computed and returned in the matrix `V`.
+ *                      - `'R'`: Numerical rank `numrank` is determined and only
+ *                        `numrank` right singular vectors are computed and returned in the
+ *                        matrix `V`. This option is allowed only if `jobu='R'` or `jobu='N'`;
+ *                        otherwise it is illegal.
+ *                      - `'N'`: The right singular vectors are not computed.
  * @param[in]     m     The number of rows of the input matrix `A`. `m>=0`.
  * @param[in]     n     The number of columns of the input matrix `A`. `m>=n>=0`.
  * @param[in,out] A     Array of dimensions `lda` x `n`. On entry, the input matrix `A`.
@@ -225,11 +220,12 @@ static const f32 ONE = 1.0f;
  *                      only calculates and returns the optimal and minimal sizes
  *                      for the `work`, `iwork`, and `rwork` arrays, and no error
  *                      message related to `lwork` is issued by XERBLA.
- * @param[out]    info  `info=0`: successful exit.
- *                      `info<0`: if `info=-i`, the i-th argument had an illegal value.
- *                      `info>0`: if SBDSQR did not converge, `info` specifies how many
- *                      superdiagonals of an intermediate bidiagonal form B (computed in
- *                      SGESVD) did not converge to zero.
+ * @param[out]    info
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                      - `info>0`: if SBDSQR did not converge, `info` specifies how many
+ *                        superdiagonals of an intermediate bidiagonal form B (computed in
+ *                        SGESVD) did not converge to zero.
  *
  * @par Further Details:
  * @rst
@@ -250,27 +246,11 @@ static const f32 ONE = 1.0f;
  * code, enclosed in [[double brackets]].
  * @endrst
  *
- * @par Bugs, examples and comments:
- * @rst
- * Please report all bugs and send interesting examples and/or comments to
- * drmac@math.hr. Thank you.
- * @endrst
- *
  * @par References:
  * @rst
  * [1] Zlatko Drmac, Algorithm 977: A QR-Preconditioned QR SVD Method for
  * Computing the SVD with High Accuracy. ACM Trans. Math. Softw.
  * 44(1): 11:1-11:30 (2017)
- *
- * SIGMA library, xGESVDQ section updated February 2016.
- * Developed and coded by Zlatko Drmac, Department of Mathematics
- * University of Zagreb, Croatia, drmac@math.hr
- * @endrst
- *
- * @par Contributors:
- * @rst
- * Developed and coded by Zlatko Drmac, Department of Mathematics
- * University of Zagreb, Croatia, drmac@math.hr
  * @endrst
  */
 void sgesvdq(const char* joba, const char* jobp, const char* jobr,

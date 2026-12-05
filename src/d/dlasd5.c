@@ -1,7 +1,8 @@
 /**
  * @file dlasd5.c
  * @brief DLASD5 computes the square root of the i-th eigenvalue of a positive
- *        symmetric rank-one modification of a 2-by-2 diagonal matrix.
+ *        symmetric rank-one modification of a 2-by-2 diagonal matrix. Used by
+ *        DBDSDC.
  */
 
 #include "semicolon_lapack_double.h"
@@ -14,21 +15,36 @@ static const f64 THREE = 3.0;
 static const f64 FOUR = 4.0;
 
 /**
- * DLASD5 computes the square root of the I-th eigenvalue of a positive
- * symmetric rank-one modification of a 2-by-2 diagonal matrix:
+ * This subroutine computes the square root of the `i`-th eigenvalue
+ * of a positive symmetric rank-one modification of a 2-by-2 diagonal
+ * matrix
+ * @rst
+ * .. code-block:: text
  *
- *     diag(D) * diag(D) + RHO * Z * Z^T
+ *     diag( D ) * diag( D ) +  RHO * Z * transpose(Z) .
+ * @endrst
+ * The diagonal entries in the array `D` are assumed to satisfy
+ * @rst
+ * .. code-block:: text
  *
- * The diagonal entries in D are assumed to satisfy 0 <= D[0] < D[1].
- * We also assume RHO > 0 and that the Euclidean norm of Z is one.
+ *     0 <= D[i] < D[j]  for  i < j .
+ * @endrst
+ * We also assume `rho > 0` and that the Euclidean norm of the vector
+ * `Z` is one.
  *
- * @param[in]     i       The index of the eigenvalue to be computed. i = 0 or i = 1.
- * @param[in]     D       Array of dimension 2. The original eigenvalues. 0 <= D[0] < D[1].
- * @param[in]     Z       Array of dimension 2. The components of the updating vector.
- * @param[out]    delta   Array of dimension 2. Contains (D[j] - sigma_i) in its j-th component.
+ * @param[in]     i       The index of the eigenvalue to be computed.  `i=0` or `i=1`.
+ * @param[in]     D       Array of dimension (2).
+ *                        The original eigenvalues.  We assume `0 <= D[0] < D[1]`.
+ * @param[in]     Z       Array of dimension (2).
+ *                        The components of the updating vector.
+ * @param[out]    delta   Array of dimension (2).
+ *                        `delta[j]` contains (`D[j] - sigma_i`).
+ *                        The vector `delta` contains the information necessary
+ *                        to construct the eigenvectors.
  * @param[in]     rho     The scalar in the symmetric updating formula.
- * @param[out]    dsigma  The computed sigma_i, the i-th updated eigenvalue.
- * @param[out]    work    Array of dimension 2. Contains (D[j] + sigma_i) in its j-th component.
+ * @param[out]    dsigma  The computed sigma_i, the `i`-th updated eigenvalue.
+ * @param[out]    work    Array of dimension (2).
+ *                        `work[j]` contains (`D[j] + sigma_i`).
  */
 void dlasd5(const INT i, const f64* restrict D, const f64* restrict Z,
             f64* restrict delta, const f64 rho, f64* dsigma,
