@@ -10,55 +10,87 @@
 #include "semicolon_cblas.h"
 
 /**
- * DGEEV computes for an N-by-N real nonsymmetric matrix A, the
+ * DGEEV computes for an `n`-by-`n` real nonsymmetric matrix A, the
  * eigenvalues and, optionally, the left and/or right eigenvectors.
  *
  * The right eigenvector v(j) of A satisfies
+ * @rst
+ * .. code-block:: text
+ *
  *                  A * v(j) = lambda(j) * v(j)
+ * @endrst
  * where lambda(j) is its eigenvalue.
  * The left eigenvector u(j) of A satisfies
+ * @rst
+ * .. code-block:: text
+ *
  *               u(j)**H * A = lambda(j) * u(j)**H
- * where u(j)**H denotes the conjugate-transpose of u(j).
+ * @endrst
+ * where `u(j)**H` denotes the conjugate-transpose of u(j).
  *
  * The computed eigenvectors are normalized to have Euclidean norm
  * equal to 1 and largest component real.
  *
- * @param[in] jobvl  = 'N': left eigenvectors of A are not computed;
- *                   = 'V': left eigenvectors of A are computed.
- * @param[in] jobvr  = 'N': right eigenvectors of A are not computed;
- *                   = 'V': right eigenvectors of A are computed.
- * @param[in] n      The order of the matrix A. n >= 0.
- * @param[in,out] A  On entry, the N-by-N matrix A.
- *                   On exit, A has been overwritten. Dimension (lda, n).
- * @param[in] lda    The leading dimension of A. lda >= max(1, n).
- * @param[out] wr    Array, dimension (n). Real parts of eigenvalues.
- * @param[out] wi    Array, dimension (n). Imaginary parts of eigenvalues.
- *                   Complex conjugate pairs appear consecutively with
- *                   the eigenvalue having positive imaginary part first.
- * @param[out] VL    If jobvl = 'V', the left eigenvectors are stored one
- *                   after another in the columns of VL. Dimension (ldvl, n).
- *                   If jobvl = 'N', VL is not referenced.
- * @param[in] ldvl   The leading dimension of VL. ldvl >= 1;
- *                   if jobvl = 'V', ldvl >= n.
- * @param[out] VR    If jobvr = 'V', the right eigenvectors are stored one
- *                   after another in the columns of VR. Dimension (ldvr, n).
- *                   If jobvr = 'N', VR is not referenced.
- * @param[in] ldvr   The leading dimension of VR. ldvr >= 1;
- *                   if jobvr = 'V', ldvr >= n.
- * @param[out] work  Workspace array, dimension (max(1, lwork)).
- *                   On exit, if info = 0, work[0] returns optimal lwork.
- * @param[in] lwork  The dimension of work. lwork >= max(1, 3*n), and
- *                   if jobvl = 'V' or jobvr = 'V', lwork >= 4*n.
- *                   If lwork = -1, a workspace query is assumed.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                           info = -4 if A contains a NaN or an infinity;
- *                           XERBLA is not called in that case.
- *                         - > 0: if info = i, the QR algorithm failed to compute all
- *                           eigenvalues, and no eigenvectors have been computed;
- *                           elements i:n-1 of wr and wi contain eigenvalues which
- *                           have converged.
+ * @param[in]     jobvl
+ *                       - `'N'`: left eigenvectors of A are not computed;
+ *                       - `'V'`: left eigenvectors of A are computed.
+ * @param[in]     jobvr
+ *                       - `'N'`: right eigenvectors of A are not computed;
+ *                       - `'V'`: right eigenvectors of A are computed.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `n`-by-`n` matrix A.
+ *                       On exit, `A` has been overwritten.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    wr     Array of dimension (`n`).
+ * @param[out]    wi     Array of dimension (`n`).
+ *                       `wr` and `wi` contain the real and imaginary parts,
+ *                       respectively, of the computed eigenvalues. Complex
+ *                       conjugate pairs of eigenvalues appear consecutively
+ *                       with the eigenvalue having the positive imaginary part
+ *                       first.
+ * @param[out]    VL     Array of dimension (`ldvl`, `n`).
+ *                       If `jobvl='V'`, the left eigenvectors u(j) are stored one
+ *                       after another in the columns of `VL`, in the same order
+ *                       as their eigenvalues.
+ *                       If `jobvl='N'`, `VL` is not referenced.
+ *                       If eigenvalue j is real, then `u(j) = VL[:,j]`,
+ *                       column j of `VL`.
+ *                       If eigenvalues j and j+1 form a complex
+ *                       conjugate pair, then `u(j) = VL[:,j] + i*VL[:,j+1]` and
+ *                       `u(j+1) = VL[:,j] - i*VL[:,j+1]`.
+ * @param[in]     ldvl   The leading dimension of the array `VL`. `ldvl>=1`; if
+ *                       `jobvl='V'`, `ldvl>=n`.
+ * @param[out]    VR     Array of dimension (`ldvr`, `n`).
+ *                       If `jobvr='V'`, the right eigenvectors v(j) are stored one
+ *                       after another in the columns of `VR`, in the same order
+ *                       as their eigenvalues.
+ *                       If `jobvr='N'`, `VR` is not referenced.
+ *                       If eigenvalue j is real, then `v(j) = VR[:,j]`,
+ *                       column j of `VR`.
+ *                       If eigenvalues j and j+1 form a complex
+ *                       conjugate pair, then `v(j) = VR[:,j] + i*VR[:,j+1]` and
+ *                       `v(j+1) = VR[:,j] - i*VR[:,j+1]`.
+ * @param[in]     ldvr   The leading dimension of the array `VR`. `ldvr>=1`; if
+ *                       `jobvr='V'`, `ldvr>=n`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,3*n)`, and
+ *                       if `jobvl='V'` or `jobvr='V'`, `lwork>=4*n`. For good
+ *                       performance, `lwork` must generally be larger.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                         `info=-4` if `A` contains a NaN or an infinity;
+ *                         XERBLA is not called in that case.
+ *                       - `info>0`: if `info=i`, the QR algorithm failed to compute all the
+ *                         eigenvalues, and no eigenvectors have been computed;
+ *                         elements `i:n-1` of `wr` and `wi` contain eigenvalues which
+ *                         have converged.
  */
 void dgeev(const char* jobvl, const char* jobvr, const INT n,
            f64* A, const INT lda,

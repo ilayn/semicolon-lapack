@@ -11,31 +11,40 @@
 /**
  * ZLAQZ3 executes a single multishift QZ sweep.
  *
- * @param[in]     ilschur  Determines whether or not to update the full Schur form.
- * @param[in]     ilq      Determines whether or not to update the matrix Q.
- * @param[in]     ilz      Determines whether or not to update the matrix Z.
- * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      Lower bound of active submatrix.
- * @param[in]     ihi      Upper bound of active submatrix.
- * @param[in]     nshifts  The desired number of shifts to use.
+ * @param[in]     ilschur         Determines whether or not to update the full Schur form.
+ * @param[in]     ilq             Determines whether or not to update the matrix Q.
+ * @param[in]     ilz             Determines whether or not to update the matrix Z.
+ * @param[in]     n               The order of the matrices A, B, Q, and Z. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi
+ * @param[in]     nshifts         The desired number of shifts to use.
  * @param[in]     nblock_desired  The desired size of the computational windows.
- * @param[in,out] alpha    Array. Alpha parts of the shifts.
- * @param[in,out] beta     Array. Beta parts of the shifts.
- * @param[in,out] A        Array of dimension (lda, n).
- * @param[in]     lda      Leading dimension of A. lda >= max(1, n).
- * @param[in,out] B        Array of dimension (ldb, n).
- * @param[in]     ldb      Leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q        Array of dimension (ldq, n).
- * @param[in]     ldq      Leading dimension of Q.
- * @param[in,out] Z        Array of dimension (ldz, n).
- * @param[in]     ldz      Leading dimension of Z.
- * @param[in,out] QC       Array of dimension (ldqc, nblock_desired).
- * @param[in]     ldqc     Leading dimension of QC.
- * @param[in,out] ZC       Array of dimension (ldzc, nblock_desired).
- * @param[in]     ldzc     Leading dimension of ZC.
- * @param[out]    work     Array of dimension (max(1, lwork)).
- * @param[in]     lwork    Dimension of work. If lwork = -1, workspace query.
- * @param[out]    info     = 0: successful exit.
+ * @param[in,out] alpha           Array. `alpha` contains
+ *                                the alpha parts of the shifts to use.
+ * @param[in,out] beta            Array. `beta` contains
+ *                                the scale of the shifts to use.
+ * @param[in,out] A               Array of dimension (`lda`, `n`).
+ * @param[in]     lda             The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B               Array of dimension (`ldb`, `n`).
+ * @param[in]     ldb             The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] Q               Array of dimension (`ldq`, `n`).
+ * @param[in]     ldq
+ * @param[in,out] Z               Array of dimension (`ldz`, `n`).
+ * @param[in]     ldz
+ * @param[in,out] QC              Array of dimension (`ldqc`, `nblock_desired`).
+ * @param[in]     ldqc
+ * @param[in,out] ZC              Array of dimension (`ldzc`, `nblock_desired`).
+ * @param[in]     ldzc
+ * @param[out]    work            Array of dimension (`max(1,lwork)`).
+ *                                On exit, if `info>=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork           The dimension of the array `work`. `lwork>=n*nblock_desired`.
+ *                                If `lwork=-1`, then a workspace query is assumed; the routine
+ *                                only calculates the optimal size of the `work` array, returns
+ *                                this value as the first entry of the `work` array, and no error
+ *                                message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                                - `info=0`: successful exit
+ *                                - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void zlaqz3(
     const INT ilschur,

@@ -10,35 +10,49 @@
 
 /**
  * SLAEIN uses inverse iteration to find a right or left eigenvector
- * corresponding to the eigenvalue (wr, wi) of a real upper Hessenberg
+ * corresponding to the eigenvalue (`wr`,`wi`) of a real upper Hessenberg
  * matrix H.
  *
- * @param[in]     rightv  If nonzero, compute right eigenvector;
- *                        if zero, compute left eigenvector.
- * @param[in]     noinit  If nonzero, no initial vector supplied in (vr,vi);
- *                        if zero, initial vector supplied in (vr,vi).
- * @param[in]     n       The order of the matrix H (n >= 0).
- * @param[in]     H       Upper Hessenberg matrix H. Array of dimension (ldh, n).
- * @param[in]     ldh     The leading dimension of H (ldh >= max(1,n)).
- * @param[in]     wr      The real part of the eigenvalue.
- * @param[in]     wi      The imaginary part of the eigenvalue.
- * @param[in,out] vr      Real part of eigenvector. Array of dimension n.
- *                        On exit, if wi = 0.0, vr contains the computed real
- *                        eigenvector; if wi != 0.0, vr contains the real part
- *                        of the computed complex eigenvector.
- * @param[in,out] vi      Imaginary part of eigenvector. Array of dimension n.
- *                        Not referenced if wi = 0.0.
- * @param[out]    B       Workspace array of dimension (ldb, n).
- * @param[in]     ldb     The leading dimension of B (ldb >= n+1).
- * @param[out]    work    Workspace array of dimension n.
- * @param[in]     eps3    A small machine-dependent value used to perturb
- *                        close eigenvalues and replace zero pivots.
- * @param[in]     smlnum  A machine-dependent value close to underflow threshold.
- * @param[in]     bignum  A machine-dependent value close to overflow threshold.
+ * @param[in]     rightv
+ *                       - `rightv!=0`: compute right eigenvector;
+ *                       - `rightv=0`: compute left eigenvector.
+ * @param[in]     noinit
+ *                       - `noinit!=0`: no initial vector supplied in (`vr`,`vi`).
+ *                       - `noinit=0`: initial vector supplied in (`vr`,`vi`).
+ * @param[in]     n      The order of the matrix H.  `n>=0`.
+ * @param[in]     H      Array of dimension `(ldh,n)`.
+ *                       The upper Hessenberg matrix H.
+ * @param[in]     ldh    The leading dimension of the array `H`.  `ldh>=max(1,n)`.
+ * @param[in]     wr
+ * @param[in]     wi     The real and imaginary parts of the eigenvalue of H whose
+ *                       corresponding right or left eigenvector is to be computed.
+ * @param[in,out] vr     Array of dimension `(n)`.
+ * @param[in,out] vi     Array of dimension `(n)`.
+ *                       On entry, if `noinit=0` and `wi=0.0`, `vr` must contain
+ *                       a real starting vector for inverse iteration using the real
+ *                       eigenvalue `wr`; if `noinit=0` and `wi!=0.0`, `vr` and `vi`
+ *                       must contain the real and imaginary parts of a complex
+ *                       starting vector for inverse iteration using the complex
+ *                       eigenvalue (`wr`,`wi`); otherwise `vr` and `vi` need not be set.
+ *                       On exit, if `wi=0.0` (real eigenvalue), `vr` contains the
+ *                       computed real eigenvector; if `wi!=0.0` (complex eigenvalue),
+ *                       `vr` and `vi` contain the real and imaginary parts of the
+ *                       computed complex eigenvector. The eigenvector is normalized
+ *                       so that the component of largest magnitude has magnitude 1;
+ *                       here the magnitude of a complex number (x,y) is taken to be
+ *                       `|x| + |y|`.
+ *                       `vi` is not referenced if `wi=0.0`.
+ * @param[out]    B      Array of dimension `(ldb,n)`.
+ * @param[in]     ldb    The leading dimension of the array `B`.  `ldb>=n+1`.
+ * @param[out]    work   Array of dimension `(n)`.
+ * @param[in]     eps3   A small machine-dependent value which is used to perturb
+ *                       close eigenvalues, and to replace zero pivots.
+ * @param[in]     smlnum A machine-dependent value close to the underflow threshold.
+ * @param[in]     bignum A machine-dependent value close to the overflow threshold.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - = 1: inverse iteration did not converge; vr is set
- *                           to the last iterate.
+ *                       - `info=0`: successful exit
+ *                       - `info=1`: inverse iteration did not converge; `vr` is set to the
+ *                         last iterate, and so is `vi` if `wi!=0.0`.
  */
 void slaein(
     const INT rightv,

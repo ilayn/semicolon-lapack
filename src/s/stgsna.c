@@ -10,36 +10,247 @@
 /**
  * STGSNA estimates reciprocal condition numbers for specified
  * eigenvalues and/or eigenvectors of a matrix pair (A, B) in
- * generalized real Schur canonical form.
+ * generalized real Schur canonical form (or of any matrix pair
+ * (`Q*A*Z**T`, `Q*B*Z**T`) with orthogonal matrices Q and Z, where
+ * Z**T denotes the transpose of Z.
  *
- * @param[in]     job     = 'E': condition numbers for eigenvalues only (S)
- *                        = 'V': condition numbers for eigenvectors only (DIF)
- *                        = 'B': condition numbers for both (S and DIF)
- * @param[in]     howmny  = 'A': compute for all eigenpairs
- *                        = 'S': compute for selected eigenpairs
- * @param[in]     select  Array of dimension (n). If howmny = 'S',
- *                        specifies the eigenpairs for which condition numbers
- *                        are required.
- * @param[in]     n       The order of the matrix pair (A, B). n >= 0.
- * @param[in]     A       Array of dimension (lda, n). Upper quasi-triangular matrix.
- * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in]     B       Array of dimension (ldb, n). Upper triangular matrix.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in]     VL      Array of dimension (ldvl, m). Left eigenvectors.
- * @param[in]     ldvl    The leading dimension of VL. ldvl >= 1; if job='E'/'B', ldvl >= n.
- * @param[in]     VR      Array of dimension (ldvr, m). Right eigenvectors.
- * @param[in]     ldvr    The leading dimension of VR. ldvr >= 1; if job='E'/'B', ldvr >= n.
- * @param[out]    S       Array of dimension (mm). Reciprocal condition numbers of eigenvalues.
- * @param[out]    dif     Array of dimension (mm). Reciprocal condition numbers of eigenvectors.
- * @param[in]     mm      The number of elements in S and dif. mm >= m.
- * @param[out]    m       The number of elements used in S and dif.
- * @param[out]    work    Array of dimension (lwork).
- * @param[in]     lwork   The dimension of work. lwork >= max(1, n).
- *                        If job = 'V' or 'B', lwork >= 2*n*(n+2)+16.
- * @param[out]    iwork   Array of dimension (n+6).
+ * (A, B) must be in generalized real Schur form (as returned by SGGES),
+ * i.e. A is block upper triangular with 1-by-1 and 2-by-2 diagonal
+ * blocks. B is upper triangular.
+ *
+ * @param[in]     job     Specifies whether condition numbers are required for
+ *                        eigenvalues (`S`) or eigenvectors (`dif`):
+ *                        - `'E'`: for eigenvalues only (`S`);
+ *                        - `'V'`: for eigenvectors only (`dif`);
+ *                        - `'B'`: for both eigenvalues and eigenvectors (`S` and `dif`).
+ * @param[in]     howmny
+ *                        - `'A'`: compute condition numbers for all eigenpairs;
+ *                        - `'S'`: compute condition numbers for selected eigenpairs
+ *                          specified by the array `select`.
+ * @param[in]     select  Array of dimension (`n`).
+ *                        If `howmny='S'`, `select` specifies the eigenpairs for which
+ *                        condition numbers are required. To select condition numbers
+ *                        for the eigenpair corresponding to a real eigenvalue w(j),
+ *                        `select[j]` must be set to true. To select condition numbers
+ *                        corresponding to a complex conjugate pair of eigenvalues w(j)
+ *                        and w(j+1), either `select[j]` or `select[j+1]` or both, must be
+ *                        set to true.
+ *                        If `howmny='A'`, `select` is not referenced.
+ * @param[in]     n       The order of the square matrix pair (A, B). `n>=0`.
+ * @param[in]     A       Array of dimension (`lda`, `n`).
+ *                        The upper quasi-triangular matrix A in the pair (A,B).
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in]     B       Array of dimension (`ldb`, `n`).
+ *                        The upper triangular matrix B in the pair (A,B).
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in]     VL      Array of dimension (`ldvl`, `m`).
+ *                        If `job='E'` or `'B'`, `VL` must contain left eigenvectors of
+ *                        (A, B), corresponding to the eigenpairs specified by `howmny`
+ *                        and `select`. The eigenvectors must be stored in consecutive
+ *                        columns of `VL`, as returned by STGEVC.
+ *                        If `job='V'`, `VL` is not referenced.
+ * @param[in]     ldvl    The leading dimension of the array `VL`. `ldvl>=1`.
+ *                        If `job='E'` or `'B'`, `ldvl>=n`.
+ * @param[in]     VR      Array of dimension (`ldvr`, `m`).
+ *                        If `job='E'` or `'B'`, `VR` must contain right eigenvectors of
+ *                        (A, B), corresponding to the eigenpairs specified by `howmny`
+ *                        and `select`. The eigenvectors must be stored in consecutive
+ *                        columns of `VR`, as returned by STGEVC.
+ *                        If `job='V'`, `VR` is not referenced.
+ * @param[in]     ldvr    The leading dimension of the array `VR`. `ldvr>=1`.
+ *                        If `job='E'` or `'B'`, `ldvr>=n`.
+ * @param[out]    S       Array of dimension (`mm`).
+ *                        If `job='E'` or `'B'`, the reciprocal condition numbers of the
+ *                        selected eigenvalues, stored in consecutive elements of the
+ *                        array. For a complex conjugate pair of eigenvalues two
+ *                        consecutive elements of `S` are set to the same value. Thus
+ *                        `S[j]`, `dif[j]`, and column j of `VL` and `VR` all
+ *                        correspond to the same eigenpair (but not in general
+ *                        eigenpair j, unless all eigenpairs are selected).
+ *                        If `job='V'`, `S` is not referenced.
+ * @param[out]    dif     Array of dimension (`mm`).
+ *                        If `job='V'` or `'B'`, the estimated reciprocal condition
+ *                        numbers of the selected eigenvectors, stored in consecutive
+ *                        elements of the array. For a complex eigenvector two
+ *                        consecutive elements of `dif` are set to the same value. If
+ *                        the eigenvalues cannot be reordered to compute `dif[j]`, `dif[j]`
+ *                        is set to 0; this can only occur when the true value would be
+ *                        very small anyway.
+ *                        If `job='E'`, `dif` is not referenced.
+ * @param[in]     mm      The number of elements in the arrays `S` and `dif`. `mm>=m`.
+ * @param[out]    m       The number of elements of the arrays `S` and `dif` used to store
+ *                        the specified condition numbers; for each selected real
+ *                        eigenvalue one element is used, and for each selected complex
+ *                        conjugate pair of eigenvalues, two elements are used.
+ *                        If `howmny='A'`, `m` is set to `n`.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=max(1,n)`.
+ *                        If `job='V'` or `'B'` `lwork>=2*n*(n+2)+16`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork   Array of dimension (`n+6`).
+ *                        If `job='E'`, `iwork` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                        - `info=0`: Successful exit
+ *                        - `info<0`: If `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The reciprocal of the condition number of a generalized eigenvalue
+ * w = (a, b) is defined as
+ *
+ * .. code-block:: text
+ *
+ *     S(w) = (|u**TAv|**2 + |u**TBv|**2)**(1/2) / (norm(u)*norm(v))
+ *
+ * where u and v are the left and right eigenvectors of (A, B)
+ * corresponding to w; ``|z|`` denotes the absolute value of the complex
+ * number, and norm(u) denotes the 2-norm of the vector u.
+ * The pair (a, b) corresponds to an eigenvalue w = a/b (= u**TAv/u**TBv)
+ * of the matrix pair (A, B). If both a and b equal zero, then (A B) is
+ * singular and ``S[i-1] = -1`` is returned.
+ *
+ * An approximate error bound on the chordal distance between the i-th
+ * computed generalized eigenvalue w and the corresponding exact
+ * eigenvalue lambda is
+ *
+ * .. code-block:: text
+ *
+ *     chord(w, lambda) <= EPS * norm(A, B) / S[i-1]
+ *
+ * where EPS is the machine precision.
+ *
+ * The reciprocal of the condition number ``dif[i-1]`` of right eigenvector u
+ * and left eigenvector v corresponding to the generalized eigenvalue w
+ * is defined as follows:
+ *
+ * a) If the i-th eigenvalue w = (a,b) is real
+ *
+ *    Suppose U and V are orthogonal transformations such that
+ *
+ *    .. code-block:: text
+ *
+ *        U**T*(A, B)*V  = (S, T) = ( a   *  ) ( b  *  )  1
+ *                                  ( 0  S22 ),( 0 T22 )  n-1
+ *                                    1  n-1     1 n-1
+ *
+ *    Then the reciprocal condition number ``dif[i-1]`` is
+ *
+ *    .. code-block:: text
+ *
+ *        Difl((a, b), (S22, T22)) = sigma-min( Zl ),
+ *
+ *    where sigma-min(Zl) denotes the smallest singular value of the
+ *    2(n-1)-by-2(n-1) matrix
+ *
+ *    .. code-block:: text
+ *
+ *        Zl = [ kron(a, In-1)  -kron(1, S22) ]
+ *             [ kron(b, In-1)  -kron(1, T22) ] .
+ *
+ *    Here In-1 is the identity matrix of size n-1. kron(X, Y) is the
+ *    Kronecker product between the matrices X and Y.
+ *
+ *    Note that if the default method for computing ``dif[i-1]`` is wanted
+ *    (see SLATDF), then the parameter DIFDRI (see below) should be
+ *    changed from 3 to 4 (routine SLATDF(IJOB = 2 will be used)).
+ *    See STGSYL for more details.
+ *
+ * b) If the i-th and (i+1)-th eigenvalues are complex conjugate pair,
+ *
+ *    Suppose U and V are orthogonal transformations such that
+ *
+ *    .. code-block:: text
+ *
+ *        U**T*(A, B)*V = (S, T) = ( S11  *   ) ( T11  *  )  2
+ *                                 ( 0    S22 ),( 0    T22) n-2
+ *                                   2    n-2     2    n-2
+ *
+ *    and (S11, T11) corresponds to the complex conjugate eigenvalue
+ *    pair (w, conjg(w)). There exist unitary matrices U1 and V1 such
+ *    that
+ *
+ *    .. code-block:: text
+ *
+ *        U1**T*S11*V1 = ( s11 s12 ) and U1**T*T11*V1 = ( t11 t12 )
+ *                       (  0  s22 )                    (  0  t22 )
+ *
+ *    where the generalized eigenvalues w = s11/t11 and
+ *    conjg(w) = s22/t22.
+ *
+ *    Then the reciprocal condition number ``dif[i-1]`` is bounded by
+ *
+ *    .. code-block:: text
+ *
+ *        min( d1, max( 1, |real(s11)/real(s22)| )*d2 )
+ *
+ *    where, d1 = Difl((s11, t11), (s22, t22)) = sigma-min(Z1), where
+ *    Z1 is the complex 2-by-2 matrix
+ *
+ *    .. code-block:: text
+ *
+ *        Z1 =  [ s11  -s22 ]
+ *              [ t11  -t22 ],
+ *
+ *    This is done by computing (using real arithmetic) the
+ *    roots of the characteristical polynomial det(Z1**T * Z1 - lambda I),
+ *    where Z1**T denotes the transpose of Z1 and det(X) denotes
+ *    the determinant of X.
+ *
+ *    and d2 is an upper bound on Difl((S11, T11), (S22, T22)), i.e. an
+ *    upper bound on sigma-min(Z2), where Z2 is (2n-2)-by-(2n-2)
+ *
+ *    .. code-block:: text
+ *
+ *        Z2 = [ kron(S11**T, In-2)  -kron(I2, S22) ]
+ *             [ kron(T11**T, In-2)  -kron(I2, T22) ]
+ *
+ *    Note that if the default method for computing ``dif`` is wanted (see
+ *    SLATDF), then the parameter DIFDRI (see below) should be changed
+ *    from 3 to 4 (routine SLATDF(IJOB = 2 will be used)). See STGSYL
+ *    for more details.
+ *
+ * For each eigenvalue/vector specified by ``select``, ``dif`` stores a
+ * Frobenius norm-based estimate of Difl.
+ *
+ * An approximate error bound for the i-th computed eigenvector (column
+ * i-1 of ``VL`` or ``VR``) is given by
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm(A, B) / dif[i-1].
+ *
+ * See ref. [2-3] for more details and further references.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * [1] B. Kagstrom; A Direct Method for Reordering Eigenvalues in the
+ * Generalized Real Schur Form of a Regular Matrix Pair (A, B), in
+ * M.S. Moonen et al (eds), Linear Algebra for Large Scale and
+ * Real-Time Applications, Kluwer Academic Publ. 1993, pp 195-218.
+ * https://doi.org/10.1007/978-94-015-8196-7_11
+ *
+ * [2] B. Kagstrom and P. Poromaa; Computing Eigenspaces with Specified
+ * Eigenvalues of a Regular Matrix Pair (A, B) and Condition
+ * Estimation: Theory, Algorithms and Software,
+ * Report UMINF - 94.04, Department of Computing Science, Umea
+ * University, S-901 87 Umea, Sweden, 1994. Also as LAPACK Working
+ * Note 87. To appear in Numerical Algorithms, 1996.
+ * https://doi.org/10.1007/BF02142813
+ *
+ * [3] B. Kagstrom and P. Poromaa, LAPACK-Style Algorithms and Software
+ * for Solving the Generalized Sylvester Equation and Estimating the
+ * Separation between Regular Matrix Pairs, Report UMINF - 93.23,
+ * Department of Computing Science, Umea University, S-901 87 Umea,
+ * Sweden, December 1993, Revised April 1994, Also as LAPACK Working
+ * Note 75. To appear in ACM Trans. on Math. Software, Vol 22,
+ * No 1, 1996.
+ * https://doi.org/10.1145/225545.225552
+ * @endrst
  */
 void stgsna(
     const char* job,

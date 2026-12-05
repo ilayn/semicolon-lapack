@@ -1,6 +1,7 @@
 /**
  * @file dlaqtr.c
- * @brief DLAQTR solves a real quasi-triangular system of equations.
+ * @brief DLAQTR solves a real quasi-triangular system of equations, or a
+ *        complex quasi-triangular system of special form, in real arithmetic.
  */
 
 #include "semicolon_lapack_double.h"
@@ -9,55 +10,72 @@
 
 /**
  * DLAQTR solves the real quasi-triangular system
+ * @rst
+ * .. code-block:: text
  *
- *              op(T)*p = scale*c,               if lreal = 1
- *
+ *     op(T)*p = scale*c,               if lreal != 0
+ * @endrst
  * or the complex quasi-triangular systems
+ * @rst
+ * .. code-block:: text
  *
- *            op(T + iB)*(p+iq) = scale*(c+id),  if lreal = 0
- *
+ *     op(T + iB)*(p+iq) = scale*(c+id),  if lreal = 0
+ * @endrst
  * in real arithmetic, where T is upper quasi-triangular.
- * If lreal = 0, then the first diagonal block of T must be
+ * If `lreal=0`, then the first diagonal block of T must be
  * 1 by 1, B is the specially structured matrix
+ * @rst
+ * .. code-block:: text
  *
- *                B = [ b(0) b(1) ... b(n-1) ]
- *                    [       w              ]
- *                    [           w          ]
- *                    [              .       ]
- *                    [                 w    ]
+ *     B = [ b[0] b[1] ... b[n-1] ]
+ *         [       w              ]
+ *         [           w          ]
+ *         [              .       ]
+ *         [                 w    ]
+ * @endrst
+ * `op(A) = A` or `A**T`, `A**T` denotes the transpose of
+ * matrix A.
+ * @rst
+ * .. code-block:: text
  *
- * op(A) = A or A**T, A**T denotes the transpose of matrix A.
- *
- * On input, X = [ c ].  On output, X = [ p ].
- *               [ d ]                  [ q ]
- *
+ *     On input, X = [ c ].  On output, X = [ p ].
+ *                   [ d ]                  [ q ]
+ * @endrst
  * This subroutine is designed for the condition number estimation
  * in routine DTRSNA.
  *
- * @param[in] ltran   Specifies the option of conjugate transpose:
- *                    = 0: op(T+i*B) = T+i*B,
- *                    = 1: op(T+i*B) = (T+i*B)**T.
- * @param[in] lreal   Specifies the input matrix structure:
- *                    = 0: the input is complex,
- *                    = 1: the input is real.
- * @param[in] n       The order of T+i*B. n >= 0.
- * @param[in] T       The upper quasi-triangular matrix T, in Schur canonical form.
- *                    Dimension (ldt, n).
- * @param[in] ldt     The leading dimension of T. ldt >= max(1, n).
- * @param[in] B       Array, dimension (n). The elements to form the matrix B.
- *                    If lreal = 1, B is not referenced.
- * @param[in] w       The diagonal element of the matrix B.
- *                    If lreal = 1, w is not referenced.
- * @param[out] scale  The scale factor.
- * @param[in,out] X   Array, dimension (2*n). On entry, the right hand side.
- *                    On exit, overwritten by the solution.
- * @param[out] work   Workspace array, dimension (n).
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - = 1: some diagonal 1 by 1 block has been perturbed by
- *                           a small number SMIN to keep nonsingularity.
- *                         - = 2: some diagonal 2 by 2 block has been perturbed by
- *                           a small number in DLALN2 to keep nonsingularity.
+ * @param[in]     ltran  On entry, `ltran` specifies the option of conjugate transpose:
+ *                       - `ltran=0`: `op(T+i*B) = T+i*B`,
+ *                       - `ltran!=0`: `op(T+i*B) = (T+i*B)**T`.
+ * @param[in]     lreal  On entry, `lreal` specifies the input matrix structure:
+ *                       - `lreal=0`: the input is complex
+ *                       - `lreal!=0`: the input is real
+ * @param[in]     n      On entry, `n` specifies the order of T+i*B. `n>=0`.
+ * @param[in]     T      Array of dimension `(ldt,n)`.
+ *                       On entry, `T` contains a matrix in Schur canonical form.
+ *                       If `lreal=0`, then the first diagonal block of T must
+ *                       be 1 by 1.
+ * @param[in]     ldt    The leading dimension of the matrix `T`. `ldt>=max(1,n)`.
+ * @param[in]     B      Array of dimension `(n)`.
+ *                       On entry, `B` contains the elements to form the matrix
+ *                       B as described above.
+ *                       If `lreal` is nonzero, `B` is not referenced.
+ * @param[in]     w      On entry, `w` is the diagonal element of the matrix B.
+ *                       If `lreal` is nonzero, `w` is not referenced.
+ * @param[out]    scale  On exit, `scale` is the scale factor.
+ * @param[in,out] X      Array of dimension `(2*n)`.
+ *                       On entry, `X` contains the right hand side of the system.
+ *                       On exit, `X` is overwritten by the solution.
+ * @param[out]    work   Array of dimension `(n)`.
+ * @param[out]    info   On exit, `info` is set to
+ *                       - `0`: successful exit.
+ *                       - `1`: some diagonal 1 by 1 block has been perturbed by
+ *                         a small number SMIN to keep nonsingularity.
+ *                       - `2`: some diagonal 2 by 2 block has been perturbed by
+ *                         a small number in DLALN2 to keep nonsingularity.
+ *                       .
+ *                       NOTE: In the interests of speed, this routine does not
+ *                       check the inputs for errors.
  */
 void dlaqtr(const INT ltran, const INT lreal, const INT n,
             const f64* T, const INT ldt,

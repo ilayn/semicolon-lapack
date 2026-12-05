@@ -1,6 +1,6 @@
 /**
  * @file zlaqz2.c
- * @brief ZLAQZ2 performs AED.
+ * @brief ZLAQZ2 performs aggressive early deflation (AED).
  */
 
 #include "semicolon_lapack_complex_double.h"
@@ -9,39 +9,54 @@
 #include "semicolon_cblas.h"
 
 /**
- * ZLAQZ2 performs AED
+ * ZLAQZ2 performs AED.
  *
  * @param[in]     ilschur  Determines whether or not to update the full Schur form.
  * @param[in]     ilq      Determines whether or not to update the matrix Q.
  * @param[in]     ilz      Determines whether or not to update the matrix Z.
- * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      Lower bound of active submatrix.
- * @param[in]     ihi      Upper bound of active submatrix.
+ * @param[in]     n        The order of the matrices A, B, Q, and Z. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi      `ilo` and `ihi` mark the rows and columns of (A,B) which
+ *                         are to be normalized.
  * @param[in]     nw       The desired size of the deflation window.
- * @param[in,out] A        Array of dimension (lda, n).
- * @param[in]     lda      The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B        Array of dimension (ldb, n).
- * @param[in]     ldb      The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q        Array of dimension (ldq, n).
- * @param[in]     ldq      The leading dimension of Q.
- * @param[in,out] Z        Array of dimension (ldz, n).
- * @param[in]     ldz      The leading dimension of Z.
- * @param[out]    ns       The number of unconverged eigenvalues available as shifts.
+ * @param[in,out] A        Array of dimension (`lda`, `n`).
+ * @param[in]     lda      The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B        Array of dimension (`ldb`, `n`).
+ * @param[in]     ldb      The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] Q        Array of dimension (`ldq`, `n`).
+ * @param[in]     ldq
+ * @param[in,out] Z        Array of dimension (`ldz`, `n`).
+ * @param[in]     ldz
+ * @param[out]    ns       The number of unconverged eigenvalues available to
+ *                         use as shifts.
  * @param[out]    nd       The number of converged eigenvalues found.
- * @param[out]    alpha    Array of dimension (n). Eigenvalue numerators.
- * @param[out]    beta     Array of dimension (n). Eigenvalue denominators.
- * @param[in,out] QC       Array of dimension (ldqc, nw).
- * @param[in]     ldqc     The leading dimension of QC.
- * @param[in,out] ZC       Array of dimension (ldzc, nw).
- * @param[in]     ldzc     The leading dimension of ZC.
- * @param[out]    work     Array of dimension (max(1, lwork)).
- *                         On exit, if info >= 0, work[0] returns the optimal lwork.
- * @param[in]     lwork    The dimension of the array work.
- *                         If lwork = -1, workspace query.
- * @param[out]    rwork    Array of dimension (n).
- * @param[in]     rec      Current recursion level. Should be set to 0 on first call.
- * @param[out]    info     = 0: successful exit.
- *                         < 0: if info = -i, the i-th argument had an illegal value.
+ * @param[out]    alpha    Array of dimension (`n`).
+ *                         Each scalar alpha defining an eigenvalue
+ *                         of GNEP.
+ * @param[out]    beta     Array of dimension (`n`).
+ *                         The scalars beta that define the eigenvalues of GNEP.
+ *                         Together, the quantities alpha = `alpha[j]` and
+ *                         beta = `beta[j]` represent eigenvalue j of the matrix
+ *                         pair (A,B), in one of the forms lambda = alpha/beta or
+ *                         mu = beta/alpha. Since either lambda or mu may overflow,
+ *                         they should not, in general, be computed.
+ * @param[in,out] QC       Array of dimension (`ldqc`, `nw`).
+ * @param[in]     ldqc
+ * @param[in,out] ZC       Array of dimension (`ldzc`, `nw`).
+ * @param[in]     ldzc
+ * @param[out]    work     Array of dimension (`max(1,lwork)`).
+ *                         On exit, if `info>=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork    The dimension of the array `work`. `lwork>=max(1,n)`.
+ *                         If `lwork=-1`, then a workspace query is assumed; the routine
+ *                         only calculates the optimal size of the `work` array, returns
+ *                         this value as the first entry of the `work` array, and no error
+ *                         message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork    Array of dimension (`n`).
+ * @param[in]     rec      `rec` indicates the current recursion level. Should be set
+ *                         to 0 on first call.
+ * @param[out]    info
+ *                         - `info=0`: successful exit
+ *                         - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void zlaqz2(const INT ilschur, const INT ilq, const INT ilz,
             const INT n, const INT ilo, const INT ihi, const INT nw,

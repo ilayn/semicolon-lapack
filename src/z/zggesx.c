@@ -11,63 +11,171 @@
 #include "semicolon_cblas.h"
 
 /**
- * ZGGESX computes for a pair of N-by-N complex nonsymmetric matrices
+ * ZGGESX computes for a pair of `n`-by-`n` complex nonsymmetric matrices
  * (A,B), the generalized eigenvalues, the complex Schur form (S,T),
  * and, optionally, the left and/or right matrices of Schur vectors (VSL
  * and VSR). This gives the generalized Schur factorization
+ * @rst
+ * .. code-block:: text
  *
  *      (A,B) = ( (VSL) S (VSR)**H, (VSL) T (VSR)**H )
- *
- * where (VSR)**H is the conjugate-transpose of VSR.
+ * @endrst
+ * where `(VSR)**H` is the conjugate-transpose of VSR.
  *
  * Optionally, it also orders the eigenvalues so that a selected cluster
  * of eigenvalues appears in the leading diagonal blocks of the upper
  * triangular matrix S and the upper triangular matrix T; computes
  * a reciprocal condition number for the average of the selected
- * eigenvalues (RCONDE); and computes a reciprocal condition number for
+ * eigenvalues (`rconde`); and computes a reciprocal condition number for
  * the right and left deflating subspaces corresponding to the selected
- * eigenvalues (RCONDV).
+ * eigenvalues (`rcondv`). The leading columns of VSL and VSR then form
+ * an orthonormal basis for the corresponding left and right eigenspaces
+ * (deflating subspaces).
  *
- * @param[in]     jobvsl  = 'N': do not compute the left Schur vectors;
- *                         = 'V': compute the left Schur vectors.
- * @param[in]     jobvsr  = 'N': do not compute the right Schur vectors;
- *                         = 'V': compute the right Schur vectors.
- * @param[in]     sort    = 'N': Eigenvalues are not ordered;
- *                         = 'S': Eigenvalues are ordered (see selctg).
- * @param[in]     selctg  Selection function for eigenvalue ordering.
- * @param[in]     sense   Determines which reciprocal condition numbers are computed.
- *                         = 'N': None are computed;
- *                         = 'E': Computed for average of selected eigenvalues only;
- *                         = 'V': Computed for selected deflating subspaces only;
- *                         = 'B': Computed for both.
- * @param[in]     n       The order of the matrices A, B, VSL, and VSR. n >= 0.
- * @param[in,out] A       On entry, the first of the pair of matrices.
- *                        On exit, A has been overwritten by its generalized Schur
- *                        form S.
- * @param[in]     lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B       On entry, the second of the pair of matrices.
- *                        On exit, B has been overwritten by its generalized Schur
- *                        form T.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[out]    sdim    Number of eigenvalues for which selctg is true.
- * @param[out]    alpha   Array of dimension (n).
- * @param[out]    beta    Array of dimension (n).
- * @param[out]    VSL     If jobvsl = 'V', the left Schur vectors.
- * @param[in]     ldvsl   The leading dimension of VSL.
- * @param[out]    VSR     If jobvsr = 'V', the right Schur vectors.
- * @param[in]     ldvsr   The leading dimension of VSR.
- * @param[out]    rconde  Reciprocal condition numbers for eigenvalues (dimension 2).
- * @param[out]    rcondv  Reciprocal condition numbers for subspaces (dimension 2).
- * @param[out]    work    Workspace array of dimension (max(1,lwork)).
- * @param[in]     lwork   The dimension of work.
- * @param[out]    rwork   Array of dimension (8*n).
- * @param[out]    iwork   Workspace array.
- * @param[in]     liwork  The dimension of iwork.
- * @param[out]    bwork   Array of dimension (n).
+ * A generalized eigenvalue for a pair of matrices (A,B) is a scalar w
+ * or a ratio `alpha/beta = w`, such that `A - w*B` is singular. It is
+ * usually represented as the pair (alpha,beta), as there is a
+ * reasonable interpretation for `beta=0` or for both being zero.
+ *
+ * A pair of matrices (S,T) is in generalized complex Schur form if T is
+ * upper triangular with non-negative diagonal and S is upper
+ * triangular.
+ *
+ * @param[in]     jobvsl
+ *                       - `'N'`: do not compute the left Schur vectors;
+ *                       - `'V'`: compute the left Schur vectors.
+ * @param[in]     jobvsr
+ *                       - `'N'`: do not compute the right Schur vectors;
+ *                       - `'V'`: compute the right Schur vectors.
+ * @param[in]     sort   Specifies whether or not to order the eigenvalues on the
+ *                       diagonal of the generalized Schur form.
+ *                       - `'N'`: Eigenvalues are not ordered;
+ *                       - `'S'`: Eigenvalues are ordered (see `selctg`).
+ * @param[in]     selctg `selctg` is a function of two arguments.
+ *                       If `sort='N'`, `selctg` is not referenced.
+ *                       If `sort='S'`, `selctg` is used to select eigenvalues to sort
+ *                       to the top left of the Schur form.
+ *                       Note that a selected complex eigenvalue may no longer satisfy
+ *                       `selctg(&alpha[j], &beta[j])` true after ordering, since
+ *                       ordering may change the value of complex eigenvalues
+ *                       (especially if the eigenvalue is ill-conditioned), in this
+ *                       case `info` is set to `n+2` (see `info` below).
+ * @param[in]     sense  Determines which reciprocal condition numbers are computed.
+ *                       - `'N'`: None are computed;
+ *                       - `'E'`: Computed for average of selected eigenvalues only;
+ *                       - `'V'`: Computed for selected deflating subspaces only;
+ *                       - `'B'`: Computed for both.
+ *                       .
+ *                       If `sense='E'`, `'V'`, or `'B'`, `sort` must equal `'S'`.
+ * @param[in]     n      The order of the matrices A, B, VSL, and VSR. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the first of the pair of matrices.
+ *                       On exit, `A` has been overwritten by its generalized Schur
+ *                       form S.
+ * @param[in]     lda    The leading dimension of `A`. `lda>=max(1,n)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `n`).
+ *                       On entry, the second of the pair of matrices.
+ *                       On exit, `B` has been overwritten by its generalized Schur
+ *                       form T.
+ * @param[in]     ldb    The leading dimension of `B`. `ldb>=max(1,n)`.
+ * @param[out]    sdim   If `sort='N'`, `sdim=0`.
+ *                       If `sort='S'`, `sdim` = number of eigenvalues (after sorting)
+ *                       for which `selctg` is true.
+ * @param[out]    alpha  Array of dimension (`n`).
+ * @param[out]    beta   Array of dimension (`n`).
+ *                       On exit, `alpha[j]/beta[j]`, j=0,...,`n-1`, will be the
+ *                       generalized eigenvalues. `alpha[j]` and `beta[j]`, j=0,...,`n-1` are
+ *                       the diagonals of the complex Schur form (S,T). `beta[j]` will
+ *                       be non-negative real.
+ *                       Note: the quotients `alpha[j]/beta[j]` may easily over- or
+ *                       underflow, and `beta[j]` may even be zero. Thus, the user
+ *                       should avoid naively computing the ratio alpha/beta.
+ *                       However, `alpha` will be always less than and usually
+ *                       comparable with norm(A) in magnitude, and `beta` always less
+ *                       than and usually comparable with norm(B).
+ * @param[out]    VSL    Array of dimension (`ldvsl`, `n`).
+ *                       If `jobvsl='V'`, `VSL` will contain the left Schur vectors.
+ *                       Not referenced if `jobvsl='N'`.
+ * @param[in]     ldvsl  The leading dimension of the matrix `VSL`. `ldvsl>=1`, and
+ *                       if `jobvsl='V'`, `ldvsl>=n`.
+ * @param[out]    VSR    Array of dimension (`ldvsr`, `n`).
+ *                       If `jobvsr='V'`, `VSR` will contain the right Schur vectors.
+ *                       Not referenced if `jobvsr='N'`.
+ * @param[in]     ldvsr  The leading dimension of the matrix `VSR`. `ldvsr>=1`, and
+ *                       if `jobvsr='V'`, `ldvsr>=n`.
+ * @param[out]    rconde Array of dimension (2).
+ *                       If `sense='E'` or `'B'`, `rconde[0]` and `rconde[1]` contain the
+ *                       reciprocal condition numbers for the average of the selected
+ *                       eigenvalues.
+ *                       Not referenced if `sense='N'` or `'V'`.
+ * @param[out]    rcondv Array of dimension (2).
+ *                       If `sense='V'` or `'B'`, `rcondv[0]` and `rcondv[1]` contain the
+ *                       reciprocal condition number for the selected deflating
+ *                       subspaces.
+ *                       Not referenced if `sense='N'` or `'E'`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `n=0`, `lwork>=1`, else if `sense='E'`, `'V'`, or `'B'`,
+ *                       `lwork>=max(1,2*n,2*sdim*(n-sdim))`, else
+ *                       `lwork>=max(1,2*n)`. Note that `2*sdim*(n-sdim)<=n*n/2`.
+ *                       Note also that an error is only returned if
+ *                       `lwork<max(1,2*n)`, but if `sense='E'` or `'V'` or `'B'` this may
+ *                       not be large enough.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the bound on the optimal size of the `work`
+ *                       array and the minimum size of the `iwork` array, returns these
+ *                       values as the first entries of the `work` and `iwork` arrays, and
+ *                       no error message related to `lwork` or `liwork` is issued by
+ *                       XERBLA.
+ * @param[out]    rwork  Workspace array of dimension (`8*n`).
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`).
+ *                       On exit, if `info=0`, `iwork[0]` returns the minimum `liwork`.
+ * @param[in]     liwork The dimension of the array `iwork`.
+ *                       If `sense='N'` or `n=0`, `liwork>=1`, otherwise
+ *                       `liwork>=n+2`.
+ *                       If `liwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the bound on the optimal size of the
+ *                       `work` array and the minimum size of the `iwork` array, returns
+ *                       these values as the first entries of the `work` and `iwork`
+ *                       arrays, and no error message related to `lwork` or `liwork` is
+ *                       issued by XERBLA.
+ * @param[out]    bwork  Workspace array of dimension (`n`).
+ *                       Not referenced if `sort='N'`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: errors from QZ iteration or reordering
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info=1,...,n`:
+ *                         The QZ iteration failed. (A,B) are not in Schur
+ *                         form, but `alpha[j]` and `beta[j]` should be correct for
+ *                         j=`info`,...,`n-1`.
+ *                       - `info>n`:
+ *                         - `=n+1`: other than QZ iteration failed in ZHGEQZ
+ *                         - `=n+2`: after reordering, roundoff changed values of
+ *                           some complex eigenvalues so that leading
+ *                           eigenvalues in the Generalized Schur form no
+ *                           longer satisfy `selctg` true. This could also
+ *                           be caused due to scaling.
+ *                         - `=n+3`: reordering failed in ZTGSEN.
+ *
+ * @par Further Details:
+ * @rst
+ * An approximate (asymptotic) bound on the average absolute error of
+ * the selected eigenvalues is
+ *
+ * .. code-block:: text
+ *
+ *      EPS * norm((A, B)) / rconde[0].
+ *
+ * An approximate (asymptotic) bound on the maximum angular error in
+ * the computed deflating subspaces is
+ *
+ * .. code-block:: text
+ *
+ *      EPS * norm((A, B)) / rcondv[1].
+ *
+ * See LAPACK User's Guide, section 4.11 for more information.
+ * @endrst
  */
 void zggesx(const char* jobvsl, const char* jobvsr, const char* sort,
             zselect2_t selctg, const char* sense, const INT n,

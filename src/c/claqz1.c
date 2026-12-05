@@ -12,26 +12,34 @@
  * @param[in]     ilq      Determines whether or not to update the matrix Q.
  * @param[in]     ilz      Determines whether or not to update the matrix Z.
  * @param[in]     k        Index indicating the position of the bulge.
- *                          On entry, the bulge is located in
- *                          (A(k+1,k),B(k+1,k)).
- *                          On exit, the bulge is located in
- *                          (A(k+2,k+1),B(k+2,k+1)).
- * @param[in]     istartm  Updates to (A,B) are restricted to
- *                          (istartm:k+2,k:istopm).
- * @param[in]     istopm   See istartm.
- * @param[in]     ihi      Index of the last row/column in the active block.
- * @param[in,out] A        Array of dimension (lda, n).
- * @param[in]     lda      The leading dimension of A.
- * @param[in,out] B        Array of dimension (ldb, n).
- * @param[in]     ldb      The leading dimension of B.
+ *                         On entry, the bulge is located in
+ *                         (A(k+1,k),B(k+1,k)).
+ *                         On exit, the bulge is located in
+ *                         (A(k+2,k+1),B(k+2,k+1)).
+ * @param[in]     istartm
+ * @param[in]     istopm   Updates to (A,B) are restricted to
+ *                         (`istartm:k+2`,`k:istopm`). It is assumed
+ *                         without checking that `istartm<=k+1` and
+ *                         `k+2<=istopm`.
+ * @param[in]     ihi
+ * @param[in,out] A        Array of dimension (`lda`, N).
+ * @param[in]     lda      The leading dimension of `A` as declared in
+ *                         the calling procedure.
+ * @param[in,out] B        Array of dimension (`ldb`, N).
+ * @param[in]     ldb      The leading dimension of `B` as declared in
+ *                         the calling procedure.
  * @param[in]     nq       The order of the matrix Q.
- * @param[in]     qstart   Start index of the matrix Q.
- * @param[in,out] Q        Array of dimension (ldq, nq).
- * @param[in]     ldq      The leading dimension of Q.
+ * @param[in]     qstart   Start index of the matrix Q. Rotations are applied
+ *                         to columns `k+1-qstart:k+2-qstart` of `Q`.
+ * @param[in,out] Q        Array of dimension (`ldq`, `nq`).
+ * @param[in]     ldq      The leading dimension of `Q` as declared in
+ *                         the calling procedure.
  * @param[in]     nz       The order of the matrix Z.
- * @param[in]     zstart   Start index of the matrix Z.
- * @param[in,out] Z        Array of dimension (ldz, nz).
- * @param[in]     ldz      The leading dimension of Z.
+ * @param[in]     zstart   Start index of the matrix Z. Rotations are applied
+ *                         to columns `k-zstart:k+1-zstart` of `Z`.
+ * @param[in,out] Z        Array of dimension (`ldz`, `nz`).
+ * @param[in]     ldz      The leading dimension of `Z` as declared in
+ *                         the calling procedure.
  */
 void claqz1(const INT ilq, const INT ilz, const INT k, const INT istartm,
             const INT istopm, const INT ihi, c64* A, const INT lda,

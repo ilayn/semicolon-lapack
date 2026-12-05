@@ -14,30 +14,32 @@
  * balanced matrix output by SGEBAL.
  *
  * @param[in]     job    Specifies the type of backward transformation required:
- *                       = 'N': do nothing, return immediately;
- *                       = 'P': do backward transformation for permutation only;
- *                       = 'S': do backward transformation for scaling only;
- *                       = 'B': do backward transformations for both permutation and
- *                              scaling.
- *                       JOB must be the same as the argument JOB supplied to SGEBAL.
- * @param[in]     side   = 'R': V contains right eigenvectors;
- *                       = 'L': V contains left eigenvectors.
- * @param[in]     n      The number of rows of the matrix V. N >= 0.
- * @param[in]     ilo    The integers ILO and IHI determined by SGEBAL.
- *                       0 <= ILO <= IHI <= N-1, if N > 0; ILO=0 and IHI=-1, if N=0.
- * @param[in]     ihi    See ILO.
- * @param[in]     scale  Array of dimension (N).
+ *                       - `'N'`: do nothing, return immediately;
+ *                       - `'P'`: do backward transformation for permutation only;
+ *                       - `'S'`: do backward transformation for scaling only;
+ *                       - `'B'`: do backward transformations for both permutation and
+ *                         scaling.
+ *                       .
+ *                       `job` must be the same as the argument `job` supplied to SGEBAL.
+ * @param[in]     side
+ *                       - `'R'`: `V` contains right eigenvectors;
+ *                       - `'L'`: `V` contains left eigenvectors.
+ * @param[in]     n      The number of rows of the matrix V. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi    The integers `ilo` and `ihi` determined by SGEBAL.
+ *                       `0<=ilo<=ihi<=n-1`, if `n>0`; `ilo=0` and `ihi=-1`, if `n=0`.
+ * @param[in]     scale  Array of dimension (`n`).
  *                       Details of the permutation and scaling factors, as returned
  *                       by SGEBAL.
- * @param[in]     m      The number of columns of the matrix V. M >= 0.
- * @param[in,out] V      Array of dimension (LDV,M).
+ * @param[in]     m      The number of columns of the matrix V. `m>=0`.
+ * @param[in,out] V      Array of dimension (`ldv`, `m`).
  *                       On entry, the matrix of right or left eigenvectors to be
  *                       transformed, as returned by SHSEIN or STREVC.
- *                       On exit, V is overwritten by the transformed eigenvectors.
- * @param[in]     ldv    The leading dimension of the array V. LDV >= max(1,N).
+ *                       On exit, `V` is overwritten by the transformed eigenvectors.
+ * @param[in]     ldv    The leading dimension of the array `V`. `ldv>=max(1,n)`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if INFO = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void sgebak(const char* job, const char* side, const INT n, const INT ilo,
             const INT ihi, const f32* scale, const INT m, f32* V,

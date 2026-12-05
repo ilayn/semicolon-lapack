@@ -10,43 +10,78 @@
 /**
  * DGEBAL balances a general real matrix A. This involves, first,
  * permuting A by a similarity transformation to isolate eigenvalues
- * in the first 0 to ILO-1 and last IHI+1 to N-1 elements on the
+ * in the first 0 to `ilo-1` and last `ihi+1` to `n-1` elements on the
  * diagonal; and second, applying a diagonal similarity transformation
- * to rows and columns ILO to IHI to make the rows and columns as
+ * to rows and columns `ilo` to `ihi` to make the rows and columns as
  * close in norm as possible. Both steps are optional.
  *
  * Balancing may reduce the 1-norm of the matrix, and improve the
  * accuracy of the computed eigenvalues and/or eigenvectors.
  *
  * @param[in]     job    Specifies the operations to be performed on A:
- *                       = 'N': none: simply set ILO = 0, IHI = N-1, SCALE(I) = 1.0
- *                              for i = 0,...,N-1;
- *                       = 'P': permute only;
- *                       = 'S': scale only;
- *                       = 'B': both permute and scale.
- * @param[in]     n      The order of the matrix A. N >= 0.
- * @param[in,out] A      Array of dimension (LDA,N).
+ *                       - `'N'`: none: simply set `ilo=0`, `ihi=n-1`, `scale[i]=1.0`
+ *                         for i = 0,...,n-1;
+ *                       - `'P'`: permute only;
+ *                       - `'S'`: scale only;
+ *                       - `'B'`: both permute and scale.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
  *                       On entry, the input matrix A.
- *                       On exit, A is overwritten by the balanced matrix.
- *                       If JOB = 'N', A is not referenced.
- * @param[in]     lda    The leading dimension of the array A. LDA >= max(1,N).
- * @param[out]    ilo    ILO and IHI are set to integers such that on exit
- *                       A(i,j) = 0 if i > j and j = 0,...,ILO-1 or I = IHI+1,...,N-1.
- *                       If JOB = 'N' or 'S', ILO = 0 and IHI = N-1.
- * @param[out]    ihi    See ILO.
- * @param[out]    scale  Array of dimension (N).
- *                       Details of the permutations and scaling factors applied to A.
- *                       If P(j) is the index of the row and column interchanged
+ *                       On exit, `A` is overwritten by the balanced matrix.
+ *                       If `job='N'`, `A` is not referenced.
+ *                       See Further Details.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    ilo
+ * @param[out]    ihi    `ilo` and `ihi` are set to integers such that on exit
+ *                       `A(i,j)=0` if `i>j` and j = 0,...,`ilo-1` or i = `ihi+1`,...,`n-1`.
+ *                       If `job='N'` or `'S'`, `ilo=0` and `ihi=n-1`.
+ * @param[out]    scale  Array of dimension (`n`).
+ *                       Details of the permutations and scaling factors applied to
+ *                       `A`. If P(j) is the index of the row and column interchanged
  *                       with row and column j and D(j) is the scaling factor
  *                       applied to row and column j, then
- *                       SCALE(j) = P(j)    for j = 0,...,ILO-1
- *                                = D(j)    for j = ILO,...,IHI
- *                                = P(j)    for j = IHI+1,...,N-1.
- *                       The order in which the interchanges are made is N-1 to IHI+1,
- *                       then 0 to ILO-1.
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           scale[j] = P(j)    for j = 0,...,ilo-1
+ *                                    = D(j)    for j = ilo,...,ihi
+ *                                    = P(j)    for j = ihi+1,...,n-1.
+ *                       @endrst
+ *                       The order in which the interchanges are made is `n-1` to `ihi+1`,
+ *                       then 0 to `ilo-1`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if INFO = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * The permutations consist of row and column interchanges which put
+ * the matrix in the form
+ *
+ * .. code-block:: text
+ *
+ *                ( T1   X   Y  )
+ *        P A P = (  0   B   Z  )
+ *                (  0   0   T2 )
+ *
+ * where T1 and T2 are upper triangular matrices whose eigenvalues lie
+ * along the diagonal. The column indices ``ilo`` and ``ihi`` mark the starting
+ * and ending columns of the submatrix B. Balancing consists of applying
+ * a diagonal similarity transformation inv(D) * B * D to make the
+ * 1-norms of each row of B and its corresponding column nearly equal.
+ * The output matrix is
+ *
+ * .. code-block:: text
+ *
+ *        ( T1     X*D          Y    )
+ *        (  0  inv(D)*B*D  inv(D)*Z ).
+ *        (  0      0           T2   )
+ *
+ * Information about the permutations P and the diagonal matrix D is
+ * returned in the vector ``scale``.
+ *
+ * This subroutine is based on the EISPACK routine BALANC.
+ * @endrst
  */
 void dgebal(const char* job, const INT n, f64* A, const INT lda,
             INT* ilo, INT* ihi, f64* scale, INT* info)

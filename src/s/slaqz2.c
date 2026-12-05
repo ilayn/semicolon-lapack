@@ -9,28 +9,37 @@
 /**
  * SLAQZ2 chases a 2x2 shift bulge in a matrix pencil down a single position.
  *
- * @param[in]     ilq      Determines whether or not to update Q.
- * @param[in]     ilz      Determines whether or not to update Z.
+ * @param[in]     ilq      Determines whether or not to update the matrix Q.
+ * @param[in]     ilz      Determines whether or not to update the matrix Z.
  * @param[in]     k        Index indicating the position of the bulge.
  *                         On entry, the bulge is located in
  *                         (A(k+1:k+2,k:k+1),B(k+1:k+2,k:k+1)).
  *                         On exit, the bulge is located in
  *                         (A(k+2:k+3,k+1:k+2),B(k+2:k+3,k+1:k+2)).
- * @param[in]     istartm  Start row for updates.
- * @param[in]     istopm   Stop column for updates.
- * @param[in]     ihi      Upper bound of active submatrix.
- * @param[in,out] A        Matrix A.
- * @param[in]     lda      Leading dimension of A.
- * @param[in,out] B        Matrix B.
- * @param[in]     ldb      Leading dimension of B.
- * @param[in]     nq       Order of matrix Q.
- * @param[in]     qstart   Start index of Q.
- * @param[in,out] Q        Matrix Q.
- * @param[in]     ldq      Leading dimension of Q.
- * @param[in]     nz       Order of matrix Z.
- * @param[in]     zstart   Start index of Z.
- * @param[in,out] Z        Matrix Z.
- * @param[in]     ldz      Leading dimension of Z.
+ * @param[in]     istartm
+ * @param[in]     istopm   Updates to (A,B) are restricted to
+ *                         (`istartm:k+3`,`k:istopm`). It is assumed
+ *                         without checking that `istartm<=k+1` and
+ *                         `k+2<=istopm`.
+ * @param[in]     ihi
+ * @param[in,out] A        Array of dimension (`lda`, N).
+ * @param[in]     lda      The leading dimension of `A` as declared in
+ *                         the calling procedure.
+ * @param[in,out] B        Array of dimension (`ldb`, N).
+ * @param[in]     ldb      The leading dimension of `B` as declared in
+ *                         the calling procedure.
+ * @param[in]     nq       The order of the matrix Q.
+ * @param[in]     qstart   Start index of the matrix Q. Rotations are applied
+ *                         to columns `k+1-qstart:k+3-qstart` of `Q`.
+ * @param[in,out] Q        Array of dimension (`ldq`, `nq`).
+ * @param[in]     ldq      The leading dimension of `Q` as declared in
+ *                         the calling procedure.
+ * @param[in]     nz       The order of the matrix Z.
+ * @param[in]     zstart   Start index of the matrix Z. Rotations are applied
+ *                         to columns `k-zstart:k+2-zstart` of `Z`.
+ * @param[in,out] Z        Array of dimension (`ldz`, `nz`).
+ * @param[in]     ldz      The leading dimension of `Z` as declared in
+ *                         the calling procedure.
  */
 void slaqz2(
     const INT ilq,

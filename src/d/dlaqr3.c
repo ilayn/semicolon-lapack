@@ -9,41 +9,93 @@
 #include <math.h>
 
 /**
- * DLAQR3 accepts as input an upper Hessenberg matrix H and performs an
- * orthogonal similarity transformation designed to detect and deflate
- * fully converged eigenvalues from a trailing principal submatrix
- * (aggressive early deflation).
+ * Aggressive early deflation:
  *
- * DLAQR3 is identical to DLAQR2 except that it calls DLAQR4 instead of
- * DLAHQR for larger deflation windows (when JW > NMIN).
+ * DLAQR3 accepts as input an upper Hessenberg matrix
+ * H and performs an orthogonal similarity transformation
+ * designed to detect and deflate fully converged eigenvalues from
+ * a trailing principal submatrix.  On output H has been
+ * overwritten by a new Hessenberg matrix that is a perturbation of
+ * an orthogonal similarity transformation of H.  It is to be
+ * hoped that the final version of H has many zero subdiagonal
+ * entries.
  *
- * @param[in] wantt   If nonzero, the Hessenberg matrix H is fully updated.
- * @param[in] wantz   If nonzero, the orthogonal matrix Z is updated.
- * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated block.
- * @param[in] kbot    Last row/column of isolated block.
- * @param[in] nw      Deflation window size. 1 <= nw <= (kbot - ktop + 1).
- * @param[in,out] H   Array of dimension (ldh, n).
- * @param[in] ldh     Leading dimension of H. ldh >= n.
- * @param[in] iloz    First row of Z to update.
- * @param[in] ihiz    Last row of Z to update.
- * @param[in,out] Z   Array of dimension (ldz, n).
- * @param[in] ldz     Leading dimension of Z. ldz >= 1.
- * @param[out] ns     Number of unconverged eigenvalues (shifts).
- * @param[out] nd     Number of converged (deflated) eigenvalues.
- * @param[out] sr     Array of dimension (kbot+1). Real parts.
- * @param[out] si     Array of dimension (kbot+1). Imaginary parts.
- * @param[out] V      Array of dimension (ldv, nw).
- * @param[in] ldv     Leading dimension of V. ldv >= nw.
- * @param[in] nh      Number of columns of T. nh >= nw.
- * @param[out] T      Array of dimension (ldt, nw).
- * @param[in] ldt     Leading dimension of T. ldt >= nw.
- * @param[in] nv      Number of rows of WV. nv >= nw.
- * @param[out] WV     Array of dimension (ldwv, nw).
- * @param[in] ldwv    Leading dimension of WV. ldwv >= nv.
- * @param[out] work   Array of dimension (lwork).
- * @param[in] lwork   Dimension of work array. lwork >= 2*nw.
- *                    If lwork = -1, workspace query is assumed.
+ * @param[in]     wantt  If nonzero, then the Hessenberg matrix H is fully updated
+ *                       so that the quasi-triangular Schur factor may be
+ *                       computed (in cooperation with the calling subroutine).
+ *                       If zero, then only enough of H is updated to preserve
+ *                       the eigenvalues.
+ * @param[in]     wantz  If nonzero, then the orthogonal matrix Z is updated so
+ *                       that the orthogonal Schur factor may be computed
+ *                       (in cooperation with the calling subroutine).
+ *                       If zero, then `Z` is not referenced.
+ * @param[in]     n      The order of the matrix H and (if `wantz` is nonzero) the
+ *                       order of the orthogonal matrix Z.
+ * @param[in]     ktop   It is assumed that either `ktop=0` or `H(ktop,ktop-1)=0`.
+ *                       `kbot` and `ktop` together determine an isolated block
+ *                       along the diagonal of the Hessenberg matrix.
+ * @param[in]     kbot   It is assumed without a check that either
+ *                       `kbot=n-1` or `H(kbot+1,kbot)=0`.  `kbot` and `ktop` together
+ *                       determine an isolated block along the diagonal of the
+ *                       Hessenberg matrix.
+ * @param[in]     nw     Deflation window size.  `1<=nw<=(kbot-ktop+1)`.
+ * @param[in,out] H      Array of dimension `(ldh,n)`.
+ *                       On input the initial `n`-by-`n` section of `H` stores the
+ *                       Hessenberg matrix undergoing aggressive early deflation.
+ *                       On output `H` has been transformed by an orthogonal
+ *                       similarity transformation, perturbed, and then returned
+ *                       to Hessenberg form that (it is to be hoped) has some
+ *                       zero subdiagonal entries.
+ * @param[in]     ldh    Leading dimension of `H` just as declared in the calling
+ *                       subroutine.  `n<=ldh`
+ * @param[in]     iloz
+ * @param[in]     ihiz   Specify the rows of Z to which transformations must be
+ *                       applied if `wantz` is nonzero. `0<=iloz<=ihiz<=n-1`.
+ * @param[in,out] Z      Array of dimension `(ldz,n)`.
+ *                       If `wantz` is nonzero, then on output, the orthogonal
+ *                       similarity transformation mentioned above has been
+ *                       accumulated into `Z(iloz:ihiz,iloz:ihiz)` from the right.
+ *                       If `wantz=0`, then `Z` is unreferenced.
+ * @param[in]     ldz    The leading dimension of `Z` just as declared in the
+ *                       calling subroutine.  `1<=ldz`.
+ * @param[out]    ns     The number of unconverged (ie approximate) eigenvalues
+ *                       returned in `sr` and `si` that may be used as shifts by the
+ *                       calling subroutine.
+ * @param[out]    nd     The number of converged eigenvalues uncovered by this
+ *                       subroutine.
+ * @param[out]    sr     Array of dimension `(kbot+1)`.
+ * @param[out]    si     Array of dimension `(kbot+1)`.
+ *                       On output, the real and imaginary parts of approximate
+ *                       eigenvalues that may be used for shifts are stored in
+ *                       `sr[kbot-nd-ns+1]` through `sr[kbot-nd]` and
+ *                       `si[kbot-nd-ns+1]` through `si[kbot-nd]`, respectively.
+ *                       The real and imaginary parts of converged eigenvalues
+ *                       are stored in `sr[kbot-nd+1]` through `sr[kbot]` and
+ *                       `si[kbot-nd+1]` through `si[kbot]`, respectively.
+ * @param[out]    V      Array of dimension `(ldv,nw)`.
+ *                       An `nw`-by-`nw` work array.
+ * @param[in]     ldv    The leading dimension of `V` just as declared in the
+ *                       calling subroutine.  `nw<=ldv`
+ * @param[in]     nh     The number of columns of `T`.  `nh>=nw`.
+ * @param[out]    T      Array of dimension `(ldt,nw)`.
+ * @param[in]     ldt    The leading dimension of `T` just as declared in the
+ *                       calling subroutine.  `nw<=ldt`
+ * @param[in]     nv     The number of rows of work array `WV` available for
+ *                       workspace.  `nv>=nw`.
+ * @param[out]    WV     Array of dimension `(ldwv,nw)`.
+ * @param[in]     ldwv   The leading dimension of `WV` just as declared in the
+ *                       calling subroutine.  `nw<=ldwv`
+ * @param[out]    work   Array of dimension `(lwork)`.
+ *                       On exit, `work[0]` is set to an estimate of the optimal value
+ *                       of `lwork` for the given values of `n`, `nw`, `ktop` and `kbot`.
+ * @param[in]     lwork  The dimension of the work array `work`.  `lwork=2*nw`
+ *                       suffices, but greater efficiency may result from larger
+ *                       values of `lwork`.
+ *                       If `lwork=-1`, then a workspace query is assumed; DLAQR3
+ *                       only estimates the optimal workspace size for the given
+ *                       values of `n`, `nw`, `ktop` and `kbot`.  The estimate is returned
+ *                       in `work[0]`.  No error message related to `lwork` is issued
+ *                       by XERBLA.  Neither `H` nor `Z` are accessed.
  */
 SEMICOLON_API void dlaqr3(const INT wantt, const INT wantz, const INT n,
                           const INT ktop, const INT kbot, const INT nw,

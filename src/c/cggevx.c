@@ -11,81 +11,202 @@
 #include "semicolon_cblas.h"
 
 /**
- * CGGEVX computes for a pair of N-by-N complex nonsymmetric matrices (A,B)
- * the generalized eigenvalues, and optionally, the left and/or right
- * generalized eigenvectors.
+ * CGGEVX computes for a pair of `n`-by-`n` complex nonsymmetric matrices
+ * (A,B) the generalized eigenvalues, and optionally, the left and/or
+ * right generalized eigenvectors.
  *
  * Optionally, it also computes a balancing transformation to improve
- * the conditioning of the eigenvalues and eigenvectors (ILO, IHI,
- * LSCALE, RSCALE, ABNRM, and BBNRM), reciprocal condition numbers for
- * the eigenvalues (RCONDE), and reciprocal condition numbers for the
- * right eigenvectors (RCONDV).
+ * the conditioning of the eigenvalues and eigenvectors (`ilo`, `ihi`,
+ * `lscale`, `rscale`, `abnrm`, and `bbnrm`), reciprocal condition numbers for
+ * the eigenvalues (`rconde`), and reciprocal condition numbers for the
+ * right eigenvectors (`rcondv`).
  *
- * @param[in]     balanc  Specifies the balance option to be performed.
- *                        = 'N': do not diagonally scale or permute;
- *                        = 'P': permute only;
- *                        = 'S': scale only;
- *                        = 'B': both permute and scale.
- * @param[in]     jobvl   = 'N': do not compute the left generalized eigenvectors;
- *                        = 'V': compute the left generalized eigenvectors.
- * @param[in]     jobvr   = 'N': do not compute the right generalized eigenvectors;
- *                        = 'V': compute the right generalized eigenvectors.
- * @param[in]     sense   Determines which reciprocal condition numbers are computed.
- *                        = 'N': none are computed;
- *                        = 'E': computed for eigenvalues only;
- *                        = 'V': computed for eigenvectors only;
- *                        = 'B': computed for eigenvalues and eigenvectors.
- * @param[in]     n       The order of the matrices A, B, VL, and VR. n >= 0.
- * @param[in,out] A       On entry, the matrix A in the pair (A,B).
- *                        On exit, A has been overwritten.
- * @param[in]     lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B       On entry, the matrix B in the pair (A,B).
- *                        On exit, B has been overwritten.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[out]    alpha   Array of dimension (n).
- * @param[out]    beta    Array of dimension (n).
- *                        On exit, ALPHA(j)/BETA(j), j=0,...,n-1, will be the
- *                        generalized eigenvalues.
- * @param[out]    VL      If jobvl = 'V', the left eigenvectors.
- * @param[in]     ldvl    The leading dimension of VL.
- * @param[out]    VR      If jobvr = 'V', the right eigenvectors.
- * @param[in]     ldvr    The leading dimension of VR.
- * @param[out]    ilo     See ihi.
- * @param[out]    ihi     ILO and IHI are integer values such that on exit
- *                        A(i,j) = 0 and B(i,j) = 0 if i > j and
- *                        j = 0,...,ILO-1 or i = IHI+1,...,N-1.
- *                        If balanc = 'N' or 'S', ILO = 0 and IHI = N-1.
- * @param[out]    lscale  Array of dimension (n). Details of the permutations and
- *                        scaling factors applied to the left side of A and B.
- *                        If PL(j) is the index of the row interchanged with row j,
- *                        and DL(j) is the scaling factor applied to row j, then
- *                          lscale[j] = PL(j)    for j = 0,...,ILO-1
- *                                    = DL(j)    for j = ILO,...,IHI
- *                                    = PL(j)    for j = IHI+1,...,N-1.
- *                        The order in which the interchanges are made is N-1 to IHI+1,
- *                        then 0 to ILO-1.
- * @param[out]    rscale  Array of dimension (n). Details of the permutations and
- *                        scaling factors applied to the right side of A and B.
- *                        If PR(j) is the index of the column interchanged with column j,
- *                        and DR(j) is the scaling factor applied to column j, then
- *                          rscale[j] = PR(j)    for j = 0,...,ILO-1
- *                                    = DR(j)    for j = ILO,...,IHI
- *                                    = PR(j)    for j = IHI+1,...,N-1.
- *                        The order in which the interchanges are made is N-1 to IHI+1,
- *                        then 0 to ILO-1.
- * @param[out]    abnrm   The one-norm of the balanced matrix A.
- * @param[out]    bbnrm   The one-norm of the balanced matrix B.
- * @param[out]    rconde  Reciprocal condition numbers for eigenvalues.
- * @param[out]    rcondv  Reciprocal condition numbers for eigenvectors.
- * @param[out]    work    Workspace array.
- * @param[in]     lwork   The dimension of work.
- * @param[out]    rwork   Workspace array.
- * @param[out]    iwork   Workspace array.
- * @param[out]    bwork   Array of dimension (n).
+ * A generalized eigenvalue for a pair of matrices (A,B) is a scalar
+ * lambda or a ratio `alpha/beta = lambda`, such that `A - lambda*B` is
+ * singular. It is usually represented as the pair (alpha,beta), as
+ * there is a reasonable interpretation for `beta=0`, and even for both
+ * being zero.
+ *
+ * The right eigenvector v(j) corresponding to the eigenvalue lambda(j)
+ * of (A,B) satisfies
+ * @rst
+ * .. code-block:: text
+ *
+ *                  A * v(j) = lambda(j) * B * v(j) .
+ * @endrst
+ * The left eigenvector u(j) corresponding to the eigenvalue lambda(j)
+ * of (A,B) satisfies
+ * @rst
+ * .. code-block:: text
+ *
+ *                  u(j)**H * A  = lambda(j) * u(j)**H * B.
+ * @endrst
+ * where `u(j)**H` is the conjugate-transpose of u(j).
+ *
+ * @param[in]     balanc Specifies the balance option to be performed:
+ *                       - `'N'`: do not diagonally scale or permute;
+ *                       - `'P'`: permute only;
+ *                       - `'S'`: scale only;
+ *                       - `'B'`: both permute and scale.
+ *                       .
+ *                       Computed reciprocal condition numbers will be for the
+ *                       matrices after permuting and/or balancing. Permuting does
+ *                       not change condition numbers (in exact arithmetic), but
+ *                       balancing does.
+ * @param[in]     jobvl
+ *                       - `'N'`: do not compute the left generalized eigenvectors;
+ *                       - `'V'`: compute the left generalized eigenvectors.
+ * @param[in]     jobvr
+ *                       - `'N'`: do not compute the right generalized eigenvectors;
+ *                       - `'V'`: compute the right generalized eigenvectors.
+ * @param[in]     sense  Determines which reciprocal condition numbers are computed.
+ *                       - `'N'`: none are computed;
+ *                       - `'E'`: computed for eigenvalues only;
+ *                       - `'V'`: computed for eigenvectors only;
+ *                       - `'B'`: computed for eigenvalues and eigenvectors.
+ * @param[in]     n      The order of the matrices A, B, VL, and VR. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the matrix A in the pair (A,B).
+ *                       On exit, `A` has been overwritten. If `jobvl='V'` or `jobvr='V'`
+ *                       or both, then `A` contains the first part of the complex Schur
+ *                       form of the "balanced" versions of the input A and B.
+ * @param[in]     lda    The leading dimension of `A`. `lda>=max(1,n)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `n`).
+ *                       On entry, the matrix B in the pair (A,B).
+ *                       On exit, `B` has been overwritten. If `jobvl='V'` or `jobvr='V'`
+ *                       or both, then `B` contains the second part of the complex
+ *                       Schur form of the "balanced" versions of the input A and B.
+ * @param[in]     ldb    The leading dimension of `B`. `ldb>=max(1,n)`.
+ * @param[out]    alpha  Array of dimension (`n`).
+ * @param[out]    beta   Array of dimension (`n`).
+ *                       On exit, `alpha[j]/beta[j]`, j=0,...,`n-1`, will be the generalized
+ *                       eigenvalues.
+ *                       Note: the quotient `alpha[j]/beta[j]` may easily over- or
+ *                       underflow, and `beta[j]` may even be zero. Thus, the user
+ *                       should avoid naively computing the ratio alpha/beta.
+ *                       However, `alpha` will be always less than and usually
+ *                       comparable with norm(A) in magnitude, and `beta` always less
+ *                       than and usually comparable with norm(B).
+ * @param[out]    VL     Array of dimension (`ldvl`, `n`).
+ *                       If `jobvl='V'`, the left generalized eigenvectors u(j) are
+ *                       stored one after another in the columns of `VL`, in the same
+ *                       order as their eigenvalues.
+ *                       Each eigenvector will be scaled so the largest component
+ *                       will have abs(real part) + abs(imag. part) = 1.
+ *                       Not referenced if `jobvl='N'`.
+ * @param[in]     ldvl   The leading dimension of the matrix `VL`. `ldvl>=1`, and
+ *                       if `jobvl='V'`, `ldvl>=n`.
+ * @param[out]    VR     Array of dimension (`ldvr`, `n`).
+ *                       If `jobvr='V'`, the right generalized eigenvectors v(j) are
+ *                       stored one after another in the columns of `VR`, in the same
+ *                       order as their eigenvalues.
+ *                       Each eigenvector will be scaled so the largest component
+ *                       will have abs(real part) + abs(imag. part) = 1.
+ *                       Not referenced if `jobvr='N'`.
+ * @param[in]     ldvr   The leading dimension of the matrix `VR`. `ldvr>=1`, and
+ *                       if `jobvr='V'`, `ldvr>=n`.
+ * @param[out]    ilo
+ * @param[out]    ihi    `ilo` and `ihi` are integer values such that on exit
+ *                       `A(i,j)=0` and `B(i,j)=0` if `i>j` and
+ *                       j = 0,...,`ilo-1` or i = `ihi+1`,...,`n-1`.
+ *                       If `balanc='N'` or `'S'`, `ilo=0` and `ihi=n-1`.
+ * @param[out]    lscale Array of dimension (`n`).
+ *                       Details of the permutations and scaling factors applied
+ *                       to the left side of A and B. If PL(j) is the index of the
+ *                       row interchanged with row j, and DL(j) is the scaling
+ *                       factor applied to row j, then
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                             lscale[j] = PL(j)  for j = 0,...,ilo-1
+ *                                       = DL(j)  for j = ilo,...,ihi
+ *                                       = PL(j)  for j = ihi+1,...,n-1.
+ *                       @endrst
+ *                       The order in which the interchanges are made is `n-1` to `ihi+1`,
+ *                       then 0 to `ilo-1`.
+ * @param[out]    rscale Array of dimension (`n`).
+ *                       Details of the permutations and scaling factors applied
+ *                       to the right side of A and B. If PR(j) is the index of the
+ *                       column interchanged with column j, and DR(j) is the scaling
+ *                       factor applied to column j, then
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                             rscale[j] = PR(j)  for j = 0,...,ilo-1
+ *                                       = DR(j)  for j = ilo,...,ihi
+ *                                       = PR(j)  for j = ihi+1,...,n-1
+ *                       @endrst
+ *                       The order in which the interchanges are made is `n-1` to `ihi+1`,
+ *                       then 0 to `ilo-1`.
+ * @param[out]    abnrm  The one-norm of the balanced matrix A.
+ * @param[out]    bbnrm  The one-norm of the balanced matrix B.
+ * @param[out]    rconde Array of dimension (`n`).
+ *                       If `sense='E'` or `'B'`, the reciprocal condition numbers of
+ *                       the eigenvalues, stored in consecutive elements of the array.
+ *                       If `sense='N'` or `'V'`, `rconde` is not referenced.
+ * @param[out]    rcondv Array of dimension (`n`).
+ *                       If `sense='V'` or `'B'`, the estimated reciprocal condition
+ *                       numbers of the eigenvectors, stored in consecutive elements
+ *                       of the array. If the eigenvalues cannot be reordered to
+ *                       compute `rcondv[j]`, `rcondv[j]` is set to 0; this can only occur
+ *                       when the true value would be very small anyway.
+ *                       If `sense='N'` or `'E'`, `rcondv` is not referenced.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,2*n)`.
+ *                       If `sense='E'`, `lwork>=max(1,4*n)`.
+ *                       If `sense='V'` or `'B'`, `lwork>=max(1,2*n*n+2*n)`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork  Workspace array of dimension (lrwork).
+ *                       lrwork must be at least `max(1,6*n)` if `balanc='S'` or `'B'`,
+ *                       and at least `max(1,2*n)` otherwise.
+ * @param[out]    iwork  Workspace array of dimension (`n+2`).
+ *                       If `sense='E'`, `iwork` is not referenced.
+ * @param[out]    bwork  Workspace array of dimension (`n`).
+ *                       If `sense='N'`, `bwork` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: errors from QZ iteration or eigenvector computation
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info=1,...,n`:
+ *                         The QZ iteration failed. No eigenvectors have been
+ *                         calculated, but `alpha[j]` and `beta[j]` should be correct
+ *                         for j=`info`,...,`n-1`.
+ *                       - `info>n`:
+ *                         - `=n+1`: other than QZ iteration failed in CHGEQZ.
+ *                         - `=n+2`: error return from CTGEVC.
+ *
+ * @par Further Details:
+ * @rst
+ * Balancing a matrix pair (A,B) includes, first, permuting rows and
+ * columns to isolate eigenvalues, second, applying diagonal similarity
+ * transformation to the rows and columns to make the rows and columns
+ * as close in norm as possible. The computed reciprocal condition
+ * numbers correspond to the balanced matrix. Permuting rows and columns
+ * will not change the condition numbers (in exact arithmetic) but
+ * diagonal scaling will. For further explanation of balancing, see
+ * section 4.11.1.2 of LAPACK Users' Guide.
+ *
+ * An approximate error bound on the chordal distance between the i-th
+ * computed generalized eigenvalue w and the corresponding exact
+ * eigenvalue lambda is
+ *
+ * .. code-block:: text
+ *
+ *      chord(w, lambda) <= EPS * norm(abnrm, bbnrm) / rconde[i-1]
+ *
+ * An approximate error bound for the angle between the i-th computed
+ * eigenvector ``VL[:,i-1]`` or ``VR[:,i-1]`` is given by
+ *
+ * .. code-block:: text
+ *
+ *      EPS * norm(abnrm, bbnrm) / DIF(i).
+ *
+ * For further explanation of the reciprocal condition numbers ``rconde``
+ * and ``rcondv``, see section 4.11 of LAPACK User's Guide.
+ * @endrst
  */
 void cggevx(const char* balanc, const char* jobvl, const char* jobvr,
             const char* sense, const INT n,

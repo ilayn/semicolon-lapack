@@ -8,29 +8,37 @@
 #include <math.h>
 
 /**
- * Given a 2-by-2 or 3-by-3 matrix H, DLAQR1 sets v to a scalar multiple of
- * the first column of the product
+ * Given a 2-by-2 or 3-by-3 matrix H, DLAQR1 sets v to a
+ * scalar multiple of the first column of the product
+ * @rst
+ * .. code-block:: text
  *
- *    K = (H - (sr1 + i*si1)*I)*(H - (sr2 + i*si2)*I)
+ *     (*)  K = (H - (sr1 + i*si1)*I)*(H - (sr2 + i*si2)*I)
+ * @endrst
+ * scaling to avoid overflows and most underflows. It
+ * is assumed that either
+ * @rst
+ * .. code-block:: text
  *
- * scaling to avoid overflows and most underflows. It is assumed that either
+ *         1) sr1 = sr2 and si1 = -si2
+ *     or
+ *         2) si1 = si2 = 0.
+ * @endrst
+ * This is useful for starting double implicit shift bulges
+ * in the QR algorithm.
  *
- *    1) sr1 = sr2 and si1 = -si2
- * or
- *    2) si1 = si2 = 0.
- *
- * This is useful for starting double implicit shift bulges in the QR algorithm.
- *
- * @param[in] n       Order of the matrix H. n must be either 2 or 3.
- * @param[in] H       Array of dimension (ldh, n).
- *                    The 2-by-2 or 3-by-3 matrix H.
- * @param[in] ldh     Leading dimension of H. ldh >= n.
- * @param[in] sr1     Real part of first shift.
- * @param[in] si1     Imaginary part of first shift.
- * @param[in] sr2     Real part of second shift.
- * @param[in] si2     Imaginary part of second shift.
- * @param[out] v      Array of dimension (n).
- *                    A scalar multiple of the first column of the matrix K.
+ * @param[in]     n      Order of the matrix H. `n` must be either 2 or 3.
+ * @param[in]     H      Array of dimension `(ldh,n)`.
+ *                       The 2-by-2 or 3-by-3 matrix H in (*).
+ * @param[in]     ldh    The leading dimension of `H` as declared in
+ *                       the calling procedure.  `ldh>=n`
+ * @param[in]     sr1
+ * @param[in]     si1
+ * @param[in]     sr2
+ * @param[in]     si2    The shifts in (*).
+ * @param[out]    v      Array of dimension `(n)`.
+ *                       A scalar multiple of the first column of the
+ *                       matrix K in (*).
  */
 SEMICOLON_API void dlaqr1(const INT n, const f64* H, const INT ldh,
                           const f64 sr1, const f64 si1,

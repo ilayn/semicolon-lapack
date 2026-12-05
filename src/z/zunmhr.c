@@ -10,37 +10,70 @@
 #include <complex.h>
 
 /**
- * ZUNMHR overwrites the general complex M-by-N matrix C with
+ * ZUNMHR overwrites the general complex `m`-by-`n` matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *     SIDE = 'L'     SIDE = 'R'
- *     Q * C          C * Q       (TRANS = 'N')
- *     Q^H * C        C * Q^H    (TRANS = 'C')
+ *                     SIDE = 'L'     SIDE = 'R'
+ *     TRANS = 'N':      Q * C          C * Q
+ *     TRANS = 'C':      Q**H * C       C * Q**H
+ * @endrst
+ * where Q is a complex unitary matrix of order nq, with `nq=m` if
+ * `side='L'` and `nq=n` if `side='R'`. Q is defined as the product of
+ * `ihi-ilo` elementary reflectors, as returned by ZGEHRD:
+ * @rst
+ * .. code-block:: text
  *
- * where Q is a complex unitary matrix of order nq (nq = m if SIDE = 'L',
- * nq = n if SIDE = 'R'). Q is defined as the product of IHI-ILO elementary
- * reflectors, as returned by ZGEHRD:
+ *     Q = H(ilo) H(ilo+1) . . . H(ihi-1).
+ * @endrst
  *
- *     Q = H(ilo) H(ilo+1) ... H(ihi-1)
- *
- * @param[in] side    'L' to apply Q or Q^H from the Left;
- *                    'R' to apply Q or Q^H from the Right.
- * @param[in] trans   'N' for no transpose; 'C' for conjugate transpose.
- * @param[in] m       Number of rows of C. m >= 0.
- * @param[in] n       Number of columns of C. n >= 0.
- * @param[in] ilo     Index ilo from ZGEHRD.
- * @param[in] ihi     Index ihi from ZGEHRD.
- * @param[in] A       Array containing the elementary reflectors from ZGEHRD.
- * @param[in] lda     Leading dimension of A.
- * @param[in] tau     Array of scalar factors from ZGEHRD.
- * @param[in,out] C   On entry, the M-by-N matrix C.
- *                    On exit, C is overwritten by Q*C or Q^H*C or C*Q^H or C*Q.
- * @param[in] ldc     Leading dimension of C. ldc >= max(1, m).
- * @param[out] work   Workspace array, dimension (max(1, lwork)).
- * @param[in] lwork   Dimension of work array.
- *                    If lwork = -1, workspace query is assumed.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     side
+ *                       - `'L'`: apply Q or `Q**H` from the Left;
+ *                       - `'R'`: apply Q or `Q**H` from the Right.
+ * @param[in]     trans
+ *                       - `'N'`: apply Q  (No transpose)
+ *                       - `'C'`: apply `Q**H` (Conjugate transpose)
+ * @param[in]     m      The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix C. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi    `ilo` and `ihi` must have the same values as in the previous call
+ *                       of ZGEHRD. Q is equal to the unit matrix except in the
+ *                       submatrix `Q[ilo+1:ihi, ilo+1:ihi]`.
+ *                       If `side='L'`, then `0<=ilo<=ihi<=m-1`, if `m>0`, and
+ *                       `ilo=0` and `ihi=-1`, if `m=0`;
+ *                       if `side='R'`, then `0<=ilo<=ihi<=n-1`, if `n>0`, and
+ *                       `ilo=0` and `ihi=-1`, if `n=0`.
+ * @param[in]     A      Array of dimension
+ *                       (`lda`, `m`) if `side='L'`;
+ *                       (`lda`, `n`) if `side='R'`.
+ *                       The vectors which define the elementary reflectors, as
+ *                       returned by ZGEHRD.
+ * @param[in]     lda    The leading dimension of the array `A`.
+ *                       `lda>=max(1,m)` if `side='L'`; `lda>=max(1,n)` if `side='R'`.
+ * @param[in]     tau    Array of dimension
+ *                       (`m-1`) if `side='L'`;
+ *                       (`n-1`) if `side='R'`.
+ *                       `tau[i]` must contain the scalar factor of the elementary
+ *                       reflector H(i), as returned by ZGEHRD.
+ * @param[in,out] C      Array of dimension (`ldc`, `n`).
+ *                       On entry, the `m`-by-`n` matrix C.
+ *                       On exit, `C` is overwritten by `Q*C` or `Q**H*C` or `C*Q**H` or `C*Q`.
+ * @param[in]     ldc    The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `side='L'`, `lwork>=max(1,n)`;
+ *                       if `side='R'`, `lwork>=max(1,m)`.
+ *                       For optimum performance `lwork>=n*nb` if `side='L'`, and
+ *                       `lwork>=m*nb` if `side='R'`, where `nb` is the optimal
+ *                       blocksize.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void zunmhr(const char* side, const char* trans,
             const INT m, const INT n,

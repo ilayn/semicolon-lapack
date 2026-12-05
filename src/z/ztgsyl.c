@@ -11,111 +11,141 @@
 
 /**
  * ZTGSYL solves the generalized Sylvester equation:
+ * @rst
+ * .. code-block:: text
  *
- *             A * R - L * B = scale * C            (1)
- *             D * R - L * E = scale * F
- *
+ *     A * R - L * B = scale * C            (1)
+ *     D * R - L * E = scale * F
+ * @endrst
  * where R and L are unknown m-by-n matrices, (A, D), (B, E) and
  * (C, F) are given matrix pairs of size m-by-m, n-by-n and m-by-n,
  * respectively, with complex entries. A, B, D and E are upper
  * triangular (i.e., (A,D) and (B,E) in generalized Schur form).
  *
- * The solution (R, L) overwrites (C, F). 0 <= SCALE <= 1
+ * The solution (R, L) overwrites (C, F). `0<=scale<=1`
  * is an output scaling factor chosen to avoid overflow.
  *
  * In matrix notation (1) is equivalent to solve Zx = scale*b, where Z
  * is defined as
+ * @rst
+ * .. code-block:: text
  *
- *        Z = [ kron(In, A)  -kron(B**H, Im) ]        (2)
- *            [ kron(In, D)  -kron(E**H, Im) ],
- *
+ *     Z = [ kron(In, A)  -kron(B**H, Im) ]        (2)
+ *         [ kron(In, D)  -kron(E**H, Im) ],
+ * @endrst
  * Here Ix is the identity matrix of size x and X**H is the conjugate
  * transpose of X. Kron(X, Y) is the Kronecker product between the
  * matrices X and Y.
  *
- * If TRANS = 'C', y in the conjugate transposed system Z**H *y = scale*b
+ * If `trans='C'`, y in the conjugate transposed system `Z**H *y = scale*b`
  * is solved for, which is equivalent to solve for R and L in
+ * @rst
+ * .. code-block:: text
  *
- *             A**H * R + D**H * L = scale * C           (3)
- *             R * B**H + L * E**H = scale * -F
- *
- * This case (TRANS = 'C') is used to compute an one-norm-based estimate
+ *     A**H * R + D**H * L = scale * C           (3)
+ *     R * B**H + L * E**H = scale * -F
+ * @endrst
+ * This case (`trans='C'`) is used to compute an one-norm-based estimate
  * of Dif[(A,D), (B,E)], the separation between the matrix pairs (A,D)
  * and (B,E), using ZLACON.
  *
- * If IJOB >= 1, ZTGSYL computes a Frobenius norm-based estimate of
+ * If `ijob>=1`, ZTGSYL computes a Frobenius norm-based estimate of
  * Dif[(A,D),(B,E)]. That is, the reciprocal of a lower bound on the
  * reciprocal of the smallest singular value of Z.
  *
  * This is a level-3 BLAS algorithm.
  *
- * @param[in]     trans   'N': solve the generalized Sylvester equation (1).
- *                        'C': solve the conjugate transposed system (3).
+ * @param[in]     trans
+ *                        - `'N'`: solve the generalized Sylvester equation (1).
+ *                        - `'C'`: solve the "conjugate transposed" system (3).
  * @param[in]     ijob    Specifies what kind of functionality to be performed.
- *                        = 0: solve (1) only.
- *                        = 1: The functionality of 0 and 3.
- *                        = 2: The functionality of 0 and 4.
- *                        = 3: Only an estimate of Dif[(A,D), (B,E)] is computed.
- *                             (look ahead strategy is used).
- *                        = 4: Only an estimate of Dif[(A,D), (B,E)] is computed.
- *                             (ZGECON on sub-systems is used).
- *                        Not referenced if TRANS = 'C'.
+ *                        - `0`: solve (1) only.
+ *                        - `1`: The functionality of 0 and 3.
+ *                        - `2`: The functionality of 0 and 4.
+ *                        - `3`: Only an estimate of Dif[(A,D), (B,E)] is computed.
+ *                          (look ahead strategy is used).
+ *                        - `4`: Only an estimate of Dif[(A,D), (B,E)] is computed.
+ *                          (ZGECON on sub-systems is used).
+ *                        .
+ *                        Not referenced if `trans='C'`.
  * @param[in]     m       The order of the matrices A and D, and the row dimension of
  *                        the matrices C, F, R and L.
  * @param[in]     n       The order of the matrices B and E, and the column dimension
  *                        of the matrices C, F, R and L.
- * @param[in]     A       The upper triangular matrix A.
- *                        Array of dimension (lda, m).
- * @param[in]     lda     The leading dimension of the array A. lda >= max(1, m).
- * @param[in]     B       The upper triangular matrix B.
- *                        Array of dimension (ldb, n).
- * @param[in]     ldb     The leading dimension of the array B. ldb >= max(1, n).
- * @param[in,out] C       On entry, C contains the right-hand-side of the first matrix
+ * @param[in]     A       Array of dimension (`lda`, `m`).
+ *                        The upper triangular matrix A.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in]     B       Array of dimension (`ldb`, `n`).
+ *                        The upper triangular matrix B.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] C       Array of dimension (`ldc`, `n`).
+ *                        On entry, `C` contains the right-hand-side of the first matrix
  *                        equation in (1) or (3).
- *                        On exit, if IJOB = 0, 1 or 2, C has been overwritten by
- *                        the solution R. If IJOB = 3 or 4 and TRANS = 'N', C holds R,
+ *                        On exit, if `ijob=0`, `1` or `2`, `C` has been overwritten by
+ *                        the solution R. If `ijob=3` or `4` and `trans='N'`, `C` holds R,
  *                        the solution achieved during the computation of the
  *                        Dif-estimate.
- *                        Array of dimension (ldc, n).
- * @param[in]     ldc     The leading dimension of the array C. ldc >= max(1, m).
- * @param[in]     D       The upper triangular matrix D.
- *                        Array of dimension (ldd, m).
- * @param[in]     ldd     The leading dimension of the array D. ldd >= max(1, m).
- * @param[in]     E       The upper triangular matrix E.
- *                        Array of dimension (lde, n).
- * @param[in]     lde     The leading dimension of the array E. lde >= max(1, n).
- * @param[in,out] F       On entry, F contains the right-hand-side of the second matrix
+ * @param[in]     ldc     The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[in]     D       Array of dimension (`ldd`, `m`).
+ *                        The upper triangular matrix D.
+ * @param[in]     ldd     The leading dimension of the array `D`. `ldd>=max(1,m)`.
+ * @param[in]     E       Array of dimension (`lde`, `n`).
+ *                        The upper triangular matrix E.
+ * @param[in]     lde     The leading dimension of the array `E`. `lde>=max(1,n)`.
+ * @param[in,out] F       Array of dimension (`ldf`, `n`).
+ *                        On entry, `F` contains the right-hand-side of the second matrix
  *                        equation in (1) or (3).
- *                        On exit, if IJOB = 0, 1 or 2, F has been overwritten by
- *                        the solution L. If IJOB = 3 or 4 and TRANS = 'N', F holds L,
+ *                        On exit, if `ijob=0`, `1` or `2`, `F` has been overwritten by
+ *                        the solution L. If `ijob=3` or `4` and `trans='N'`, `F` holds L,
  *                        the solution achieved during the computation of the
  *                        Dif-estimate.
- *                        Array of dimension (ldf, n).
- * @param[in]     ldf     The leading dimension of the array F. ldf >= max(1, m).
- * @param[out]    scale   On exit SCALE is the scaling factor in (1) or (3).
- *                        If 0 < SCALE < 1, C and F hold the solutions R and L, resp.,
- *                        to a slightly perturbed system but the input matrices A, B, D
- *                        and E have not been changed. If SCALE = 0, C and F hold the
- *                        solutions R and L, respectively, to the homogeneous system
- *                        with C = F = 0. Normally, SCALE = 1.
- * @param[out]    dif     On exit DIF is the reciprocal of a lower bound of the
- *                        reciprocal of the Dif-function, i.e. DIF is an upper bound of
- *                        Dif[(A,D), (B,E)] = sigma_min(Z), where Z as in (2).
- *                        IF IJOB = 0 or TRANS = 'C', DIF is not referenced.
- * @param[out]    work    Array of dimension (max(1, lwork)).
- *                        On exit, if INFO = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork   The dimension of the array work. lwork >= 1.
- *                        If IJOB = 1 or 2 and TRANS = 'N', lwork >= max(1,2*m*n).
- *                        If lwork = -1, then a workspace query is assumed; the routine
- *                        only calculates the optimal size of the work array, returns
- *                        this value as the first entry of the work array, and no error
- *                        message related to lwork is issued by XERBLA.
- * @param[out]    iwork   Array of dimension (m+n+2).
+ * @param[in]     ldf     The leading dimension of the array `F`. `ldf>=max(1,m)`.
+ * @param[out]    scale   On exit `scale` is the scaling factor in (1) or (3).
+ *                        If `0<scale<1`, `C` and `F` hold the solutions R and L, resp.,
+ *                        to a slightly perturbed system but the input matrices A, B,
+ *                        D and E have not been changed. If `scale=0`, R and L will
+ *                        hold the solutions to the homogeneous system with C = F = 0.
+ * @param[out]    dif     On exit `dif` is the reciprocal of a lower bound of the
+ *                        reciprocal of the Dif-function, i.e. `dif` is an upper bound of
+ *                        Dif[(A,D), (B,E)] = sigma-min(Z), where Z as in (2).
+ *                        If `ijob=0` or `trans='C'`, `dif` is not referenced.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=1`.
+ *                        If `ijob=1` or `2` and `trans='N'`, `lwork>=max(1,2*m*n)`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork   Array of dimension (`m+n+2`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: If info = -i, the i-th argument had an illegal value.
- *                         - > 0: (A, D) and (B, E) have common or very close
- *                                eigenvalues.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: If `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: (A, D) and (B, E) have common or very close
+ *                          eigenvalues.
+ *
+ * @par References:
+ * @rst
+ * [1] B. Kagstrom and P. Poromaa, LAPACK-Style Algorithms and Software
+ * for Solving the Generalized Sylvester Equation and Estimating the
+ * Separation between Regular Matrix Pairs, Report UMINF - 93.23,
+ * Department of Computing Science, Umea University, S-901 87 Umea,
+ * Sweden, December 1993, Revised April 1994, Also as LAPACK Working
+ * Note 75. To appear in ACM Trans. on Math. Software, Vol 22,
+ * No 1, 1996.
+ * https://doi.org/10.1145/225545.225552
+ *
+ * [2] B. Kagstrom, A Perturbation Analysis of the Generalized Sylvester
+ * Equation (AR - LB, DR - LE ) = (C, F), SIAM J. Matrix Anal.
+ * Appl., 15(4):1045-1060, 1994.
+ * https://doi.org/10.1137/S0895479893246212
+ *
+ * [3] B. Kagstrom and L. Westin, Generalized Schur Methods with
+ * Condition Estimators for Solving the Generalized Sylvester
+ * Equation, IEEE Transactions on Automatic Control, Vol. 34, No. 7,
+ * July 1989, pp 745-751.
+ * https://doi.org/10.1109/9.29404
+ * @endrst
  */
 void ztgsyl(
     const char* trans,

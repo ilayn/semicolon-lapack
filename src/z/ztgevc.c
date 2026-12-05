@@ -13,16 +13,20 @@
  * a pair of complex matrices (S,P), where S and P are upper triangular.
  * Matrix pairs of this type are produced by the generalized Schur
  * factorization of a complex matrix pair (A,B):
+ * @rst
+ * .. code-block:: text
  *
- *    A = Q*S*Z**H,  B = Q*P*Z**H
- *
+ *     A = Q*S*Z**H,  B = Q*P*Z**H
+ * @endrst
  * as computed by ZGGHRD + ZHGEQZ.
  *
  * The right eigenvector x and the left eigenvector y of (S,P)
  * corresponding to an eigenvalue w are defined by:
+ * @rst
+ * .. code-block:: text
  *
- *    S*x = w*P*x,  (y**H)*S = w*(y**H)*P,
- *
+ *     S*x = w*P*x,  (y**H)*S = w*(y**H)*P,
+ * @endrst
  * where y**H denotes the conjugate transpose of y.
  * The eigenvalues are not input to this routine, but are computed
  * directly from the diagonal elements of S and P.
@@ -34,38 +38,68 @@
  * factorization of a matrix pair (A,B), then Z*X and Q*Y
  * are the matrices of right and left eigenvectors of (A,B).
  *
- * @param[in]     side    = 'R': compute right eigenvectors only;
- *                         = 'L': compute left eigenvectors only;
- *                         = 'B': compute both right and left eigenvectors.
- * @param[in]     howmny  = 'A': compute all right and/or left eigenvectors;
- *                         = 'B': compute all right and/or left eigenvectors,
- *                                backtransformed by the matrices in VR and/or VL;
- *                         = 'S': compute selected right and/or left eigenvectors,
- *                                specified by the logical array select.
- * @param[in]     select  Array of dimension (n).
- *                        If howmny='S', select specifies the eigenvectors to be
- *                        computed. Nonzero means compute the eigenvector.
- *                        Not referenced if howmny = 'A' or 'B'.
- * @param[in]     n       The order of the matrices S and P. n >= 0.
- * @param[in]     S       Array of dimension (lds, n). The upper triangular
- *                        matrix S from a generalized Schur factorization.
- * @param[in]     lds     The leading dimension of S. lds >= max(1,n).
- * @param[in]     P       Array of dimension (ldp, n). The upper triangular
- *                        matrix P. P must have real diagonal elements.
- * @param[in]     ldp     The leading dimension of P. ldp >= max(1,n).
- * @param[in,out] VL      Array of dimension (ldvl, mm). Left eigenvectors.
- * @param[in]     ldvl    The leading dimension of VL. ldvl >= 1, and if
- *                        side = 'L' or 'B', ldvl >= n.
- * @param[in,out] VR      Array of dimension (ldvr, mm). Right eigenvectors.
- * @param[in]     ldvr    The leading dimension of VR. ldvr >= 1, and if
- *                        side = 'R' or 'B', ldvr >= n.
- * @param[in]     mm      The number of columns in VL and/or VR. mm >= m.
- * @param[out]    m       The number of columns in VL and/or VR actually used.
- * @param[out]    work    Workspace array of dimension (2*n).
- * @param[out]    rwork   Workspace array of dimension (2*n).
+ * @param[in]     side
+ *                        - `'R'`: compute right eigenvectors only;
+ *                        - `'L'`: compute left eigenvectors only;
+ *                        - `'B'`: compute both right and left eigenvectors.
+ * @param[in]     howmny
+ *                        - `'A'`: compute all right and/or left eigenvectors;
+ *                        - `'B'`: compute all right and/or left eigenvectors,
+ *                          backtransformed by the matrices in `VR` and/or `VL`;
+ *                        - `'S'`: compute selected right and/or left eigenvectors,
+ *                          specified by the array `select`.
+ * @param[in]     select  Array of dimension (`n`).
+ *                        If `howmny='S'`, `select` specifies the eigenvectors to be
+ *                        computed. The eigenvector corresponding to eigenvalue j
+ *                        is computed if `select[j]` is nonzero.
+ *                        Not referenced if `howmny='A'` or `'B'`.
+ * @param[in]     n       The order of the matrices S and P. `n>=0`.
+ * @param[in]     S       Array of dimension (`lds`, `n`).
+ *                        The upper triangular matrix S from a generalized Schur
+ *                        factorization, as computed by ZHGEQZ.
+ * @param[in]     lds     The leading dimension of array `S`. `lds>=max(1,n)`.
+ * @param[in]     P       Array of dimension (`ldp`, `n`).
+ *                        The upper triangular matrix P from a generalized Schur
+ *                        factorization, as computed by ZHGEQZ. P must have real
+ *                        diagonal elements.
+ * @param[in]     ldp     The leading dimension of array `P`. `ldp>=max(1,n)`.
+ * @param[in,out] VL      Array of dimension (`ldvl`, `mm`).
+ *                        On entry, if `side='L'` or `'B'` and `howmny='B'`, `VL` must
+ *                        contain an `n`-by-`n` matrix Q (usually the unitary matrix Q
+ *                        of left Schur vectors returned by ZHGEQZ).
+ *                        On exit, if `side='L'` or `'B'`, `VL` contains:
+ *                        - if `howmny='A'`, the matrix Y of left eigenvectors of (S,P);
+ *                        - if `howmny='B'`, the matrix Q*Y;
+ *                        - if `howmny='S'`, the left eigenvectors of (S,P) specified by
+ *                          `select`, stored consecutively in the columns of
+ *                          `VL`, in the same order as their eigenvalues.
+ *                        .
+ *                        Not referenced if `side='R'`.
+ * @param[in]     ldvl    The leading dimension of array `VL`. `ldvl>=1`, and if
+ *                        `side='L'` or `'B'`, `ldvl>=n`.
+ * @param[in,out] VR      Array of dimension (`ldvr`, `mm`).
+ *                        On entry, if `side='R'` or `'B'` and `howmny='B'`, `VR` must
+ *                        contain an `n`-by-`n` matrix Z (usually the unitary matrix Z
+ *                        of right Schur vectors returned by ZHGEQZ).
+ *                        On exit, if `side='R'` or `'B'`, `VR` contains:
+ *                        - if `howmny='A'`, the matrix X of right eigenvectors of (S,P);
+ *                        - if `howmny='B'`, the matrix Z*X;
+ *                        - if `howmny='S'`, the right eigenvectors of (S,P) specified by
+ *                          `select`, stored consecutively in the columns of
+ *                          `VR`, in the same order as their eigenvalues.
+ *                        .
+ *                        Not referenced if `side='L'`.
+ * @param[in]     ldvr    The leading dimension of the array `VR`. `ldvr>=1`, and if
+ *                        `side='R'` or `'B'`, `ldvr>=n`.
+ * @param[in]     mm      The number of columns in the arrays `VL` and/or `VR`. `mm>=m`.
+ * @param[out]    m       The number of columns in the arrays `VL` and/or `VR` actually
+ *                        used to store the eigenvectors. If `howmny='A'` or `'B'`, `m`
+ *                        is set to `n`. Each selected eigenvector occupies one column.
+ * @param[out]    work    Array of dimension (`2*n`).
+ * @param[out]    rwork   Array of dimension (`2*n`).
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void ztgevc(
     const char* side,

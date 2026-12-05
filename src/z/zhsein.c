@@ -14,64 +14,101 @@
  *
  * The right eigenvector x and the left eigenvector y of the matrix H
  * corresponding to an eigenvalue w are defined by:
+ * @rst
+ * .. code-block:: text
  *
- *              H * x = w * x,     y**h * H = w * y**h
+ *     H * x = w * x,     y**h * H = w * y**h
+ * @endrst
+ * where `y**h` denotes the conjugate transpose of the vector y.
  *
- * where y**h denotes the conjugate transpose of the vector y.
+ * @param[in]     side
+ *                       - `'R'`: compute right eigenvectors only;
+ *                       - `'L'`: compute left eigenvectors only;
+ *                       - `'B'`: compute both right and left eigenvectors.
+ * @param[in]     eigsrc Specifies the source of eigenvalues supplied in `W`:
+ *                       - `'Q'`: the eigenvalues were found using ZHSEQR; thus, if
+ *                         H has zero subdiagonal elements, and so is
+ *                         block-triangular, then the j-th eigenvalue can be
+ *                         assumed to be an eigenvalue of the block containing
+ *                         the j-th row/column.  This property allows ZHSEIN to
+ *                         perform inverse iteration on just one diagonal block.
+ *                       - `'N'`: no assumptions are made on the correspondence
+ *                         between eigenvalues and diagonal blocks.  In this
+ *                         case, ZHSEIN must always perform inverse iteration
+ *                         using the whole matrix H.
+ * @param[in]     initv
+ *                       - `'N'`: no initial vectors are supplied;
+ *                       - `'U'`: user-supplied initial vectors are stored in the arrays
+ *                         `VL` and/or `VR`.
+ * @param[in]     select Array of dimension `(n)`.
+ *                       Specifies the eigenvectors to be computed. To select the
+ *                       eigenvector corresponding to the eigenvalue `W[j]`,
+ *                       `select[j]` must be set to nonzero.
+ * @param[in]     n      The order of the matrix H.  `n>=0`.
+ * @param[in]     H      Array of dimension `(ldh,n)`.
+ *                       The upper Hessenberg matrix H.
+ *                       If a NaN is detected in `H`, the routine will return with `info=-6`.
+ * @param[in]     ldh    The leading dimension of the array `H`.  `ldh>=max(1,n)`.
+ * @param[in,out] W      Array of dimension `(n)`.
+ *                       On entry, the eigenvalues of H.
+ *                       On exit, the real parts of `W` may have been altered since
+ *                       close eigenvalues are perturbed slightly in searching for
+ *                       independent eigenvectors.
+ * @param[in,out] VL     Array of dimension `(ldvl,mm)`.
+ *                       On entry, if `initv='U'` and `side='L'` or `'B'`, `VL` must
+ *                       contain starting vectors for the inverse iteration for the
+ *                       left eigenvectors; the starting vector for each eigenvector
+ *                       must be in the same column in which the eigenvector will be
+ *                       stored.
+ *                       On exit, if `side='L'` or `'B'`, the left eigenvectors
+ *                       specified by `select` will be stored consecutively in the
+ *                       columns of `VL`, in the same order as their eigenvalues.
+ *                       If `side='R'`, `VL` is not referenced.
+ * @param[in]     ldvl   The leading dimension of the array `VL`.
+ *                       `ldvl>=max(1,n)` if `side='L'` or `'B'`; `ldvl>=1` otherwise.
+ * @param[in,out] VR     Array of dimension `(ldvr,mm)`.
+ *                       On entry, if `initv='U'` and `side='R'` or `'B'`, `VR` must
+ *                       contain starting vectors for the inverse iteration for the
+ *                       right eigenvectors; the starting vector for each eigenvector
+ *                       must be in the same column in which the eigenvector will be
+ *                       stored.
+ *                       On exit, if `side='R'` or `'B'`, the right eigenvectors
+ *                       specified by `select` will be stored consecutively in the
+ *                       columns of `VR`, in the same order as their eigenvalues.
+ *                       If `side='L'`, `VR` is not referenced.
+ * @param[in]     ldvr   The leading dimension of the array `VR`.
+ *                       `ldvr>=max(1,n)` if `side='R'` or `'B'`; `ldvr>=1` otherwise.
+ * @param[in]     mm     The number of columns in the arrays `VL` and/or `VR`. `mm>=m`.
+ * @param[out]    m      The number of columns in the arrays `VL` and/or `VR` required to
+ *                       store the eigenvectors (= the number of nonzero elements in
+ *                       `select`).
+ * @param[out]    work   Array of dimension `(n*n)`.
+ * @param[out]    rwork  Array of dimension `(n)`.
+ * @param[out]    ifaill Array of dimension `(mm)`.
+ *                       If `side='L'` or `'B'`, `ifaill[i] = j >= 0` if the left
+ *                       eigenvector in column `i` of `VL` (corresponding to the
+ *                       eigenvalue w(j)) failed to converge; `ifaill[i] = -1` if the
+ *                       eigenvector converged satisfactorily.
+ *                       If `side='R'`, `ifaill` is not referenced.
+ * @param[out]    ifailr Array of dimension `(mm)`.
+ *                       If `side='R'` or `'B'`, `ifailr[i] = j >= 0` if the right
+ *                       eigenvector in column `i` of `VR` (corresponding to the
+ *                       eigenvalue w(j)) failed to converge; `ifailr[i] = -1` if the
+ *                       eigenvector converged satisfactorily.
+ *                       If `side='L'`, `ifailr` is not referenced.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, i is the number of eigenvectors which
+ *                         failed to converge; see `ifaill` and `ifailr` for further
+ *                         details.
  *
+ * @par Further Details:
+ * @rst
  * Each eigenvector is normalized so that the element of largest
  * magnitude has magnitude 1; here the magnitude of a complex number
- * (x,y) is taken to be |x|+|y|.
- *
- * @param[in]     side    'R': compute right eigenvectors only;
- *                        'L': compute left eigenvectors only;
- *                        'B': compute both right and left eigenvectors.
- * @param[in]     eigsrc  'Q': eigenvalues were found using ZHSEQR, so matrix
- *                             splitting can be exploited;
- *                        'N': no assumptions on correspondence between
- *                             eigenvalues and diagonal blocks.
- * @param[in]     initv   'N': no initial vectors supplied;
- *                        'U': user-supplied initial vectors in VL and/or VR.
- * @param[in]     select  Array of dimension n. Specifies which eigenvectors
- *                        to compute. select[j] nonzero selects the
- *                        eigenvector corresponding to W(j).
- * @param[in]     n       The order of the matrix H (n >= 0).
- * @param[in]     H       Upper Hessenberg matrix. Array of
- *                        dimension (ldh, n).
- *                        If a NaN is detected in H, the routine will return
- *                        with info=-6.
- * @param[in]     ldh     The leading dimension of H (ldh >= max(1,n)).
- * @param[in,out] W       Array of dimension (n).
- *                        On entry, the eigenvalues of H.
- *                        On exit, the real parts of W may have been altered
- *                        since close eigenvalues are perturbed slightly in
- *                        searching for independent eigenvectors.
- * @param[in,out] VL      Left eigenvectors. Array of
- *                        dimension (ldvl, mm).
- * @param[in]     ldvl    Leading dimension of VL (ldvl >= 1; ldvl >= n if
- *                        computing left eigenvectors).
- * @param[in,out] VR      Right eigenvectors. Array of
- *                        dimension (ldvr, mm).
- * @param[in]     ldvr    Leading dimension of VR (ldvr >= 1; ldvr >= n if
- *                        computing right eigenvectors).
- * @param[in]     mm      Number of columns in VL and/or VR (mm >= m).
- * @param[out]    m       Number of columns required to store the eigenvectors.
- * @param[out]    work    Workspace array of dimension (n*n).
- * @param[out]    rwork   Array of dimension (n).
- * @param[out]    ifaill  Array of dimension (mm). Convergence status
- *                        for left eigenvectors (-1 if converged, k
- *                        if eigenvector corresponding to eigenvalue k failed).
- *                        Not referenced if side = 'R'.
- * @param[out]    ifailr  Array of dimension (mm). Convergence status
- *                        for right eigenvectors (-1 if converged, k
- *                        if eigenvector corresponding to eigenvalue k failed).
- *                        Not referenced if side = 'L'.
- * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an
- *                           illegal value
- *                         - > 0: info is the number of eigenvectors which
- *                           failed to converge.
+ * (x,y) is taken to be ``|x|+|y|``.
+ * @endrst
  */
 void zhsein(
     const char* side,

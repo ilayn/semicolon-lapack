@@ -11,51 +11,117 @@
 
 /**
  * DTGSY2 solves the generalized Sylvester equation:
+ * @rst
+ * .. code-block:: text
  *
- *             A * R - L * B = scale * C                (1)
- *             D * R - L * E = scale * F,
- *
- * using Level 1 and 2 BLAS. where R and L are unknown M-by-N matrices,
+ *     A * R - L * B = scale * C                (1)
+ *     D * R - L * E = scale * F,
+ * @endrst
+ * using Level 1 and 2 BLAS, where R and L are unknown M-by-N matrices,
  * (A, D), (B, E) and (C, F) are given matrix pairs of size M-by-M,
  * N-by-N and M-by-N, respectively, with real entries. (A, D) and (B, E)
  * must be in generalized Schur canonical form, i.e. A, B are upper
  * quasi triangular and D, E are upper triangular. The solution (R, L)
- * overwrites (C, F). 0 <= SCALE <= 1 is an output scaling factor
+ * overwrites (C, F). `0<=scale<=1` is an output scaling factor
  * chosen to avoid overflow.
  *
- * @param[in]     trans   'N': solve the generalized Sylvester equation (1).
- *                        'T': solve the 'transposed' system.
+ * In matrix notation solving equation (1) corresponds to solve
+ * `Z*x = scale*b`, where Z is defined as
+ * @rst
+ * .. code-block:: text
+ *
+ *     Z = [ kron(In, A)  -kron(B**T, Im) ]             (2)
+ *         [ kron(In, D)  -kron(E**T, Im) ],
+ * @endrst
+ * Ik is the identity matrix of size k and X**T is the transpose of X.
+ * kron(X, Y) is the Kronecker product between the matrices X and Y.
+ * In the process of solving (1), we solve a number of such systems
+ * where Dim(In), Dim(In) = 1 or 2.
+ *
+ * If `trans='T'`, solve the transposed system `Z**T*y = scale*b` for y,
+ * which is equivalent to solve for R and L in
+ * @rst
+ * .. code-block:: text
+ *
+ *     A**T * R  + D**T * L   = scale * C           (3)
+ *     R  * B**T + L  * E**T  = scale * -F
+ * @endrst
+ * This case is used to compute an estimate of Dif[(A, D), (B, E)] =
+ * sigma_min(Z) using reverse communication with DLACON.
+ *
+ * DTGSY2 also (`ijob>=1`) contributes to the computation in DTGSYL
+ * of an upper bound on the separation between two matrix pairs. Then
+ * the input (A, D), (B, E) are sub-pencils of the matrix pair in
+ * DTGSYL. See DTGSYL for details.
+ *
+ * @param[in]     trans
+ *                        - `'N'`: solve the generalized Sylvester equation (1).
+ *                        - `'T'`: solve the 'transposed' system (3).
  * @param[in]     ijob    Specifies what kind of functionality to be performed.
- *                        = 0: solve (1) only.
- *                        = 1: A contribution from this subsystem to a Frobenius
- *                             norm-based estimate (look ahead strategy).
- *                        = 2: A contribution using DGECON on sub-systems.
- * @param[in]     m       The order of A and D, and the row dimension of C, F, R and L.
- * @param[in]     n       The order of B and E, and the column dimension of C, F, R and L.
- * @param[in]     A       Array of dimension (lda, m). Upper quasi triangular matrix.
- * @param[in]     lda     The leading dimension of A. lda >= max(1, m).
- * @param[in]     B       Array of dimension (ldb, n). Upper quasi triangular matrix.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] C       Array of dimension (ldc, n). On entry, the right-hand-side.
- *                        On exit, if ijob = 0, overwritten by the solution R.
- * @param[in]     ldc     The leading dimension of C. ldc >= max(1, m).
- * @param[in]     D       Array of dimension (ldd, m). Upper triangular matrix.
- * @param[in]     ldd     The leading dimension of D. ldd >= max(1, m).
- * @param[in]     E       Array of dimension (lde, n). Upper triangular matrix.
- * @param[in]     lde     The leading dimension of E. lde >= max(1, n).
- * @param[in,out] F       Array of dimension (ldf, n). On entry, the right-hand-side.
- *                        On exit, if ijob = 0, overwritten by the solution L.
- * @param[in]     ldf     The leading dimension of F. ldf >= max(1, m).
- * @param[out]    scale   On exit, 0 <= scale <= 1. Output scaling factor.
- * @param[in,out] rdsum   On entry/exit, sum of squares for Dif-estimate.
- * @param[in,out] rdscal  On entry/exit, scaling factor for rdsum.
- * @param[out]    iwork   Array of dimension (m+n+2).
- * @param[out]    pq      Number of subsystems solved.
- * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - > 0: The matrix pairs (A, D) and (B, E) have common or very
- *                           close eigenvalues.
+ *                        - `0`: solve (1) only.
+ *                        - `1`: A contribution from this subsystem to a Frobenius
+ *                          norm-based estimate of the separation between two matrix
+ *                          pairs is computed. (look ahead strategy is used).
+ *                        - `2`: A contribution from this subsystem to a Frobenius
+ *                          norm-based estimate of the separation between two matrix
+ *                          pairs is computed. (DGECON on sub-systems is used.)
+ *                        .
+ *                        Not referenced if `trans='T'`.
+ * @param[in]     m       On entry, `m` specifies the order of A and D, and the row
+ *                        dimension of C, F, R and L.
+ * @param[in]     n       On entry, `n` specifies the order of B and E, and the column
+ *                        dimension of C, F, R and L.
+ * @param[in]     A       Array of dimension (`lda`, `m`).
+ *                        On entry, `A` contains an upper quasi triangular matrix.
+ * @param[in]     lda     The leading dimension of the matrix A. `lda>=max(1,m)`.
+ * @param[in]     B       Array of dimension (`ldb`, `n`).
+ *                        On entry, `B` contains an upper quasi triangular matrix.
+ * @param[in]     ldb     The leading dimension of the matrix B. `ldb>=max(1,n)`.
+ * @param[in,out] C       Array of dimension (`ldc`, `n`).
+ *                        On entry, `C` contains the right-hand-side of the first matrix
+ *                        equation in (1).
+ *                        On exit, if `ijob=0`, `C` has been overwritten by the
+ *                        solution R.
+ * @param[in]     ldc     The leading dimension of the matrix C. `ldc>=max(1,m)`.
+ * @param[in]     D       Array of dimension (`ldd`, `m`).
+ *                        On entry, `D` contains an upper triangular matrix.
+ * @param[in]     ldd     The leading dimension of the matrix D. `ldd>=max(1,m)`.
+ * @param[in]     E       Array of dimension (`lde`, `n`).
+ *                        On entry, `E` contains an upper triangular matrix.
+ * @param[in]     lde     The leading dimension of the matrix E. `lde>=max(1,n)`.
+ * @param[in,out] F       Array of dimension (`ldf`, `n`).
+ *                        On entry, `F` contains the right-hand-side of the second matrix
+ *                        equation in (1).
+ *                        On exit, if `ijob=0`, `F` has been overwritten by the
+ *                        solution L.
+ * @param[in]     ldf     The leading dimension of the matrix F. `ldf>=max(1,m)`.
+ * @param[out]    scale   On exit, `0<=scale<=1`. If `0<scale<1`, the solutions
+ *                        R and L (C and F on entry) will hold the solutions to a
+ *                        slightly perturbed system but the input matrices A, B, D and
+ *                        E have not been changed. If `scale=0`, R and L will hold the
+ *                        solutions to the homogeneous system with C = F = 0. Normally,
+ *                        `scale=1`.
+ * @param[in,out] rdsum   On entry, the sum of squares of computed contributions to
+ *                        the Dif-estimate under computation by DTGSYL, where the
+ *                        scaling factor `rdscal` (see below) has been factored out.
+ *                        On exit, the corresponding sum of squares updated with the
+ *                        contributions from the current sub-system.
+ *                        If `trans='T'` `rdsum` is not touched.
+ *                        NOTE: `rdsum` only makes sense when DTGSY2 is called by DTGSYL.
+ * @param[in,out] rdscal  On entry, scaling factor used to prevent overflow in `rdsum`.
+ *                        On exit, `rdscal` is updated w.r.t. the current contributions
+ *                        in `rdsum`.
+ *                        If `trans='T'`, `rdscal` is not touched.
+ *                        NOTE: `rdscal` only makes sense when DTGSY2 is called by
+ *                        DTGSYL.
+ * @param[out]    iwork   Array of dimension (`m+n+2`).
+ * @param[out]    pq      On exit, the number of subsystems (of size 2-by-2, 4-by-4 and
+ *                        8-by-8) solved by this routine.
+ * @param[out]    info    On exit, if `info` is set to
+ *                        - `info=0`: Successful exit
+ *                        - `info<0`: If `info=-i`, the i-th argument had an illegal value.
+ *                        - `info>0`: The matrix pairs (A, D) and (B, E) have common or very
+ *                          close eigenvalues.
  */
 void dtgsy2(
     const char* trans,

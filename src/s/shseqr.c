@@ -10,49 +10,183 @@
 /**
  * SHSEQR computes the eigenvalues of a Hessenberg matrix H
  * and, optionally, the matrices T and Z from the Schur decomposition
- * H = Z T Z^T, where T is an upper quasi-triangular matrix (the
+ * `H = Z T Z**T`, where T is an upper quasi-triangular matrix (the
  * Schur form), and Z is the orthogonal matrix of Schur vectors.
  *
  * Optionally Z may be postmultiplied into an input orthogonal
  * matrix Q so that this routine can give the Schur factorization
  * of a matrix A which has been reduced to the Hessenberg form H
- * by the orthogonal matrix Q:  A = Q*H*Q^T = (QZ)*T*(QZ)^T.
+ * by the orthogonal matrix Q:  `A = Q*H*Q**T = (QZ)*T*(QZ)**T`.
  *
- * @param[in] job     'E' for eigenvalues only; 'S' for Schur form T.
- * @param[in] compz   'N' no Schur vectors; 'I' initialize Z to identity;
- *                    'V' Z contains input orthogonal matrix Q.
- * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First index of isolated block.
- *                    0 <= ilo <= ihi <= n-1, if n > 0; ilo=0 and ihi=-1, if n=0.
- * @param[in] ihi     Last index of isolated block.
- *                    It is assumed that H is already upper triangular in rows
- *                    and columns 0:ilo-1 and ihi+1:n-1.
- * @param[in,out] H   Array of dimension (ldh, n).
- *                    On entry, the upper Hessenberg matrix H.
- *                    On exit, if info = 0 and job = 'S', then H contains
- *                    the upper quasi-triangular matrix T (the Schur form).
- * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[out] wr     Array of dimension (n).
- *                    Real parts of the computed eigenvalues.
- * @param[out] wi     Array of dimension (n).
- *                    Imaginary parts of the computed eigenvalues.
- * @param[in,out] Z   Array of dimension (ldz, n).
- *                    If compz = 'N', Z is not referenced.
- *                    If compz = 'I', Z is initialized to identity and returns
- *                    the orthogonal matrix of Schur vectors.
- *                    If compz = 'V', Z contains an orthogonal matrix Q on entry,
- *                    and returns Q*Z.
- * @param[in] ldz     Leading dimension of Z. ldz >= 1; if compz = 'I' or 'V',
- *                    ldz >= max(1, n).
- * @param[out] work   Array of dimension (lwork).
- * @param[in] lwork   Dimension of work array. lwork >= max(1, n).
- *                    If lwork = -1, workspace query is assumed.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, SHSEQR failed to compute all eigenvalues.
- *                           Elements 0:ilo-1 and i+1:n-1 of WR and WI contain those
- *                           eigenvalues which have been successfully computed.
+ * @param[in]     job
+ *                       - `'E'`: compute eigenvalues only;
+ *                       - `'S'`: compute eigenvalues and the Schur form T.
+ * @param[in]     compz
+ *                       - `'N'`: no Schur vectors are computed;
+ *                       - `'I'`: Z is initialized to the unit matrix and the matrix Z
+ *                         of Schur vectors of H is returned;
+ *                       - `'V'`: Z must contain an orthogonal matrix Q on entry, and
+ *                         the product `Q*Z` is returned.
+ * @param[in]     n      The order of the matrix H.  `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi    It is assumed that H is already upper triangular in rows
+ *                       and columns `0:ilo-1` and `ihi+1:n-1`. `ilo` and `ihi` are
+ *                       normally set by a previous call to SGEBAL, and then passed
+ *                       to SGEHRD when the matrix output by SGEBAL is reduced to
+ *                       Hessenberg form. Otherwise `ilo` and `ihi` should be set to 0
+ *                       and `n-1` respectively.  If `n>0`, then `0<=ilo<=ihi<=n-1`.
+ *                       If `n=0`, then `ilo=0` and `ihi=-1`.
+ * @param[in,out] H      Array of dimension `(ldh,n)`.
+ *                       On entry, the upper Hessenberg matrix H.
+ *                       On exit, if `info=0` and `job='S'`, then `H` contains the
+ *                       upper quasi-triangular matrix T from the Schur decomposition
+ *                       (the Schur form); 2-by-2 diagonal blocks (corresponding to
+ *                       complex conjugate pairs of eigenvalues) are returned in
+ *                       standard form, with `H(i,i) = H(i+1,i+1)` and
+ *                       `H(i+1,i)*H(i,i+1) < 0`. If `info=0` and `job='E'`, the
+ *                       contents of `H` are unspecified on exit.  (The output value of
+ *                       `H` when `info>0` is given under the description of `info`
+ *                       below.)
+ *                       Unlike earlier versions of SHSEQR, this subroutine may
+ *                       explicitly `H(i,j) = 0` for `i>j` and `j = 0, 1, ... ilo-1`
+ *                       or `j = ihi+1, ihi+2, ... n-1`.
+ * @param[in]     ldh    The leading dimension of the array `H`. `ldh>=max(1,n)`.
+ * @param[out]    wr     Array of dimension `(n)`.
+ * @param[out]    wi     Array of dimension `(n)`.
+ *                       The real and imaginary parts, respectively, of the computed
+ *                       eigenvalues. If two eigenvalues are computed as a complex
+ *                       conjugate pair, they are stored in consecutive elements of
+ *                       `wr` and `wi`, say the i-th and (i+1)th, with `wi[i]>0` and
+ *                       `wi[i+1]<0`. If `job='S'`, the eigenvalues are stored in
+ *                       the same order as on the diagonal of the Schur form returned
+ *                       in `H`, with `wr[i] = H(i,i)` and, if `H(i:i+1,i:i+1)` is a
+ *                       2-by-2 diagonal block, `wi[i] = sqrt(-H(i+1,i)*H(i,i+1))` and
+ *                       `wi[i+1] = -wi[i]`.
+ * @param[in,out] Z      Array of dimension `(ldz,n)`.
+ *                       If `compz='N'`, `Z` is not referenced.
+ *                       If `compz='I'`, on entry `Z` need not be set and on exit,
+ *                       if `info=0`, `Z` contains the orthogonal matrix Z of the Schur
+ *                       vectors of H.  If `compz='V'`, on entry `Z` must contain an
+ *                       `n`-by-`n` matrix Q, which is assumed to be equal to the unit
+ *                       matrix except for the submatrix `Z(ilo:ihi,ilo:ihi)`. On exit,
+ *                       if `info=0`, `Z` contains `Q*Z`.
+ *                       Normally Q is the orthogonal matrix generated by SORGHR
+ *                       after the call to SGEHRD which formed the Hessenberg matrix
+ *                       H. (The output value of `Z` when `info>0` is given under
+ *                       the description of `info` below.)
+ * @param[in]     ldz    The leading dimension of the array `Z`.  If `compz='I'` or
+ *                       `compz='V'`, then `ldz>=max(1,n)`.  Otherwise, `ldz>=1`.
+ * @param[out]    work   Array of dimension `(lwork)`.
+ *                       On exit, if `info=0`, `work[0]` returns an estimate of
+ *                       the optimal value for `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.  `lwork>=max(1,n)`
+ *                       is sufficient and delivers very good and sometimes
+ *                       optimal performance.  However, `lwork` as large as `11*n`
+ *                       may be required for optimal performance.  A workspace
+ *                       query is recommended to determine the optimal workspace
+ *                       size.
+ *                       If `lwork=-1`, then SHSEQR does a workspace query.
+ *                       In this case, SHSEQR checks the input parameters and
+ *                       estimates the optimal workspace size for the given
+ *                       values of `n`, `ilo` and `ihi`.  The estimate is returned
+ *                       in `work[0]`.  No error message related to `lwork` is
+ *                       issued by XERBLA.  Neither `H` nor `Z` are accessed.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                         value
+ *                       - `info>0`: if `info=i`, SHSEQR failed to compute all of
+ *                         the eigenvalues.  Elements `0:ilo-1` and `i:n-1` of `wr`
+ *                         and `wi` contain those eigenvalues which have been
+ *                         successfully computed.  (Failures are rare.)
+ *                         If `info>0` and `job='E'`, then on exit, the
+ *                         remaining unconverged eigenvalues are the eigenvalues
+ *                         of the upper Hessenberg matrix rows and
+ *                         columns `ilo` through `info-1` of the final, output
+ *                         value of `H`.
+ *                         If `info>0` and `job='S'`, then on exit
+ *                         `(*)  (initial value of H)*U  = U*(final value of H)`
+ *                         where U is an orthogonal matrix.  The final
+ *                         value of `H` is upper Hessenberg and quasi-triangular
+ *                         in rows and columns `info` through `ihi`.
+ *                         If `info>0` and `compz='V'`, then on exit
+ *                         `(final value of Z)  =  (initial value of Z)*U`
+ *                         where U is the orthogonal matrix in (*) (regardless
+ *                         of the value of `job`.)
+ *                         If `info>0` and `compz='I'`, then on exit
+ *                         `(final value of Z)  = U`
+ *                         where U is the orthogonal matrix in (*) (regardless
+ *                         of the value of `job`.)
+ *                         If `info>0` and `compz='N'`, then `Z` is not
+ *                         accessed.
+ *
+ * @par Further Details:
+ * @rst
+ * Default values supplied by
+ * ``ILAENV(ISPEC,'SHSEQR',JOB(:1)//COMPZ(:1),N,ILO,IHI,LWORK)``.
+ * It is suggested that these defaults be adjusted in order
+ * to attain best performance in each particular
+ * computational environment.
+ *
+ * .. code-block:: text
+ *
+ *     ISPEC=12: The SLAHQR vs SLAQR0 crossover point.
+ *               Default: 75. (Must be at least 11.)
+ *
+ *     ISPEC=13: Recommended deflation window size.
+ *               This depends on ILO, IHI and NS.  NS is the
+ *               number of simultaneous shifts returned
+ *               by ILAENV(ISPEC=15).  (See ISPEC=15 below.)
+ *               The default for (IHI-ILO+1) <= 500 is NS.
+ *               The default for (IHI-ILO+1) >  500 is 3*NS/2.
+ *
+ *     ISPEC=14: Nibble crossover point. (See IPARMQ for
+ *               details.)  Default: 14% of deflation window
+ *               size.
+ *
+ *     ISPEC=15: Number of simultaneous shifts in a multishift
+ *               QR iteration.
+ *
+ *               If IHI-ILO+1 is ...
+ *
+ *               greater than      ...but less    ... the
+ *               or equal to ...      than        default is
+ *
+ *                    1               30          NS =   2(+)
+ *                   30               60          NS =   4(+)
+ *                   60              150          NS =  10(+)
+ *                  150              590          NS =  **
+ *                  590             3000          NS =  64
+ *                 3000             6000          NS = 128
+ *                 6000             infinity      NS = 256
+ *
+ *           (+)  By default some or all matrices of this order
+ *                are passed to the implicit double shift routine
+ *                SLAHQR and this parameter is ignored.  See
+ *                ISPEC=12 above and comments in IPARMQ for
+ *                details.
+ *
+ *          (**)  The asterisks (**) indicate an ad-hoc
+ *                function of N increasing from 10 to 64.
+ *
+ *     ISPEC=16: Select structured matrix multiply.
+ *               If the number of simultaneous shifts (specified
+ *               by ISPEC=15) is less than 14, then the default
+ *               for ISPEC=16 is 0.  Otherwise the default for
+ *               ISPEC=16 is 2.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * K. Braman, R. Byers and R. Mathias, The Multi-Shift QR
+ * Algorithm Part I: Maintaining Well Focused Shifts, and Level 3
+ * Performance, SIAM Journal of Matrix Analysis, volume 23, pages
+ * 929--947, 2002.
+ *
+ * K. Braman, R. Byers and R. Mathias, The Multi-Shift QR
+ * Algorithm Part II: Aggressive Early Deflation, SIAM Journal
+ * of Matrix Analysis, volume 23, pages 948--973, 2002.
+ * @endrst
  */
 void shseqr(const char* job, const char* compz, const INT n,
                           const INT ilo, const INT ihi,

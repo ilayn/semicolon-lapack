@@ -9,7 +9,7 @@
 
 /**
  * ZTRSEN reorders the Schur factorization of a complex matrix
- * A = Q*T*Q**H, so that a selected cluster of eigenvalues appears in
+ * `A = Q*T*Q**H`, so that a selected cluster of eigenvalues appears in
  * the leading positions on the diagonal of the upper triangular matrix
  * T, and the leading columns of Q form an orthonormal basis of the
  * corresponding right invariant subspace.
@@ -17,51 +17,148 @@
  * Optionally the routine computes the reciprocal condition numbers of
  * the cluster of eigenvalues and/or the invariant subspace.
  *
- * @param[in] job    Specifies whether condition numbers are required:
- *                   = 'N': none;
- *                   = 'E': for eigenvalues only (S);
- *                   = 'V': for invariant subspace only (SEP);
- *                   = 'B': for both eigenvalues and invariant subspace.
- * @param[in] compq  = 'V': update the matrix Q of Schur vectors;
- *                   = 'N': do not update Q.
- * @param[in] select Array of length n. SELECT specifies the eigenvalues in
- *                   the selected cluster. To select the j-th eigenvalue,
- *                   SELECT(j) must be set to nonzero.
- * @param[in] n      The order of the matrix T. n >= 0.
- * @param[in,out] T  Array of dimension (ldt, n).
- *                   On entry, the upper triangular matrix T.
- *                   On exit, T is overwritten by the reordered matrix T,
- *                   with the selected eigenvalues as the leading diagonal
- *                   elements.
- * @param[in] ldt    The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] Q  Array of dimension (ldq, n).
- *                   On entry, if compq = 'V', the matrix Q of Schur vectors.
- *                   On exit, if compq = 'V', Q has been postmultiplied by
- *                   the unitary transformation matrix which reorders T.
- *                   If compq = 'N', Q is not referenced.
- * @param[in] ldq    The leading dimension of Q. ldq >= 1, and if
- *                   compq = 'V', ldq >= n.
- * @param[out] W     Array of dimension (n).
- *                   The reordered eigenvalues of T, in the same order as
- *                   they appear on the diagonal of T.
- * @param[out] m     The dimension of the specified invariant subspace.
- *                   0 <= m <= n.
- * @param[out] s     If job = 'E' or 'B', a lower bound on the reciprocal
- *                   condition number for the selected cluster of eigenvalues.
- *                   If job = 'N' or 'V', s is not referenced.
- * @param[out] sep   If job = 'V' or 'B', the estimated reciprocal condition
- *                   number of the specified invariant subspace.
- *                   If job = 'N' or 'E', sep is not referenced.
- * @param[out] work  Workspace array of dimension (max(1, lwork)).
- *                   On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in] lwork  The dimension of work.
- *                   If job = 'N', lwork >= 1;
- *                   if job = 'E', lwork >= max(1, m*(n-m));
- *                   if job = 'V' or 'B', lwork >= max(1, 2*m*(n-m)).
- *                   If lwork = -1, a workspace query is assumed.
- * @param[out] info
- *                   - = 0: successful exit
- *                   - < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     job    Specifies whether condition numbers are required for the
+ *                       cluster of eigenvalues (S) or the invariant subspace (SEP):
+ *                       - `'N'`: none;
+ *                       - `'E'`: for eigenvalues only (S);
+ *                       - `'V'`: for invariant subspace only (SEP);
+ *                       - `'B'`: for both eigenvalues and invariant subspace (S and
+ *                         SEP).
+ * @param[in]     compq
+ *                       - `'V'`: update the matrix Q of Schur vectors;
+ *                       - `'N'`: do not update Q.
+ * @param[in]     select Array of dimension `(n)`.
+ *                       `select` specifies the eigenvalues in the selected cluster. To
+ *                       select the j-th eigenvalue, `select[j-1]` must be set to nonzero.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ * @param[in,out] T      Array of dimension `(ldt,n)`.
+ *                       On entry, the upper triangular matrix T.
+ *                       On exit, `T` is overwritten by the reordered matrix T, with the
+ *                       selected eigenvalues as the leading diagonal elements.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in,out] Q      Array of dimension `(ldq,n)`.
+ *                       On entry, if `compq='V'`, the matrix Q of Schur vectors.
+ *                       On exit, if `compq='V'`, `Q` has been postmultiplied by the
+ *                       unitary transformation matrix which reorders T; the leading `m`
+ *                       columns of Q form an orthonormal basis for the specified
+ *                       invariant subspace.
+ *                       If `compq='N'`, `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`.
+ *                       `ldq>=1`; and if `compq='V'`, `ldq>=n`.
+ * @param[out]    W      Array of dimension `(n)`.
+ *                       The reordered eigenvalues of T, in the same order as they
+ *                       appear on the diagonal of T.
+ * @param[out]    m      The dimension of the specified invariant subspace.
+ *                       `0<=m<=n`.
+ * @param[out]    s      If `job='E'` or `'B'`, `s` is a lower bound on the reciprocal
+ *                       condition number for the selected cluster of eigenvalues.
+ *                       `s` cannot underestimate the true reciprocal condition number
+ *                       by more than a factor of `sqrt(n)`. If `m=0` or `m=n`, `s=1`.
+ *                       If `job='N'` or `'V'`, `s` is not referenced.
+ * @param[out]    sep    If `job='V'` or `'B'`, `sep` is the estimated reciprocal
+ *                       condition number of the specified invariant subspace. If
+ *                       `m=0` or `m=n`, `sep = norm(T)`.
+ *                       If `job='N'` or `'E'`, `sep` is not referenced.
+ * @param[out]    work   Array of dimension `(max(1,lwork))`.
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `job='N'`, `lwork>=1`;
+ *                       if `job='E'`, `lwork>=max(1,m*(n-m))`;
+ *                       if `job='V'` or `'B'`, `lwork>=max(1,2*m*(n-m))`.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * ZTRSEN first collects the selected eigenvalues by computing a unitary
+ * transformation Z to move them to the top left corner of T. In other
+ * words, the selected eigenvalues are the eigenvalues of T11 in:
+ *
+ * .. code-block:: text
+ *
+ *     Z**H * T * Z = ( T11 T12 ) n1
+ *                    (  0  T22 ) n2
+ *                       n1  n2
+ *
+ * where n = n1+n2. The first
+ * n1 columns of Z span the specified invariant subspace of T.
+ *
+ * If T has been obtained from the Schur factorization of a matrix
+ * A = Q*T*Q**H, then the reordered Schur factorization of A is given by
+ * A = (Q*Z)*(Z**H*T*Z)*(Q*Z)**H, and the first n1 columns of Q*Z span the
+ * corresponding invariant subspace of A.
+ *
+ * The reciprocal condition number of the average of the eigenvalues of
+ * T11 may be returned in ``s``. ``s`` lies between 0 (very badly conditioned)
+ * and 1 (very well conditioned). It is computed as follows. First we
+ * compute R so that
+ *
+ * .. code-block:: text
+ *
+ *     P = ( I  R ) n1
+ *         ( 0  0 ) n2
+ *           n1 n2
+ *
+ * is the projector on the invariant subspace associated with T11.
+ * R is the solution of the Sylvester equation:
+ *
+ * .. code-block:: text
+ *
+ *     T11*R - R*T22 = T12.
+ *
+ * Let F-norm(M) denote the Frobenius-norm of M and 2-norm(M) denote
+ * the two-norm of M. Then ``s`` is computed as the lower bound
+ *
+ * .. code-block:: text
+ *
+ *     (1 + F-norm(R)**2)**(-1/2)
+ *
+ * on the reciprocal of 2-norm(P), the true reciprocal condition number.
+ * ``s`` cannot underestimate 1 / 2-norm(P) by more than a factor of
+ * sqrt(n).
+ *
+ * An approximate error bound for the computed average of the
+ * eigenvalues of T11 is
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm(T) / s
+ *
+ * where EPS is the machine precision.
+ *
+ * The reciprocal condition number of the right invariant subspace
+ * spanned by the first n1 columns of Z (or of Q*Z) is returned in ``sep``.
+ * ``sep`` is defined as the separation of T11 and T22:
+ *
+ * .. code-block:: text
+ *
+ *     sep( T11, T22 ) = sigma-min( C )
+ *
+ * where sigma-min(C) is the smallest singular value of the
+ * n1*n2-by-n1*n2 matrix
+ *
+ * .. code-block:: text
+ *
+ *     C  = kprod( I(n2), T11 ) - kprod( transpose(T22), I(n1) )
+ *
+ * I(m) is an m by m identity matrix, and kprod denotes the Kronecker
+ * product. We estimate sigma-min(C) by the reciprocal of an estimate of
+ * the 1-norm of inverse(C). The true reciprocal 1-norm of inverse(C)
+ * cannot differ from sigma-min(C) by more than a factor of sqrt(n1*n2).
+ *
+ * When ``sep`` is small, small changes in T can cause large changes in
+ * the invariant subspace. An approximate bound on the maximum angular
+ * error in the computed right invariant subspace is
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm(T) / sep
+ * @endrst
  */
 void ztrsen(const char* job, const char* compq, const INT* select,
             const INT n, c128* T, const INT ldt,

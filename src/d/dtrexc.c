@@ -7,11 +7,11 @@
 
 /**
  * DTREXC reorders the real Schur factorization of a real matrix
- * A = Q*T*Q**T, so that the diagonal block of T with row index IFST is
- * moved to row ILST.
+ * `A = Q*T*Q**T`, so that the diagonal block of T with row index `ifst` is
+ * moved to row `ilst`.
  *
  * The real Schur form T is reordered by an orthogonal similarity
- * transformation Z**T*T*Z, and optionally the matrix Q of Schur vectors
+ * transformation `Z**T*T*Z`, and optionally the matrix Q of Schur vectors
  * is updated by postmultiplying it with Z.
  *
  * T must be in Schur canonical form (as returned by DHSEQR), that is,
@@ -19,34 +19,41 @@
  * 2-by-2 diagonal block has its diagonal elements equal and its
  * off-diagonal elements of opposite sign.
  *
- * @param[in]     compq  'V': update the matrix Q of Schur vectors.
- *                       'N': do not update Q.
- * @param[in]     n      The order of the matrix T. n >= 0.
- *                       If n == 0, arguments ilst and ifst may be any value.
- * @param[in,out] T      On entry, the upper quasi-triangular matrix T, in
- *                       Schur canonical form. On exit, the reordered matrix.
- *                       Dimension (ldt, n).
- * @param[in]     ldt    The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] Q      On entry, if compq = 'V', the matrix Q of Schur vectors.
- *                       On exit, if compq = 'V', Q has been postmultiplied by
- *                       the orthogonal transformation matrix Z.
- *                       If compq = 'N', Q is not referenced. Dimension (ldq, n).
- * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and if
- *                       compq = 'V', ldq >= max(1, n).
- * @param[in,out] ifst   On entry, the row index of the block to move.
- *                       On exit, if ifst pointed to the second row of a 2-by-2
- *                       block, it is changed to point to the first row.
- * @param[in,out] ilst   On entry, the target row index for the block.
- *                       On exit, points to the first row of the block in its
- *                       final position.
- * @param[out]    work   Workspace array, dimension (n).
+ * @param[in]     compq
+ *                       - `'V'`: update the matrix Q of Schur vectors;
+ *                       - `'N'`: do not update Q.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ *                       If `n=0` arguments `ilst` and `ifst` may be any value.
+ * @param[in,out] T      Array of dimension `(ldt,n)`.
+ *                       On entry, the upper quasi-triangular matrix T, in Schur
+ *                       canonical form.
+ *                       On exit, the reordered upper quasi-triangular matrix, again
+ *                       in Schur canonical form.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in,out] Q      Array of dimension `(ldq,n)`.
+ *                       On entry, if `compq='V'`, the matrix Q of Schur vectors.
+ *                       On exit, if `compq='V'`, `Q` has been postmultiplied by the
+ *                       orthogonal transformation matrix Z which reorders T.
+ *                       If `compq='N'`, `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`.  `ldq>=1`, and if
+ *                       `compq='V'`, `ldq>=max(1,n)`.
+ * @param[in,out] ifst
+ * @param[in,out] ilst   Specify the reordering of the diagonal blocks of T.
+ *                       The block with row index `ifst` is moved to row `ilst`, by a
+ *                       sequence of transpositions between adjacent blocks.
+ *                       On exit, if `ifst` pointed on entry to the second row of a
+ *                       2-by-2 block, it is changed to point to the first row; `ilst`
+ *                       always points to the first row of the block in its final
+ *                       position (which may differ from its input value by +1 or -1).
+ *                       `0<=ifst<=n-1`; `0<=ilst<=n-1`.
+ * @param[out]    work   Array of dimension `(n)`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - = 1: two adjacent blocks were too close to swap; T may
- *                           have been partially reordered, and ilst points to
- *                           the first row of the current position of the block
- *                           being moved.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info=1`: two adjacent blocks were too close to swap (the problem
+ *                         is very ill-conditioned); `T` may have been partially
+ *                         reordered, and `ilst` points to the first row of the
+ *                         current position of the block being moved.
  */
 void dtrexc(const char* compq, const INT n, f64* T, const INT ldt,
             f64* Q, const INT ldq, INT* ifst, INT* ilst,

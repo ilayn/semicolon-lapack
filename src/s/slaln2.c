@@ -1,6 +1,7 @@
 /**
  * @file slaln2.c
- * @brief SLALN2 solves a 1-by-1 or 2-by-2 linear system of equations.
+ * @brief SLALN2 solves a 1-by-1 or 2-by-2 linear system of equations of the
+ *        specified form.
  */
 
 #include "semicolon_lapack_single.h"
@@ -8,9 +9,9 @@
 #include <float.h>
 
 /**
- * SLALN2 solves a system of the form  (ca A - w D ) X = s B
- * or (ca A**T - w D) X = s B   with possible scaling ("s") and
- * perturbation of A.  (A**T means A-transpose.)
+ * SLALN2 solves a system of the form  `(ca A - w D ) X = s B`
+ * or `(ca A**T - w D) X = s B`   with possible scaling ("s") and
+ * perturbation of A.  (`A**T` means A-transpose.)
  *
  * A is an NA x NA real matrix, ca is a real scalar, D is an NA x NA
  * real diagonal matrix, w is a real or complex value, and X and B are
@@ -21,44 +22,70 @@
  * the first column of each being the real part and the second
  * being the imaginary part.
  *
- * "s" is a scaling factor (<= 1), computed by SLALN2, which is
+ * "s" is a scaling factor (`<= 1`), computed by SLALN2, which is
  * so chosen that X can be computed without overflow.  X is further
- * scaled if necessary to assure that norm(ca A - w D)*norm(X) is less
+ * scaled if necessary to assure that `norm(ca A - w D)*norm(X)` is less
  * than overflow.
  *
- * If both singular values of (ca A - w D) are less than SMIN,
- * SMIN*identity will be used instead of (ca A - w D).  If only one
- * singular value is less than SMIN, one element of (ca A - w D) will be
+ * If both singular values of `(ca A - w D)` are less than SMIN,
+ * `SMIN*identity` will be used instead of `(ca A - w D)`.  If only one
+ * singular value is less than SMIN, one element of `(ca A - w D)` will be
  * perturbed enough to make the smallest singular value roughly SMIN.
- * If both singular values are at least SMIN, (ca A - w D) will not be
+ * If both singular values are at least SMIN, `(ca A - w D)` will not be
  * perturbed.  In any case, the perturbation will be at most some small
- * multiple of max( SMIN, ulp*norm(ca A - w D) ).  The singular values
+ * multiple of `max( SMIN, ulp*norm(ca A - w D) )`.  The singular values
  * are computed by infinity-norm approximations, and thus will only be
  * correct to a factor of 2 or so.
  *
  * Note: all input quantities are assumed to be smaller than overflow
  * by a reasonable factor.  (See BIGNUM.)
  *
- * @param[in] ltrans  If nonzero, A-transpose will be used. If zero, A will be used.
- * @param[in] na      The size of the matrix A. It may (only) be 1 or 2.
- * @param[in] nw      1 if "w" is real, 2 if "w" is complex. It may only be 1 or 2.
- * @param[in] smin    The desired lower bound on the singular values of A.
- * @param[in] ca      The coefficient c, which A is multiplied by.
- * @param[in] A       Array of dimension (lda, na). The NA x NA matrix A.
- * @param[in] lda     The leading dimension of A. lda >= na.
- * @param[in] d1      The 1,1 element in the diagonal matrix D.
- * @param[in] d2      The 2,2 element in the diagonal matrix D. Not used if na=1.
- * @param[in] B       Array of dimension (ldb, nw). The NA x NW matrix B.
- * @param[in] ldb     The leading dimension of B. ldb >= na.
- * @param[in] wr      The real part of the scalar "w".
- * @param[in] wi      The imaginary part of the scalar "w". Not used if nw=1.
- * @param[out] X      Array of dimension (ldx, nw). The NA x NW solution matrix X.
- * @param[in] ldx     The leading dimension of X. ldx >= na.
- * @param[out] scale  The scale factor that B must be multiplied by. At most 1.
- * @param[out] xnorm  The infinity-norm of X.
- * @param[out] info
- *                         - = 0: No error, (ca A - w D) did not have to be perturbed.
- *                         - = 1: (ca A - w D) had to be perturbed.
+ * @param[in]     ltrans
+ *                       - `ltrans!=0`: A-transpose will be used.
+ *                       - `ltrans=0`: A will be used (not transposed.)
+ * @param[in]     na     The size of the matrix A.  It may (only) be 1 or 2.
+ * @param[in]     nw     1 if "w" is real, 2 if "w" is complex.  It may only be 1
+ *                       or 2.
+ * @param[in]     smin   The desired lower bound on the singular values of A.  This
+ *                       should be a safe distance away from underflow or overflow,
+ *                       say, between (underflow/machine precision) and  (machine
+ *                       precision * overflow ).  (See BIGNUM and ULP.)
+ * @param[in]     ca     The coefficient c, which A is multiplied by.
+ * @param[in]     A      Array of dimension `(lda,na)`.
+ *                       The `na` x `na` matrix A.
+ * @param[in]     lda    The leading dimension of `A`.  It must be at least `na`.
+ * @param[in]     d1     The 1,1 element in the diagonal matrix D.
+ * @param[in]     d2     The 2,2 element in the diagonal matrix D.  Not used if `na=1`.
+ * @param[in]     B      Array of dimension `(ldb,nw)`.
+ *                       The `na` x `nw` matrix B (right-hand side).  If `nw=2` ("w" is
+ *                       complex), the first column contains the real part of B and the
+ *                       second column contains the imaginary part.
+ * @param[in]     ldb    The leading dimension of `B`.  It must be at least `na`.
+ * @param[in]     wr     The real part of the scalar "w".
+ * @param[in]     wi     The imaginary part of the scalar "w".  Not used if `nw=1`.
+ * @param[out]    X      Array of dimension `(ldx,nw)`.
+ *                       The `na` x `nw` matrix X (unknowns), as computed by SLALN2.
+ *                       If `nw=2` ("w" is complex), on exit, the first column will
+ *                       contain the real part of X and the second column will contain
+ *                       the imaginary part.
+ * @param[in]     ldx    The leading dimension of `X`.  It must be at least `na`.
+ * @param[out]    scale  The scale factor that B must be multiplied by to insure
+ *                       that overflow does not occur when computing X.  Thus,
+ *                       `(ca A - w D) X`  will be `scale*B`, not B (ignoring
+ *                       perturbations of A.)  It will be at most 1.
+ * @param[out]    xnorm  The infinity-norm of X, when X is regarded as an `na` x `nw`
+ *                       real matrix.
+ * @param[out]    info   An error flag.  It will be set to zero if no error occurs,
+ *                       a negative number if an argument is in error, or a positive
+ *                       number if  `ca A - w D`  had to be perturbed.
+ *                       The possible values are:
+ *                       - `info=0`: No error occurred, and `(ca A - w D)` did not have
+ *                         to be perturbed.
+ *                       - `info=1`: `(ca A - w D)` had to be perturbed to make its
+ *                         smallest (or only) singular value greater than SMIN.
+ *                       .
+ *                       NOTE: In the interests of speed, this routine does not
+ *                       check the inputs for errors.
  */
 void slaln2(const INT ltrans, const INT na, const INT nw, const f32 smin,
             const f32 ca, const f32* A, const INT lda,

@@ -8,36 +8,92 @@
 /**
  * STGEXC reorders the generalized real Schur decomposition of a real
  * matrix pair (A,B) using an orthogonal equivalence transformation
+ * @rst
+ * .. code-block:: text
  *
- *                (A, B) = Q * (A, B) * Z**T,
+ *     (A, B) = Q * (A, B) * Z**T,
+ * @endrst
+ * so that the diagonal block of (A, B) with row index `ifst` is moved
+ * to row `ilst`.
  *
- * so that the diagonal block of (A, B) with row index IFST is moved
- * to row ILST.
+ * (A, B) must be in generalized real Schur canonical form (as returned
+ * by SGGES), i.e. A is block upper triangular with 1-by-1 and 2-by-2
+ * diagonal blocks. B is upper triangular.
  *
- * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
- * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Array of dimension (lda, n). Generalized real Schur form.
- * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Array of dimension (ldb, n). Upper triangular part of Schur form.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q       Array of dimension (ldq, n). The orthogonal matrix Q.
- *                        Not referenced if wantq = 0.
- * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Array of dimension (ldz, n). The orthogonal matrix Z.
- *                        Not referenced if wantz = 0.
- * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in,out] ifst    On entry, index of block to move. On exit, adjusted
- *                        to point to first row if it pointed to second row of 2x2 block.
- * @param[in,out] ilst    On entry, target index. On exit, actual position
- *                        of the block.
- * @param[out]    work    Array of dimension (lwork).
- * @param[in]     lwork   The dimension of work. lwork >= 4*n+16 for n > 1, else >= 1.
- *                        If lwork = -1, workspace query.
+ * Optionally, the matrices Q and Z of generalized Schur vectors are
+ * updated.
+ * @rst
+ * .. code-block:: text
+ *
+ *     Q(in) * A(in) * Z(in)**T = Q(out) * A(out) * Z(out)**T
+ *     Q(in) * B(in) * Z(in)**T = Q(out) * B(out) * Z(out)**T
+ * @endrst
+ *
+ * @param[in]     wantq
+ *                        - nonzero: update the left transformation matrix Q;
+ *                        - `0`: do not update Q.
+ * @param[in]     wantz
+ *                        - nonzero: update the right transformation matrix Z;
+ *                        - `0`: do not update Z.
+ * @param[in]     n       The order of the matrices A and B. `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the matrix A in generalized real Schur canonical
+ *                        form.
+ *                        On exit, the updated matrix A, again in generalized
+ *                        real Schur canonical form.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the matrix B in generalized real Schur canonical
+ *                        form (A,B).
+ *                        On exit, the updated matrix B, again in generalized
+ *                        real Schur canonical form (A,B).
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, if `wantq` is nonzero, the orthogonal matrix Q.
+ *                        On exit, the updated matrix Q.
+ *                        If `wantq=0`, `Q` is not referenced.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=1`.
+ *                        If `wantq` is nonzero, `ldq>=n`.
+ * @param[in,out] Z       Array of dimension (`ldz`, `n`).
+ *                        On entry, if `wantz` is nonzero, the orthogonal matrix Z.
+ *                        On exit, the updated matrix Z.
+ *                        If `wantz=0`, `Z` is not referenced.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`.
+ *                        If `wantz` is nonzero, `ldz>=n`.
+ * @param[in,out] ifst
+ * @param[in,out] ilst    Specify the reordering of the diagonal blocks of (A, B).
+ *                        The block with row index `ifst` is moved to row `ilst`, by a
+ *                        sequence of swapping between adjacent blocks.
+ *                        On exit, if `ifst` pointed on entry to the second row of
+ *                        a 2-by-2 block, it is changed to point to the first row;
+ *                        `ilst` always points to the first row of the block in its
+ *                        final position (which may differ from its input value by
+ *                        +1 or -1). `0<=ifst<=n-1`, `0<=ilst<=n-1`.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`.
+ *                        `lwork>=1` when `n<=1`, otherwise `lwork>=4*n+16`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - = 1: swap failed, matrices partially reordered
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info=1`: The transformed matrix pair (A, B) would be too far
+ *                          from generalized Schur form; the problem is ill-
+ *                          conditioned. (A, B) may have been partially reordered,
+ *                          and `ilst` points to the first row of the current
+ *                          position of the block being moved.
+ *
+ * @par References:
+ * @rst
+ * [1] B. Kagstrom; A Direct Method for Reordering Eigenvalues in the
+ * Generalized Real Schur Form of a Regular Matrix Pair (A, B), in
+ * M.S. Moonen et al (eds), Linear Algebra for Large Scale and
+ * Real-Time Applications, Kluwer Academic Publ. 1993, pp 195-218.
+ * https://doi.org/10.1007/978-94-015-8196-7_11
+ * @endrst
  */
 void stgexc(
     const INT wantq,

@@ -10,31 +10,70 @@
 #include <math.h>
 
 /**
- * CLAHQR is an auxiliary routine called by CHSEQR to update the eigenvalues
- * and Schur decomposition already computed by CHSEQR, by dealing with the
- * Hessenberg submatrix in rows and columns ilo to ihi.
+ * CLAHQR is an auxiliary routine called by CHSEQR to update the
+ * eigenvalues and Schur decomposition already computed by CHSEQR, by
+ * dealing with the Hessenberg submatrix in rows and columns `ilo` to
+ * `ihi`.
  *
- * @param[in] wantt   If nonzero, the full Schur form T is required;
- *                    if zero, only eigenvalues are required.
- * @param[in] wantz   If nonzero, the matrix of Schur vectors Z is required;
- *                    if zero, Schur vectors are not required.
- * @param[in] n       The order of the matrix H. n >= 0.
- * @param[in] ilo     First row/column of the active submatrix.
- * @param[in] ihi     Last row/column of the active submatrix.
- * @param[in,out] H   Array of dimension (ldh, n).
- *                    On entry, the upper Hessenberg matrix H.
- *                    On exit, if info == 0 and wantt is nonzero, H is upper
- *                    triangular in rows and columns ilo:ihi.
- * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[out] W      Array of dimension (n).
- *                    The computed eigenvalues ilo to ihi.
- * @param[in] iloz    First row of Z to which transformations must be applied.
- * @param[in] ihiz    Last row of Z to which transformations must be applied.
- * @param[in,out] Z   Array of dimension (ldz, n).
- * @param[in] ldz     Leading dimension of Z. ldz >= max(1, n).
- * @param[out] info   = 0: successful exit
- *                    > 0: if info = i (1-based), CLAHQR failed to compute
- *                         all eigenvalues.
+ * @param[in]     wantt
+ *                       - `wantt!=0`: the full Schur form T is required;
+ *                       - `wantt=0`: only eigenvalues are required.
+ * @param[in]     wantz
+ *                       - `wantz!=0`: the matrix of Schur vectors Z is required;
+ *                       - `wantz=0`: Schur vectors are not required.
+ * @param[in]     n      The order of the matrix H.  `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi    It is assumed that H is already upper triangular in rows and
+ *                       columns `ihi+1:n-1`, and that `H(ilo,ilo-1) = 0` (unless
+ *                       `ilo=0`). CLAHQR works primarily with the Hessenberg submatrix
+ *                       in rows and columns `ilo` to `ihi`, but applies transformations
+ *                       to all of H if `wantt` is nonzero.
+ *                       `0<=ilo<=max(0,ihi)`; `ihi<=n-1`.
+ * @param[in,out] H      Array of dimension `(ldh,n)`.
+ *                       On entry, the upper Hessenberg matrix H.
+ *                       On exit, if `info` is zero and if `wantt` is nonzero, then `H`
+ *                       is upper triangular in rows and columns `ilo:ihi`.  If `info`
+ *                       is zero and if `wantt=0`, then the contents of `H`
+ *                       are unspecified on exit.  The output state of `H` in case
+ *                       `info` is positive is below under the description of `info`.
+ * @param[in]     ldh    The leading dimension of the array `H`. `ldh>=max(1,n)`.
+ * @param[out]    W      Array of dimension `(n)`.
+ *                       The computed eigenvalues `ilo` to `ihi` are stored in the
+ *                       corresponding elements of `W`. If `wantt` is nonzero, the
+ *                       eigenvalues are stored in the same order as on the diagonal
+ *                       of the Schur form returned in `H`, with `W[i] = H(i,i)`.
+ * @param[in]     iloz
+ * @param[in]     ihiz   Specify the rows of Z to which transformations must be
+ *                       applied if `wantz` is nonzero.
+ *                       `0<=iloz<=ilo`; `ihi<=ihiz<=n-1`.
+ * @param[in,out] Z      Array of dimension `(ldz,n)`.
+ *                       If `wantz` is nonzero, on entry `Z` must contain the current
+ *                       matrix Z of transformations accumulated by CHSEQR, and on
+ *                       exit `Z` has been updated; transformations are applied only to
+ *                       the submatrix `Z(iloz:ihiz,ilo:ihi)`.
+ *                       If `wantz=0`, `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=max(1,n)`.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info>0`: if `info=i`, CLAHQR failed to compute all the
+ *                         eigenvalues `ilo` to `ihi` in a total of 30 iterations
+ *                         per eigenvalue; elements `i:ihi` of `W` contain
+ *                         those eigenvalues which have been successfully
+ *                         computed.
+ *                         If `info>0` and `wantt=0`, then on exit,
+ *                         the remaining unconverged eigenvalues are the
+ *                         eigenvalues of the upper Hessenberg matrix
+ *                         rows and columns `ilo` through `info-1` of the final,
+ *                         output value of `H`.
+ *                         If `info>0` and `wantt` is nonzero, then on exit
+ *                         `(*)  (initial value of H)*U  = U*(final value of H)`
+ *                         where U is a unitary matrix.  The final
+ *                         value of `H` is upper Hessenberg and triangular in
+ *                         rows and columns `info` through `ihi`.
+ *                         If `info>0` and `wantz` is nonzero, then on exit
+ *                         `(final value of Z)  = (initial value of Z)*U`
+ *                         where U is the unitary matrix in (*)
+ *                         (regardless of the value of `wantt`.)
  */
 void clahqr(const INT wantt, const INT wantz, const INT n,
             const INT ilo, const INT ihi,

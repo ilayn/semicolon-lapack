@@ -11,45 +11,293 @@
  * matrix pair (A, B) (in terms of an orthonormal equivalence trans-
  * formation Q**T * (A, B) * Z), so that a selected cluster of eigenvalues
  * appears in the leading diagonal blocks of the upper quasi-triangular
- * matrix A and the upper triangular B.
+ * matrix A and the upper triangular B. The leading columns of Q and
+ * Z form orthonormal bases of the corresponding left and right eigen-
+ * spaces (deflating subspaces). (A, B) must be in generalized real
+ * Schur canonical form (as returned by SGGES), i.e. A is block upper
+ * triangular with 1-by-1 and 2-by-2 diagonal blocks. B is upper
+ * triangular.
  *
- * @param[in]     ijob    Specifies whether condition numbers are required.
- *                        = 0: Only reorder w.r.t. SELECT. No extras.
- *                        = 1: Reciprocal of norms of "projections" (PL and PR).
- *                        = 2: Upper bounds on Difu and Difl.
- *                        = 3: Estimate of Difu and Difl.
- *                        = 4: Compute PL, PR and DIF (i.e. 0, 1 and 2 above).
- *                        = 5: Compute PL, PR and DIF (i.e. 0, 1 and 3 above).
- * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
- * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
- * @param[in]     select  Array of dimension (n). Specifies the eigenvalues
- *                        in the selected cluster.
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Array of dimension (lda, n). Upper quasi-triangular matrix.
- * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Array of dimension (ldb, n). Upper triangular matrix.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[out]    alphar  Array of dimension (n). Real parts of eigenvalues.
- * @param[out]    alphai  Array of dimension (n). Imaginary parts of eigenvalues.
- * @param[out]    beta    Array of dimension (n). Scale factors for eigenvalues.
- * @param[in,out] Q       Array of dimension (ldq, n). The orthogonal matrix Q.
- * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Array of dimension (ldz, n). The orthogonal matrix Z.
- * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[out]    m       The dimension of the specified pair of deflating subspaces.
- * @param[out]    pl      Lower bound on reciprocal of projection onto left eigenspace.
- * @param[out]    pr      Lower bound on reciprocal of projection onto right eigenspace.
- * @param[out]    dif     Array of dimension (2). Estimates of Difu and Difl.
- * @param[out]    work    Array of dimension (lwork).
- * @param[in]     lwork   The dimension of work. lwork >= 4*n+16.
- *                        If ijob = 1, 2 or 4, lwork >= max(4*n+16, 2*m*(n-m) + 1).
- *                        If ijob = 3 or 5, lwork >= max(4*n+16, 4*m*(n-m)).
- * @param[out]    iwork   Array of dimension (liwork).
- * @param[in]     liwork  The dimension of iwork. liwork >= 1.
+ * STGSEN also computes the generalized eigenvalues
+ * @rst
+ * .. code-block:: text
+ *
+ *     w(j) = (alphar[j] + i*alphai[j])/beta[j]
+ * @endrst
+ * of the reordered matrix pair (A, B).
+ *
+ * Optionally, STGSEN computes the estimates of reciprocal condition
+ * numbers for eigenvalues and eigenspaces. These are Difu[(A11,B11),
+ * (A22,B22)] and Difl[(A11,B11), (A22,B22)], i.e. the separation(s)
+ * between the matrix pairs (A11, B11) and (A22,B22) that correspond to
+ * the selected cluster and the eigenvalues outside the cluster, resp.,
+ * and norms of "projections" onto left and right eigenspaces w.r.t.
+ * the selected cluster in the (1,1)-block.
+ *
+ * @param[in]     ijob    Specifies whether condition numbers are required for the
+ *                        cluster of eigenvalues (`pl` and `pr`) or the deflating subspaces
+ *                        (Difu and Difl):
+ *                        - `0`: Only reorder w.r.t. `select`. No extras.
+ *                        - `1`: Reciprocal of norms of "projections" onto left and right
+ *                          eigenspaces w.r.t. the selected cluster (`pl` and `pr`).
+ *                        - `2`: Upper bounds on Difu and Difl. F-norm-based estimate
+ *                          (`dif[0:1]`).
+ *                        - `3`: Estimate of Difu and Difl. 1-norm-based estimate
+ *                          (`dif[0:1]`).
+ *                          About 5 times as expensive as `ijob=2`.
+ *                        - `4`: Compute `pl`, `pr` and `dif` (i.e. 0, 1 and 2 above): Economic
+ *                          version to get it all.
+ *                        - `5`: Compute `pl`, `pr` and `dif` (i.e. 0, 1 and 3 above)
+ * @param[in]     wantq
+ *                        - nonzero: update the left transformation matrix Q;
+ *                        - `0`: do not update Q.
+ * @param[in]     wantz
+ *                        - nonzero: update the right transformation matrix Z;
+ *                        - `0`: do not update Z.
+ * @param[in]     select  Array of dimension (`n`).
+ *                        `select` specifies the eigenvalues in the selected cluster.
+ *                        To select a real eigenvalue w(j), `select[j]` must be set to
+ *                        nonzero. To select a complex conjugate pair of eigenvalues
+ *                        w(j) and w(j+1), corresponding to a 2-by-2 diagonal block,
+ *                        either `select[j]` or `select[j+1]` or both must be set to
+ *                        nonzero; a complex conjugate pair of eigenvalues must be
+ *                        either both included in the cluster or both excluded.
+ * @param[in]     n       The order of the matrices A and B. `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the upper quasi-triangular matrix A, with (A, B) in
+ *                        generalized real Schur canonical form.
+ *                        On exit, `A` is overwritten by the reordered matrix A.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the upper triangular matrix B, with (A, B) in
+ *                        generalized real Schur canonical form.
+ *                        On exit, `B` is overwritten by the reordered matrix B.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[out]    alphar  Array of dimension (`n`).
+ * @param[out]    alphai  Array of dimension (`n`).
+ * @param[out]    beta    Array of dimension (`n`).
+ *                        On exit, `(alphar[j] + alphai[j]*i)/beta[j]`, j = 0,...,`n-1`, will
+ *                        be the generalized eigenvalues. `alphar[j] + alphai[j]*i`
+ *                        and `beta[j]`, j = 0,...,`n-1`, are the diagonals of the complex
+ *                        Schur form (S,T) that would result if the 2-by-2 diagonal blocks
+ *                        of the real generalized Schur form of (A,B) were further reduced
+ *                        to triangular form using complex unitary transformations.
+ *                        If `alphai[j]` is zero, then eigenvalue j is real; if
+ *                        positive, then eigenvalues j and j+1 are a
+ *                        complex conjugate pair, with `alphai[j+1]` negative.
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, if `wantq` is nonzero, `Q` is an `n`-by-`n` matrix.
+ *                        On exit, `Q` has been postmultiplied by the left orthogonal
+ *                        transformation matrix which reorder (A, B); The leading `m`
+ *                        columns of Q form orthonormal bases for the specified pair of
+ *                        left eigenspaces (deflating subspaces).
+ *                        If `wantq=0`, `Q` is not referenced.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=1`;
+ *                        and if `wantq` is nonzero, `ldq>=n`.
+ * @param[in,out] Z       Array of dimension (`ldz`, `n`).
+ *                        On entry, if `wantz` is nonzero, `Z` is an `n`-by-`n` matrix.
+ *                        On exit, `Z` has been postmultiplied by the left orthogonal
+ *                        transformation matrix which reorder (A, B); The leading `m`
+ *                        columns of Z form orthonormal bases for the specified pair of
+ *                        left eigenspaces (deflating subspaces).
+ *                        If `wantz=0`, `Z` is not referenced.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`;
+ *                        If `wantz` is nonzero, `ldz>=n`.
+ * @param[out]    m       The dimension of the specified pair of left and right eigen-
+ *                        spaces (deflating subspaces). `0<=m<=n`.
+ * @param[out]    pl
+ * @param[out]    pr      If `ijob` = 1, 4 or 5, `pl`, `pr` are lower bounds on the
+ *                        reciprocal of the norm of "projections" onto left and right
+ *                        eigenspaces with respect to the selected cluster.
+ *                        `0 < pl, pr <= 1`.
+ *                        If `m=0` or `m=n`, `pl=pr=1`.
+ *                        If `ijob` = 0, 2 or 3, `pl` and `pr` are not referenced.
+ * @param[out]    dif     Array of dimension (2).
+ *                        If `ijob>=2`, `dif[0:1]` store the estimates of Difu and Difl.
+ *                        If `ijob` = 2 or 4, `dif[0:1]` are F-norm-based upper bounds on
+ *                        Difu and Difl. If `ijob` = 3 or 5, `dif[0:1]` are 1-norm-based
+ *                        estimates of Difu and Difl.
+ *                        If `m=0` or `n`, `dif[0:1]` = F-norm([A, B]).
+ *                        If `ijob` = 0 or 1, `dif` is not referenced.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`. `lwork>=4*n+16`.
+ *                        If `ijob` = 1, 2 or 4, `lwork>=max(4*n+16,2*m*(n-m)+1)`.
+ *                        If `ijob` = 3 or 5, `lwork>=max(4*n+16,4*m*(n-m))`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork   Array of dimension (`max(1,liwork)`).
+ *                        On exit, if `info=0`, `iwork[0]` returns the optimal `liwork`.
+ * @param[in]     liwork  The dimension of the array `iwork`. `liwork>=1`.
+ *                        If `ijob` = 1, 2 or 4, `liwork>=n+6`.
+ *                        If `ijob` = 3 or 5, `liwork>=max(2*m*(n-m),n+6)`.
+ *                        If `liwork=-1`, then a workspace query is assumed; the
+ *                        routine only calculates the optimal size of the `iwork` array,
+ *                        returns this value as the first entry of the `iwork` array, and
+ *                        no error message related to `liwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - = 1: reordering failed
+ *                        - `info=0`: Successful exit.
+ *                        - `info<0`: If `info=-i`, the i-th argument had an illegal value.
+ *                        - `info=1`: Reordering of (A, B) failed because the transformed
+ *                          matrix pair (A, B) would be too far from generalized
+ *                          Schur form; the problem is very ill-conditioned.
+ *                          (A, B) may have been partially reordered.
+ *                          If requested, 0 is returned in `dif`, `pl` and `pr`.
+ *
+ * @par Further Details:
+ * @rst
+ * STGSEN first collects the selected eigenvalues by computing
+ * orthogonal U and W that move them to the top left corner of (A, B).
+ * In other words, the selected eigenvalues are the eigenvalues of
+ * (A11, B11) in:
+ *
+ * .. code-block:: text
+ *
+ *     U**T*(A, B)*W = (A11 A12) (B11 B12) n1
+ *                     ( 0  A22),( 0  B22) n2
+ *                       n1  n2    n1  n2
+ *
+ * where N = n1+n2 and U**T means the transpose of U. The first n1 columns
+ * of U and W span the specified pair of left and right eigenspaces
+ * (deflating subspaces) of (A, B).
+ *
+ * If (A, B) has been obtained from the generalized real Schur
+ * decomposition of a matrix pair (C, D) = Q*(A, B)*Z**T, then the
+ * reordered generalized real Schur form of (C, D) is given by
+ *
+ * .. code-block:: text
+ *
+ *     (C, D) = (Q*U)*(U**T*(A, B)*W)*(Z*W)**T,
+ *
+ * and the first n1 columns of Q*U and Z*W span the corresponding
+ * deflating subspaces of (C, D) (Q and Z store Q*U and Z*W, resp.).
+ *
+ * Note that if the selected eigenvalue is sufficiently ill-conditioned,
+ * then its value may differ significantly from its value before
+ * reordering.
+ *
+ * The reciprocal condition numbers of the left and right eigenspaces
+ * spanned by the first n1 columns of U and W (or Q*U and Z*W) may
+ * be returned in ``dif[0:1]``, corresponding to Difu and Difl, resp.
+ *
+ * The Difu and Difl are defined as:
+ *
+ * .. code-block:: text
+ *
+ *     Difu[(A11, B11), (A22, B22)] = sigma-min( Zu )
+ *
+ * and
+ *
+ * .. code-block:: text
+ *
+ *     Difl[(A11, B11), (A22, B22)] = Difu[(A22, B22), (A11, B11)],
+ *
+ * where sigma-min(Zu) is the smallest singular value of the
+ * (2*n1*n2)-by-(2*n1*n2) matrix
+ *
+ * .. code-block:: text
+ *
+ *     Zu = [ kron(In2, A11)  -kron(A22**T, In1) ]
+ *          [ kron(In2, B11)  -kron(B22**T, In1) ].
+ *
+ * Here, Inx is the identity matrix of size nx and A22**T is the
+ * transpose of A22. kron(X, Y) is the Kronecker product between
+ * the matrices X and Y.
+ *
+ * When ``dif[1]`` is small, small changes in (A, B) can cause large changes
+ * in the deflating subspace. An approximate (asymptotic) bound on the
+ * maximum angular error in the computed deflating subspaces is
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm((A, B)) / dif[1],
+ *
+ * where EPS is the machine precision.
+ *
+ * The reciprocal norm of the projectors on the left and right
+ * eigenspaces associated with (A11, B11) may be returned in ``pl`` and ``pr``.
+ * They are computed as follows. First we compute L and R so that
+ * P*(A, B)*Q is block diagonal, where
+ *
+ * .. code-block:: text
+ *
+ *     P = ( I -L ) n1           Q = ( I R ) n1
+ *         ( 0  I ) n2    and        ( 0 I ) n2
+ *           n1 n2                    n1 n2
+ *
+ * and (L, R) is the solution to the generalized Sylvester equation
+ *
+ * .. code-block:: text
+ *
+ *     A11*R - L*A22 = -A12
+ *     B11*R - L*B22 = -B12
+ *
+ * Then PL = (F-norm(L)**2+1)**(-1/2) and PR = (F-norm(R)**2+1)**(-1/2).
+ * An approximate (asymptotic) bound on the average absolute error of
+ * the selected eigenvalues is
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm((A, B)) / PL.
+ *
+ * There are also global error bounds which valid for perturbations up
+ * to a certain restriction: A lower bound (x) on the smallest
+ * F-norm(E,F) for which an eigenvalue of (A11, B11) may move and
+ * coalesce with an eigenvalue of (A22, B22) under perturbation (E,F),
+ * (i.e. (A + E, B + F), is
+ *
+ * .. code-block:: text
+ *
+ *     x = min(Difu,Difl)/((1/(PL*PL)+1/(PR*PR))**(1/2)+2*max(1/PL,1/PR)).
+ *
+ * An approximate bound on x can be computed from ``dif[0:1]``, ``pl`` and ``pr``.
+ *
+ * If y = ( F-norm(E,F) / x) <= 1, the angles between the perturbed
+ * (L', R') and unperturbed (L, R) left and right deflating subspaces
+ * associated with the selected cluster in the (1,1)-blocks can be
+ * bounded as
+ *
+ * .. code-block:: text
+ *
+ *     max-angle(L, L') <= arctan( y * PL / (1 - y * (1 - PL * PL)**(1/2))
+ *     max-angle(R, R') <= arctan( y * PR / (1 - y * (1 - PR * PR)**(1/2))
+ *
+ * See LAPACK User's Guide section 4.11 or the following references
+ * for more information.
+ *
+ * Note that if the default method for computing the Frobenius-norm-
+ * based estimate DIF is not wanted (see SLATDF), then the parameter
+ * ``IDIFJB`` (see below) should be changed from 3 to 4 (routine SLATDF
+ * (``ijob=2`` will be used)). See STGSYL for more details.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * [1] B. Kagstrom; A Direct Method for Reordering Eigenvalues in the
+ * Generalized Real Schur Form of a Regular Matrix Pair (A, B), in
+ * M.S. Moonen et al (eds), Linear Algebra for Large Scale and
+ * Real-Time Applications, Kluwer Academic Publ. 1993, pp 195-218.
+ * https://doi.org/10.1007/978-94-015-8196-7_11
+ *
+ * [2] B. Kagstrom and P. Poromaa; Computing Eigenspaces with Specified
+ * Eigenvalues of a Regular Matrix Pair (A, B) and Condition
+ * Estimation: Theory, Algorithms and Software,
+ * Report UMINF - 94.04, Department of Computing Science, Umea
+ * University, S-901 87 Umea, Sweden, 1994. Also as LAPACK Working
+ * Note 87. To appear in Numerical Algorithms, 1996.
+ * https://doi.org/10.1007/BF02142813
+ *
+ * [3] B. Kagstrom and P. Poromaa, LAPACK-Style Algorithms and Software
+ * for Solving the Generalized Sylvester Equation and Estimating the
+ * Separation between Regular Matrix Pairs, Report UMINF - 93.23,
+ * Department of Computing Science, Umea University, S-901 87 Umea,
+ * Sweden, December 1993, Revised April 1994, Also as LAPACK Working
+ * Note 75. To appear in ACM Trans. on Math. Software, Vol 22, No 1,
+ * 1996.
+ * https://doi.org/10.1145/225545.225552
+ * @endrst
  */
 void stgsen(
     const INT ijob,

@@ -11,46 +11,105 @@
  * Hessenberg form using orthogonal transformations, where A is a
  * general matrix and B is upper triangular. The form of the
  * generalized eigenvalue problem is
- *    A*x = lambda*B*x,
+ * @rst
+ * .. code-block:: text
+ *
+ *     A*x = lambda*B*x,
+ * @endrst
  * and B is typically made upper triangular by computing its QR
  * factorization and moving the orthogonal matrix Q to the left side
  * of the equation.
  *
  * This subroutine simultaneously reduces A to a Hessenberg matrix H:
- *    Q**T*A*Z = H
- * and transforms B to another upper triangular matrix T:
- *    Q**T*B*Z = T
- * in order to reduce the problem to its standard form
- *    H*y = lambda*T*y
- * where y = Z**T*x.
+ * @rst
+ * .. code-block:: text
  *
- * @param[in]     compq   = 'N': do not compute Q;
- *                        = 'I': Q is initialized to the unit matrix;
- *                        = 'V': Q must contain an orthogonal matrix Q1 on entry.
- * @param[in]     compz   = 'N': do not compute Z;
- *                        = 'I': Z is initialized to the unit matrix;
- *                        = 'V': Z must contain an orthogonal matrix Z1 on entry.
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in]     ilo     See ihi.
- * @param[in]     ihi     ILO and IHI mark the rows and columns of A which are to be
- *                        reduced. It is assumed that A is already upper triangular in
- *                        rows and columns 0:ilo-1 and ihi+1:n-1. ILO and IHI are normally
- *                        set by a previous call to SGGBAL; otherwise they should be set
- *                        to 0 and n-1 respectively.
- *                        0 <= ilo <= ihi <= n-1, if n > 0; ilo=0 and ihi=-1, if n=0.
- * @param[in,out] A       Array of dimension (lda, n). On entry, the N-by-N general
- *                        matrix. On exit, the upper Hessenberg matrix H.
- * @param[in]     lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B       Array of dimension (ldb, n). On entry, the upper triangular
- *                        matrix B. On exit, the upper triangular matrix T.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[in,out] Q       Array of dimension (ldq, n). The orthogonal matrix Q.
- * @param[in]     ldq     The leading dimension of Q. ldq >= N if COMPQ='V' or 'I'.
- * @param[in,out] Z       Array of dimension (ldz, n). The orthogonal matrix Z.
- * @param[in]     ldz     The leading dimension of Z. ldz >= N if COMPZ='V' or 'I'.
+ *     Q**T*A*Z = H
+ * @endrst
+ * and transforms B to another upper triangular matrix T:
+ * @rst
+ * .. code-block:: text
+ *
+ *     Q**T*B*Z = T
+ * @endrst
+ * in order to reduce the problem to its standard form
+ * @rst
+ * .. code-block:: text
+ *
+ *     H*y = lambda*T*y
+ * @endrst
+ * where `y = Z**T*x`.
+ *
+ * The orthogonal matrices Q and Z are determined as products of Givens
+ * rotations. They may either be formed explicitly, or they may be
+ * postmultiplied into input matrices Q1 and Z1, so that
+ * @rst
+ * .. code-block:: text
+ *
+ *     Q1 * A * Z1**T = (Q1*Q) * H * (Z1*Z)**T
+ *
+ *     Q1 * B * Z1**T = (Q1*Q) * T * (Z1*Z)**T
+ * @endrst
+ * If Q1 is the orthogonal matrix from the QR factorization of B in the
+ * original equation `A*x = lambda*B*x`, then SGGHRD reduces the original
+ * problem to generalized Hessenberg form.
+ *
+ * @param[in]     compq
+ *                        - `'N'`: do not compute Q;
+ *                        - `'I'`: Q is initialized to the unit matrix, and the
+ *                          orthogonal matrix Q is returned;
+ *                        - `'V'`: Q must contain an orthogonal matrix Q1 on entry,
+ *                          and the product Q1*Q is returned.
+ * @param[in]     compz
+ *                        - `'N'`: do not compute Z;
+ *                        - `'I'`: Z is initialized to the unit matrix, and the
+ *                          orthogonal matrix Z is returned;
+ *                        - `'V'`: Z must contain an orthogonal matrix Z1 on entry,
+ *                          and the product Z1*Z is returned.
+ * @param[in]     n       The order of the matrices A and B. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi     `ilo` and `ihi` mark the rows and columns of A which are to be
+ *                        reduced. It is assumed that A is already upper triangular
+ *                        in rows and columns 0:`ilo-1` and `ihi+1`:`n-1`. `ilo` and `ihi` are
+ *                        normally set by a previous call to SGGBAL; otherwise they
+ *                        should be set to 0 and `n-1` respectively.
+ *                        `0<=ilo<=ihi<=n-1`, if `n>0`; `ilo=0` and `ihi=-1`, if `n=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the `n`-by-`n` general matrix to be reduced.
+ *                        On exit, the upper triangle and the first subdiagonal of A
+ *                        are overwritten with the upper Hessenberg matrix H, and the
+ *                        rest is set to zero.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the `n`-by-`n` upper triangular matrix B.
+ *                        On exit, the upper triangular matrix `T = Q**T B Z`. The
+ *                        elements below the diagonal are set to zero.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, if `compq='V'`, the orthogonal matrix Q1,
+ *                        typically from the QR factorization of B.
+ *                        On exit, if `compq='I'`, the orthogonal matrix Q, and if
+ *                        `compq='V'`, the product Q1*Q.
+ *                        Not referenced if `compq='N'`.
+ * @param[in]     ldq     The leading dimension of the array `Q`.
+ *                        `ldq>=n` if `compq='V'` or `'I'`; `ldq>=1` otherwise.
+ * @param[in,out] Z       Array of dimension (`ldz`, `n`).
+ *                        On entry, if `compz='V'`, the orthogonal matrix Z1.
+ *                        On exit, if `compz='I'`, the orthogonal matrix Z, and if
+ *                        `compz='V'`, the product Z1*Z.
+ *                        Not referenced if `compz='N'`.
+ * @param[in]     ldz     The leading dimension of the array `Z`.
+ *                        `ldz>=n` if `compz='V'` or `'I'`; `ldz>=1` otherwise.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * This routine reduces A to Hessenberg and B to triangular form by
+ * an unblocked reduction, as described in *Matrix Computations*,
+ * by Golub and Van Loan (Johns Hopkins Press.)
+ * @endrst
  */
 void sgghrd(
     const char* compq,
