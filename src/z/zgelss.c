@@ -32,28 +32,28 @@
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. n >= 0.
  * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in,out] A      Complex*16 array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the M-by-N matrix A.
  *                       On exit, the first min(m,n) rows of A are overwritten
  *                       with its right singular vectors, stored rowwise.
  * @param[in]     lda    The leading dimension of A. lda >= max(1, m).
- * @param[in,out] B      Complex*16 array, dimension (ldb, nrhs).
+ * @param[in,out] B      Array of dimension (ldb, nrhs).
  *                       On entry, the M-by-NRHS right hand side matrix B.
  *                       On exit, B is overwritten by the N-by-NRHS solution
  *                       matrix X.
  * @param[in]     ldb    The leading dimension of B. ldb >= max(1, max(m, n)).
- * @param[out]    S      Double precision array, dimension (min(m, n)).
+ * @param[out]    S      Array of dimension (min(m, n)).
  *                       The singular values of A in decreasing order.
  * @param[in]     rcond  RCOND is used to determine the effective rank of A.
  *                       Singular values S(i) <= RCOND*S(1) are treated as zero.
  *                       If RCOND < 0, machine precision is used instead.
  * @param[out]    rank   The effective rank of A.
- * @param[out]    work   Complex*16 array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of work. lwork >= 1, and also:
  *                       lwork >= 2*min(m,n) + max(m,n,nrhs).
  *                       If lwork = -1, a workspace query is assumed.
- * @param[out]    rwork  Double precision array, dimension (5*min(m,n)).
+ * @param[out]    rwork  Array of dimension (5*min(m,n)).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

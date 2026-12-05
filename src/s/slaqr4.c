@@ -35,23 +35,23 @@
  * @param[in] ihi     Last index of isolated block (0-based).
  *                    It is assumed that H is already upper triangular in rows
  *                    and columns 0:ilo-1 and ihi+1:n-1.
- * @param[in,out] H   Double precision array, dimension (ldh, n).
+ * @param[in,out] H   Array of dimension (ldh, n).
  *                    On entry, the upper Hessenberg matrix H.
  *                    On exit, if info = 0 and wantt is nonzero, then H
  *                    contains the upper quasi-triangular matrix T from the
  *                    Schur decomposition (the Schur form).
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[out] wr     Double precision array, dimension (n).
+ * @param[out] wr     Array of dimension (n).
  *                    Real parts of the computed eigenvalues.
- * @param[out] wi     Double precision array, dimension (n).
+ * @param[out] wi     Array of dimension (n).
  *                    Imaginary parts of the computed eigenvalues.
  * @param[in] iloz    First row of Z to update (0-based).
  * @param[in] ihiz    Last row of Z to update (0-based).
- * @param[in,out] Z   Double precision array, dimension (ldz, n).
+ * @param[in,out] Z   Array of dimension (ldz, n).
  *                    If wantz is nonzero, Z is updated with the orthogonal
  *                    Schur factor.
  * @param[in] ldz     Leading dimension of Z. ldz >= 1; if wantz, ldz >= ihiz+1.
- * @param[out] work   Double precision array, dimension (lwork).
+ * @param[out] work   Array of dimension (lwork).
  * @param[in] lwork   Dimension of work array. lwork >= max(1, n).
  *                    If lwork = -1, workspace query is assumed.
  * @param[out] info

@@ -22,10 +22,10 @@
  *                  When m = 0, slange returns zero.
  * @param[in] n     The number of columns of the matrix A. n >= 0.
  *                  When n = 0, slange returns zero.
- * @param[in] A     Double precision array, dimension (lda, n).
+ * @param[in] A     Array of dimension (lda, n).
  *                  The m by n matrix A.
  * @param[in] lda   The leading dimension of the array A. lda >= max(m, 1).
- * @param[out] work Double precision array, dimension (max(1, lwork)).
+ * @param[out] work Array of dimension (max(1, lwork)).
  *                  where lwork >= m when norm = 'I'; otherwise, work is
  *                  not referenced.
  *

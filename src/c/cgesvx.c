@@ -61,11 +61,11 @@
  *                        - `'C'`: A**H * X = B (Conjugate transpose)
  * @param[in]     n       The number of linear equations (order of `A`). `n>=0`.
  * @param[in]     nrhs    The number of right hand sides. `nrhs>=0`.
- * @param[in,out] A       Complex array of dimension (`lda`, `n`).
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
  *                        On entry, the `n`-by-`n` matrix `A`.
  *                        On exit, if equilibration was done, `A` is scaled.
  * @param[in]     lda     The leading dimension of `A`. `lda>=max(1,n)`.
- * @param[in,out] AF      Complex array of dimension (`ldaf`, `n`).
+ * @param[in,out] AF      Array of dimension (`ldaf`, `n`).
  *                        On entry (if `fact='F'`), contains the LU factors.
  *                        On exit, contains the factors L and U.
  * @param[in]     ldaf    The leading dimension of `AF`. `ldaf>=max(1,n)`.
@@ -81,11 +81,11 @@
  *                        Row scale factors.
  * @param[in,out] C       Array of dimension (`n`).
  *                        Column scale factors.
- * @param[in,out] B       Complex array of dimension (`ldb`, `nrhs`).
+ * @param[in,out] B       Array of dimension (`ldb`, `nrhs`).
  *                        On entry, the `n`-by-`nrhs` right hand side matrix `B`.
  *                        On exit, if equilibration was done, `B` is scaled.
  * @param[in]     ldb     The leading dimension of `B`. `ldb>=max(1,n)`.
- * @param[out]    X       Complex array of dimension (`ldx`, `nrhs`).
+ * @param[out]    X       Array of dimension (`ldx`, `nrhs`).
  *                        The `n`-by-`nrhs` solution matrix X.
  * @param[in]     ldx     The leading dimension of `X`. `ldx>=max(1,n)`.
  * @param[out]    rcond   Reciprocal condition number estimate.
@@ -93,8 +93,8 @@
  *                        Forward error bound for each solution vector.
  * @param[out]    berr    Array of dimension (`nrhs`).
  *                        Backward error for each solution vector.
- * @param[out]    work    Complex workspace array of dimension (`2*n`).
- * @param[out]    rwork   Real workspace array of dimension (`max(1,2*n)`).
+ * @param[out]    work    Workspace array of dimension (`2*n`).
+ * @param[out]    rwork   Workspace array of dimension (`max(1,2*n)`).
  *                        On exit, `rwork[0]` contains the reciprocal pivot growth
  *                        factor.
  * @param[out]    info

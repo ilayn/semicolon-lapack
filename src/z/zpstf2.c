@@ -30,7 +30,7 @@
  *                       - `'U'`: Upper triangular part of A is stored
  *                       - `'L'`: Lower triangular part of A is stored
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the Hermitian matrix A.
  *                      On exit, if `info=0`, the factor U or L from the
  *                      Cholesky factorization.

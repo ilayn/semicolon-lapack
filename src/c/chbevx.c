@@ -24,11 +24,11 @@
  *                        = 'L': Lower triangle of A is stored
  * @param[in]     n      The order of the matrix A. n >= 0.
  * @param[in]     kd     The number of super-/sub-diagonals of A. kd >= 0.
- * @param[in,out] AB     Complex array, dimension (ldab, n).
+ * @param[in,out] AB     Array of dimension (ldab, n).
  *                        On entry, the upper or lower triangle of the Hermitian
  *                        band matrix A. On exit, overwritten by reduction values.
  * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
- * @param[out]    Q      Complex array, dimension (ldq, n). If jobz='V', the
+ * @param[out]    Q      Array of dimension (ldq, n). If jobz='V', the
  *                        unitary matrix used in the reduction to tridiagonal form.
  * @param[in]     ldq    The leading dimension of Q. ldq >= max(1,n) if jobz='V'.
  * @param[in]     vl     Lower bound of interval (if range='V').
@@ -38,12 +38,12 @@
  * @param[in]     abstol Absolute error tolerance for eigenvalues.
  * @param[out]    m      The total number of eigenvalues found.
  * @param[out]    W      The selected eigenvalues in ascending order.
- * @param[out]    Z      Complex array, dimension (ldz, max(1,m)). If jobz='V',
+ * @param[out]    Z      Array of dimension (ldz, max(1,m)). If jobz='V',
  *                        the eigenvectors.
  * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and >= n if jobz='V'.
- * @param[out]    work   Complex workspace array of dimension (n).
- * @param[out]    rwork  Single precision workspace array of dimension (7*n).
- * @param[out]    iwork  Integer workspace array of dimension (5*n).
+ * @param[out]    work   Workspace array of dimension (n).
+ * @param[out]    rwork  Workspace array of dimension (7*n).
+ * @param[out]    iwork  Workspace array of dimension (5*n).
  * @param[out]    ifail  If jobz='V', indices of eigenvectors that failed to converge.
  * @param[out]    info
  *                         - = 0: successful exit

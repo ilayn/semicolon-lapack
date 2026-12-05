@@ -17,7 +17,7 @@
  * @param[in]     n     The number of components of the vector x.
  * @param[in]     a     The scalar a which is used to divide each component of x.
  *                      a must not be 0, or the subroutine will divide by zero.
- * @param[in,out] x     Complex*16 array, dimension (1+(n-1)*abs(incx)).
+ * @param[in,out] x     Array of dimension (1+(n-1)*abs(incx)).
  *                      The n-element vector x.
  * @param[in]     incx  The increment between successive values of the vector x.
  *                      incx > 0.

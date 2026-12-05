@@ -15,12 +15,12 @@
  *          The order of the matrix. n >= 1.
  *
  * @param[out] V
- *          Double precision array, dimension (n).
+ *          Array of dimension (n).
  *          On the final return, V = A*W, where EST = norm(V)/norm(W)
  *          (W is not returned).
  *
  * @param[in,out] X
- *          Double precision array, dimension (n).
+ *          Array of dimension (n).
  *          On an intermediate return, X should be overwritten by
  *                A * X,   if kase=1,
  *                A**T * X,  if kase=2,
@@ -28,7 +28,7 @@
  *          unchanged.
  *
  * @param[out] ISGN
- *          Integer array, dimension (n).
+ *          Array of dimension (n).
  *
  * @param[in,out] est
  *          On entry with kase = 1 or 2 and jump = 3, est should be

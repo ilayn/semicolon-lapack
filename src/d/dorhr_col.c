@@ -27,7 +27,7 @@
  *          of Householder column vector blocks. nb >= 1.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N orthonormal matrix Q_in.
  *          On exit, below diagonal contains the unit lower-trapezoidal
  *          matrix V of Householder vectors, above diagonal contains U.
@@ -36,14 +36,14 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[out] T
- *          Double precision array, dimension (ldt, n).
+ *          Array of dimension (ldt, n).
  *          On exit, contains upper-triangular block reflectors.
  *
  * @param[in] ldt
  *          The leading dimension of the array T. ldt >= max(1, min(nb, n)).
  *
  * @param[out] D
- *          Double precision array, dimension min(m, n).
+ *          Array of dimension min(m, n).
  *          The diagonal elements of the sign matrix S.
  *
  * @param[out] info

@@ -19,11 +19,11 @@
  *                       - `'L'`: Lower triangle of RFP A is stored
  * @param[in]     n      The order of the matrix A. `n>=0`.
  * @param[in]     nrhs   The number of right hand sides. `nrhs>=0`.
- * @param[in]     A      Complex array of dimension `n*(n+1)/2`.
+ * @param[in]     A      Array of dimension `n*(n+1)/2`.
  *                       The triangular factor U or L from the Cholesky factorization
  *                       of RFP A = U**H*U or RFP A = L*L**H, as computed by `cpftrf`.
  *                       See below for more details about RFP A.
- * @param[in,out] B      Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B      Array of dimension `(ldb,nrhs)`.
  *                       On entry, the right hand side matrix B.
  *                       On exit, the solution matrix X.
  * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.

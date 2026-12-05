@@ -66,44 +66,44 @@ static inline f64 dlamc3(f64 a, f64 b)
  *                        column dimension `m = n+sqre`.
  * @param[in]     nrhs    The number of columns of `B` and `BX`. `nrhs` must be at
  *                        least 1.
- * @param[in,out] B       Complex array of dimension (`ldb`, `nrhs`).
+ * @param[in,out] B       Array of dimension (`ldb`, `nrhs`).
  *                        On input, `B` contains the right hand sides of the least
  *                        squares problem in rows `0` through `m-1`. On output, `B`
  *                        contains the solution X in rows `0` through `n-1`.
  * @param[in]     ldb     The leading dimension of `B`. `ldb` must be at least
  *                        `max(1,max(m,n))`.
- * @param[out]    BX      Complex array of dimension (`ldbx`, `nrhs`).
+ * @param[out]    BX      Array of dimension (`ldbx`, `nrhs`).
  * @param[in]     ldbx    The leading dimension of `BX`.
- * @param[in]     perm    Integer array of dimension (`n`).
+ * @param[in]     perm    Array of dimension (`n`).
  *                        The permutations (from deflation and sorting) applied
  *                        to the two blocks.
  * @param[in]     givptr  The number of Givens rotations which took place in this
  *                        subproblem.
- * @param[in]     givcol  Integer array of dimension (`ldgcol`, 2).
+ * @param[in]     givcol  Array of dimension (`ldgcol`, 2).
  *                        Each pair of numbers indicates a pair of rows/columns
  *                        involved in a Givens rotation.
  * @param[in]     ldgcol  The leading dimension of `givcol`, must be at least `n`.
- * @param[in]     givnum  Real array of dimension (`ldgnum`, 2).
+ * @param[in]     givnum  Array of dimension (`ldgnum`, 2).
  *                        Each number indicates the C or S value used in the
  *                        corresponding Givens rotation.
  * @param[in]     ldgnum  The leading dimension of arrays `difr`, `poles` and
  *                        `givnum`, must be at least `k`.
- * @param[in]     poles   Real array of dimension (`ldgnum`, 2).
+ * @param[in]     poles   Array of dimension (`ldgnum`, 2).
  *                        On entry, `poles[0:k-1,0]` is an array containing the old
  *                        singular values which will be used to form the secular
  *                        equation in ZLASD4;
  *                        `poles[0:k-1,1]` is an array containing the new singular
  *                        values obtained from solving the secular equation.
- * @param[in]     difl    Real array of dimension (`k`).
+ * @param[in]     difl    Array of dimension (`k`).
  *                        On entry, `difl[i]` is the distance between i-th updated
  *                        (undeflated) singular value and the i-th (undeflated) old
  *                        singular value.
- * @param[in]     difr    Real array of dimension (`ldgnum`, 2).
+ * @param[in]     difr    Array of dimension (`ldgnum`, 2).
  *                        On entry, `difr[i,0]` contains the distances between i-th
  *                        updated (undeflated) singular value and the (i+1)-th
  *                        (undeflated) old singular value. And `difr[i,1]` is the
  *                        normalizing factor for the i-th right singular vector.
- * @param[in]     Z       Real array of dimension (`k`).
+ * @param[in]     Z       Array of dimension (`k`).
  *                        Contain the components of the deflation-adjusted updating
  *                        row vector.
  * @param[in]     k       Contains the dimension of the non-deflated matrix,
@@ -112,7 +112,7 @@ static inline f64 dlamc3(f64 a, f64 b)
  *                        rotation related to the right null space if `sqre=1`.
  * @param[in]     s       `s` contains garbage if `sqre=0` and the S-value of a Givens
  *                        rotation related to the right null space if `sqre=1`.
- * @param[out]    rwork   Real array of dimension (`k*(1+nrhs) + 2*nrhs`).
+ * @param[out]    rwork   Array of dimension (`k*(1+nrhs) + 2*nrhs`).
  * @param[out]    info    `info=0`: successful exit.
  *                        `info<0`: if `info=-i`, the i-th argument had an illegal
  *                        value.

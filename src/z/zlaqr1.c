@@ -16,15 +16,15 @@
  *
  * scaling to avoid overflows and most underflows.
  *
- * This is useful for starting f64 implicit shift bulges in the QR algorithm.
+ * This is useful for starting double implicit shift bulges in the QR algorithm.
  *
  * @param[in] n       Order of the matrix H. n must be either 2 or 3.
- * @param[in] H       Complex array, dimension (ldh, n).
+ * @param[in] H       Array of dimension (ldh, n).
  *                    The 2-by-2 or 3-by-3 matrix H.
  * @param[in] ldh     Leading dimension of H. ldh >= n.
  * @param[in] s1      First shift.
  * @param[in] s2      Second shift.
- * @param[out] v      Complex array, dimension (n).
+ * @param[out] v      Array of dimension (n).
  *                    A scalar multiple of the first column of the matrix K.
  */
 void zlaqr1(const INT n, const c128* H, const INT ldh,

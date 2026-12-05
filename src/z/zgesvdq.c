@@ -130,7 +130,7 @@ static const c128 CONE = CMPLX(1.0, 0.0);
  *                      leading singular values and vectors are then requested in the call
  *                      of ZGESVD. The final value of `numrank` might be further reduced if
  *                      some singular values are computed as zeros.
- * @param[out]    iwork Integer array of dimension (`max(1,liwork)`).
+ * @param[out]    iwork Array of dimension (`max(1,liwork)`).
  *                      On exit, `iwork[0:n-1]` contains column pivoting permutation of the
  *                      rank revealing QR factorization.
  *                      If `jobp='P'`, `iwork[n:n+m-2]` contains the indices of the sequence

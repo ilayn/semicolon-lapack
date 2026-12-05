@@ -40,32 +40,32 @@
  *                       `jobvt` and `jobu` cannot both be `'O'`.
  * @param[in]     m      The number of rows of the input matrix `A`. `m>=0`.
  * @param[in]     n      The number of columns of the input matrix `A`. `n>=0`.
- * @param[in,out] A      Complex*8 array, dimension (`lda`, `n`).
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
  *                       On entry, the `m`-by-`n` matrix `A`.
  *                       On exit, contents depend on `jobu` and `jobvt`.
  * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,m)`.
- * @param[out]    S      Single precision array, dimension (`min(m,n)`).
+ * @param[out]    S      Array of dimension (`min(m,n)`).
  *                       The singular values of `A`, sorted so that `S[i]>=S[i+1]`.
- * @param[out]    U      Complex*8 array, dimension (`ldu`, ucol).
+ * @param[out]    U      Array of dimension (`ldu`, ucol).
  *                       If `jobu='A'`, `U` contains the `m`-by-`m` unitary matrix `U`;
  *                       if `jobu='S'`, `U` contains the first `min(m,n)` columns of `U`;
  *                       if `jobu='N'` or `'O'`, `U` is not referenced.
  * @param[in]     ldu    The leading dimension of the array `U`. `ldu>=1`; if
  *                       `jobu='S'` or `'A'`, `ldu>=m`.
- * @param[out]    VT     Complex*8 array, dimension (`ldvt`, `n`).
+ * @param[out]    VT     Array of dimension (`ldvt`, `n`).
  *                       If `jobvt='A'`, `VT` contains the `n`-by-`n` unitary matrix `V**H`;
  *                       if `jobvt='S'`, `VT` contains the first `min(m,n)` rows of `V**H`;
  *                       if `jobvt='N'` or `'O'`, `VT` is not referenced.
  * @param[in]     ldvt   The leading dimension of the array `VT`. `ldvt>=1`; if
  *                       `jobvt='A'`, `ldvt>=n`; if `jobvt='S'`, `ldvt>=min(m,n)`.
- * @param[out]    work   Complex*8 array, dimension (`max(1,lwork)`).
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
  *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
  * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,2*min(m,n)+max(m,n))`.
  *                       For good performance, `lwork` should generally be larger.
  *                       If `lwork=-1`, a workspace query is assumed; the routine
  *                       only calculates the optimal size of the `work` array, returns
  *                       this value as the first entry of the `work` array.
- * @param[out]    rwork  Single precision array, dimension (5*`min(m,n)`).
+ * @param[out]    rwork  Array of dimension (5*`min(m,n)`).
  *                       On exit, if `info>0`, `rwork[0:min(m,n)-2]` contains the
  *                       unconverged superdiagonal elements of an upper bidiagonal
  *                       matrix B whose diagonal is in `S` (not necessarily sorted).

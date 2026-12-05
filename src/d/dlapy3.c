@@ -10,9 +10,9 @@
  * DLAPY3 returns `sqrt(x**2 + y**2 + z**2)`, taking care not to cause
  * unnecessary overflow and unnecessary underflow.
  *
- * @param[in] x Double precision scalar. Specifies the value x.
- * @param[in] y Double precision scalar. Specifies the value y.
- * @param[in] z Double precision scalar. Specifies the value z.
+ * @param[in] x Specifies the value x.
+ * @param[in] y Specifies the value y.
+ * @param[in] z Specifies the value z.
  *
  * @return `sqrt(x**2 + y**2 + z**2)` computed safely.
  */

@@ -21,9 +21,9 @@
  *                  = 'F', 'f', 'E' or 'e': normF(A)
  * @param[in] n     The order of the matrix A. n >= 0. When n = 0, ZLANHT is
  *                  set to zero.
- * @param[in] D     Double precision array, dimension (n).
+ * @param[in] D     Array of dimension (n).
  *                  The diagonal elements of A.
- * @param[in] E     Complex*16 array, dimension (n-1).
+ * @param[in] E     Array of dimension (n-1).
  *                  The (n-1) sub-diagonal or super-diagonal elements of A.
  *
  * @return The norm value.

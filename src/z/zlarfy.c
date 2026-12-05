@@ -18,22 +18,21 @@
  *
  * If tau is zero, then H is taken to be the unit matrix.
  *
- * @param[in]     uplo   CHARACTER*1.
- *                       Specifies whether the upper or lower triangular part of the
+ * @param[in]     uplo   Specifies whether the upper or lower triangular part of the
  *                       Hermitian matrix C is stored.
  *                       = 'U': Upper triangle.
  *                       = 'L': Lower triangle.
  * @param[in]     n      The number of rows and columns of the matrix C. N >= 0.
- * @param[in]     V      Complex*16 array, dimension (1 + (N-1)*abs(INCV)).
+ * @param[in]     V      Array of dimension (1 + (N-1)*abs(INCV)).
  *                       The vector v as described above.
  * @param[in]     incv   The increment between successive elements of v. INCV must
  *                       not be zero.
  * @param[in]     tau    The value tau as described above.
- * @param[in,out] C      Complex*16 array, dimension (ldc, N).
+ * @param[in,out] C      Array of dimension (ldc, N).
  *                       On entry, the matrix C.
  *                       On exit, C is overwritten by H * C * H'.
  * @param[in]     ldc    The leading dimension of the array C. LDC >= max(1, N).
- * @param[out]    work   Complex*16 array, dimension (N).
+ * @param[out]    work   Array of dimension (N).
  */
 void zlarfy(const char* uplo, const INT n,
             const c128* restrict V,

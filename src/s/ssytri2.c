@@ -1,6 +1,6 @@
 /**
  * @file ssytri2.c
- * @brief SSYTRI2 computes the inverse of a DOUBLE PRECISION symmetric indefinite
+ * @brief SSYTRI2 computes the inverse of a real symmetric indefinite
  *        matrix A using the factorization computed by SSYTRF.
  */
 
@@ -8,7 +8,7 @@
 #include "lapack_tuning.h"
 
 /**
- * SSYTRI2 computes the inverse of a DOUBLE PRECISION symmetric indefinite matrix
+ * SSYTRI2 computes the inverse of a real symmetric indefinite matrix
  * A using the factorization A = U*D*U**T or A = L*D*L**T computed by
  * SSYTRF. SSYTRI2 sets the LEADING DIMENSION of the workspace
  * before calling SSYTRI2X that actually computes the inverse.

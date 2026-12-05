@@ -22,7 +22,7 @@
  *                       - `'U'`: Upper triangular
  *                       - `'L'`: Lower triangular
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A.
  *                      On exit, the block diagonal matrix D and the multipliers
  *                      (see below for further details).

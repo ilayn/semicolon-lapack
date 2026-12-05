@@ -18,21 +18,21 @@
  * eigenvalues of L(+) D(+) L(+)^T is relatively isolated.
  *
  * @param[in]     n       The order of the matrix (subblock, if the matrix split).
- * @param[in]     D       Double precision array, dimension (n).
+ * @param[in]     D       Array of dimension (n).
  *                        The n diagonal elements of the diagonal matrix D.
- * @param[in]     L       Double precision array, dimension (n-1).
+ * @param[in]     L       Array of dimension (n-1).
  *                        The (n-1) subdiagonal elements of the unit bidiagonal
  *                        matrix L.
- * @param[in]     LD      Double precision array, dimension (n-1).
+ * @param[in]     LD      Array of dimension (n-1).
  *                        The (n-1) elements L(i)*D(i).
  * @param[in]     clstrt  The index of the first eigenvalue in the cluster (0-based).
  * @param[in]     clend   The index of the last eigenvalue in the cluster (0-based).
- * @param[in]     W       Double precision array.
+ * @param[in]     W       Array.
  *                        The eigenvalue approximations of L D L^T in ascending order.
  *                        W(clstrt) through W(clend) form the cluster.
- * @param[in,out] wgap    Double precision array.
+ * @param[in,out] wgap    Array.
  *                        The separation from the right neighbor eigenvalue in W.
- * @param[in]     werr    Double precision array.
+ * @param[in]     werr    Array.
  *                        The semiwidth of the uncertainty interval of the
  *                        corresponding eigenvalue approximation in W.
  * @param[in]     spdiam  Estimate of the spectral diameter obtained from the
@@ -41,12 +41,12 @@
  * @param[in]     clgapr  Absolute gap on the right end of the cluster.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
  * @param[out]    sigma   The shift used to form L(+) D(+) L(+)^T.
- * @param[out]    dplus   Double precision array, dimension (n).
+ * @param[out]    dplus   Array of dimension (n).
  *                        The n diagonal elements of the diagonal matrix D(+).
- * @param[out]    lplus   Double precision array, dimension (n-1).
+ * @param[out]    lplus   Array of dimension (n-1).
  *                        The first (n-1) elements contain the subdiagonal
  *                        elements of the unit bidiagonal matrix L(+).
- * @param[out]    work    Double precision array, dimension (2*n).
+ * @param[out]    work    Array of dimension (2*n).
  *                        Workspace.
  * @param[out]    info
  *                         - = 0: successful exit

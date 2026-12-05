@@ -29,17 +29,17 @@
  * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
  * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
  * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Complex array of dimension (lda, n). On entry, the
+ * @param[in,out] A       Array of dimension (lda, n). On entry, the
  *                        matrix A. On exit, the updated matrix A.
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Complex array of dimension (ldb, n). On entry, the
+ * @param[in,out] B       Array of dimension (ldb, n). On entry, the
  *                        matrix B. On exit, the updated matrix B.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q       Complex array of dimension (ldq, n). If wantq, the
+ * @param[in,out] Q       Array of dimension (ldq, n). If wantq, the
  *                        unitary matrix Q. On exit, the updated matrix Q.
  *                        Not referenced if !wantq.
  * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Complex array of dimension (ldz, n). If wantz, the
+ * @param[in,out] Z       Array of dimension (ldz, n). If wantz, the
  *                        unitary matrix Z. On exit, the updated matrix Z.
  *                        Not referenced if !wantz.
  * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.

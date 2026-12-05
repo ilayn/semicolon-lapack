@@ -24,14 +24,14 @@
  *                               tridiagonal matrix. Z is initialized to the
  *                               identity matrix.
  * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the diagonal elements of the tridiagonal
  *                      matrix. On exit, if info = 0, the eigenvalues in
  *                      ascending order.
- * @param[in,out] E     Double precision array, dimension (n-1).
+ * @param[in,out] E     Array of dimension (n-1).
  *                      On entry, the subdiagonal elements of the tridiagonal
  *                      matrix. On exit, E has been destroyed.
- * @param[in,out] Z     Double precision array, dimension (ldz, n).
+ * @param[in,out] Z     Array of dimension (ldz, n).
  *                      On entry, if compz = 'V', then Z contains the
  *                      orthogonal matrix used in the reduction to tridiagonal
  *                      form. On exit, if info = 0, then if compz = 'V', Z
@@ -41,7 +41,7 @@
  *                      matrix. If compz = 'N', then Z is not referenced.
  * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and if
  *                      eigenvectors are desired, then ldz >= max(1,n).
- * @param[out]    work  Double precision array, dimension (max(1,2*n-2)).
+ * @param[out]    work  Array of dimension (max(1,2*n-2)).
  *                      If compz = 'N', then work is not referenced.
  * @param[out]    info
  *                         - = 0: successful exit

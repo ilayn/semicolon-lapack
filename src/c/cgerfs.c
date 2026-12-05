@@ -20,30 +20,30 @@
  *                       - 'C': A**H * X = B (Conjugate transpose)
  * @param[in]     n      The order of the matrix `A`. `n>=0`.
  * @param[in]     nrhs   The number of right hand sides. `nrhs>=0`.
- * @param[in]     A      Complex array of dimension (`lda`, `n`).
+ * @param[in]     A      Array of dimension (`lda`, `n`).
  *                       The original `n`-by-`n` matrix `A`.
  * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
- * @param[in]     AF     Complex array of dimension (`ldaf`, `n`).
+ * @param[in]     AF     Array of dimension (`ldaf`, `n`).
  *                       The factors L and U from the factorization A = P*L*U
  *                       as computed by cgetrf.
  * @param[in]     ldaf   The leading dimension of the array `AF`. `ldaf>=max(1,n)`.
  * @param[in]     ipiv   Array of dimension `n`.
  *                       The pivot indices from cgetrf.
- * @param[in]     B      Complex array of dimension (`ldb`, `nrhs`).
+ * @param[in]     B      Array of dimension (`ldb`, `nrhs`).
  *                       The right hand side matrix `B`.
  * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,n)`.
- * @param[in,out] X      Complex array of dimension (`ldx`, `nrhs`).
+ * @param[in,out] X      Array of dimension (`ldx`, `nrhs`).
  *                       On entry, the solution matrix X, as computed by cgetrs.
  *                       On exit, the improved solution matrix X.
  * @param[in]     ldx    The leading dimension of the array `X`. `ldx>=max(1,n)`.
- * @param[out]    ferr   Real array of dimension `nrhs`.
+ * @param[out]    ferr   Array of dimension `nrhs`.
  *                       The estimated forward error bound for each solution vector
  *                       X(j).
- * @param[out]    berr   Real array of dimension `nrhs`.
+ * @param[out]    berr   Array of dimension `nrhs`.
  *                       The componentwise relative backward error of each solution
  *                       vector X(j).
- * @param[out]    work   Complex workspace array of dimension (`2*n`).
- * @param[out]    rwork  Real workspace array of dimension (`n`).
+ * @param[out]    work   Workspace array of dimension (`2*n`).
+ * @param[out]    rwork  Workspace array of dimension (`n`).
  * @param[out]    info
  *                          - `info=0`: successful exit
  *                          - `info<0`: if `info=-i`, the i-th argument had an illegal

@@ -20,36 +20,36 @@
  *                        0 <= curlvl <= tlvls.
  * @param[in]     curpbm  The current problem in the current level in the overall
  *                        merge routine (counting from upper left to lower right).
- * @param[in]     prmptr  Integer array, dimension (N lg N).
+ * @param[in]     prmptr  Array of dimension (N lg N).
  *                        Contains a list of pointers which indicate where in PERM a
  *                        level's permutation is stored. prmptr[i+1] - prmptr[i]
  *                        indicates the size of the permutation and incidentally the
  *                        size of the full, non-deflated problem.
- * @param[in]     perm    Integer array, dimension (N lg N).
+ * @param[in]     perm    Array of dimension (N lg N).
  *                        Contains the permutations (from deflation and sorting) to be
  *                        applied to each eigenblock.
- * @param[in]     givptr  Integer array, dimension (N lg N).
+ * @param[in]     givptr  Array of dimension (N lg N).
  *                        Contains a list of pointers which indicate where in GIVCOL a
  *                        level's Givens rotations are stored. givptr[i+1] - givptr[i]
  *                        indicates the number of Givens rotations.
- * @param[in]     givcol  Integer array, dimension (2, N lg N).
+ * @param[in]     givcol  Array of dimension (2, N lg N).
  *                        Each pair of numbers indicates a pair of columns to take place
  *                        in a Givens rotation.
- * @param[in]     givnum  Double precision array, dimension (2, N lg N).
+ * @param[in]     givnum  Array of dimension (2, N lg N).
  *                        Each number indicates the S value to be used in the
  *                        corresponding Givens rotation.
- * @param[in]     Q       Double precision array, dimension (N**2).
+ * @param[in]     Q       Array of dimension (N**2).
  *                        Contains the square eigenblocks from previous levels, the
  *                        starting positions for blocks are given by QPTR.
- * @param[in]     qptr    Integer array, dimension (N+2).
+ * @param[in]     qptr    Array of dimension (N+2).
  *                        Contains a list of pointers which indicate where in Q an
  *                        eigenblock is stored. sqrt(qptr[i+1] - qptr[i]) indicates
  *                        the size of the block.
- * @param[out]    Z       Double precision array, dimension (N).
+ * @param[out]    Z       Array of dimension (N).
  *                        On output this vector contains the updating vector (the last
  *                        row of the first sub-eigenvector matrix and the first row of
  *                        the second sub-eigenvector matrix).
- * @param[out]    ztemp   Double precision array, dimension (N).
+ * @param[out]    ztemp   Array of dimension (N).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

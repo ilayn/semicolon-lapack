@@ -95,7 +95,7 @@
  * @param[out]    work    Workspace array of dimension (`4*n`).
  *                        On exit, `work[0]` contains the reciprocal pivot growth
  *                        factor.
- * @param[out]    iwork   Integer workspace array of dimension (`n`).
+ * @param[out]    iwork   Workspace array of dimension (`n`).
  * @param[out]    info
  *                          - `info=0`: successful exit
  *                          - `info<0`: if `info=-i`, the i-th argument had an illegal

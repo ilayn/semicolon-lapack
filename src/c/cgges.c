@@ -62,8 +62,8 @@
  * @param[out] sdim   If sort = 'N', sdim = 0.
  *                    If sort = 'S', sdim = number of eigenvalues (after sorting)
  *                    for which selctg is true.
- * @param[out] alpha  Complex array, dimension (n).
- * @param[out] beta   Complex array, dimension (n).
+ * @param[out] alpha  Array of dimension (n).
+ * @param[out] beta   Array of dimension (n).
  *                    On exit, ALPHA(j)/BETA(j), j=1,...,N, will be the
  *                    generalized eigenvalues. BETA(j) will be non-negative real.
  * @param[out] VSL    If jobvsl = 'V', the left Schur vectors.
@@ -74,12 +74,12 @@
  *                    Dimension (ldvsr, n).
  * @param[in] ldvsr   The leading dimension of VSR. ldvsr >= 1, and
  *                    if jobvsr = 'V', ldvsr >= n.
- * @param[out] work   Complex workspace array, dimension (max(1,lwork)).
+ * @param[out] work   Workspace array of dimension (max(1,lwork)).
  *                    On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in] lwork   The dimension of work. lwork >= max(1,2*n).
  *                    If lwork = -1, a workspace query is assumed.
- * @param[out] rwork  Single precision array, dimension (8*n).
- * @param[out] bwork  Integer array, dimension (n). Not referenced if sort = 'N'.
+ * @param[out] rwork  Array of dimension (8*n).
+ * @param[out] bwork  Array of dimension (n). Not referenced if sort = 'N'.
  * @param[out] info
  *                    - = 0: successful exit
  *                    - < 0: if info = -i, the i-th argument had an illegal value

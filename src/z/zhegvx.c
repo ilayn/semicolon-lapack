@@ -35,10 +35,10 @@
  * @param[out]    W       Selected eigenvalues in ascending order.
  * @param[out]    Z       Eigenvectors if jobz='V'.
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1, and if jobz='V', ldz >= n.
- * @param[out]    work    Complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work    Workspace array of dimension (max(1, lwork)).
  * @param[in]     lwork   Length of work. lwork >= max(1, 2*n). If -1, workspace query.
- * @param[out]    rwork   Real workspace array, dimension (7*n).
- * @param[out]    iwork   Integer workspace array, dimension (5*n).
+ * @param[out]    rwork   Workspace array of dimension (7*n).
+ * @param[out]    iwork   Workspace array of dimension (5*n).
  * @param[out]    ifail   Indices of eigenvectors that failed to converge.
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: ZPOTRF/ZHEEVX error.

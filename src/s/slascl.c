@@ -40,7 +40,7 @@
  *                       over/underflow.  CFROM must be nonzero.
  * @param[in]     m      The number of rows of the matrix A.  M >= 0.
  * @param[in]     n      The number of columns of the matrix A.  N >= 0.
- * @param[in,out] A      Double precision array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       The matrix to be multiplied by CTO/CFROM.  See TYPE
  *                       for the storage type.
  * @param[in]     lda    The leading dimension of the array A.

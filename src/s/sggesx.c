@@ -56,9 +56,9 @@
  * @param[out]    rcondv  Reciprocal condition numbers for subspaces (dimension 2).
  * @param[out]    work    Workspace array.
  * @param[in]     lwork   The dimension of work.
- * @param[out]    iwork   Integer workspace array.
+ * @param[out]    iwork   Workspace array.
  * @param[in]     liwork  The dimension of iwork.
- * @param[out]    bwork   Integer array, dimension (n).
+ * @param[out]    bwork   Array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

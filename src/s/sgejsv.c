@@ -147,14 +147,14 @@ static inline INT max3i(INT a, INT b, INT c) {
  *        The number of columns of the input matrix A. M >= N >= 0.
  *
  * @param[in,out] A
- *        Double precision array, dimension (lda, n).
+ *        Array of dimension (lda, n).
  *        On entry, the M-by-N matrix A.
  *
  * @param[in] lda
  *        The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[out] SVA
- *        Double precision array, dimension (n).
+ *        Array of dimension (n).
  *        On exit:
  *        - For work[0]/work[1] = 1: The singular values of A. During the
  *          computation SVA contains Euclidean column norms of the
@@ -168,7 +168,7 @@ static inline INT max3i(INT a, INT b, INT c) {
  *          below the numerical rank threshold or are denormalized numbers.
  *
  * @param[out] U
- *        Double precision array, dimension (ldu, n) or (ldu, m).
+ *        Array of dimension (ldu, n) or (ldu, m).
  *        - If JOBU = 'U', then U contains on exit the M-by-N matrix of
  *          the left singular vectors.
  *        - If JOBU = 'F', then U contains on exit the M-by-M matrix of
@@ -187,7 +187,7 @@ static inline INT max3i(INT a, INT b, INT c) {
  *        If JOBU = 'U' or 'F' or 'W', then ldu >= m.
  *
  * @param[out] V
- *        Double precision array, dimension (ldv, n).
+ *        Array of dimension (ldv, n).
  *        - If JOBV = 'V' or 'J', then V contains on exit the N-by-N matrix of
  *          the right singular vectors.
  *        - If JOBV = 'W' and (JOBU = 'U' and JOBT = 'T' and M = N),
@@ -203,7 +203,7 @@ static inline INT max3i(INT a, INT b, INT c) {
  *        If JOBV = 'V' or 'J' or 'W', then ldv >= n.
  *
  * @param[out] work
- *        Double precision array, dimension (max(7, lwork)).
+ *        Array of dimension (max(7, lwork)).
  *        On exit, if n > 0 and m > 0 (else not referenced):
  *        - work[0] = SCALE = work[1] / work[0] is the scaling factor such
  *                   that SCALE*SVA[0:n-1] are the computed singular values
@@ -265,7 +265,7 @@ static inline INT max3i(INT a, INT b, INT c) {
  *          - if JOBV = 'J': lwork >= max(2*m+n, 4*n+n*n, 2*n+n*n+6).
  *
  * @param[out] iwork
- *        Integer array, dimension (max(3, m+3*n)).
+ *        Array of dimension (max(3, m+3*n)).
  *        On exit:
  *        - iwork[0] = the numerical rank determined after the initial
  *                    QR factorization with pivoting. See the descriptions

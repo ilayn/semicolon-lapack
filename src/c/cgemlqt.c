@@ -36,22 +36,22 @@
  * @param[in]     mb     The block size used for the storage of T. k >= mb >= 1.
  *                       This must be the same value of mb used to generate T
  *                       in CGELQT.
- * @param[in]     V      Single complex array, dimension (ldv, m) if SIDE = 'L',
+ * @param[in]     V      Array of dimension (ldv, m) if SIDE = 'L',
  *                       (ldv, n) if SIDE = 'R'.
  *                       The i-th row must contain the vector which defines
  *                       the elementary reflector H(i), for i = 0,1,...,k-1,
  *                       as returned by CGELQT in the first k rows of its
  *                       array argument A.
  * @param[in]     ldv    The leading dimension of the array V. ldv >= max(1, k).
- * @param[in]     T      Single complex array, dimension (ldt, k).
+ * @param[in]     T      Array of dimension (ldt, k).
  *                       The upper triangular factors of the block reflectors
  *                       as returned by CGELQT, stored as an mb-by-k matrix.
  * @param[in]     ldt    The leading dimension of the array T. ldt >= mb.
- * @param[in,out] C      Single complex array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C, Q^H*C, C*Q^H, or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Single complex workspace array.
+ * @param[out]    work   Workspace array.
  *                       Dimension is n*mb if SIDE = "L", or m*mb if SIDE = 'R'.
  * @param[out]    info
  *                         - = 0: successful exit

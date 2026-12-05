@@ -20,16 +20,16 @@
  *                         = 'L': Lower triangular packed storage used in previous
  *                               call to CHPTRD.
  * @param[in]     n      The order of the matrix Q. N >= 0.
- * @param[in]     AP     Single complex array, dimension (N*(N+1)/2).
+ * @param[in]     AP     Array of dimension (N*(N+1)/2).
  *                       The vectors which define the elementary reflectors, as
  *                       returned by CHPTRD.
- * @param[in]     tau    Single complex array, dimension (N-1).
+ * @param[in]     tau    Array of dimension (N-1).
  *                       TAU(i) must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by CHPTRD.
- * @param[out]    Q      Single complex array, dimension (LDQ,N).
+ * @param[out]    Q      Array of dimension (LDQ,N).
  *                       The N-by-N unitary matrix Q.
  * @param[in]     ldq    The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[out]    work   Single complex array, dimension (N-1).
+ * @param[out]    work   Array of dimension (N-1).
  * @param[out]    info   = 0:  successful exit
  *                       < 0:  if INFO = -i, the i-th argument had an illegal value
  */

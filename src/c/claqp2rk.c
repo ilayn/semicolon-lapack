@@ -46,7 +46,7 @@
  *          The maximum column 2-norm of the original matrix.
  *
  * @param[in,out] A
- *          Complex*16 array, dimension (lda, n+nrhs).
+ *          Array of dimension (lda, n+nrhs).
  *
  * @param[in] lda
  *          The leading dimension of the array A. lda >= max(1, m).
@@ -61,19 +61,19 @@
  *          The ratio maxc2nrmk / maxc2nrm.
  *
  * @param[out] jpiv
- *          Integer array, dimension (n). Column pivot indices.
+ *          Array of dimension (n). Column pivot indices.
  *
  * @param[out] tau
- *          Complex*16 array, dimension (min(m-ioffset, n)).
+ *          Array of dimension (min(m-ioffset, n)).
  *
  * @param[in,out] vn1
- *          Single precision array, dimension (n). Partial column norms.
+ *          Array of dimension (n). Partial column norms.
  *
  * @param[in,out] vn2
- *          Single precision array, dimension (n). Exact column norms.
+ *          Array of dimension (n). Exact column norms.
  *
  * @param[out] work
- *          Complex*16 array, dimension (n-1).
+ *          Array of dimension (n-1).
  *
  * @param[out] info
  *                         - = 0: successful exit

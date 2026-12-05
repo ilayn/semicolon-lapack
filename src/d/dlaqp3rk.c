@@ -52,7 +52,7 @@
  *          The maximum column 2-norm of the original matrix.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n+nrhs).
+ *          Array of dimension (lda, n+nrhs).
  *
  * @param[in] lda
  *          The leading dimension of the array A. lda >= max(1, m).
@@ -70,28 +70,28 @@
  *          The ratio maxc2nrmk / maxc2nrm.
  *
  * @param[out] jpiv
- *          Integer array, dimension (n). Column pivot indices.
+ *          Array of dimension (n). Column pivot indices.
  *
  * @param[out] tau
- *          Double precision array, dimension (min(m-ioffset, n)).
+ *          Array of dimension (min(m-ioffset, n)).
  *
  * @param[in,out] vn1
- *          Double precision array, dimension (n). Partial column norms.
+ *          Array of dimension (n). Partial column norms.
  *
  * @param[in,out] vn2
- *          Double precision array, dimension (n). Exact column norms.
+ *          Array of dimension (n). Exact column norms.
  *
  * @param[out] auxv
- *          Double precision array, dimension (nb). Auxiliary vector.
+ *          Array of dimension (nb). Auxiliary vector.
  *
  * @param[out] F
- *          Double precision array, dimension (ldf, nb). Matrix F.
+ *          Array of dimension (ldf, nb). Matrix F.
  *
  * @param[in] ldf
  *          The leading dimension of the array F. ldf >= max(1, n+nrhs).
  *
  * @param[out] iwork
- *          Integer array, dimension (n-1).
+ *          Array of dimension (n-1).
  *
  * @param[out] info
  *                         - = 0: successful exit

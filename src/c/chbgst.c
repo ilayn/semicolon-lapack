@@ -26,7 +26,7 @@
  *                       subdiagonals (if uplo='L') of A. ka >= 0.
  * @param[in]     kb     The number of superdiagonals (if uplo='U') or
  *                       subdiagonals (if uplo='L') of B. ka >= kb >= 0.
- * @param[in,out] AB     Single complex array, dimension (ldab, n).
+ * @param[in,out] AB     Array of dimension (ldab, n).
  *                       On entry, the upper or lower triangle of the
  *                       Hermitian band matrix A, stored in the first ka+1
  *                       rows of the array. The j-th column of A is stored
@@ -38,18 +38,18 @@
  *                       On exit, the transformed matrix X**H*A*X, stored
  *                       in the same format as A.
  * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in]     BB     Single complex array, dimension (ldbb, n).
+ * @param[in]     BB     Array of dimension (ldbb, n).
  *                       The banded factor S from the split Cholesky
  *                       factorization of B, as returned by CPBSTF, stored
  *                       in the first kb+1 rows of the array.
  * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    X      Single complex array, dimension (ldx, n).
+ * @param[out]    X      Array of dimension (ldx, n).
  *                       If vect = 'V', the n-by-n matrix X.
  *                       If vect = 'N', the array X is not referenced.
  * @param[in]     ldx    The leading dimension of X.
  *                       ldx >= max(1,n) if vect = 'V'; ldx >= 1 otherwise.
- * @param[out]    work   Single complex workspace array, dimension (n).
- * @param[out]    rwork  Single precision workspace array, dimension (n).
+ * @param[out]    work   Workspace array of dimension (n).
+ * @param[out]    rwork  Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

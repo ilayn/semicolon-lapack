@@ -28,7 +28,7 @@
  * @param[in]     ldab   The leading dimension of AB. ldab >= kd+1.
  * @param[out]    rcond  The reciprocal of the condition number.
  * @param[out]    work   Workspace array of dimension (3*n).
- * @param[out]    iwork  Integer workspace array of dimension (n).
+ * @param[out]    iwork  Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

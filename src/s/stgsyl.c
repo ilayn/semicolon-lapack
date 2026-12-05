@@ -110,7 +110,7 @@
  *                        only calculates the optimal size of the work array, returns
  *                        this value as the first entry of the work array, and no error
  *                        message related to lwork is issued by XERBLA.
- * @param[out]    iwork   Integer array of dimension (m+n+6).
+ * @param[out]    iwork   Array of dimension (m+n+6).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: If info = -i, the i-th argument had an illegal value.

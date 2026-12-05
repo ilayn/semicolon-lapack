@@ -40,14 +40,14 @@
  *          in which case n >= 0. Ignored if job = 'E'.
  *
  * @param[in] D
- *          Double precision array, dimension (m) if job = 'E'
+ *          Array of dimension (m) if job = 'E'
  *                          dimension (min(m,n)) if job = 'L' or 'R'
  *          The eigenvalues (if job = 'E') or singular values (if job =
  *          'L' or 'R') of the matrix, in either increasing or decreasing
  *          order. If singular values, they must be non-negative.
  *
  * @param[out] SEP
- *          Double precision array, dimension (m) if job = 'E'
+ *          Array of dimension (m) if job = 'E'
  *                           dimension (min(m,n)) if job = 'L' or 'R'
  *          The reciprocal condition numbers of the vectors.
  *

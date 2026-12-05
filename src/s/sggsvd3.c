@@ -45,7 +45,7 @@
  *                        jobv = 'V', and lwork >= n+max(m,3*n+1) otherwise.
  *                        lwork >= max(1,2*n) if n = 0 or max(m,p) = 0.
  *                        If lwork = -1, workspace query.
- * @param[out]    iwork   Integer workspace of dimension n. Stores sorting info.
+ * @param[out]    iwork   Workspace array of dimension n. Stores sorting info.
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

@@ -29,7 +29,7 @@
  *                       - `'U'`: Upper triangular
  *                       - `'L'`: Lower triangular
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A.
  *                      On exit, contains:
  *
@@ -41,7 +41,7 @@
  *                        of A. If `uplo='L'`: factor L in the subdiagonal
  *                        part of A.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[out]    E     Complex array of dimension `n`.
+ * @param[out]    E     Array of dimension `n`.
  *                      On exit, contains the superdiagonal (or subdiagonal)
  *                      elements of the symmetric block diagonal matrix D
  *                      with 1-by-1 or 2-by-2 diagonal blocks, where
@@ -72,7 +72,7 @@
  *                        rows and columns `k+1` and `-ipiv[k+1]-1` were
  *                        interchanged, `D(k:k+1,k:k+1)` is a 2-by-2
  *                        diagonal block.
- * @param[out]    work  Complex array of dimension `max(1,lwork)`.
+ * @param[out]    work  Array of dimension `max(1,lwork)`.
  *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
  * @param[in]     lwork The length of `work`. `lwork>=1`. For best performance
  *                      `lwork>=n*nb`, where `nb` is the block size returned by ILAENV.

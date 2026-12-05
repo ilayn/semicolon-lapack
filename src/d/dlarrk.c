@@ -24,9 +24,9 @@
  * @param[in]     iw      The index of the eigenvalue to be returned.
  * @param[in]     gl      A lower bound on the eigenvalue.
  * @param[in]     gu      An upper bound on the eigenvalue.
- * @param[in]     D       Double precision array, dimension (N).
+ * @param[in]     D       Array of dimension (N).
  *                        The N diagonal elements of the tridiagonal matrix T.
- * @param[in]     E2      Double precision array, dimension (N-1).
+ * @param[in]     E2      Array of dimension (N-1).
  *                        The (N-1) squared off-diagonal elements of the tridiagonal matrix T.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence for T.
  * @param[in]     reltol  The minimum relative width of an interval.

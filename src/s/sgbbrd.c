@@ -28,7 +28,7 @@
  * @param[in]     ncc   The number of columns of the matrix C. ncc >= 0.
  * @param[in]     kl    The number of subdiagonals of the matrix A. kl >= 0.
  * @param[in]     ku    The number of superdiagonals of the matrix A. ku >= 0.
- * @param[in,out] AB    Double precision array, dimension (ldab, n).
+ * @param[in,out] AB    Array of dimension (ldab, n).
  *                      On entry, the m-by-n band matrix A, stored in rows 0 to
  *                      kl+ku. The j-th column of A is stored in the j-th column of
  *                      the array AB as follows:
@@ -36,27 +36,27 @@
  *                      On exit, A is overwritten by values generated during the
  *                      reduction.
  * @param[in]     ldab  The leading dimension of the array A. ldab >= kl+ku+1.
- * @param[out]    D     Double precision array, dimension (min(m,n)).
+ * @param[out]    D     Array of dimension (min(m,n)).
  *                      The diagonal elements of the bidiagonal matrix B.
- * @param[out]    E     Double precision array, dimension (min(m,n)-1).
+ * @param[out]    E     Array of dimension (min(m,n)-1).
  *                      The superdiagonal elements of the bidiagonal matrix B.
- * @param[out]    Q     Double precision array, dimension (ldq, m).
+ * @param[out]    Q     Array of dimension (ldq, m).
  *                      If vect = 'Q' or 'B', the m-by-m orthogonal matrix Q.
  *                      If vect = 'N' or 'P', the array Q is not referenced.
  * @param[in]     ldq   The leading dimension of the array Q.
  *                      ldq >= max(1,m) if vect = 'Q' or 'B'; ldq >= 1 otherwise.
- * @param[out]    PT    Double precision array, dimension (ldpt, n).
+ * @param[out]    PT    Array of dimension (ldpt, n).
  *                      If vect = 'P' or 'B', the n-by-n orthogonal matrix P'.
  *                      If vect = 'N' or 'Q', the array PT is not referenced.
  * @param[in]     ldpt  The leading dimension of the array PT.
  *                      ldpt >= max(1,n) if vect = 'P' or 'B'; ldpt >= 1 otherwise.
- * @param[in,out] C     Double precision array, dimension (ldc, ncc).
+ * @param[in,out] C     Array of dimension (ldc, ncc).
  *                      On entry, an m-by-ncc matrix C.
  *                      On exit, C is overwritten by Q**T*C.
  *                      C is not referenced if ncc = 0.
  * @param[in]     ldc   The leading dimension of the array C.
  *                      ldc >= max(1,m) if ncc > 0; ldc >= 1 if ncc = 0.
- * @param[out]    work  Double precision array, dimension (2*max(m,n)).
+ * @param[out]    work  Array of dimension (2*max(m,n)).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

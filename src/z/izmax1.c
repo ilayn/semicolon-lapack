@@ -15,7 +15,7 @@
  * The change is to use the 'genuine' absolute value.
  *
  * @param[in] n     The number of elements in the vector ZX.
- * @param[in] ZX    Complex array, dimension (n).
+ * @param[in] ZX    Array of dimension (n).
  *                   The vector ZX. The IZMAX1 function returns the index of its
  *                   first element of maximum absolute value.
  * @param[in] incx  The spacing between successive values of ZX. incx >= 1.

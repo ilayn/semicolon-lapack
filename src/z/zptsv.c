@@ -23,7 +23,7 @@
  *                      matrix A.
  *                      On exit, the n diagonal elements of the diagonal
  *                      matrix D from the factorization A = L*D*L**H.
- * @param[in,out] E     Complex array of dimension `n-1`.
+ * @param[in,out] E     Array of dimension `n-1`.
  *                      On entry, the (n-1) subdiagonal elements of the
  *                      tridiagonal matrix A.
  *                      On exit, the (n-1) subdiagonal elements of the unit
@@ -31,7 +31,7 @@
  *                      of A. (E can also be regarded as the superdiagonal
  *                      of the unit bidiagonal factor U from the U**H*D*U
  *                      factorization of A.)
- * @param[in,out] B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the n-by-nrhs right hand side matrix B.
  *                      On exit, if `info=0`, the n-by-nrhs solution matrix X.
  * @param[in]     ldb   The leading dimension of the array B. `ldb>=max(1,n)`.

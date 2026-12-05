@@ -33,7 +33,7 @@
  *                        Dimension (m-1) if SIDE='L', (n-1) if SIDE='R'.
  * @param[in]     S_rot   The sines s(k) of the plane rotations.
  *                        Dimension (m-1) if SIDE='L', (n-1) if SIDE='R'.
- * @param[in,out] A       Complex*16 array, dimension (lda, n).
+ * @param[in,out] A       Array of dimension (lda, n).
  *                        On exit, A is overwritten by P*A or A*P**T.
  * @param[in]     lda     The leading dimension of A. lda >= max(1,m).
  */

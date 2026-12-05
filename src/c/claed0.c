@@ -20,25 +20,25 @@
  *                        the full matrix to tridiagonal form. QSIZ >= N.
  * @param[in]     n      The dimension of the symmetric tridiagonal matrix.
  *                        N >= 0.
- * @param[in,out] D      Single precision array, dimension (N).
+ * @param[in,out] D      Array of dimension (N).
  *                        On entry, the diagonal elements of the tridiagonal
  *                        matrix. On exit, the eigenvalues in ascending order.
- * @param[in,out] E      Single precision array, dimension (N-1).
+ * @param[in,out] E      Array of dimension (N-1).
  *                        On entry, the off-diagonal elements of the
  *                        tridiagonal matrix. On exit, E has been destroyed.
- * @param[in,out] Q      Complex*16 array, dimension (LDQ, N).
+ * @param[in,out] Q      Array of dimension (LDQ, N).
  *                        On entry, Q must contain a QSIZ x N matrix whose
  *                        columns are unitarily orthonormal.
  * @param[in]     ldq    The leading dimension of the array Q.
  *                        LDQ >= max(1,N).
- * @param[out]    qstore Complex*16 array, dimension (LDQS, N).
+ * @param[out]    qstore Array of dimension (LDQS, N).
  *                        Workspace: holds the products of the leaf eigenvector
  *                        matrices and the QSIZ*N workspace of CLAED7.
  * @param[in]     ldqs   The leading dimension of the array QSTORE.
  *                        LDQS >= max(1,QSIZ).
- * @param[out]    rwork  Single precision array,
+ * @param[out]    rwork  Array of
  *                        dimension (1 + 3*N + 2*N*lg(N) + 3*N**2).
- * @param[out]    iwork  Integer array,
+ * @param[out]    iwork  Array of
  *                        dimension (6 + 6*N + 5*N*lg(N)).
  * @param[out]    info   = 0: successful exit.
  *                        < 0: if INFO = -i, the i-th argument had an illegal

@@ -33,13 +33,13 @@
  *
  * @param[in]     m     The number of rows of the matrix A. m >= n.
  * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in,out] A     Double precision array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the real M-by-N matrix A. On exit, the elements
  *                      on and above the diagonal contain the N-by-N upper
  *                      triangular matrix R; the elements below the diagonal are
  *                      the columns of V.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T     Double precision array, dimension (ldt, n).
+ * @param[out]    T     Array of dimension (ldt, n).
  *                      The N-by-N upper triangular factor of the block reflector.
  *                      The elements on and above the diagonal contain the block
  *                      reflector T; the elements below the diagonal are not used.

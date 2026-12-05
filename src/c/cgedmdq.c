@@ -40,7 +40,7 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  * @param[in]     m       The state space dimension (rows of F). m >= 0.
  * @param[in]     n       The number of data snapshots (columns of F).
  *                        0 <= n <= m.
- * @param[in,out] F       Complex M-by-N array. On entry the data snapshots. On
+ * @param[in,out] F       M-by-N array. On entry the data snapshots. On
  *                        exit, if jobq=='Q' the unitary factor of the QR
  *                        factorization; otherwise the Householder vectors as
  *                        returned by cgeqrf.
@@ -62,7 +62,7 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  * @param[out]    eigs    (N-1)-by-1 array. The computed eigenvalues.
  * @param[out]    Z       M-by-(N-1) array. Ritz vectors (see jobz).
  * @param[in]     ldz     The leading dimension of Z. ldz >= m.
- * @param[out]    res     (N-1)-by-1 real array. Residuals for the K Ritz pairs.
+ * @param[out]    res     (N-1)-by-1 array. Residuals for the K Ritz pairs.
  * @param[out]    B       MIN(M,N)-by-(N-1) array. Refinement / Exact DMD data
  *                        (see jobf).
  * @param[in]     ldb     The leading dimension of B. ldb >= min(m,n).
@@ -72,12 +72,12 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  * @param[out]    S       (N-1)-by-(N-1) array. Used for the Rayleigh quotient,
  *                        overwritten during the eigenvalue decomposition.
  * @param[in]     lds     The leading dimension of S. lds >= n-1.
- * @param[out]    zwork   Complex workspace/output. On workspace query, zwork[0]
+ * @param[out]    zwork   Workspace/output. On workspace query, zwork[0]
  *                        and zwork[1] hold the minimal and optimal lengths.
  * @param[in]     lzwork  The length of zwork. If lzwork = -1, a workspace query.
- * @param[out]    work    Real workspace/output.
+ * @param[out]    work    Workspace/output.
  * @param[in]     lwork   The length of work. If lwork = -1, a workspace query.
- * @param[out]    iwork   Integer workspace, required only if whtsvd in {2,3,4}.
+ * @param[out]    iwork   Workspace, required only if whtsvd in {2,3,4}.
  * @param[in]     liwork  The length of iwork. If liwork = -1, a workspace query.
  * @param[out]    info    = -i < 0 : the i-th argument had an illegal value.
  *                        = 0 : successful return.

@@ -42,8 +42,8 @@
  * @param[in,out] B       On entry, the matrix B in the pair (A,B).
  *                        On exit, B has been overwritten.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[out]    alpha   Complex array, dimension (n).
- * @param[out]    beta    Complex array, dimension (n).
+ * @param[out]    alpha   Array of dimension (n).
+ * @param[out]    beta    Array of dimension (n).
  *                        On exit, ALPHA(j)/BETA(j), j=0,...,n-1, will be the
  *                        generalized eigenvalues.
  * @param[out]    VL      If jobvl = 'V', the left eigenvectors.
@@ -77,11 +77,11 @@
  * @param[out]    bbnrm   The one-norm of the balanced matrix B.
  * @param[out]    rconde  Reciprocal condition numbers for eigenvalues.
  * @param[out]    rcondv  Reciprocal condition numbers for eigenvectors.
- * @param[out]    work    Complex workspace array.
+ * @param[out]    work    Workspace array.
  * @param[in]     lwork   The dimension of work.
- * @param[out]    rwork   Single precision workspace array.
- * @param[out]    iwork   Integer workspace array.
- * @param[out]    bwork   Integer array, dimension (n).
+ * @param[out]    rwork   Workspace array.
+ * @param[out]    iwork   Workspace array.
+ * @param[out]    bwork   Array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

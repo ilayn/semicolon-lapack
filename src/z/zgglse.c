@@ -38,7 +38,7 @@
  *          The number of rows of the matrix B. 0 <= p <= n <= m+p.
  *
  * @param[in,out] A
- *          Double complex array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix A.
  *          On exit, the elements on and above the diagonal of the array
  *          contain the min(M,N)-by-N upper trapezoidal matrix T.
@@ -47,7 +47,7 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[in,out] B
- *          Double complex array, dimension (ldb, n).
+ *          Array of dimension (ldb, n).
  *          On entry, the P-by-N matrix B.
  *          On exit, the upper triangle of the subarray B(1:P,N-P+1:N)
  *          contains the P-by-P upper triangular matrix R.
@@ -56,7 +56,7 @@
  *          The leading dimension of the array B. ldb >= max(1, p).
  *
  * @param[in,out] C
- *          Double complex array, dimension (m).
+ *          Array of dimension (m).
  *          On entry, C contains the right hand side vector for the
  *          least squares part of the LSE problem.
  *          On exit, the residual sum of squares for the solution
@@ -64,17 +64,17 @@
  *          vector C.
  *
  * @param[in,out] D
- *          Double complex array, dimension (p).
+ *          Array of dimension (p).
  *          On entry, D contains the right hand side vector for the
  *          constrained equation.
  *          On exit, D is destroyed.
  *
  * @param[out] X
- *          Double complex array, dimension (n).
+ *          Array of dimension (n).
  *          On exit, X is the solution of the LSE problem.
  *
  * @param[out] work
- *          Double complex array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          On exit, if info = 0, work[0] returns the optimal lwork.
  *
  * @param[in] lwork

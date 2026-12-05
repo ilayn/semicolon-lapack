@@ -24,26 +24,26 @@
  * @param[in]     kb     The number of superdiagonals of the matrix B if
  *                       uplo = 'U', or the number of subdiagonals if
  *                       uplo = 'L'. kb >= 0.
- * @param[in,out] AB     Complex array, dimension (ldab, n).
+ * @param[in,out] AB     Array of dimension (ldab, n).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       band matrix A, stored in the first ka+1 rows.
  *                       On exit, the contents of AB are destroyed.
  * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in,out] BB     Complex array, dimension (ldbb, n).
+ * @param[in,out] BB     Array of dimension (ldbb, n).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       band matrix B, stored in the first kb+1 rows.
  *                       On exit, the factor S from the split Cholesky
  *                       factorization B = S**H*S, as returned by CPBSTF.
  * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    W      Single precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z      Complex array, dimension (ldz, n).
+ * @param[out]    Z      Array of dimension (ldz, n).
  *                       If jobz = 'V', then if info = 0, Z contains the matrix
  *                       Z of eigenvectors. If jobz = 'N', Z is not referenced.
  * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and if
  *                       jobz = 'V', ldz >= n.
- * @param[out]    work   Complex array, dimension (n).
- * @param[out]    rwork  Single precision array, dimension (3*n).
+ * @param[out]    work   Array of dimension (n).
+ * @param[out]    rwork  Array of dimension (3*n).
  * @param[out]    info   = 0: successful exit
  *                       < 0: if info = -i, the i-th argument had an illegal value
  *                       > 0: if info = i, and i is:

@@ -41,11 +41,11 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  *                        1 :: zgesvd, 2 :: zgesdd, 3 :: zgesvdq, 4 :: zgejsv.
  * @param[in]     m       The state space dimension (rows of X, Y). m >= 0.
  * @param[in]     n       The number of data snapshot pairs. 0 <= n <= m.
- * @param[in,out] X       Complex M-by-N array. On entry the data snapshot
+ * @param[in,out] X       M-by-N array. On entry the data snapshot
  *                        matrix X. On exit, the leading K columns contain a POD
  *                        basis.
  * @param[in]     ldx     The leading dimension of X. ldx >= m.
- * @param[in,out] Y       Complex M-by-N array. On entry the data snapshot
+ * @param[in,out] Y       M-by-N array. On entry the data snapshot
  *                        matrix Y. On exit, if jobr=='R' the leading K columns
  *                        contain the residual vectors; otherwise Y contains the
  *                        original input data scaled per jobs.
@@ -61,7 +61,7 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  * @param[out]    Z       M-by-N array. If jobz=='V', the Ritz vectors; if
  *                        jobz=='F', the descriptions hold for X(:,1:K)*W(1:K,1:K).
  * @param[in]     ldz     The leading dimension of Z. ldz >= m.
- * @param[out]    res     N-by-1 real array. res[0:K] contain the residuals.
+ * @param[out]    res     N-by-1 array. res[0:K] contain the residuals.
  * @param[out]    B       M-by-N array. Refinement / Exact DMD data (see jobf).
  * @param[in]     ldb     The leading dimension of B. ldb >= m.
  * @param[out]    W       N-by-N array. On exit W(1:K,1:K) contains the K
@@ -71,14 +71,14 @@ static inline INT imin2(INT a, INT b) { return (a < b) ? a : b; }
  * @param[out]    S       N-by-N array. Used for the Rayleigh quotient,
  *                        overwritten during the eigenvalue decomposition.
  * @param[in]     lds     The leading dimension of S. lds >= n.
- * @param[out]    zwork   Complex workspace/output. On workspace query, zwork[0]
+ * @param[out]    zwork   Workspace/output. On workspace query, zwork[0]
  *                        is the minimal and zwork[1] the optimal length.
  * @param[in]     lzwork  The length of zwork. If lzwork = -1, a workspace query.
- * @param[out]    rwork   Real workspace/output. On exit rwork[0:N] contains the
+ * @param[out]    rwork   Workspace/output. On exit rwork[0:N] contains the
  *                        singular values of (scaled) X. If whtsvd==4, rwork[N]
  *                        and rwork[N+1] contain a scaling factor.
  * @param[in]     lrwork  The length of rwork. If lrwork = -1, a workspace query.
- * @param[out]    iwork   Integer workspace, required only if whtsvd in {2,3,4}.
+ * @param[out]    iwork   Workspace, required only if whtsvd in {2,3,4}.
  * @param[in]     liwork  The length of iwork. If liwork = -1, a workspace query.
  * @param[out]    info    = -i < 0 : the i-th argument had an illegal value.
  *                        = 0 : successful return.

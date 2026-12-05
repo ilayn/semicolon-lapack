@@ -30,7 +30,7 @@ static const f64 ALPHA_BK = 0.6403882032022076;
  *                       - `'U'`: Upper triangular factorization (A = U*D*U**T)
  *                       - `'L'`: Lower triangular factorization (A = L*D*L**T)
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A. If `uplo='U'`, the
  *                      leading n-by-n upper triangular part contains the upper
  *                      triangular part of A. If `uplo='L'`, the leading n-by-n

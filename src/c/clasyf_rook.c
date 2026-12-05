@@ -39,7 +39,7 @@
  * @param[out]    kb    The number of columns of A that were actually
  *                      factored. `kb` is either `nb-1` or `nb`, or `n` if
  *                      `n<=nb`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A. If `uplo='U'`, the
  *                      leading `n`-by-`n` upper triangular part of A
  *                      contains the upper triangular part of the matrix A,
@@ -78,7 +78,7 @@
  *                        rows and columns `k+1` and `-ipiv[k+1]-1` were
  *                        interchanged, `D(k:k+1,k:k+1)` is a 2-by-2
  *                        diagonal block.
- * @param[out]    W     Complex array of dimension `(ldw,nb)`.
+ * @param[out]    W     Array of dimension `(ldw,nb)`.
  * @param[in]     ldw   The leading dimension of the array W. `ldw>=max(1,n)`.
  * @param[out]    info
  *                         - `info=0`: successful exit

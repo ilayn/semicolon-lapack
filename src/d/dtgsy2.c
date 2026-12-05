@@ -49,7 +49,7 @@
  * @param[out]    scale   On exit, 0 <= scale <= 1. Output scaling factor.
  * @param[in,out] rdsum   On entry/exit, sum of squares for Dif-estimate.
  * @param[in,out] rdscal  On entry/exit, scaling factor for rdsum.
- * @param[out]    iwork   Integer array of dimension (m+n+2).
+ * @param[out]    iwork   Array of dimension (m+n+2).
  * @param[out]    pq      Number of subsystems solved.
  * @param[out]    info
  *                         - = 0: successful exit

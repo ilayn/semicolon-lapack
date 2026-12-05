@@ -24,7 +24,7 @@
  * @param[in]     uplo   = 'U': Upper triangle of A is stored;
  *                       = 'L': Lower triangle of A is stored.
  * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] AP     Complex array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       matrix A, packed columnwise in a linear array.
  *                       On exit, AP is overwritten by values generated during
@@ -45,17 +45,17 @@
  *                       Not referenced if range = 'A' or 'V'.
  * @param[in]     abstol The absolute error tolerance for the eigenvalues.
  * @param[out]    m      The total number of eigenvalues found. 0 <= m <= n.
- * @param[out]    W      Single precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       If info = 0, the selected eigenvalues in ascending order.
- * @param[out]    Z      Complex array, dimension (ldz, max(1,m)).
+ * @param[out]    Z      Array of dimension (ldz, max(1,m)).
  *                       If jobz = 'V', contains the orthonormal eigenvectors.
  *                       If jobz = 'N', Z is not referenced.
  * @param[in]     ldz    The leading dimension of the array Z. ldz >= 1, and if
  *                       jobz = 'V', ldz >= max(1,n).
- * @param[out]    work   Complex array, dimension (2*n).
- * @param[out]    rwork  Single precision array, dimension (7*n).
- * @param[out]    iwork  Integer array, dimension (5*n).
- * @param[out]    ifail  Integer array, dimension (n).
+ * @param[out]    work   Array of dimension (2*n).
+ * @param[out]    rwork  Array of dimension (7*n).
+ * @param[out]    iwork  Array of dimension (5*n).
+ * @param[out]    ifail  Array of dimension (n).
  *                       If jobz = 'V', then if info = 0, the first m elements
  *                       of ifail are -1. If info > 0, then ifail contains
  *                       the indices of the eigenvectors that failed to converge.

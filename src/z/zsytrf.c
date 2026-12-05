@@ -27,7 +27,7 @@
  *                       - `'U'`: Upper triangle of A is stored
  *                       - `'L'`: Lower triangle of A is stored
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A.
  *                      On exit, the block diagonal matrix D and the
  *                      multipliers used to obtain the factor U or L
@@ -42,7 +42,7 @@
  *                      If `ipiv[k]<0` (lower): rows/columns `k+1` and
  *                      `-ipiv[k]-1` were interchanged, `D(k:k+1,k:k+1)`
  *                      is a 2-by-2 block, and `ipiv[k+1]=ipiv[k]`.
- * @param[out]    work  Complex array of dimension `max(1,lwork)`.
+ * @param[out]    work  Array of dimension `max(1,lwork)`.
  *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
  * @param[in]     lwork The length of `work`. `lwork>=1`. For best performance
  *                      `lwork>=n*nb`, where `nb` is the block size returned by ILAENV.

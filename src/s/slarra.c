@@ -11,14 +11,14 @@
  * SLARRA sets any "small" off-diagonal elements to zero.
  *
  * @param[in]     n       The order of the matrix. N > 0.
- * @param[in]     D       Double precision array, dimension (N).
+ * @param[in]     D       Array of dimension (N).
  *                        The N diagonal elements of the tridiagonal matrix T.
- * @param[in,out] E       Double precision array, dimension (N).
+ * @param[in,out] E       Array of dimension (N).
  *                        On entry, the first (N-1) entries contain the subdiagonal
  *                        elements of the tridiagonal matrix T; E(N) need not be set.
  *                        On exit, the entries E(ISPLIT(I)), 0 <= I < NSPLIT,
  *                        are set to zero, the other entries of E are untouched.
- * @param[in,out] E2      Double precision array, dimension (N).
+ * @param[in,out] E2      Array of dimension (N).
  *                        On entry, the first (N-1) entries contain the SQUARES of the
  *                        subdiagonal elements of the tridiagonal matrix T.
  *                        On exit, the entries E2(ISPLIT(I)) have been set to zero.
@@ -27,7 +27,7 @@
  *                        SPLTOL>0 : criterion that preserves relative accuracy.
  * @param[in]     tnrm    The norm of the matrix.
  * @param[out]    nsplit  The number of blocks T splits into. 1 <= NSPLIT <= N.
- * @param[out]    isplit  Integer array, dimension (N).
+ * @param[out]    isplit  Array of dimension (N).
  *                        The splitting points, at which T breaks up into blocks.
  *                        The first block consists of rows/columns 0 to ISPLIT(0),
  *                        the second of rows/columns ISPLIT(0)+1 through ISPLIT(1),

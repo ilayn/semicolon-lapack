@@ -27,7 +27,7 @@
  *                      - '1' or 'O': 1-norm
  *                      - 'I': Infinity-norm
  * @param[in]     n     The order of the matrix `A`. `n>=0`.
- * @param[in]     A     Complex array of dimension (`lda`, `n`).
+ * @param[in]     A     Array of dimension (`lda`, `n`).
  *                      The factors L and U from the factorization A = P*L*U
  *                      as computed by zgetrf.
  * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,n)`.
@@ -35,8 +35,8 @@
  *                      If `norm='I'`, the infinity-norm of the original matrix `A`.
  * @param[out]    rcond The reciprocal of the condition number of the matrix `A`,
  *                      computed as `rcond = 1/(norm(A) * norm(inv(A)))`.
- * @param[out]    work  Complex workspace array of dimension (`2*n`).
- * @param[out]    rwork Real workspace array of dimension (`2*n`).
+ * @param[out]    work  Workspace array of dimension (`2*n`).
+ * @param[out]    rwork Workspace array of dimension (`2*n`).
  * @param[out]    info
  *                          - `info=0`: successful exit
  *                          - `info<0`: if `info=-i`, the i-th argument had an illegal

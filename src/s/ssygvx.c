@@ -35,7 +35,7 @@
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1, and if jobz='V', ldz >= n.
  * @param[out]    work    Workspace array.
  * @param[in]     lwork   Length of work. lwork >= max(1, 8*n). If -1, workspace query.
- * @param[out]    iwork   Integer workspace array, dimension (5*n).
+ * @param[out]    iwork   Workspace array of dimension (5*n).
  * @param[out]    ifail   Indices of eigenvectors that failed to converge.
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: SPOTRF/SSYEVX error.

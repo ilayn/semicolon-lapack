@@ -43,14 +43,14 @@ static const f64 ALPHA_BK = 0.6403882032022076;
  *                      for 2-by-2 pivot blocks.
  * @param[out]    kb    The number of columns of A that were actually factored.
  *                      `kb` is either `nb-1` or `nb`, or `n` if `n<=nb`.
- * @param[in,out] A     Double complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the Hermitian matrix A. If `uplo='U'`, the
  *                      leading n-by-n upper triangular part contains the upper
  *                      triangular part. If `uplo='L'`, the leading n-by-n lower
  *                      triangular part contains the lower triangular part.
  *                      On exit, A contains details of the partial factorization.
  * @param[in]     lda   The leading dimension of A. `lda>=max(1,n)`.
- * @param[out]    ipiv  Integer array of dimension `n`. Details of the
+ * @param[out]    ipiv  Array of dimension `n`. Details of the
  *                      interchanges and the block structure of D.
  *                      If `uplo='U'`: only the last `kb` elements of `ipiv` are set.
  *                        If ipiv[k] >= 0, rows and columns k and ipiv[k] were
@@ -64,7 +64,7 @@ static const f64 ALPHA_BK = 0.6403882032022076;
  *                        If ipiv[k] < 0, rows and columns k+1 and -(ipiv[k]+1)
  *                        were interchanged, D(k:k+1,k:k+1) is a 2-by-2 block,
  *                        and ipiv[k+1] = ipiv[k].
- * @param[out]    W     Double complex array of dimension `(ldw,nb)`.
+ * @param[out]    W     Array of dimension `(ldw,nb)`.
  *                      Workspace for storing updated columns during factorization.
  * @param[in]     ldw   The leading dimension of W. `ldw>=max(1,n)`.
  * @param[out]    info

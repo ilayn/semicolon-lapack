@@ -30,7 +30,7 @@
  *          The number of columns in Q1 and Q2. 0 <= n.
  *
  * @param[in,out] X1
- *          Double precision array, dimension (m1).
+ *          Array of dimension (m1).
  *          On entry, the top part of the vector to be orthogonalized.
  *          On exit, the top part of the projected vector.
  *
@@ -38,7 +38,7 @@
  *          Increment for entries of X1.
  *
  * @param[in,out] X2
- *          Double precision array, dimension (m2).
+ *          Array of dimension (m2).
  *          On entry, the bottom part of the vector to be orthogonalized.
  *          On exit, the bottom part of the projected vector.
  *
@@ -46,21 +46,21 @@
  *          Increment for entries of X2.
  *
  * @param[in] Q1
- *          Double precision array, dimension (ldq1, n).
+ *          Array of dimension (ldq1, n).
  *          The top part of the orthonormal basis matrix.
  *
  * @param[in] ldq1
  *          The leading dimension of Q1. ldq1 >= m1.
  *
  * @param[in] Q2
- *          Double precision array, dimension (ldq2, n).
+ *          Array of dimension (ldq2, n).
  *          The bottom part of the orthonormal basis matrix.
  *
  * @param[in] ldq2
  *          The leading dimension of Q2. ldq2 >= m2.
  *
  * @param[out] work
- *          Double precision array, dimension (lwork).
+ *          Array of dimension (lwork).
  *
  * @param[in] lwork
  *          The dimension of the array work. lwork >= n.

@@ -26,21 +26,21 @@
  *                        If JOBZ = 'N', then the triangle is destroyed.
  * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
  * @param[out]    W       Array of dimension (n). The eigenvalues in ascending order.
- * @param[out]    work    Complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work    Workspace array of dimension (max(1, lwork)).
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of work.
  *                        If N <= 1, LWORK >= 1.
  *                        If JOBZ = 'N' and N > 1, LWORK >= N + 1.
  *                        If JOBZ = 'V' and N > 1, LWORK >= 2*N + N**2.
  *                        If lwork = -1, workspace query only.
- * @param[out]    rwork   Double precision workspace array, dimension (max(1, lrwork)).
+ * @param[out]    rwork   Workspace array of dimension (max(1, lrwork)).
  *                        On exit, if info = 0, rwork[0] returns the optimal lrwork.
  * @param[in]     lrwork  The dimension of rwork.
  *                        If N <= 1, LRWORK >= 1.
  *                        If JOBZ = 'N' and N > 1, LRWORK >= N.
  *                        If JOBZ = 'V' and N > 1, LRWORK >= 1 + 5*N + 2*N**2.
  *                        If lrwork = -1, workspace query only.
- * @param[out]    iwork   Integer workspace array, dimension (max(1, liwork)).
+ * @param[out]    iwork   Workspace array of dimension (max(1, liwork)).
  *                        On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in]     liwork  The dimension of iwork.
  *                        If N <= 1, LIWORK >= 1.

@@ -35,16 +35,16 @@
  * @param[in]     kl     The number of subdiagonals within the band of A. kl >= 0.
  * @param[in]     ku     The number of superdiagonals within the band of A. ku >= 0.
  * @param[in]     alpha  The scalar alpha.
- * @param[in]     AB     Complex*16 array, dimension (ldab, n).
+ * @param[in]     AB     Array of dimension (ldab, n).
  *                       Before entry, the leading m by n part of the array AB must
  *                       contain the matrix of coefficients.
  * @param[in]     ldab   The first dimension of AB. ldab >= kl+ku+1.
- * @param[in]     X      Complex*16 array, dimension
+ * @param[in]     X      Array of dimension
  *                       (1 + (n-1)*abs(incx)) when trans = CblasNoTrans
  *                       and at least (1 + (m-1)*abs(incx)) otherwise.
  * @param[in]     incx   The increment for the elements of X. incx != 0.
  * @param[in]     beta   The scalar beta.
- * @param[in,out] Y      Single precision array, dimension
+ * @param[in,out] Y      Array of dimension
  *                       (1 + (m-1)*abs(incy)) when trans = CblasNoTrans
  *                       and at least (1 + (n-1)*abs(incy)) otherwise.
  * @param[in]     incy   The increment for the elements of Y. incy != 0.

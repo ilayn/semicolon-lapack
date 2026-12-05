@@ -14,15 +14,15 @@
  *    ( y(i) )    ( -conjg(s(i))  c(i) ) ( y(i) )
  *
  * @param[in]     n     The number of plane rotations to be applied.
- * @param[in,out] X     Complex*16 array, dimension (1+(n-1)*incx).
+ * @param[in,out] X     Array of dimension (1+(n-1)*incx).
  *                      The vector x.
  * @param[in]     incx  The increment between elements of X. incx > 0.
- * @param[in,out] Y     Complex*16 array, dimension (1+(n-1)*incy).
+ * @param[in,out] Y     Array of dimension (1+(n-1)*incy).
  *                      The vector y.
  * @param[in]     incy  The increment between elements of Y. incy > 0.
- * @param[in]     C     Double precision array, dimension (1+(n-1)*incc).
+ * @param[in]     C     Array of dimension (1+(n-1)*incc).
  *                      The cosines of the plane rotations.
- * @param[in]     S     Complex*16 array, dimension (1+(n-1)*incc).
+ * @param[in]     S     Array of dimension (1+(n-1)*incc).
  *                      The sines of the plane rotations.
  * @param[in]     incc  The increment between elements of C and S. incc > 0.
  */

@@ -26,7 +26,7 @@
  *                      - `'U'`: Upper triangular, form is A = P*U*D*(U**T)*(P**T)
  *                      - `'L'`: Lower triangular, form is A = P*L*D*(L**T)*(P**T)
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in]     A     Complex array of dimension `(lda,n)`.
+ * @param[in]     A     Array of dimension `(lda,n)`.
  *                      Diagonal of the block diagonal matrix D and factors
  *                      U or L as computed by `csytrf_rk` and `csytrf_bk`:
  *
@@ -39,7 +39,7 @@
  *                        of A. If `uplo='L'`: factor L in the subdiagonal
  *                        part of A.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in]     E     Complex array of dimension `n`.
+ * @param[in]     E     Array of dimension `n`.
  *                      On entry, contains the superdiagonal (or
  *                      subdiagonal) elements of the symmetric block
  *                      diagonal matrix D with 1-by-1 or 2-by-2 diagonal
@@ -58,7 +58,7 @@
  *                      A, computed as `rcond=1/(anorm*ainvnm)`, where
  *                      `ainvnm` is an estimate of the 1-norm of `inv(A)`
  *                      computed in this routine.
- * @param[out]    work  Complex array of dimension `2*n`.
+ * @param[out]    work  Array of dimension `2*n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

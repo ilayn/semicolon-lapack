@@ -33,19 +33,19 @@
  * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
  * @param[in]     ilo      0-based lower bound of active submatrix.
  * @param[in]     ihi      0-based upper bound of active submatrix.
- * @param[in,out] A        Complex array, dimension (lda, n). Upper Hessenberg matrix.
+ * @param[in,out] A        Array of dimension (lda, n). Upper Hessenberg matrix.
  * @param[in]     lda      Leading dimension of A.
- * @param[in,out] B        Complex array, dimension (ldb, n). Upper triangular matrix.
+ * @param[in,out] B        Array of dimension (ldb, n). Upper triangular matrix.
  * @param[in]     ldb      Leading dimension of B.
- * @param[out]    alpha    Complex array, dimension (n). Eigenvalue numerators.
- * @param[out]    beta     Complex array, dimension (n). Eigenvalue denominators.
- * @param[in,out] Q        Complex array, dimension (ldq, n). Left Schur vectors.
+ * @param[out]    alpha    Array of dimension (n). Eigenvalue numerators.
+ * @param[out]    beta     Array of dimension (n). Eigenvalue denominators.
+ * @param[in,out] Q        Array of dimension (ldq, n). Left Schur vectors.
  * @param[in]     ldq      Leading dimension of Q.
- * @param[in,out] Z        Complex array, dimension (ldz, n). Right Schur vectors.
+ * @param[in,out] Z        Array of dimension (ldz, n). Right Schur vectors.
  * @param[in]     ldz      Leading dimension of Z.
- * @param[out]    work     Complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work     Workspace array of dimension (max(1, lwork)).
  * @param[in]     lwork    Dimension of work. If lwork = -1, workspace query.
- * @param[out]    rwork    Single precision array, dimension (n).
+ * @param[out]    rwork    Array of dimension (n).
  * @param[in]     rec      Current recursion level. Should be set to 0 on first call.
  * @param[out]    info     = 0: successful exit.
  *                         < 0: if info = -i, the i-th argument had an illegal value.

@@ -24,20 +24,20 @@
  *                      of columns of the matrix B. `nrhs>=0`.
  * @param[in]     D     Array of dimension `n`.
  *                      The n real diagonal elements of the tridiagonal matrix A.
- * @param[in]     E     Complex array of dimension `n-1`.
+ * @param[in]     E     Array of dimension `n-1`.
  *                      The (n-1) off-diagonal elements of the tridiagonal
  *                      matrix A (see `uplo`).
  * @param[in]     DF    Array of dimension `n`.
  *                      The n diagonal elements of the diagonal matrix D from
  *                      the factorization computed by `cpttrf`.
- * @param[in]     EF    Complex array of dimension `n-1`.
+ * @param[in]     EF    Array of dimension `n-1`.
  *                      The (n-1) off-diagonal elements of the unit bidiagonal
  *                      factor U or L from the factorization computed by `cpttrf`
  *                      (see `uplo`).
- * @param[in]     B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in]     B     Array of dimension `(ldb,nrhs)`.
  *                      The right hand side matrix B.
  * @param[in]     ldb   The leading dimension of the array B. `ldb>=max(1,n)`.
- * @param[in,out] X     Complex array of dimension `(ldx,nrhs)`.
+ * @param[in,out] X     Array of dimension `(ldx,nrhs)`.
  *                      On entry, the solution matrix X, as computed by `cpttrs`.
  *                      On exit, the improved solution matrix X.
  * @param[in]     ldx   The leading dimension of the array X. `ldx>=max(1,n)`.
@@ -46,7 +46,7 @@
  * @param[out]    berr  Array of dimension `nrhs`.
  *                      The componentwise relative backward error of each
  *                      solution vector X(j).
- * @param[out]    work  Complex array of dimension `n`.
+ * @param[out]    work  Array of dimension `n`.
  * @param[out]    rwork Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit

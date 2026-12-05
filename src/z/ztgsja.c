@@ -68,7 +68,7 @@
  * @param[in]     ldv     Leading dimension of V.
  * @param[in,out] Q       Unitary matrix Q (dimension ldq,n).
  * @param[in]     ldq     Leading dimension of Q.
- * @param[out]    work    Complex workspace of dimension 2*n.
+ * @param[out]    work    Workspace array of dimension 2*n.
  * @param[out]    ncycle  Number of cycles for convergence.
  * @param[out]    info
  *                         - = 0: successful exit

@@ -19,14 +19,14 @@
  *
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. n >= 0.
- * @param[in,out] A      Double precision array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the M-by-N matrix A.
  *                       On exit, the elements on and below the diagonal
  *                       contain the M-by-min(M,N) lower trapezoidal matrix L;
  *                       the elements above the diagonal are used to store
  *                       part of the data structure to represent Q.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T      Double precision array, dimension (max(5, tsize)).
+ * @param[out]    T      Array of dimension (max(5, tsize)).
  *                       On exit, if info = 0, T[0] returns optimal (or minimal)
  *                       tsize. Remaining T contains part of the data structure
  *                       used to represent Q.
@@ -34,7 +34,7 @@
  *                       If tsize = -1 or -2, then a workspace query is assumed.
  *                       If tsize = -1, calculates optimal size for T.
  *                       If tsize = -2, calculates minimal size for T.
- * @param[out]    work   Double precision workspace array, dimension (max(1, lwork)).
+ * @param[out]    work   Workspace array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] contains optimal (or minimal)
  *                       lwork.
  * @param[in]     lwork  The dimension of the array work.

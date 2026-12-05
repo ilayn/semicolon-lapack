@@ -27,7 +27,7 @@
  *
  * @param[in]     m     The number of rows of the matrix A. m >= 0.
  * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in,out] A     Double complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the M-by-N matrix A.
  *                      On exit, the upper triangle of the array contains the
  *                      min(M,N)-by-N upper trapezoidal matrix R; the elements
@@ -35,15 +35,15 @@
  *                      represent the unitary matrix Q as a product of
  *                      min(M,N) elementary reflectors.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[in,out] jpvt  Integer array, dimension (n).
+ * @param[in,out] jpvt  Array of dimension (n).
  *                      On entry, if jpvt[j] != 0, the j-th column of A is
  *                      permuted to the front of A*P (a leading column);
  *                      if jpvt[j] = 0, the j-th column of A is a free column.
  *                      On exit, if jpvt[j] = k, then the j-th column of A*P
  *                      was the k-th column of A (0-based).
- * @param[out]    tau   Double complex array, dimension (min(m,n)).
+ * @param[out]    tau   Array of dimension (min(m,n)).
  *                      The scalar factors of the elementary reflectors.
- * @param[out]    work  Double complex array, dimension (max(1, lwork)).
+ * @param[out]    work  Array of dimension (max(1, lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The dimension of the array work. lwork >= n+1.
  *                      For optimal performance lwork >= (n+1)*nb, where nb
@@ -53,7 +53,7 @@
  *                      array, returns this value as the first entry of the work
  *                      array, and no error message related to lwork is issued
  *                      by xerbla.
- * @param[out]    rwork Double precision array, dimension (2*n).
+ * @param[out]    rwork Array of dimension (2*n).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

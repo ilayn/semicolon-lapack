@@ -41,7 +41,7 @@
  *          The number of columns of the matrix A. n >= 0.
  *
  * @param[in,out] A
- *          Double precision array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix to be factored.
  *          On exit, the factors L and U from the factorization
  *          A-S=L*U; the unit diagonal elements of L are not stored.
@@ -50,7 +50,7 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[out] D
- *          Double precision array, dimension min(m, n).
+ *          Array of dimension min(m, n).
  *          The diagonal elements of the diagonal M-by-N sign matrix S,
  *          D(i) = S(i,i), where 1 <= i <= min(M,N). The elements can
  *          be only plus or minus one.

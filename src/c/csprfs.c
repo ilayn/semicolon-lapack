@@ -20,13 +20,13 @@
  * @param[in]     n      The order of the matrix A. `n>=0`.
  * @param[in]     nrhs   The number of right hand sides, i.e., the number of columns
  *                       of the matrices B and X. `nrhs>=0`.
- * @param[in]     AP     Complex array of dimension `n*(n+1)/2`.
+ * @param[in]     AP     Array of dimension `n*(n+1)/2`.
  *                       The upper or lower triangle of the symmetric matrix A,
  *                       packed columnwise in a linear array. The j-th column of A
  *                       is stored in the array AP as follows: if `uplo='U'`,
  *                       `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`; if `uplo='L'`,
  *                       `AP[i + j*(2*n-j-1)/2] = A(i,j)` for `j<=i<=n-1`.
- * @param[in]     AFP    Complex array of dimension `n*(n+1)/2`.
+ * @param[in]     AFP    Array of dimension `n*(n+1)/2`.
  *                       The factored form of the matrix A. AFP contains the block
  *                       diagonal matrix D and the multipliers used to obtain the
  *                       factor U or L from the factorization A = U*D*U**T or
@@ -35,10 +35,10 @@
  * @param[in]     ipiv   Array of dimension `n`.
  *                       Details of the interchanges and the block structure of D
  *                       as determined by `csptrf`.
- * @param[in]     B      Complex array of dimension `(ldb,nrhs)`.
+ * @param[in]     B      Array of dimension `(ldb,nrhs)`.
  *                       The right hand side matrix B.
  * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.
- * @param[in,out] X      Complex array of dimension `(ldx,nrhs)`.
+ * @param[in,out] X      Array of dimension `(ldx,nrhs)`.
  *                       On entry, the solution matrix X, as computed by `csptrs`.
  *                       On exit, the improved solution matrix X.
  * @param[in]     ldx    The leading dimension of the array X. `ldx>=max(1,n)`.
@@ -55,8 +55,8 @@
  *                       The componentwise relative backward error of each solution
  *                       vector `X(j)` (i.e., the smallest relative change in any
  *                       element of A or B that makes `X(j)` an exact solution).
- * @param[out]    work   Complex workspace array of dimension `2*n`.
- * @param[out]    rwork  Real workspace array of dimension `n`.
+ * @param[out]    work   Workspace array of dimension `2*n`.
+ * @param[out]    rwork  Workspace array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

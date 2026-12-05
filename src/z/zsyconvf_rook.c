@@ -30,7 +30,7 @@
  *                      - `'C'`: Convert
  *                      - `'R'`: Revert
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *
  *                      1) If `way='C'`:
  *
@@ -82,7 +82,7 @@
  *                        multipliers used to obtain factor L in the
  *                        superdiagonal part of A.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in,out] E     Complex array of dimension `n`.
+ * @param[in,out] E     Array of dimension `n`.
  *
  *                      1) If `way='C'`:
  *

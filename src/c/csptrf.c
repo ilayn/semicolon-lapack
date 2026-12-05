@@ -25,7 +25,7 @@
  *                       - `'U'`: Upper triangle of A is stored
  *                       - `'L'`: Lower triangle of A is stored
  * @param[in]     n      The order of the matrix A. `n>=0`.
- * @param[in,out] AP     Complex array of dimension `n*(n+1)/2`.
+ * @param[in,out] AP     Array of dimension `n*(n+1)/2`.
  *                       On entry, the upper or lower triangle of the symmetric
  *                       matrix A, packed columnwise in a linear array. The j-th
  *                       column of A is stored in the array AP as follows:

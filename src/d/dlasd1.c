@@ -56,7 +56,7 @@
  *                        = 1: the lower block is an nr-by-(nr+1) rectangular matrix.
  *                        The bidiagonal matrix has row dimension n = nl + nr + 1,
  *                        and column dimension m = n + sqre.
- * @param[in,out] D       Double precision array,
+ * @param[in,out] D       Array of
  *                        dimension (n = nl+nr+1).
  *                        On entry D[0:nl-1, 0:nl-1] contains the singular values
  *                        of the upper block; and D[nl+1:n-1] contains the singular
@@ -65,14 +65,14 @@
  * @param[in,out] alpha   Contains the diagonal element associated with the added row.
  * @param[in,out] beta    Contains the off-diagonal element associated with the added
  *                        row.
- * @param[in,out] U       Double precision array, dimension (ldu, n).
+ * @param[in,out] U       Array of dimension (ldu, n).
  *                        On entry U[0:nl-1, 0:nl-1] contains the left singular
  *                        vectors of the upper block; U[nl+1:n-1, nl+1:n-1] contains
  *                        the left singular vectors of the lower block. On exit U
  *                        contains the left singular vectors of the bidiagonal
  *                        matrix.
  * @param[in]     ldu     The leading dimension of the array U.  ldu >= max( 1, n ).
- * @param[in,out] VT      Double precision array, dimension (ldvt, m)
+ * @param[in,out] VT      Array of dimension (ldvt, m)
  *                        where m = n + sqre.
  *                        On entry VT[0:nl, 0:nl]**T contains the right singular
  *                        vectors of the upper block; VT[nl+1:m-1, nl+1:m-1]**T
@@ -80,12 +80,12 @@
  *                        On exit VT**T contains the right singular vectors of the
  *                        bidiagonal matrix.
  * @param[in]     ldvt    The leading dimension of the array VT.  ldvt >= max( 1, m ).
- * @param[in,out] IDXQ    Integer array, dimension (n).
+ * @param[in,out] IDXQ    Array of dimension (n).
  *                        This contains the permutation which will reintegrate the
  *                        subproblem just solved back into sorted order, i.e.
  *                        D[ IDXQ[ i = 0, n-1 ] ] will be in ascending order.
- * @param[out]    IWORK   Integer array, dimension (4*n).
- * @param[out]    work    Double precision array, dimension (3*m**2 + 2*m).
+ * @param[out]    IWORK   Array of dimension (4*n).
+ * @param[out]    work    Array of dimension (3*m**2 + 2*m).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

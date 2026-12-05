@@ -17,9 +17,9 @@
  * semi-widths in the arrays W and WERR respectively.
  *
  * @param[in]     n       The order of the matrix.
- * @param[in]     D       Double precision array, dimension (N).
+ * @param[in]     D       Array of dimension (N).
  *                        The N diagonal elements of the diagonal matrix D.
- * @param[in]     lld     Double precision array, dimension (N-1).
+ * @param[in]     lld     Array of dimension (N-1).
  *                        The (N-1) elements L(i)*L(i)*D(i).
  * @param[in]     ifirst  The index of the first eigenvalue to be computed (0-based).
  * @param[in]     ilast   The index of the last eigenvalue to be computed (0-based).
@@ -32,23 +32,23 @@
  * @param[in]     offset  Offset for the arrays W, WGAP and WERR, i.e., the
  *                        IFIRST-OFFSET through ILAST-OFFSET elements of these
  *                        arrays are to be used.
- * @param[in,out] W       Double precision array, dimension (N).
+ * @param[in,out] W       Array of dimension (N).
  *                        On input, W( IFIRST-OFFSET ) through W( ILAST-OFFSET )
  *                        are estimates of the eigenvalues of L D L^T indexed
  *                        IFIRST through ILAST.
  *                        On output, these estimates are refined.
- * @param[in,out] wgap    Double precision array, dimension (N-1).
+ * @param[in,out] wgap    Array of dimension (N-1).
  *                        On input, the (estimated) gaps between consecutive
  *                        eigenvalues of L D L^T. Note that if IFIRST = ILAST
  *                        then WGAP(IFIRST-OFFSET) must be set to ZERO.
  *                        On output, these gaps are refined.
- * @param[in,out] werr    Double precision array, dimension (N).
+ * @param[in,out] werr    Array of dimension (N).
  *                        On input, WERR( IFIRST-OFFSET ) through WERR( ILAST-OFFSET )
  *                        are the errors in the estimates of the corresponding
  *                        elements in W.
  *                        On output, these errors are refined.
- * @param[out]    work    Double precision array, dimension (2*N). Workspace.
- * @param[out]    iwork   Integer array, dimension (2*N). Workspace.
+ * @param[out]    work    Array of dimension (2*N). Workspace.
+ * @param[out]    iwork   Array of dimension (2*N). Workspace.
  * @param[in]     pivmin  The minimum pivot in the Sturm sequence.
  * @param[in]     spdiam  The spectral diameter of the matrix.
  * @param[in]     twist   The twist index for the twisted factorization that is used

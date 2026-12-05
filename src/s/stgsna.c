@@ -17,7 +17,7 @@
  *                        = 'B': condition numbers for both (S and DIF)
  * @param[in]     howmny  = 'A': compute for all eigenpairs
  *                        = 'S': compute for selected eigenpairs
- * @param[in]     select  Integer array of dimension (n). If howmny = 'S',
+ * @param[in]     select  Array of dimension (n). If howmny = 'S',
  *                        specifies the eigenpairs for which condition numbers
  *                        are required.
  * @param[in]     n       The order of the matrix pair (A, B). n >= 0.
@@ -36,7 +36,7 @@
  * @param[out]    work    Array of dimension (lwork).
  * @param[in]     lwork   The dimension of work. lwork >= max(1, n).
  *                        If job = 'V' or 'B', lwork >= 2*n*(n+2)+16.
- * @param[out]    iwork   Integer array of dimension (n+6).
+ * @param[out]    iwork   Array of dimension (n+6).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

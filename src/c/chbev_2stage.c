@@ -18,17 +18,17 @@
  * @param[in]     uplo   = 'U': upper triangle stored; = 'L': lower triangle stored.
  * @param[in]     n      The order of the matrix A. n >= 0.
  * @param[in]     kd     Number of super/sub-diagonals. kd >= 0.
- * @param[in,out] AB     Complex*16 array, dimension (ldab, n). Band matrix,
+ * @param[in,out] AB     Array of dimension (ldab, n). Band matrix,
  *                       overwritten on exit.
  * @param[in]     ldab   Leading dimension of AB. ldab >= kd+1.
- * @param[out]    W      Single precision array, dimension (n). Eigenvalues in
+ * @param[out]    W      Array of dimension (n). Eigenvalues in
  *                       ascending order.
- * @param[out]    Z      Complex*16 array, dimension (ldz, n). Eigenvectors if
+ * @param[out]    Z      Array of dimension (ldz, n). Eigenvectors if
  *                       jobz='V'; not referenced if jobz='N'.
  * @param[in]     ldz    Leading dimension of Z. ldz >= 1, or ldz >= n if jobz='V'.
- * @param[out]    work   Complex*16 workspace. On exit, work[0] = optimal LWORK.
+ * @param[out]    work   Workspace. On exit, work[0] = optimal LWORK.
  * @param[in]     lwork  Length of work. If -1, workspace query.
- * @param[out]    rwork  Single precision array, dimension (max(1, 3*n-2)).
+ * @param[out]    rwork  Array of dimension (max(1, 3*n-2)).
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: convergence failure.
  */

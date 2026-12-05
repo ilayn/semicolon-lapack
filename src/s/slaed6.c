@@ -27,9 +27,9 @@
  *                       d[1] and d[2]; otherwise it is between d[0] and d[1].
  *                       See SLAED4 for further details.
  * @param[in]     rho    The scalar in the equation f(x) above.
- * @param[in]     D      Double precision array, dimension (3).
+ * @param[in]     D      Array of dimension (3).
  *                       D satisfies d[0] < d[1] < d[2].
- * @param[in]     Z      Double precision array, dimension (3).
+ * @param[in]     Z      Array of dimension (3).
  *                       Each of the elements in Z must be positive.
  * @param[in]     finit  The value of f at 0. It is more accurate than the one
  *                       evaluated inside this routine.

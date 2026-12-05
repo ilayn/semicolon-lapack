@@ -76,7 +76,7 @@ static const INT NSWEEP = 30;
  *          M >= N >= 0.
  *
  * @param[in,out] A
- *          Complex*16 array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix A.
  *          On exit:
  *          If JOBU = 'U' or JOBU = 'F' or JOBU = 'C':
@@ -118,7 +118,7 @@ static const INT NSWEEP = 30;
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[out] SVA
- *          Single precision array, dimension (n).
+ *          Array of dimension (n).
  *          On exit:
  *          If INFO = 0:
  *          depending on the value SCALE = RWORK(1), we have:
@@ -139,7 +139,7 @@ static const INT NSWEEP = 30;
  *          is applied to the first MV rows of V. See the description of JOBV.
  *
  * @param[in,out] V
- *          Complex*16 array, dimension (ldv, n).
+ *          Array of dimension (ldv, n).
  *          If JOBV = 'V' or 'J', then V contains on exit the N-by-N matrix of
  *                         the right singular vectors;
  *          If JOBV = 'A', then V contains the product of the computed right
@@ -153,7 +153,7 @@ static const INT NSWEEP = 30;
  *          If JOBV = 'A', then ldv >= max(1, mv).
  *
  * @param[in,out] cwork
- *          Complex*16 array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          Used as workspace.
  *
  * @param[in] lwork
@@ -164,7 +164,7 @@ static const INT NSWEEP = 30;
  *          length of CWORK.
  *
  * @param[in,out] rwork
- *          Single precision array, dimension (max(6, lrwork)).
+ *          Array of dimension (max(6, lrwork)).
  *          On entry:
  *          If JOBU = 'C':
  *          rwork[0] = CTOL, where CTOL defines the threshold for convergence.

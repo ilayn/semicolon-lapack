@@ -19,23 +19,23 @@
  * @param[in] ktop    First row/column of isolated diagonal block (0-based).
  * @param[in] kbot    Last row/column of isolated diagonal block (0-based).
  * @param[in] nshfts  Number of simultaneous shifts. Must be positive and even.
- * @param[in,out] sr  Double precision array, dimension (nshfts). Real parts of shifts.
- * @param[in,out] si  Double precision array, dimension (nshfts). Imaginary parts of shifts.
- * @param[in,out] H   Double precision array, dimension (ldh, n). The Hessenberg matrix.
+ * @param[in,out] sr  Array of dimension (nshfts). Real parts of shifts.
+ * @param[in,out] si  Array of dimension (nshfts). Imaginary parts of shifts.
+ * @param[in,out] H   Array of dimension (ldh, n). The Hessenberg matrix.
  * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
  * @param[in] iloz    First row of Z to which transformations must be applied (0-based).
  * @param[in] ihiz    Last row of Z to which transformations must be applied (0-based).
- * @param[in,out] Z   Double precision array, dimension (ldz, n). The orthogonal matrix.
+ * @param[in,out] Z   Array of dimension (ldz, n). The orthogonal matrix.
  * @param[in] ldz     Leading dimension of Z. ldz >= n.
- * @param[out] V      Double precision array, dimension (ldv, nshfts/2).
+ * @param[out] V      Array of dimension (ldv, nshfts/2).
  * @param[in] ldv     Leading dimension of V. ldv >= 3.
- * @param[out] U      Double precision array, dimension (ldu, 2*nshfts).
+ * @param[out] U      Array of dimension (ldu, 2*nshfts).
  * @param[in] ldu     Leading dimension of U. ldu >= 2*nshfts.
  * @param[in] nv      Number of rows in WV available for workspace. nv >= 1.
- * @param[out] WV     Double precision array, dimension (ldwv, 2*nshfts).
+ * @param[out] WV     Array of dimension (ldwv, 2*nshfts).
  * @param[in] ldwv    Leading dimension of WV. ldwv >= nv.
  * @param[in] nh      Number of columns in WH available for workspace. nh >= 1.
- * @param[out] WH     Double precision array, dimension (ldwh, nh).
+ * @param[out] WH     Array of dimension (ldwh, nh).
  * @param[in] ldwh    Leading dimension of WH. ldwh >= 2*nshfts.
  */
 SEMICOLON_API void dlaqr5(const INT wantt, const INT wantz, const INT kacc22,

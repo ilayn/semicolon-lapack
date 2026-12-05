@@ -33,7 +33,7 @@
  *          On entry, ALPHA specifies the scalar alpha.
  *
  * @param[in] X
- *          Double complex array, dimension at least
+ *          Array of dimension at least
  *          ( 1 + ( N - 1 )*abs( INCX ) ).
  *          Before entry, the incremented array X must contain the N-
  *          element vector x.
@@ -43,7 +43,7 @@
  *          X. INCX must not be zero.
  *
  * @param[in,out] A
- *          Double complex array, dimension ( lda, n ).
+ *          Array of dimension ( lda, n ).
  *          Before entry, with  UPLO = 'U' or 'u', the leading n by n
  *          upper triangular part of the array A must contain the upper
  *          triangular part of the symmetric matrix and the strictly

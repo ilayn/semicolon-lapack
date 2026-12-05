@@ -32,7 +32,7 @@
  *                      panels, `j1` is 1.
  * @param[in]     m     The dimension of the submatrix. `m>=0`.
  * @param[in]     nb    The dimension of the panel to be factorized.
- * @param[in,out] A     Complex array of dimension `(lda,m)` for the first
+ * @param[in,out] A     Array of dimension `(lda,m)` for the first
  *                      panel, while dimension `(lda,m+1)` for the
  *                      remaining panels.
  *                      On entry, A contains the last row, or column, of
@@ -45,10 +45,10 @@
  *                      Details of the row and column interchanges, the row
  *                      and column `k` were interchanged with the row and
  *                      column `ipiv[k]`.
- * @param[in,out] H     Complex workspace of dimension `(ldh,nb)`.
+ * @param[in,out] H     Workspace array of dimension `(ldh,nb)`.
  *
  * @param[in]     ldh   The leading dimension of the workspace H. `ldh>=max(1,m)`.
- * @param[out]    work  Complex workspace of dimension `m`.
+ * @param[out]    work  Workspace array of dimension `m`.
  */
 void clasyf_aa(
     const char* uplo,

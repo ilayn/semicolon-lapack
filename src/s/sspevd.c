@@ -18,27 +18,27 @@
  * @param[in]     uplo    = 'U': Upper triangle of A is stored;
  *                        = 'L': Lower triangle of A is stored.
  * @param[in]     n       The order of the matrix A. n >= 0.
- * @param[in,out] AP      Double precision array, dimension (n*(n+1)/2).
+ * @param[in,out] AP      Array of dimension (n*(n+1)/2).
  *                        On entry, the upper or lower triangle of the symmetric
  *                        matrix A, packed columnwise.
  *                        On exit, AP is overwritten by values generated during
  *                        the reduction to tridiagonal form.
- * @param[out]    W       Double precision array, dimension (n).
+ * @param[out]    W       Array of dimension (n).
  *                        If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z       Double precision array, dimension (ldz, n).
+ * @param[out]    Z       Array of dimension (ldz, n).
  *                        If jobz = 'V', then if info = 0, Z contains the
  *                        orthonormal eigenvectors of the matrix A.
  *                        If jobz = 'N', then Z is not referenced.
  * @param[in]     ldz     The leading dimension of the array Z. ldz >= 1, and if
  *                        jobz = 'V', ldz >= max(1, n).
- * @param[out]    work    Double precision array, dimension (max(1, lwork)).
+ * @param[out]    work    Array of dimension (max(1, lwork)).
  *                        On exit, if info = 0, work[0] returns the required lwork.
  * @param[in]     lwork   The dimension of the array work.
  *                        If n <= 1, lwork must be at least 1.
  *                        If jobz = 'N' and n > 1, lwork must be at least 2*n.
  *                        If jobz = 'V' and n > 1, lwork must be at least 1 + 6*n + n**2.
  *                        If lwork = -1, a workspace query is assumed.
- * @param[out]    iwork   Integer array, dimension (max(1, liwork)).
+ * @param[out]    iwork   Array of dimension (max(1, liwork)).
  *                        On exit, if info = 0, iwork[0] returns the required liwork.
  * @param[in]     liwork  The dimension of the array iwork.
  *                        If jobz = 'N' or n <= 1, liwork must be at least 1.

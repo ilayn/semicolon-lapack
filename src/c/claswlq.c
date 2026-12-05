@@ -28,20 +28,20 @@
  *                       m >= mb >= 1.
  * @param[in]     nb     The column block size to be used in the blocked LQ.
  *                       nb > 0.
- * @param[in,out] A      Single complex array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the M-by-N matrix A.
  *                       On exit, the elements on and below the diagonal
  *                       contain the M-by-M lower triangular matrix L;
  *                       the elements above the diagonal represent Q by the rows
  *                       of blocked V.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T      Single complex array, dimension
+ * @param[out]    T      Array of dimension
  *                       (ldt, n * Number_of_row_blocks)
  *                       where Number_of_row_blocks = CEIL((N-M)/(NB-M)).
  *                       The blocked upper triangular block reflectors stored
  *                       in compact form as a sequence of upper triangular blocks.
  * @param[in]     ldt    The leading dimension of the array T. ldt >= mb.
- * @param[out]    work   Single complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work   Workspace array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the minimal lwork.
  * @param[in]     lwork  The dimension of the array work.
  *                       lwork >= 1, if min(m, n) = 0, and lwork >= mb*m, otherwise.

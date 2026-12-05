@@ -23,10 +23,10 @@
  *                                         supplied in AP.
  * @param[in]     n      The order of the matrix A. n >= 0.
  * @param[in]     alpha  The scalar alpha.
- * @param[in]     X      Complex*16 array, dimension at least (1 + (n-1)*abs(incx)).
+ * @param[in]     X      Array of dimension at least (1 + (n-1)*abs(incx)).
  *                       The n-element vector x.
  * @param[in]     incx   The increment for the elements of X. incx must not be zero.
- * @param[in,out] AP     Complex*16 array, dimension at least (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension at least (n*(n+1)/2).
  *                       On entry, the upper or lower triangular part of the
  *                       symmetric matrix packed sequentially, column by column.
  *                       On exit, overwritten by the updated matrix.

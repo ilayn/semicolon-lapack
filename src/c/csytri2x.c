@@ -17,7 +17,7 @@
  *                      - `'U'`: Upper triangular, form is A = U*D*U**T
  *                      - `'L'`: Lower triangular, form is A = L*D*L**T
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the block diagonal matrix D and the
  *                      multipliers used to obtain the factor U or L as
  *                      computed by `csytrf`.
@@ -32,7 +32,7 @@
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `csytrf`.
- * @param[out]    work  Complex array of dimension `(n+nb+1,nb+3)`.
+ * @param[out]    work  Array of dimension `(n+nb+1,nb+3)`.
  * @param[in]     nb    Block size.
  * @param[out]    info
  *                         - `info=0`: successful exit

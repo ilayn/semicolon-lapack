@@ -28,20 +28,20 @@
  *                      =  2: (T - lambda*I)^T x = y, no perturbation of U.
  *                      = -2: (T - lambda*I)^T x = y, with perturbation of U.
  * @param[in]     n     The order of the matrix T. n >= 0.
- * @param[in]     A     Single precision array, dimension (n).
+ * @param[in]     A     Array of dimension (n).
  *                      The diagonal elements of U as returned from SLAGTF.
- * @param[in]     B     Single precision array, dimension (n-1).
+ * @param[in]     B     Array of dimension (n-1).
  *                      The first super-diagonal elements of U as returned
  *                      from SLAGTF.
- * @param[in]     C     Single precision array, dimension (n-1).
+ * @param[in]     C     Array of dimension (n-1).
  *                      The sub-diagonal elements of L as returned from SLAGTF.
- * @param[in]     D     Single precision array, dimension (n-2).
+ * @param[in]     D     Array of dimension (n-2).
  *                      The second super-diagonal elements of U as returned
  *                      from SLAGTF.
- * @param[in]     in    Integer array, dimension (n).
+ * @param[in]     in    Array of dimension (n).
  *                      Details of the permutation matrix P as returned from
  *                      SLAGTF.
- * @param[in,out] Y     Single precision array, dimension (n).
+ * @param[in,out] Y     Array of dimension (n).
  *                      On entry, the right hand side vector y.
  *                      On exit, overwritten by the solution vector x.
  * @param[in,out] tol   On entry, with job < 0, tol should be the minimum

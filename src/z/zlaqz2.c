@@ -18,27 +18,27 @@
  * @param[in]     ilo      0-based lower bound of active submatrix.
  * @param[in]     ihi      0-based upper bound of active submatrix.
  * @param[in]     nw       The desired size of the deflation window.
- * @param[in,out] A        Complex array, dimension (lda, n).
+ * @param[in,out] A        Array of dimension (lda, n).
  * @param[in]     lda      The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B        Complex array, dimension (ldb, n).
+ * @param[in,out] B        Array of dimension (ldb, n).
  * @param[in]     ldb      The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q        Complex array, dimension (ldq, n).
+ * @param[in,out] Q        Array of dimension (ldq, n).
  * @param[in]     ldq      The leading dimension of Q.
- * @param[in,out] Z        Complex array, dimension (ldz, n).
+ * @param[in,out] Z        Array of dimension (ldz, n).
  * @param[in]     ldz      The leading dimension of Z.
  * @param[out]    ns       The number of unconverged eigenvalues available as shifts.
  * @param[out]    nd       The number of converged eigenvalues found.
- * @param[out]    alpha    Complex array, dimension (n). Eigenvalue numerators.
- * @param[out]    beta     Complex array, dimension (n). Eigenvalue denominators.
- * @param[in,out] QC       Complex array, dimension (ldqc, nw).
+ * @param[out]    alpha    Array of dimension (n). Eigenvalue numerators.
+ * @param[out]    beta     Array of dimension (n). Eigenvalue denominators.
+ * @param[in,out] QC       Array of dimension (ldqc, nw).
  * @param[in]     ldqc     The leading dimension of QC.
- * @param[in,out] ZC       Complex array, dimension (ldzc, nw).
+ * @param[in,out] ZC       Array of dimension (ldzc, nw).
  * @param[in]     ldzc     The leading dimension of ZC.
- * @param[out]    work     Complex array, dimension (max(1, lwork)).
+ * @param[out]    work     Array of dimension (max(1, lwork)).
  *                         On exit, if info >= 0, work[0] returns the optimal lwork.
  * @param[in]     lwork    The dimension of the array work.
  *                         If lwork = -1, workspace query.
- * @param[out]    rwork    Double precision array, dimension (n).
+ * @param[out]    rwork    Array of dimension (n).
  * @param[in]     rec      Current recursion level. Should be set to 0 on first call.
  * @param[out]    info     = 0: successful exit.
  *                         < 0: if info = -i, the i-th argument had an illegal value.

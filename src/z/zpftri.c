@@ -19,7 +19,7 @@
  *                       - `'U'`: Upper triangle of A is stored
  *                       - `'L'`: Lower triangle of A is stored
  * @param[in]     n      The order of the matrix A. `n>=0`.
- * @param[in,out] A      Complex array of dimension `n*(n+1)/2`.
+ * @param[in,out] A      Array of dimension `n*(n+1)/2`.
  *                       On entry, the Cholesky factor in RFP format.
  *                       On exit, the inverse of the original matrix.
  * @param[out]    info

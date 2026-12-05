@@ -26,10 +26,10 @@
  *                  = 'L': Lower triangular part of A is referenced
  * @param[in] n     The order of the matrix A. n >= 0.
  *                  When n = 0, zlansy returns zero.
- * @param[in] A     Double complex array, dimension (lda, n).
+ * @param[in] A     Array of dimension (lda, n).
  *                  The symmetric matrix A.
  * @param[in] lda   The leading dimension of A. lda >= max(n, 1).
- * @param[out] work Double precision array, dimension (max(1, lwork)).
+ * @param[out] work Array of dimension (max(1, lwork)).
  *                  where lwork >= n when norm = 'I' or '1' or 'O';
  *                  otherwise, work is not referenced.
  *

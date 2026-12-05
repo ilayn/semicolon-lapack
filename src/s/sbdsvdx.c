@@ -56,7 +56,7 @@ static const f32 FUDGE = 2.0f;
  *                        Z = [U; V] with U in rows 1..n and V in rows n+1..2*n.
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1, ldz >= 2*n if jobz='V'.
  * @param[out]    work    Array of dimension 14*n.
- * @param[out]    iwork   Integer array of dimension 12*n.
+ * @param[out]    iwork   Array of dimension 12*n.
  * @param[out]    info
  *                         - = 0: success.
  *                         - < 0: illegal argument.

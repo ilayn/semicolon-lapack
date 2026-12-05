@@ -23,7 +23,7 @@
  *                      = 'U': Upper triangular
  *                      = 'L': Lower triangular
  * @param[in]     n     The order of the triangular factor U or L. n >= 0.
- * @param[in,out] A     Double precision array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the triangular factor U or L.
  *                      On exit, if UPLO = 'U', the upper triangle of A is
  *                      overwritten with the upper triangle of the product U * U**T;

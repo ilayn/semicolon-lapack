@@ -33,18 +33,18 @@
  * @param[in]     n     The number of columns of the matrix A. n >= 0.
  * @param[in]     mb    The block size to be used in the blocked LQ.
  *                      min(m,n) >= mb >= 1.
- * @param[in,out] A     Double complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the M-by-N matrix A.
  *                      On exit, the elements on and below the diagonal of the
  *                      array contain the M-by-min(M,N) lower trapezoidal matrix L
  *                      (L is lower triangular if M <= N); the elements above the
  *                      diagonal are the rows of V.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T     Double complex array, dimension (ldt, min(m,n)).
+ * @param[out]    T     Array of dimension (ldt, min(m,n)).
  *                      The upper triangular block reflectors stored in compact form
  *                      as a sequence of upper triangular blocks.
  * @param[in]     ldt   The leading dimension of the array T. ldt >= mb.
- * @param[out]    work  Double complex array, dimension (mb*m).
+ * @param[out]    work  Array of dimension (mb*m).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

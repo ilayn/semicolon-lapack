@@ -28,15 +28,15 @@
  * @param[in]     normin  'Y': CNORM contains column norms on entry;
  *                        'N': CNORM is not set, will be computed.
  * @param[in]     n       The order of the matrix A (n >= 0).
- * @param[in]     A       The triangular matrix A. Complex*16 array, dimension (lda, n).
+ * @param[in]     A       The triangular matrix A. Array of dimension (lda, n).
  * @param[in]     lda     The leading dimension of A (lda >= max(1,n)).
  * @param[in,out] X       On entry, the right hand side b.
  *                        On exit, overwritten by the solution x.
- *                        Complex*16 array, dimension n.
+ *                        Array of dimension n.
  * @param[out]    scale   The scaling factor s for the triangular system.
  * @param[in,out] cnorm   If normin='Y', cnorm contains column norms on entry.
  *                        If normin='N', cnorm returns the 1-norm of offdiagonal
- *                        part of column j. Double precision array, dimension n.
+ *                        part of column j. Array of dimension n.
  * @param[out]    info
  *                           Exit status:
  *                         - = 0: successful exit

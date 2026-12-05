@@ -17,22 +17,21 @@
  *
  * If tau is zero, then H is taken to be the unit matrix.
  *
- * @param[in]     uplo   CHARACTER*1.
- *                       Specifies whether the upper or lower triangular part of the
+ * @param[in]     uplo   Specifies whether the upper or lower triangular part of the
  *                       symmetric matrix C is stored.
  *                       = 'U': Upper triangle.
  *                       = 'L': Lower triangle.
  * @param[in]     n      The number of rows and columns of the matrix C. N >= 0.
- * @param[in]     V      Double precision array, dimension (1 + (N-1)*abs(INCV)).
+ * @param[in]     V      Array of dimension (1 + (N-1)*abs(INCV)).
  *                       The vector v as described above.
  * @param[in]     incv   The increment between successive elements of v. INCV must
  *                       not be zero.
  * @param[in]     tau    The value tau as described above.
- * @param[in,out] C      Double precision array, dimension (ldc, N).
+ * @param[in,out] C      Array of dimension (ldc, N).
  *                       On entry, the matrix C.
  *                       On exit, C is overwritten by H * C * H'.
  * @param[in]     ldc    The leading dimension of the array C. LDC >= max(1, N).
- * @param[out]    work   Double precision array, dimension (N).
+ * @param[out]    work   Array of dimension (N).
  */
 void slarfy(const char* uplo, const INT n, const f32* restrict V,
             const INT incv, const f32 tau, f32* restrict C,

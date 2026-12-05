@@ -26,7 +26,7 @@
  *                       = 'S': scale only;
  *                       = 'B': both permute and scale.
  * @param[in]     n      The order of the matrix A. N >= 0.
- * @param[in,out] A      Single complex array, dimension (LDA,N).
+ * @param[in,out] A      Array of dimension (LDA,N).
  *                       On entry, the input matrix A.
  *                       On exit, A is overwritten by the balanced matrix.
  *                       If JOB = 'N', A is not referenced.
@@ -36,7 +36,7 @@
  *                       If JOB = 'N' or 'S', ILO = 0 and IHI = N-1.
  *                       Uses 0-based indexing.
  * @param[out]    ihi    See ILO. Uses 0-based indexing.
- * @param[out]    scale  Single precision array, dimension (N).
+ * @param[out]    scale  Array of dimension (N).
  *                       Details of the permutations and scaling factors applied to A.
  *                       If P(j) is the index of the row and column interchanged
  *                       with row and column j and D(j) is the scaling factor

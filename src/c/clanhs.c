@@ -21,11 +21,11 @@
  *                    = 'F', 'f', 'E' or 'e': normF(A) (Frobenius norm)
  * @param[in] n       The order of the matrix A. n >= 0. When n = 0,
  *                    clanhs returns zero.
- * @param[in] A       Single complex array, dimension (lda, n).
+ * @param[in] A       Array of dimension (lda, n).
  *                    The n by n upper Hessenberg matrix A; the part of A
  *                    below the first sub-diagonal is not referenced.
  * @param[in] lda     The leading dimension of the array A. lda >= max(n, 1).
- * @param[out] work   Single precision array, dimension (max(1, lwork)).
+ * @param[out] work   Array of dimension (max(1, lwork)).
  *                    where lwork >= n when norm = 'I'; otherwise, work is
  *                    not referenced.
  *

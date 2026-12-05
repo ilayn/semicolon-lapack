@@ -31,7 +31,7 @@
  *                        if VT passed in as M-by-M identity.
  * @param[in]     ldvt    Leading dimension of VT.
  * @param[in]     smlsiz  Maximum size of subproblems at bottom of tree.
- * @param[out]    IWORK   Integer array of dimension 8*n.
+ * @param[out]    IWORK   Array of dimension 8*n.
  * @param[out]    work    Double array of dimension 3*m^2 + 2*m.
  * @param[out]    info
  *                         - = 0: success. < 0: illegal argument. > 0: not converged.

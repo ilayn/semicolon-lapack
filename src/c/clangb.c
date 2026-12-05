@@ -23,13 +23,13 @@
  *                  When n = 0, clangb returns zero.
  * @param[in] kl    The number of sub-diagonals of the matrix A. kl >= 0.
  * @param[in] ku    The number of super-diagonals of the matrix A. ku >= 0.
- * @param[in] AB    Single complex array, dimension (ldab, n).
+ * @param[in] AB    Array of dimension (ldab, n).
  *                  The band matrix A, stored in rows 0 to kl+ku (0-based).
  *                  The j-th column of A is stored in the j-th column of
  *                  the array AB as follows:
  *                  AB[ku+i-j + j*ldab] = A(i,j) for max(0,j-ku) <= i <= min(n-1,j+kl).
  * @param[in] ldab  The leading dimension of the array AB. ldab >= kl+ku+1.
- * @param[out] work Single precision array, dimension (max(1, lwork)).
+ * @param[out] work Array of dimension (max(1, lwork)).
  *                  where lwork >= n when norm = 'I'; otherwise, work is
  *                  not referenced.
  *

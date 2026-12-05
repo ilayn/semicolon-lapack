@@ -26,12 +26,12 @@
  * @param[in]     v      The vector v in the representation of H.
  *                       Dimension (m) if side = "L", or (n) if side = 'R'.
  * @param[in]     tau    The value tau in the representation of H.
- * @param[in,out] C      Complex array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the m by n matrix C.
  *                       On exit, C is overwritten by H * C if side = "L",
  *                       or C * H if side = 'R'.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Complex array, dimension
+ * @param[out]    work   Array of dimension
  *                       (n) if side = "L", or (m) if side = 'R'.
  *                       Not referenced if H has order < 11.
  */

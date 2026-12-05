@@ -49,24 +49,24 @@ static inline f64 pow2_exponent(const f64 x)
  *                   matrices X and C. m >= 0.
  * @param[in] n      The order of the matrix B, and the number of columns in the
  *                   matrices X and C. n >= 0.
- * @param[in] A      Double precision array, dimension (lda, m).
+ * @param[in] A      Array of dimension (lda, m).
  *                   The upper quasi-triangular matrix A, in Schur canonical form.
  * @param[in] lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[in] B      Double precision array, dimension (ldb, n).
+ * @param[in] B      Array of dimension (ldb, n).
  *                   The upper quasi-triangular matrix B, in Schur canonical form.
  * @param[in] ldb    The leading dimension of the array B. ldb >= max(1, n).
- * @param[in,out] C  Double precision array, dimension (ldc, n).
+ * @param[in,out] C  Array of dimension (ldc, n).
  *                   On entry, the M-by-N right hand side matrix C.
  *                   On exit, C is overwritten by the solution matrix X.
  * @param[in] ldc    The leading dimension of the array C. ldc >= max(1, m).
  * @param[out] scale The scale factor, scale, set <= 1 to avoid overflow in X.
- * @param[out] iwork Integer array, dimension (MAX(1, liwork)).
+ * @param[out] iwork Array of dimension (MAX(1, liwork)).
  *                   On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in] liwork The dimension of the array iwork.
  *                   liwork >= ((m + nb - 1) / nb + 1) + ((n + nb - 1) / nb + 1),
  *                   where nb is the optimal block size.
  *                   If liwork = -1, then a workspace query is assumed.
- * @param[out] swork Double precision array, dimension (MAX(2, rows), MAX(1, cols)).
+ * @param[out] swork Array of dimension (MAX(2, rows), MAX(1, cols)).
  *                   On exit, if info = 0, swork[0] returns the optimal rows
  *                   and swork[1] returns the optimal cols.
  * @param[in] ldswork The leading dimension of the array swork.

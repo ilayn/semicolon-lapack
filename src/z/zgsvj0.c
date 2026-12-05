@@ -22,19 +22,19 @@ static const f64 ONE = 1.0;
  *                         = 'N': do not accumulate rotations.
  * @param[in]     m       Number of rows of A. m >= 0.
  * @param[in]     n       Number of columns of A. m >= n >= 0.
- * @param[in,out] A       Complex*16 array (lda, n). On entry, M-by-N matrix such that
+ * @param[in,out] A       Array of dimension (lda, n). On entry, M-by-N matrix such that
  *                        A*diag(D) represents the input. On exit, post-multiplied by rotations.
  * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
- * @param[in,out] D       Complex*16 array (n). Scaling factors from complex scaled Jacobi rotations.
- * @param[in,out] SVA     Double precision array (n). Euclidean norms of columns of A*diag(D).
+ * @param[in,out] D       Array of dimension (n). Scaling factors from complex scaled Jacobi rotations.
+ * @param[in,out] SVA     Array of dimension (n). Euclidean norms of columns of A*diag(D).
  * @param[in]     mv      If jobv='A', number of rows of V to post-multiply.
- * @param[in,out] V       Complex*16 array (ldv, n). Accumulates rotations if jobv='V' or 'A'.
+ * @param[in,out] V       Array of dimension (ldv, n). Accumulates rotations if jobv='V' or 'A'.
  * @param[in]     ldv     Leading dimension of V.
  * @param[in]     eps     Machine epsilon (dlamch('E')).
  * @param[in]     sfmin   Safe minimum (dlamch('S')).
  * @param[in]     tol     Threshold for Jacobi rotations.
  * @param[in]     nsweep  Number of sweeps of Jacobi rotations.
- * @param[out]    work    Complex*16 workspace array of dimension lwork.
+ * @param[out]    work    Workspace array of dimension lwork.
  * @param[in]     lwork   Dimension of work. lwork >= m.
  * @param[out]    info
  *                         - = 0: success. < 0: illegal argument.

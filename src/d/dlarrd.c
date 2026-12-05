@@ -35,32 +35,32 @@
  * @param[in]     vu      Upper bound of interval (if range='V'). vl < vu.
  * @param[in]     il      Index (0-based) of smallest eigenvalue to return (if range='I').
  * @param[in]     iu      Index (0-based) of largest eigenvalue to return (if range='I').
- * @param[in]     gers    Double precision array, dimension (2*n).
+ * @param[in]     gers    Array of dimension (2*n).
  *                        The N Gerschgorin intervals: (gers[2*i], gers[2*i+1]).
  * @param[in]     reltol  The minimum relative width of an interval.
- * @param[in]     D       Double precision array, dimension (n).
+ * @param[in]     D       Array of dimension (n).
  *                        The diagonal elements of the tridiagonal matrix T.
- * @param[in]     E       Double precision array, dimension (n-1).
+ * @param[in]     E       Array of dimension (n-1).
  *                        The off-diagonal elements of T.
- * @param[in]     E2      Double precision array, dimension (n-1).
+ * @param[in]     E2      Array of dimension (n-1).
  *                        The squared off-diagonal elements of T.
  * @param[in]     pivmin  The minimum pivot allowed in the Sturm sequence.
  * @param[in]     nsplit  The number of diagonal blocks in T.
- * @param[in]     isplit  Integer array, dimension (n).
+ * @param[in]     isplit  Array of dimension (n).
  *                        The splitting points (0-based block boundaries).
  * @param[out]    m       The actual number of eigenvalues found.
- * @param[out]    W       Double precision array, dimension (n).
+ * @param[out]    W       Array of dimension (n).
  *                        The eigenvalue approximations.
- * @param[out]    werr    Double precision array, dimension (n).
+ * @param[out]    werr    Array of dimension (n).
  *                        The error bounds on eigenvalues.
  * @param[out]    wl      Lower bound of interval containing wanted eigenvalues.
  * @param[out]    wu      Upper bound of interval containing wanted eigenvalues.
- * @param[out]    iblock  Integer array, dimension (n).
+ * @param[out]    iblock  Array of dimension (n).
  *                        Block number (0-based) for each eigenvalue.
- * @param[out]    indexw  Integer array, dimension (n).
+ * @param[out]    indexw  Array of dimension (n).
  *                        Local index (0-based) within block for each eigenvalue.
- * @param[out]    work    Double precision workspace, dimension (4*n).
- * @param[out]    iwork   Integer workspace, dimension (3*n).
+ * @param[out]    work    Workspace array of dimension (4*n).
+ * @param[out]    iwork   Workspace array of dimension (3*n).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

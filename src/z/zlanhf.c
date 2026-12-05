@@ -35,11 +35,11 @@
  *          set to zero.
  *
  * @param[in] A
- *          Complex*16 array, dimension ( n*(n+1)/2 );
+ *          Array of dimension ( n*(n+1)/2 );
  *          On entry, the matrix A in RFP Format.
  *
  * @param[out] work
- *          Double precision array, dimension (MAX(1,LWORK)),
+ *          Array of dimension (MAX(1,LWORK)),
  *          where LWORK >= n when NORM = 'I' or '1' or 'O'; otherwise,
  *          WORK is not referenced.
  *

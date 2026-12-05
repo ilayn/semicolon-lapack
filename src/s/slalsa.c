@@ -37,20 +37,20 @@
  *                         ldu >= n.
  * @param[in]     VT       Array of dimension (ldu, smlsiz+1).
  *                         VT^T contains right singular vector matrices at bottom level.
- * @param[in]     K        Integer array of dimension n.
+ * @param[in]     K        Array of dimension n.
  * @param[in]     difl     Array of dimension (ldu, nlvl).
  * @param[in]     difr     Array of dimension (ldu, 2*nlvl).
  * @param[in]     Z        Array of dimension (ldu, nlvl).
  * @param[in]     poles    Array of dimension (ldu, 2*nlvl).
- * @param[in]     givptr   Integer array of dimension n.
- * @param[in]     givcol   Integer array of dimension (ldgcol, 2*nlvl).
+ * @param[in]     givptr   Array of dimension n.
+ * @param[in]     givcol   Array of dimension (ldgcol, 2*nlvl).
  * @param[in]     ldgcol   Leading dimension of givcol and perm. ldgcol >= n.
- * @param[in]     perm     Integer array of dimension (ldgcol, nlvl).
+ * @param[in]     perm     Array of dimension (ldgcol, nlvl).
  * @param[in]     givnum   Array of dimension (ldu, 2*nlvl).
  * @param[in]     C        Array of dimension n.
  * @param[in]     S        Array of dimension n.
  * @param[out]    work     Array of dimension n.
- * @param[out]    iwork    Integer array of dimension 3*n.
+ * @param[out]    iwork    Array of dimension 3*n.
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had illegal value.

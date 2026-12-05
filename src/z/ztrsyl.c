@@ -32,13 +32,13 @@
  *                   matrices X and C. m >= 0.
  * @param[in] n      The order of the matrix B, and the number of columns in the
  *                   matrices X and C. n >= 0.
- * @param[in] A      Double complex array, dimension (lda, m).
+ * @param[in] A      Array of dimension (lda, m).
  *                   The upper triangular matrix A.
  * @param[in] lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[in] B      Double complex array, dimension (ldb, n).
+ * @param[in] B      Array of dimension (ldb, n).
  *                   The upper triangular matrix B.
  * @param[in] ldb    The leading dimension of the array B. ldb >= max(1, n).
- * @param[in,out] C  Double complex array, dimension (ldc, n).
+ * @param[in,out] C  Array of dimension (ldc, n).
  *                   On entry, the M-by-N right hand side matrix C.
  *                   On exit, C is overwritten by the solution matrix X.
  * @param[in] ldc    The leading dimension of the array C. ldc >= max(1, m).

@@ -25,8 +25,8 @@
  * @param[in]     n      The order of the matrix A. n >= 0.
  * @param[in]     AP     The packed triangular matrix A. Array of dimension (n*(n+1)/2).
  * @param[out]    rcond  The reciprocal condition number.
- * @param[out]    work   Complex workspace array of dimension (2*n).
- * @param[out]    rwork  Real workspace array of dimension (n).
+ * @param[out]    work   Workspace array of dimension (2*n).
+ * @param[out]    rwork  Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

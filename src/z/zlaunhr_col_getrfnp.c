@@ -52,12 +52,12 @@
  *
  * @param[in]     m     The number of rows of the matrix A. m >= 0.
  * @param[in]     n     The number of columns of the matrix A. n >= 0.
- * @param[in,out] A     Double complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the M-by-N matrix to be factored.
  *                      On exit, the factors L and U from the factorization
  *                      A-S=L*U; the unit diagonal elements of L are not stored.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    D     Double complex array, dimension min(m, n).
+ * @param[out]    D     Array of dimension min(m, n).
  *                      The diagonal elements of the diagonal M-by-N sign matrix S,
  *                      D(i) = S(i,i), where 0 <= i < min(m, n). The elements can be
  *                      only ( +1.0, 0.0 ) or (-1.0, 0.0 ).

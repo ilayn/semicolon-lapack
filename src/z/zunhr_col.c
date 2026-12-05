@@ -25,7 +25,7 @@
  *                      corresponding block reflectors in the array T. nb >= 1.
  *                      (Note that if nb > n, then n is used instead of nb
  *                      as the column block size.)
- * @param[in,out] A     Complex*16 array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the array A contains an M-by-N orthonormal
  *                      matrix Q_in, i.e the columns of A are orthogonal
  *                      unit vectors.
@@ -41,14 +41,14 @@
  *                                ( 0 )
  *                      where 0 is a (M-N)-by-(M-N) zero matrix.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    T     Complex*16 array, dimension (ldt, n).
+ * @param[out]    T     Array of dimension (ldt, n).
  *                      On exit, T(0:nb-1, 0:n-1) contains upper-triangular
  *                      block reflectors used to define Q_out stored in compact
  *                      form as a sequence of upper-triangular nb-by-nb column
  *                      blocks (same format as the output T in ZGEQRT).
  * @param[in]     ldt   The leading dimension of the array T.
  *                      ldt >= max(1, min(nb, n)).
- * @param[out]    D     Complex*16 array, dimension min(m, n).
+ * @param[out]    D     Array of dimension min(m, n).
  *                      The elements can be only plus or minus one.
  *                      D(i) is constructed as D(i) = -SIGN(Q_in_i(i,i)), where
  *                      0 <= i < min(m,n), and Q_in_i is Q_in after performing

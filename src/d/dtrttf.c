@@ -21,7 +21,7 @@
  *          The order of the matrix A. n >= 0.
  *
  * @param[in] A
- *          Double precision array, dimension (lda,n).
+ *          Array of dimension (lda,n).
  *          On entry, the triangular matrix A.  If UPLO = 'U', the
  *          leading n-by-n upper triangular part of the array A contains
  *          the upper triangular matrix, and the strictly lower
@@ -34,7 +34,7 @@
  *          The leading dimension of the matrix A.  lda >= max(1,n).
  *
  * @param[out] ARF
- *          Double precision array, dimension (n*(n+1)/2).
+ *          Array of dimension (n*(n+1)/2).
  *          On exit, the triangular matrix A in RFP format.
  *
  * @param[out] info

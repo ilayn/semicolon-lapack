@@ -26,7 +26,7 @@
  *                       arrays A and T. nb >= 1.
  *                       (Note that if nb > n, then n is used instead of nb
  *                       as the column block size).
- * @param[in,out] A      Single complex array, dimension (lda, n).
+ * @param[in,out] A      Array of dimension (lda, n).
  *                       On entry, the elements on and above the diagonal are
  *                       not accessed. The elements below the diagonal represent
  *                       the unit lower-trapezoidal blocked matrix V computed by
@@ -34,7 +34,7 @@
  *                       On exit, the array A contains an M-by-N orthonormal
  *                       matrix Q_out.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[in]     T      Single complex array,
+ * @param[in]     T      Array of
  *                       dimension (ldt, n * NIRB)
  *                       where NIRB = Number_of_input_row_blocks
  *                                  = MAX(1, CEIL((m-n)/(mb-n))).

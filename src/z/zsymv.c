@@ -20,16 +20,16 @@
  *                       = 'L': Only the lower triangular part of A is referenced.
  * @param[in]     n      The order of the matrix A. n >= 0.
  * @param[in]     alpha  Specifies the scalar alpha.
- * @param[in]     A      Double complex array, dimension (lda, n).
+ * @param[in]     A      Array of dimension (lda, n).
  *                       The symmetric matrix A.
  * @param[in]     lda    The first dimension of A. lda >= max(1, n).
- * @param[in]     X      Double complex array, dimension at least
+ * @param[in]     X      Array of dimension at least
  *                       (1 + (n-1)*abs(incx)).
  *                       The n-element vector x.
  * @param[in]     incx   The increment for the elements of X. incx must not
  *                       be zero.
  * @param[in]     beta   Specifies the scalar beta.
- * @param[in,out] Y      Double complex array, dimension at least
+ * @param[in,out] Y      Array of dimension at least
  *                       (1 + (n-1)*abs(incy)).
  *                       On entry, the n-element vector y. On exit, the
  *                       updated vector y.

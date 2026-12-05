@@ -35,7 +35,7 @@
  *          The block size to be used in the blocked QR output. nb2 >= 1.
  *
  * @param[in,out] A
- *          Single complex array, dimension (lda, n).
+ *          Array of dimension (lda, n).
  *          On entry, the M-by-N matrix A.
  *          On exit, the upper triangular R factor and the Householder
  *          vectors V below the diagonal (compact WY representation).
@@ -44,14 +44,14 @@
  *          The leading dimension of the array A. lda >= max(1, m).
  *
  * @param[out] T
- *          Single complex array, dimension (ldt, n).
+ *          Array of dimension (ldt, n).
  *          The upper triangular block reflectors.
  *
  * @param[in] ldt
  *          The leading dimension of the array T. ldt >= nb2.
  *
  * @param[out] work
- *          Single complex workspace of size (max(1, lwork)).
+ *          Workspace array of size (max(1, lwork)).
  *          On exit, work[0] returns the optimal lwork.
  *
  * @param[in] lwork

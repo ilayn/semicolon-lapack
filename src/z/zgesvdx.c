@@ -44,7 +44,7 @@ static const c128 CZERO = CMPLX(0.0, 0.0);
  *                         = 'I': the IL-th through IU-th singular values.
  * @param[in]     m       Number of rows of A. m >= 0.
  * @param[in]     n       Number of columns of A. n >= 0.
- * @param[in,out] A       Complex*16 array (lda, n). On entry, the M-by-N matrix A.
+ * @param[in,out] A       Array of dimension (lda, n). On entry, the M-by-N matrix A.
  *                        On exit, contents are destroyed.
  * @param[in]     lda     Leading dimension of A. lda >= max(1,m).
  * @param[in]     vl      If range='V', lower bound of interval (exclusive).
@@ -52,17 +52,17 @@ static const c128 CZERO = CMPLX(0.0, 0.0);
  * @param[in]     il      If range='I', index of smallest singular value (0-based).
  * @param[in]     iu      If range='I', index of largest singular value (0-based).
  * @param[out]    ns      Number of singular values found.
- * @param[out]    S       Double precision array (min(m,n)+1). Singular values in
+ * @param[out]    S       Array of dimension (min(m,n)+1). Singular values in
  *                        descending order. S[min(m,n)] may be used as workspace
  *                        by DBDSVDX.
- * @param[out]    U       Complex*16 array (ldu, *). Left singular vectors if jobu='V'.
+ * @param[out]    U       Array of dimension (ldu, *). Left singular vectors if jobu='V'.
  * @param[in]     ldu     Leading dimension of U. ldu >= 1; ldu >= m if jobu='V'.
- * @param[out]    VT      Complex*16 array (ldvt, n). Right singular vectors if jobvt='V'.
+ * @param[out]    VT      Array of dimension (ldvt, n). Right singular vectors if jobvt='V'.
  * @param[in]     ldvt    Leading dimension of VT. ldvt >= 1; ldvt >= ns if jobvt='V'.
- * @param[out]    work    Complex*16 workspace array of dimension lwork.
+ * @param[out]    work    Workspace array of dimension lwork.
  * @param[in]     lwork   Dimension of work. If lwork = -1, workspace query.
- * @param[out]    rwork   Double precision workspace array.
- * @param[out]    iwork   Integer workspace of dimension 12*min(m,n).
+ * @param[out]    rwork   Workspace array.
+ * @param[out]    iwork   Workspace array of dimension 12*min(m,n).
  * @param[out]    info
  *                         - = 0: success.
  *                         - < 0: illegal argument.

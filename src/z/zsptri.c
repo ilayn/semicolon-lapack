@@ -18,7 +18,7 @@
  *                       - `'U'`: Upper triangular, form is A = U*D*U**T
  *                       - `'L'`: Lower triangular, form is A = L*D*L**T
  * @param[in]     n      The order of the matrix A. `n>=0`.
- * @param[in,out] AP     Complex array of dimension `n*(n+1)/2`.
+ * @param[in,out] AP     Array of dimension `n*(n+1)/2`.
  *                       On entry, the block diagonal matrix D and the multipliers
  *                       used to obtain the factor U or L as computed by `zsptrf`,
  *                       stored as a packed triangular matrix.
@@ -31,7 +31,7 @@
  * @param[in]     ipiv   Array of dimension `n`.
  *                       Details of the interchanges and the block structure of D
  *                       as determined by `zsptrf`.
- * @param[out]    work   Complex workspace array of dimension `n`.
+ * @param[out]    work   Workspace array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

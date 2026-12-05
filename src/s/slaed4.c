@@ -25,12 +25,12 @@
  *
  * @param[in]     n      The length of all arrays.
  * @param[in]     i      The index of the eigenvalue to be computed. 0 <= i < n.
- * @param[in]     D      Double precision array, dimension (n).
+ * @param[in]     D      Array of dimension (n).
  *                       The original eigenvalues. It is assumed that they are in
  *                       order, D(i) < D(j) for i < j.
- * @param[in]     Z      Double precision array, dimension (n).
+ * @param[in]     Z      Array of dimension (n).
  *                       The components of the updating vector.
- * @param[out]    delta  Double precision array, dimension (n).
+ * @param[out]    delta  Array of dimension (n).
  *                       Contains (D(j) - lambda_I) in its j-th component.
  * @param[in]     rho    The scalar in the symmetric updating formula.
  * @param[out]    dlam   The computed lambda_I, the I-th updated eigenvalue.

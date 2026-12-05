@@ -34,15 +34,15 @@
  * @param[in]     n1      The dimension of Q12. n1 >= 0.
  * @param[in]     n2      The dimension of Q21. n2 >= 0.
  *                        n1 + n2 = m if SIDE = 'L' and n1 + n2 = n if SIDE = 'R'.
- * @param[in]     Q       Double complex array, dimension (ldq, m) if SIDE = 'L',
+ * @param[in]     Q       Array of dimension (ldq, m) if SIDE = 'L',
  *                        (ldq, n) if SIDE = 'R'.
  * @param[in]     ldq     The leading dimension of the array Q.
  *                        ldq >= max(1, m) if SIDE = 'L'; ldq >= max(1, n) if SIDE = 'R'.
- * @param[in,out] C       Double complex array, dimension (ldc, n).
+ * @param[in,out] C       Array of dimension (ldc, n).
  *                        On entry, the M-by-N matrix C.
  *                        On exit, C is overwritten by Q*C or Q**H*C or C*Q**H or C*Q.
  * @param[in]     ldc     The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work    Double complex array, dimension (max(1, lwork)).
+ * @param[out]    work    Array of dimension (max(1, lwork)).
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of the array work.
  *                        If SIDE = 'L', lwork >= max(1, n);

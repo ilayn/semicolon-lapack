@@ -40,18 +40,18 @@
  *                      If vect = 'P', the number of rows in the original K-by-N
  *                      matrix reduced by DGEBRD.
  *                      k >= 0.
- * @param[in,out] A     Double precision array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the vectors which define the elementary reflectors,
  *                      as returned by DGEBRD.
  *                      On exit, the M-by-N matrix Q or P**T.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1,m).
- * @param[in]     tau   Double precision array, dimension
+ * @param[in]     tau   Array of dimension
  *                      (min(m,k)) if vect = 'Q'
  *                      (min(n,k)) if vect = 'P'
  *                      tau[i] must contain the scalar factor of the elementary
  *                      reflector H(i) or G(i), which determines Q or P**T, as
  *                      returned by DGEBRD in its array argument TAUQ or TAUP.
- * @param[out]    work  Double precision array, dimension (max(1,lwork)).
+ * @param[out]    work  Array of dimension (max(1,lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The dimension of the array work. lwork >= max(1,min(m,n)).
  *                      For optimum performance lwork >= min(m,n)*NB, where NB

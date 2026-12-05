@@ -26,14 +26,14 @@
  * inverse iteration.
  *
  * @param[in]     n       The order of the matrix T. n >= 0.
- * @param[in,out] A       Double precision array, dimension (n).
+ * @param[in,out] A       Array of dimension (n).
  *                        On entry, the diagonal elements of T.
  *                        On exit, the n diagonal elements of U.
  * @param[in]     lambda  The scalar lambda.
- * @param[in,out] B       Double precision array, dimension (n-1).
+ * @param[in,out] B       Array of dimension (n-1).
  *                        On entry, the (n-1) super-diagonal elements of T.
  *                        On exit, the (n-1) super-diagonal elements of U.
- * @param[in,out] C       Double precision array, dimension (n-1).
+ * @param[in,out] C       Array of dimension (n-1).
  *                        On entry, the (n-1) sub-diagonal elements of T.
  *                        On exit, the (n-1) sub-diagonal elements of L.
  * @param[in]     tol     A relative tolerance used to indicate whether or
@@ -41,9 +41,9 @@
  *                        If tol is supplied as less than eps, where eps is the
  *                        relative machine precision, then eps is used in place
  *                        of tol.
- * @param[out]    D       Double precision array, dimension (n-2).
+ * @param[out]    D       Array of dimension (n-2).
  *                        On exit, the (n-2) second super-diagonal elements of U.
- * @param[out]    in      Integer array, dimension (n).
+ * @param[out]    in      Array of dimension (n).
  *                        On exit, contains details of the permutation matrix P.
  *                        If an interchange occurred at the k-th step of the
  *                        elimination, then in[k] = 1, otherwise in[k] = 0,

@@ -36,7 +36,7 @@
  *                        defines the matrix Q.
  *                        If SIDE = 'L', m >= k >= 0;
  *                        if SIDE = 'R', n >= k >= 0.
- * @param[in]     A      Complex array, dimension
+ * @param[in]     A      Array of dimension
  *                        (lda, m) if SIDE = 'L',
  *                        (lda, n) if SIDE = 'R'.
  *                        The i-th row must contain the vector which defines
@@ -45,15 +45,15 @@
  *                        array argument A.
  *                        A is modified by the routine but restored on exit.
  * @param[in]     lda    The leading dimension of the array A. lda >= max(1, k).
- * @param[in]     tau    Complex array, dimension (k).
+ * @param[in]     tau    Array of dimension (k).
  *                        tau(i) must contain the scalar factor of the
  *                        elementary reflector H(i), as returned by CGELQF.
- * @param[in,out] C      Complex array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                        On entry, the m-by-n matrix C.
  *                        On exit, C is overwritten by Q*C or Q**H*C or
  *                        C*Q**H or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Complex workspace array, dimension
+ * @param[out]    work   Workspace array of dimension
  *                        (n) if SIDE = 'L',
  *                        (m) if SIDE = 'R'.
  * @param[out]    info   = 0: successful exit

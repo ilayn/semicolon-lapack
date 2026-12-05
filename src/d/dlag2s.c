@@ -1,6 +1,6 @@
 /**
  * @file dlag2s.c
- * @brief Convert f64 precision matrix to single precision.
+ * @brief Convert double precision matrix to single precision.
  */
 
 #include <math.h>

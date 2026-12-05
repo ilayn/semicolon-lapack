@@ -22,13 +22,13 @@
  *                        N >= 0.
  * @param[in]     n1      The location of the last eigenvalue in the leading
  *                        sub-matrix. min(1,N) <= N1 <= N/2.
- * @param[in,out] D       Double precision array, dimension (N).
+ * @param[in,out] D       Array of dimension (N).
  *                        On entry, D contains the eigenvalues of the two
  *                        submatrices to be combined.
  *                        On exit, D contains the trailing (N-K) updated
  *                        eigenvalues (those which were deflated) sorted into
  *                        decreasing order.
- * @param[in,out] Q       Double precision array, dimension (LDQ, N).
+ * @param[in,out] Q       Array of dimension (LDQ, N).
  *                        On entry, Q contains the eigenvectors of two
  *                        submatrices in the two square blocks with corners at
  *                        (0,0), (N1-1,N1-1) and (N1,N1), (N-1,N-1).
@@ -36,7 +36,7 @@
  *                        eigenvectors (those which were deflated) in its last
  *                        N-K columns.
  * @param[in]     ldq     The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[in,out] indxq   Integer array, dimension (N).
+ * @param[in,out] indxq   Array of dimension (N).
  *                        The permutation which separately sorts the two
  *                        sub-problems in D into ascending order. Note that
  *                        elements in the second half of this permutation must
@@ -46,37 +46,37 @@
  *                        which are now being recombined.
  *                        On exit, rho has been modified to the value required by
  *                        DLAED3.
- * @param[in]     Z       Double precision array, dimension (N).
+ * @param[in]     Z       Array of dimension (N).
  *                        On entry, Z contains the updating vector (the last row
  *                        of the first sub-eigenvector matrix and the first row
  *                        of the second sub-eigenvector matrix).
  *                        On exit, the contents of Z have been destroyed by the
  *                        updating process.
- * @param[out]    dlambda Double precision array, dimension (N).
+ * @param[out]    dlambda Array of dimension (N).
  *                        A copy of the first K eigenvalues which will be used
  *                        by DLAED3 to form the secular equation.
- * @param[out]    W       Double precision array, dimension (N).
+ * @param[out]    W       Array of dimension (N).
  *                        The first K values of the final deflation-altered
  *                        z-vector which will be passed to DLAED3.
- * @param[out]    Q2      Double precision array, dimension (N1**2+(N-N1)**2).
+ * @param[out]    Q2      Array of dimension (N1**2+(N-N1)**2).
  *                        A copy of the first K eigenvectors which will be used
  *                        by DLAED3 in a matrix multiply (DGEMM) to solve for
  *                        the new eigenvectors.
- * @param[out]    indx    Integer array, dimension (N).
+ * @param[out]    indx    Array of dimension (N).
  *                        The permutation used to sort the contents of DLAMBDA
  *                        into ascending order.
- * @param[out]    indxc   Integer array, dimension (N).
+ * @param[out]    indxc   Array of dimension (N).
  *                        The permutation used to arrange the columns of the
  *                        deflated Q matrix into three groups: the first group
  *                        contains non-zero elements only at and above N1, the
  *                        second contains non-zero elements only below N1, and
  *                        the third is dense.
- * @param[out]    indxp   Integer array, dimension (N).
+ * @param[out]    indxp   Array of dimension (N).
  *                        The permutation used to place deflated values of D at
  *                        the end of the array. INDXP(0:K-1) points to the
  *                        nondeflated D-values and INDXP(K:N-1) points to the
  *                        deflated eigenvalues.
- * @param[out]    coltyp  Integer array, dimension (N).
+ * @param[out]    coltyp  Array of dimension (N).
  *                        During execution, a label which will indicate which of
  *                        the following types a column in the Q2 matrix is:
  *                        0: non-zero in the upper half only;

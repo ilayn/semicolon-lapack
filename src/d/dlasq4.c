@@ -12,7 +12,7 @@
  *
  * @param[in]     i0     First index (0-based).
  * @param[in]     n0     Last index (0-based).
- * @param[in]     Z      Double precision array, dimension (4*N).
+ * @param[in]     Z      Array of dimension (4*N).
  *                        Z holds the qd array.
  * @param[in]     pp     PP=0 for ping, PP=1 for pong.
  * @param[in]     n0in   The value of N0 at start of EIGTEST (0-based).

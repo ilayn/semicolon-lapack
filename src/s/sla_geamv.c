@@ -33,16 +33,16 @@
  * @param[in]     m      The number of rows of the matrix A. m >= 0.
  * @param[in]     n      The number of columns of the matrix A. n >= 0.
  * @param[in]     alpha  The scalar alpha.
- * @param[in]     A      Single precision array, dimension (lda, n).
+ * @param[in]     A      Array of dimension (lda, n).
  *                       The leading m by n part of the array A must
  *                       contain the matrix of coefficients.
  * @param[in]     lda    The first dimension of A. lda >= max(1, m).
- * @param[in]     X      Single precision array, dimension at least
+ * @param[in]     X      Array of dimension at least
  *                       (1 + (n-1)*abs(incx)) when trans = CblasNoTrans
  *                       and at least (1 + (m-1)*abs(incx)) otherwise.
  * @param[in]     incx   The increment for the elements of X. incx != 0.
  * @param[in]     beta   The scalar beta.
- * @param[in,out] Y      Single precision array, dimension
+ * @param[in,out] Y      Array of dimension
  *                       (1 + (m-1)*abs(incy)) when trans = CblasNoTrans
  *                       and at least (1 + (n-1)*abs(incy)) otherwise.
  * @param[in]     incy   The increment for the elements of Y. incy != 0.

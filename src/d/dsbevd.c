@@ -27,7 +27,7 @@
  * @param[in]     ldz    The leading dimension of Z. ldz >= 1, and >= n if jobz='V'.
  * @param[out]    work   Workspace array of dimension (lwork).
  * @param[in]     lwork  The dimension of work. If lwork=-1, workspace query.
- * @param[out]    iwork  Integer workspace array of dimension (liwork).
+ * @param[out]    iwork  Workspace array of dimension (liwork).
  * @param[in]     liwork The dimension of iwork. If liwork=-1, workspace query.
  * @param[out]    info
  *                         - = 0: successful exit

@@ -20,22 +20,22 @@
  * @param[in]     jobz    'N': eigenvalues only; 'V': eigenvalues and eigenvectors.
  * @param[in]     range   'A': all; 'V': in (vl,vu]; 'I': il-th through iu-th.
  * @param[in]     n       The order of the matrix. n >= 0.
- * @param[in,out] D       Double precision array, dimension (n). Diagonal elements.
- * @param[in,out] E       Double precision array, dimension (n). Subdiagonal elements.
+ * @param[in,out] D       Array of dimension (n). Diagonal elements.
+ * @param[in,out] E       Array of dimension (n). Subdiagonal elements.
  * @param[in]     vl      Lower bound of interval (if range='V').
  * @param[in]     vu      Upper bound of interval (if range='V').
  * @param[in]     il      Index of smallest eigenvalue (0-based, if range='I').
  * @param[in]     iu      Index of largest eigenvalue (0-based, if range='I').
  * @param[out]    m       Total number of eigenvalues found.
- * @param[out]    W       Double precision array, dimension (n). Eigenvalues.
- * @param[out]    Z       Complex array, dimension (ldz, nzc). Eigenvectors.
+ * @param[out]    W       Array of dimension (n). Eigenvalues.
+ * @param[out]    Z       Array of dimension (ldz, nzc). Eigenvectors.
  * @param[in]     ldz     Leading dimension of Z.
  * @param[in]     nzc     Number of eigenvector columns available. -1 for query.
- * @param[out]    isuppz  Integer array, dimension (2*max(1,m)). Support of eigenvectors.
+ * @param[out]    isuppz  Array of dimension (2*max(1,m)). Support of eigenvectors.
  * @param[in,out] tryrac  If nonzero, try for relative accuracy.
- * @param[out]    work    Double precision workspace, dimension (lwork).
+ * @param[out]    work    Workspace array of dimension (lwork).
  * @param[in]     lwork   Dimension of work. -1 for query.
- * @param[out]    iwork   Integer workspace, dimension (liwork).
+ * @param[out]    iwork   Workspace array of dimension (liwork).
  * @param[in]     liwork  Dimension of iwork. -1 for query.
  * @param[out]    info
  *                         - = 0: successful exit

@@ -25,37 +25,37 @@
  * @param[in]     uplo   = 'U':  Upper triangles of A and B are stored;
  *                        = 'L':  Lower triangles of A and B are stored.
  * @param[in]     n      The order of the matrices A and B.  n >= 0.
- * @param[in,out] AP     Complex array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       matrix A, packed columnwise in a linear array.
  *                       On exit, the contents of AP are destroyed.
- * @param[in,out] BP     Complex array, dimension (n*(n+1)/2).
+ * @param[in,out] BP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       positive definite matrix B, packed columnwise.
  *                       On exit, the triangular factor U or L from the Cholesky
  *                       factorization B = U**H*U or B = L*L**H.
- * @param[out]    W      Single precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z      Complex array, dimension (ldz, n).
+ * @param[out]    Z      Array of dimension (ldz, n).
  *                       If jobz = 'V', then if info = 0, Z contains the matrix
  *                       Z of eigenvectors.
  * @param[in]     ldz    The leading dimension of the array Z.  ldz >= 1, and if
  *                       jobz = 'V', ldz >= max(1,n).
- * @param[out]    work   Complex array, dimension (max(1,lwork)).
+ * @param[out]    work   Array of dimension (max(1,lwork)).
  *                       On exit, if info = 0, work[0] returns the required lwork.
  * @param[in]     lwork  The dimension of the array work.
  *                       If n <= 1,               lwork >= 1.
  *                       If jobz = 'N' and n > 1, lwork >= n.
  *                       If jobz = 'V' and n > 1, lwork >= 2*n.
  *                       If lwork = -1, then a workspace query is assumed.
- * @param[out]    rwork  Single precision array, dimension (max(1,lrwork)).
+ * @param[out]    rwork  Array of dimension (max(1,lrwork)).
  *                       On exit, if info = 0, rwork[0] returns the required lrwork.
  * @param[in]     lrwork The dimension of array rwork.
  *                       If n <= 1,               lrwork >= 1.
  *                       If jobz = 'N' and n > 1, lrwork >= n.
  *                       If jobz = 'V' and n > 1, lrwork >= 1 + 5*n + 2*n**2.
  *                       If lrwork = -1, then a workspace query is assumed.
- * @param[out]    iwork  Integer array, dimension (max(1,liwork)).
+ * @param[out]    iwork  Array of dimension (max(1,liwork)).
  *                       On exit, if info = 0, iwork[0] returns the required liwork.
  * @param[in]     liwork The dimension of array iwork.
  *                       If jobz = 'N' or n <= 1, liwork >= 1.

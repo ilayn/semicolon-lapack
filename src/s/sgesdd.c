@@ -49,7 +49,7 @@ static const f32 ONE = 1.0f;
  * @param[in]     ldvt    Leading dimension of VT.
  * @param[out]    work    Array of dimension max(1, lwork).
  * @param[in]     lwork   Dimension of work. If lwork=-1, workspace query.
- * @param[out]    IWORK   Integer array of dimension 8*min(m,n).
+ * @param[out]    IWORK   Array of dimension 8*min(m,n).
  * @param[out]    info
  *                         - < 0: if info = -i, the i-th argument had an illegal value.
  *                         - = -4: if A had a NaN or an infinite entry.

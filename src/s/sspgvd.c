@@ -27,7 +27,7 @@
  * @param[in]     ldz     Leading dimension of Z. ldz >= 1, or ldz >= n if jobz='V'.
  * @param[out]    work    Workspace array. On exit, work[0] = required LWORK.
  * @param[in]     lwork   Length of work. See documentation for requirements.
- * @param[out]    iwork   Integer workspace. On exit, iwork[0] = required LIWORK.
+ * @param[out]    iwork   Workspace. On exit, iwork[0] = required LIWORK.
  * @param[in]     liwork  Length of iwork. See documentation for requirements.
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: SPPTRF/SSPEVD error.

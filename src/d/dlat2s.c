@@ -1,6 +1,6 @@
 /**
  * @file dlat2s.c
- * @brief Convert f64 precision triangular matrix to single precision.
+ * @brief Convert double precision triangular matrix to single precision.
  */
 
 #include <math.h>

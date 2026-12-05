@@ -17,20 +17,20 @@
  * @param[in]     uplo   = 'U': Upper triangle of A is stored;
  *                       = 'L': Lower triangle of A is stored.
  * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] AP     Double precision array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the symmetric
  *                       matrix A, packed columnwise.
  *                       On exit, AP is overwritten by values generated during
  *                       the reduction to tridiagonal form.
- * @param[out]    W      Double precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       If info = 0, the eigenvalues in ascending order.
- * @param[out]    Z      Double precision array, dimension (ldz, n).
+ * @param[out]    Z      Array of dimension (ldz, n).
  *                       If jobz = 'V', then if info = 0, Z contains the
  *                       orthonormal eigenvectors of the matrix A.
  *                       If jobz = 'N', then Z is not referenced.
  * @param[in]     ldz    The leading dimension of the array Z. ldz >= 1, and if
  *                       jobz = 'V', ldz >= max(1, n).
- * @param[out]    work   Double precision array, dimension (3*n).
+ * @param[out]    work   Array of dimension (3*n).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had an illegal value.

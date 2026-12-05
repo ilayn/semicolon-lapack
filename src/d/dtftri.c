@@ -28,7 +28,7 @@
  *          The order of the matrix A. n >= 0.
  *
  * @param[in,out] A
- *          Double precision array, dimension (n*(n+1)/2).
+ *          Array of dimension (n*(n+1)/2).
  *          On entry, the triangular matrix in RFP format.
  *          On exit, the (triangular) inverse of the original matrix.
  *

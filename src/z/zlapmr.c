@@ -28,7 +28,7 @@
  *          The number of columns of the matrix X. n >= 0.
  *
  * @param[in,out] X
- *          Double complex array, dimension (ldx, n).
+ *          Array of dimension (ldx, n).
  *          On entry, the M by N matrix X.
  *          On exit, X contains the permuted matrix X.
  *
@@ -36,7 +36,7 @@
  *          The leading dimension of the array X, ldx >= max(1, m).
  *
  * @param[in,out] K
- *          Integer array, dimension (m).
+ *          Array of dimension (m).
  *          On entry, K contains the permutation vector (0-based indices).
  *          K is used as internal workspace, but reset to its original
  *          value on output.

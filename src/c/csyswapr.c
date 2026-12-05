@@ -15,7 +15,7 @@
  *                      - `'U'`: Upper triangular, form is A = U*D*U**T
  *                      - `'L'`: Lower triangular, form is A = L*D*L**T
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,*)`.
+ * @param[in,out] A     Array of dimension `(lda,*)`.
  *                      On entry, the `n`-by-`n` matrix A. On exit, the
  *                      permuted matrix where the rows `i1` and `i2` and
  *                      columns `i1` and `i2` are interchanged.

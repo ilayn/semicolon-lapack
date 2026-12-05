@@ -22,7 +22,7 @@
  *          The order of the matrix A.  n >= 0.
  *
  * @param[in] AP
- *          Double complex array, dimension ( n*(n+1)/2 ),
+ *          Array of dimension ( n*(n+1)/2 ),
  *          On entry, the upper or lower triangular matrix A, packed
  *          columnwise in a linear array. The j-th column of A is stored
  *          in the array AP as follows:
@@ -30,7 +30,7 @@
  *          if UPLO = 'L', AP(i + (j-1)*(2n-j)/2) = A(i,j) for j<=i<=n.
  *
  * @param[out] ARF
- *          Double complex array, dimension ( n*(n+1)/2 ),
+ *          Array of dimension ( n*(n+1)/2 ),
  *          On exit, the upper or lower triangular matrix A stored in
  *          RFP format. For a further discussion see Notes below.
  *

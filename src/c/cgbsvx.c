@@ -113,8 +113,8 @@
  *                        Forward error bound for each solution vector.
  * @param[out]    berr    Array of dimension (`nrhs`).
  *                        Backward error for each solution vector.
- * @param[out]    work    Complex workspace array of dimension (`2*n`).
- * @param[out]    rwork   Real workspace array of dimension (`max(1,n)`).
+ * @param[out]    work    Workspace array of dimension (`2*n`).
+ * @param[out]    rwork   Workspace array of dimension (`max(1,n)`).
  *                        On exit, `rwork[0]` contains the reciprocal pivot growth
  *                        factor.
  * @param[out]    info

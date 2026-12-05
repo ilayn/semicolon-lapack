@@ -39,7 +39,7 @@
  * @param[out]    kb    The number of columns of A that were actually
  *                      factored. `kb` is either `nb-1` or `nb`, or `n` if
  *                      `n<=nb`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the symmetric matrix A.
  *                      If `uplo='U'`: the leading `n`-by-`n` upper
  *                      triangular part of A contains the upper triangular
@@ -61,7 +61,7 @@
  *                        of A. If `uplo='L'`: factor L in the subdiagonal
  *                        part of A.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[out]    E     Complex array of dimension `n`.
+ * @param[out]    E     Array of dimension `n`.
  *                      On exit, contains the superdiagonal (or
  *                      subdiagonal) elements of the symmetric block
  *                      diagonal matrix D with 1-by-1 or 2-by-2 diagonal
@@ -135,7 +135,7 @@
  *                           `-ipiv[k+1]-1=k+1`, no interchange occurred.
  *                      - In both cases, the recovered partner index is
  *                        always `>=k`.
- * @param[out]    W     Complex array of dimension `(ldw,nb)`.
+ * @param[out]    W     Array of dimension `(ldw,nb)`.
  * @param[in]     ldw   The leading dimension of the array W. `ldw>=max(1,n)`.
  * @param[out]    info
  *                         - `info=0`: successful exit

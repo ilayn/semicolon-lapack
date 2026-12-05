@@ -41,7 +41,7 @@ static const f32 TWO = 2.0f;
  * @param[out]    rank     The number of singular values > rcond*max(S).
  * @param[out]    work     Array of dimension at least
  *                          (9*n + 2*n*smlsiz + 8*n*nlvl + n*nrhs + (smlsiz+1)^2).
- * @param[out]    iwork    Integer array of dimension at least (3*n*nlvl + 11*n).
+ * @param[out]    iwork    Array of dimension at least (3*n*nlvl + 11*n).
  * @param[out]    info
  *                         - = 0: successful exit.
  *                         - < 0: if info = -i, the i-th argument had illegal value.

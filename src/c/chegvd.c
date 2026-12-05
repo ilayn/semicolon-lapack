@@ -24,11 +24,11 @@
  * @param[in,out] B       On entry, Hermitian positive definite B. On exit, Cholesky factor.
  * @param[in]     ldb     Leading dimension of B. ldb >= max(1, n).
  * @param[out]    W       Eigenvalues in ascending order.
- * @param[out]    work    Complex workspace array.
+ * @param[out]    work    Workspace array.
  * @param[in]     lwork   Length of work. If -1, workspace query.
- * @param[out]    rwork   Real workspace array.
+ * @param[out]    rwork   Workspace array.
  * @param[in]     lrwork  Length of rwork. If -1, workspace query.
- * @param[out]    iwork   Integer workspace array.
+ * @param[out]    iwork   Workspace array.
  * @param[in]     liwork  Length of iwork. If -1, workspace query.
  * @param[out]    info
  *                         - = 0: success; < 0: illegal argument; > 0: CPOTRF/CHEEVD error.

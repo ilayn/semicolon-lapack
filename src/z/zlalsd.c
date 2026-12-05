@@ -32,7 +32,7 @@
  * @param[in,out] E       Double array, dimension (N-1).
  *                        Contains the super-diagonal entries of the bidiagonal matrix.
  *                        On exit, E has been destroyed.
- * @param[in,out] B       Complex array, dimension (ldb, nrhs).
+ * @param[in,out] B       Array of dimension (ldb, nrhs).
  *                        On input, B contains the right hand sides of the least
  *                        squares problem. On output, B contains the solution X.
  * @param[in]     ldb     The leading dimension of B in the calling subprogram.
@@ -48,12 +48,12 @@
  *                        RCOND*max(S).
  * @param[out]    rank    The number of singular values of A greater than RCOND times
  *                        the largest singular value.
- * @param[out]    work    Complex array, dimension (N * NRHS).
+ * @param[out]    work    Array of dimension (N * NRHS).
  * @param[out]    rwork   Double array, dimension at least
  *                        (9*N + 2*N*SMLSIZ + 8*N*NLVL + 3*SMLSIZ*NRHS +
  *                        max((SMLSIZ+1)**2, N*(1+NRHS) + 2*NRHS)),
  *                        where NLVL = max(0, INT(LOG_2(MIN(M,N)/(SMLSIZ+1))) + 1).
- * @param[out]    iwork   Integer array, dimension at least (3*N*NLVL + 11*N).
+ * @param[out]    iwork   Array of dimension at least (3*N*NLVL + 11*N).
  * @param[out]    info    = 0: successful exit.
  *                        < 0: if info = -i, the i-th argument had an illegal value.
  *                             info = -5 or -6 if D or E contains a NaN or an

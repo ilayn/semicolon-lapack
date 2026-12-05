@@ -28,20 +28,20 @@
  *                   the selected cluster. To select the j-th eigenvalue,
  *                   SELECT(j) must be set to nonzero.
  * @param[in] n      The order of the matrix T. n >= 0.
- * @param[in,out] T  Complex array, dimension (ldt, n).
+ * @param[in,out] T  Array of dimension (ldt, n).
  *                   On entry, the upper triangular matrix T.
  *                   On exit, T is overwritten by the reordered matrix T,
  *                   with the selected eigenvalues as the leading diagonal
  *                   elements.
  * @param[in] ldt    The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] Q  Complex array, dimension (ldq, n).
+ * @param[in,out] Q  Array of dimension (ldq, n).
  *                   On entry, if compq = 'V', the matrix Q of Schur vectors.
  *                   On exit, if compq = 'V', Q has been postmultiplied by
  *                   the unitary transformation matrix which reorders T.
  *                   If compq = 'N', Q is not referenced.
  * @param[in] ldq    The leading dimension of Q. ldq >= 1, and if
  *                   compq = 'V', ldq >= n.
- * @param[out] W     Complex array, dimension (n).
+ * @param[out] W     Array of dimension (n).
  *                   The reordered eigenvalues of T, in the same order as
  *                   they appear on the diagonal of T.
  * @param[out] m     The dimension of the specified invariant subspace.
@@ -52,7 +52,7 @@
  * @param[out] sep   If job = 'V' or 'B', the estimated reciprocal condition
  *                   number of the specified invariant subspace.
  *                   If job = 'N' or 'E', sep is not referenced.
- * @param[out] work  Complex workspace array, dimension (max(1, lwork)).
+ * @param[out] work  Workspace array of dimension (max(1, lwork)).
  *                   On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in] lwork  The dimension of work.
  *                   If job = 'N', lwork >= 1;

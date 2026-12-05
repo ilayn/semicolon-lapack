@@ -21,13 +21,13 @@
  * @param[in] kl     The number of subdiagonals within the band of A. kl >= 0.
  * @param[in] ku     The number of superdiagonals within the band of A. ku >= 0.
  * @param[in] ncols  The number of columns of the matrix A. ncols >= 0.
- * @param[in] AB     Double complex array, dimension (ldab, n).
+ * @param[in] AB     Array of dimension (ldab, n).
  *                   On entry, the matrix A in band storage, in rows 0 to kl+ku
  *                   (0-based). The j-th column of A is stored in the j-th
  *                   column of the array AB as follows:
  *                   AB[ku+i-j + j*ldab] = A(i,j) for max(0,j-ku) <= i <= min(n-1,j+kl)
  * @param[in] ldab   The leading dimension of the array AB. ldab >= kl+ku+1.
- * @param[in] AFB    Double complex array, dimension (ldafb, n).
+ * @param[in] AFB    Array of dimension (ldafb, n).
  *                   Details of the LU factorization of the band matrix A, as
  *                   computed by ZGBTRF. U is stored as an upper triangular
  *                   band matrix with kl+ku superdiagonals in rows 0 to kl+ku

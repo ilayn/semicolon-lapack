@@ -28,11 +28,11 @@
  *                       0 <= ILO <= IHI <= N-1, if N > 0; ILO=0 and IHI=-1, if N=0.
  *                       Uses 0-based indexing.
  * @param[in]     ihi    See ILO. Uses 0-based indexing.
- * @param[in]     scale  Double precision array, dimension (N).
+ * @param[in]     scale  Array of dimension (N).
  *                       Details of the permutation and scaling factors, as returned
  *                       by ZGEBAL. Permutation indices are 0-based.
  * @param[in]     m      The number of columns of the matrix V. M >= 0.
- * @param[in,out] V      Complex*16 array, dimension (LDV,M).
+ * @param[in,out] V      Array of dimension (LDV,M).
  *                       On entry, the matrix of right or left eigenvectors to be
  *                       transformed, as returned by ZHSEIN or ZTREVC.
  *                       On exit, V is overwritten by the transformed eigenvectors.

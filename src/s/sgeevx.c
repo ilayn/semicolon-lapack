@@ -89,7 +89,7 @@
  *                    lwork >= max(1, 2*n), and if jobvl = 'V' or jobvr = 'V',
  *                    lwork >= 3*n. If sense = 'V' or 'B', lwork >= n*(n+6).
  *                    If lwork = -1, a workspace query is assumed.
- * @param[out] iwork  Integer array, dimension (2*n-2).
+ * @param[out] iwork  Array of dimension (2*n-2).
  *                    If sense = 'N' or 'E', not referenced.
  * @param[out] info
  *                         - = 0: successful exit

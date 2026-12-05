@@ -35,7 +35,7 @@
  *                        If JOBZ = 'N' and N > 1, LWORK >= 2*N+1.
  *                        If JOBZ = 'V' and N > 1, LWORK >= 1 + 6*N + 2*N**2.
  *                        If lwork = -1, workspace query only.
- * @param[out]    iwork   Integer workspace array, dimension (max(1, liwork)).
+ * @param[out]    iwork   Workspace array of dimension (max(1, liwork)).
  *                        On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in]     liwork  The dimension of iwork.
  *                        If N <= 1, LIWORK >= 1.

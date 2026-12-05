@@ -35,16 +35,16 @@
  *                             tridiagonal form.
  *                      = 'I': Compute eigenvectors of tridiagonal matrix also.
  * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the n diagonal elements of the tridiagonal
  *                      matrix.
  *                      On normal exit, D contains the eigenvalues, in descending
  *                      order.
- * @param[in,out] E     Double precision array, dimension (n-1).
+ * @param[in,out] E     Array of dimension (n-1).
  *                      On entry, the (n-1) subdiagonal elements of the tridiagonal
  *                      matrix.
  *                      On exit, E has been destroyed.
- * @param[in,out] Z     Complex*16 array, dimension (ldz, n).
+ * @param[in,out] Z     Array of dimension (ldz, n).
  *                      On entry, if compz = 'V', the unitary matrix used in the
  *                      reduction to tridiagonal form.
  *                      On exit, if compz = 'V', the orthonormal eigenvectors of the
@@ -56,7 +56,7 @@
  *                      If compz = 'N', then Z is not referenced.
  * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1, and if
  *                      compz = 'V' or 'I', ldz >= max(1, n).
- * @param[out]    work  Double precision array, dimension (4*n).
+ * @param[out]    work  Array of dimension (4*n).
  * @param[out]    info
  *                           Exit status:
  *                           - = 0: successful exit.

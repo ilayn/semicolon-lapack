@@ -43,7 +43,7 @@
  *          The scalar alpha.
  *
  * @param[in] A
- *          Double precision array, dimension (lda, ka)
+ *          Array of dimension (lda, ka)
  *          where ka is k when TRANS = 'N', and is n otherwise.
  *
  * @param[in] lda
@@ -53,7 +53,7 @@
  *          The scalar beta.
  *
  * @param[in,out] C
- *          Double precision array, dimension (n*(n+1)/2).
+ *          Array of dimension (n*(n+1)/2).
  *          The symmetric matrix C in RFP format.
  */
 void ssfrk(

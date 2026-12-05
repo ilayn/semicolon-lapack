@@ -13,12 +13,12 @@
  * This function computes `(a + b*r) * t` or `(a + d*(b/c)) * t` depending
  * on the value of `r`.
  *
- * @param[in] a Double precision scalar.
- * @param[in] b Double precision scalar.
- * @param[in] c Double precision scalar.
- * @param[in] d Double precision scalar.
- * @param[in] r Double precision scalar, precomputed as `d/c`.
- * @param[in] t Double precision scalar, precomputed as `1/(c + d*r)`.
+ * @param[in] a The scalar a in the above expression.
+ * @param[in] b The scalar b in the above expression.
+ * @param[in] c The scalar c in the above expression.
+ * @param[in] d The scalar d in the above expression.
+ * @param[in] r Precomputed as `d/c`.
+ * @param[in] t Precomputed as `1/(c + d*r)`.
  *
  * @return The computed value for use in complex division.
  *

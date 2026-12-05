@@ -37,49 +37,49 @@
  *          The number of columns in X11 and X21. 0 <= q <= min(p, m-p, m-q).
  *
  * @param[in,out] X11
- *          Double precision array, dimension (ldx11, q).
+ *          Array of dimension (ldx11, q).
  *
  * @param[in] ldx11
  *          The leading dimension of X11.
  *
  * @param[in,out] X12
- *          Double precision array, dimension (ldx12, m-q).
+ *          Array of dimension (ldx12, m-q).
  *
  * @param[in] ldx12
  *          The leading dimension of X12.
  *
  * @param[in,out] X21
- *          Double precision array, dimension (ldx21, q).
+ *          Array of dimension (ldx21, q).
  *
  * @param[in] ldx21
  *          The leading dimension of X21.
  *
  * @param[in,out] X22
- *          Double precision array, dimension (ldx22, m-q).
+ *          Array of dimension (ldx22, m-q).
  *
  * @param[in] ldx22
  *          The leading dimension of X22.
  *
  * @param[out] theta
- *          Double precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[out] phi
- *          Double precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *
  * @param[out] taup1
- *          Double precision array, dimension (p).
+ *          Array of dimension (p).
  *
  * @param[out] taup2
- *          Double precision array, dimension (m-p).
+ *          Array of dimension (m-p).
  *
  * @param[out] tauq1
- *          Double precision array, dimension (q).
+ *          Array of dimension (q).
  *
  * @param[out] tauq2
- *          Double precision array, dimension (m-q).
+ *          Array of dimension (m-q).
  *
  * @param[out] work
- *          Double precision array, dimension (lwork).
+ *          Array of dimension (lwork).
  *
  * @param[in] lwork
  *          The dimension of the array work. lwork >= m-q.

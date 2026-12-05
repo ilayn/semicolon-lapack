@@ -48,47 +48,47 @@
  *          The number of columns in X11 and X21. 0 <= q <= m.
  *
  * @param[in,out] X11
- *          Complex*16 array, dimension (ldx11, q).
+ *          Array of dimension (ldx11, q).
  *          On entry, part of the unitary matrix whose CSD is desired.
  *
  * @param[in] ldx11
  *          The leading dimension of X11. ldx11 >= max(1, p).
  *
  * @param[in,out] X21
- *          Complex*16 array, dimension (ldx21, q).
+ *          Array of dimension (ldx21, q).
  *          On entry, part of the unitary matrix whose CSD is desired.
  *
  * @param[in] ldx21
  *          The leading dimension of X21. ldx21 >= max(1, m-p).
  *
  * @param[out] theta
- *          Single precision array, dimension (r), where r = min(p, m-p, q, m-q).
+ *          Array of dimension (r), where r = min(p, m-p, q, m-q).
  *          C = DIAG( COS(THETA(1)), ... , COS(THETA(R)) ) and
  *          S = DIAG( SIN(THETA(1)), ... , SIN(THETA(R)) ).
  *
  * @param[out] U1
- *          Complex*16 array, dimension (ldu1, p).
+ *          Array of dimension (ldu1, p).
  *          If jobu1 = 'Y', U1 contains the P-by-P unitary matrix U1.
  *
  * @param[in] ldu1
  *          The leading dimension of U1. If jobu1 = 'Y', ldu1 >= max(1, p).
  *
  * @param[out] U2
- *          Complex*16 array, dimension (ldu2, m-p).
+ *          Array of dimension (ldu2, m-p).
  *          If jobu2 = 'Y', U2 contains the (M-P)-by-(M-P) unitary matrix U2.
  *
  * @param[in] ldu2
  *          The leading dimension of U2. If jobu2 = 'Y', ldu2 >= max(1, m-p).
  *
  * @param[out] V1T
- *          Complex*16 array, dimension (ldv1t, q).
+ *          Array of dimension (ldv1t, q).
  *          If jobv1t = 'Y', V1T contains the Q-by-Q unitary matrix V1**H.
  *
  * @param[in] ldv1t
  *          The leading dimension of V1T. If jobv1t = 'Y', ldv1t >= max(1, q).
  *
  * @param[out] work
- *          Complex*16 array, dimension (max(1, lwork)).
+ *          Array of dimension (max(1, lwork)).
  *          On exit, if info = 0, work[0] returns the optimal lwork.
  *
  * @param[in] lwork
@@ -96,7 +96,7 @@
  *          If lwork = -1, a workspace query is assumed.
  *
  * @param[out] rwork
- *          Single precision array, dimension (max(1, lrwork)).
+ *          Array of dimension (max(1, lrwork)).
  *          On exit, if info = 0, rwork[0] returns the optimal lrwork.
  *
  * @param[in] lrwork
@@ -104,7 +104,7 @@
  *          If lrwork = -1, a workspace query is assumed.
  *
  * @param[out] iwork
- *          Integer array, dimension (m - min(p, m-p, q, m-q)).
+ *          Array of dimension (m - min(p, m-p, q, m-q)).
  *
  * @param[out] info
  *                         - = 0: successful exit.

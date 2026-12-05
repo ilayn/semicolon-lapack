@@ -18,7 +18,7 @@
  *          The order of the matrices AP and A.  n >= 0.
  *
  * @param[in] A
- *          Single complex array, dimension (lda,n)
+ *          Array of dimension (lda,n)
  *          On exit, the triangular matrix A.  If UPLO = 'U', the leading
  *          n-by-n upper triangular part of A contains the upper
  *          triangular part of the matrix A, and the strictly lower
@@ -31,7 +31,7 @@
  *          The leading dimension of the array A.  lda >= max(1,n).
  *
  * @param[out] AP
- *          Single complex array, dimension (n*(n+1)/2)
+ *          Array of dimension (n*(n+1)/2)
  *          On exit, the upper or lower triangular matrix A, packed
  *          columnwise in a linear array. The j-th column of A is stored
  *          in the array AP as follows:

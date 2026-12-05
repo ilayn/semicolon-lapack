@@ -19,13 +19,13 @@
  * per element. Hence the routine is portable across machines with
  * integers of 32 bits or more.
  *
- * @param[in,out] iseed  Integer array, dimension (4).
+ * @param[in,out] iseed  Array of dimension (4).
  *                       On entry, the seed of the random number generator;
  *                       the array elements must be between 0 and 4095, and
  *                       iseed[3] must be odd.
  *                       On exit, the seed is updated.
  * @param[in]     n      The number of random numbers to be generated. n <= 128.
- * @param[out]    X      Double precision array, dimension (n).
+ * @param[out]    X      Array of dimension (n).
  *                       The generated random numbers.
  */
 

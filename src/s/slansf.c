@@ -32,12 +32,12 @@
  *          set to zero.
  *
  * @param[in] A
- *          Double precision array, dimension ( n*(n+1)/2 );
+ *          Array of dimension ( n*(n+1)/2 );
  *          On entry, the upper (if UPLO = 'U') or lower (if UPLO = 'L')
  *          part of the symmetric matrix A stored in RFP format.
  *
  * @param[out] work
- *          Double precision array, dimension (MAX(1,LWORK)),
+ *          Array of dimension (MAX(1,LWORK)),
  *          where LWORK >= n when NORM = 'I' or '1' or 'O'; otherwise,
  *          WORK is not referenced.
  *

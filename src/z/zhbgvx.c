@@ -26,15 +26,15 @@
  * @param[in]     n      The order of the matrices A and B. n >= 0.
  * @param[in]     ka     The number of super-/sub-diagonals of A. ka >= 0.
  * @param[in]     kb     The number of super-/sub-diagonals of B. kb >= 0.
- * @param[in,out] AB     Complex array, dimension (ldab, n).
+ * @param[in,out] AB     Array of dimension (ldab, n).
  *                        On entry, the Hermitian band matrix A.
  *                        On exit, contents are destroyed.
  * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in,out] BB     Complex array, dimension (ldbb, n).
+ * @param[in,out] BB     Array of dimension (ldbb, n).
  *                        On entry, the Hermitian band matrix B.
  *                        On exit, the split Cholesky factor S from zpbstf.
  * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    Q      Complex array, dimension (ldq, n). If jobz='V', the
+ * @param[out]    Q      Array of dimension (ldq, n). If jobz='V', the
  *                        transformation matrix.
  * @param[in]     ldq    The leading dimension of Q.
  *                        ldq >= 1, and if jobz='V', ldq >= max(1,n).
@@ -45,13 +45,13 @@
  * @param[in]     abstol The absolute error tolerance for eigenvalues.
  * @param[out]    m      The total number of eigenvalues found.
  * @param[out]    W      The eigenvalues in ascending order.
- * @param[out]    Z      Complex array, dimension (ldz, n). If jobz='V',
+ * @param[out]    Z      Array of dimension (ldz, n). If jobz='V',
  *                        the eigenvectors.
  * @param[in]     ldz    The leading dimension of Z.
  *                        ldz >= 1, and if jobz='V', ldz >= max(1,n).
- * @param[out]    work   Complex workspace array of dimension (n).
- * @param[out]    rwork  Double precision workspace array of dimension (7*n).
- * @param[out]    iwork  Integer workspace array of dimension (5*n).
+ * @param[out]    work   Workspace array of dimension (n).
+ * @param[out]    rwork  Workspace array of dimension (7*n).
+ * @param[out]    iwork  Workspace array of dimension (5*n).
  * @param[out]    ifail  If jobz='V', indices of eigenvectors that failed
  *                        to converge. Array of dimension (n).
  * @param[out]    info

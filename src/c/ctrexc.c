@@ -19,11 +19,11 @@
  *                       'N': do not update Q.
  * @param[in]     n      The order of the matrix T. n >= 0.
  *                       If n == 0, arguments ilst and ifst may be any value.
- * @param[in,out] T      Complex array, dimension (ldt, n).
+ * @param[in,out] T      Array of dimension (ldt, n).
  *                       On entry, the upper triangular matrix T.
  *                       On exit, the reordered upper triangular matrix.
  * @param[in]     ldt    The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] Q      Complex array, dimension (ldq, n).
+ * @param[in,out] Q      Array of dimension (ldq, n).
  *                       On entry, if compq = 'V', the matrix Q of Schur vectors.
  *                       On exit, if compq = 'V', Q has been postmultiplied by
  *                       the unitary transformation matrix Z which reorders T.

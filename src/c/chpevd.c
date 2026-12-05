@@ -18,7 +18,7 @@
  * @param[in]     uplo    = 'U':  Upper triangle of A is stored;
  *                          = 'L':  Lower triangle of A is stored.
  * @param[in]     n       The order of the matrix A.  N >= 0.
- * @param[in,out] AP      COMPLEX*16 array, dimension (N*(N+1)/2).
+ * @param[in,out] AP      Array of dimension (N*(N+1)/2).
  *                         On entry, the upper or lower triangle of the
  *                         Hermitian matrix A, packed columnwise in a linear
  *                         array.  The j-th column of A is stored in the array
@@ -29,9 +29,9 @@
  *                         j<=i<=n.
  *                         On exit, AP is overwritten by values generated during
  *                         the reduction to tridiagonal form.
- * @param[out]    W       DOUBLE PRECISION array, dimension (N).
+ * @param[out]    W       Array of dimension (N).
  *                         If INFO = 0, the eigenvalues in ascending order.
- * @param[out]    Z       COMPLEX*16 array, dimension (LDZ, N).
+ * @param[out]    Z       Array of dimension (LDZ, N).
  *                         If JOBZ = 'V', then if INFO = 0, Z contains the
  *                         orthonormal eigenvectors of the matrix A, with the
  *                         i-th column of Z holding the eigenvector associated
@@ -39,7 +39,7 @@
  *                         If JOBZ = 'N', then Z is not referenced.
  * @param[in]     ldz     The leading dimension of the array Z.  LDZ >= 1, and
  *                         if JOBZ = 'V', LDZ >= max(1,N).
- * @param[out]    work    COMPLEX*16 array, dimension (MAX(1,LWORK)).
+ * @param[out]    work    Array of dimension (MAX(1,LWORK)).
  *                         On exit, if INFO = 0, WORK(1) returns the required
  *                         LWORK.
  * @param[in]     lwork   The dimension of array WORK.
@@ -47,7 +47,7 @@
  *                         If JOBZ = 'N' and N > 1, LWORK must be at least N.
  *                         If JOBZ = 'V' and N > 1, LWORK must be at least 2*N.
  *                         If LWORK = -1, then a workspace query is assumed.
- * @param[out]    rwork   DOUBLE PRECISION array, dimension (MAX(1,LRWORK)).
+ * @param[out]    rwork   Array of dimension (MAX(1,LRWORK)).
  *                         On exit, if INFO = 0, RWORK(1) returns the required
  *                         LRWORK.
  * @param[in]     lrwork  The dimension of array RWORK.
@@ -56,7 +56,7 @@
  *                         If JOBZ = 'V' and N > 1, LRWORK must be at least
  *                         1 + 5*N + 2*N**2.
  *                         If LRWORK = -1, then a workspace query is assumed.
- * @param[out]    iwork   INTEGER array, dimension (MAX(1,LIWORK)).
+ * @param[out]    iwork   Array of dimension (MAX(1,LIWORK)).
  *                         On exit, if INFO = 0, IWORK(1) returns the required
  *                         LIWORK.
  * @param[in]     liwork  The dimension of array IWORK.

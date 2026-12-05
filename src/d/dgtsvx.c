@@ -85,7 +85,7 @@
  * @param[out]    berr   Array of dimension (`nrhs`).
  *                       Backward error for each solution vector.
  * @param[out]    work   Workspace array of dimension (`3*n`).
- * @param[out]    iwork  Integer workspace array of dimension (`n`).
+ * @param[out]    iwork  Workspace array of dimension (`n`).
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

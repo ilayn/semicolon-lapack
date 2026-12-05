@@ -18,13 +18,13 @@
  *                       = 3: real and imaginary parts each normal (0,1)
  *                       = 4: uniformly distributed on the disc abs(z) < 1
  *                       = 5: uniformly distributed on the circle abs(z) = 1
- * @param[in,out] iseed  Integer array, dimension (4).
+ * @param[in,out] iseed  Array of dimension (4).
  *                       On entry, the seed of the random number generator;
  *                       the array elements must be between 0 and 4095, and
  *                       iseed[3] must be odd.
  *                       On exit, the seed is updated.
  * @param[in]     n      The number of random numbers to be generated.
- * @param[out]    X      Complex*16 array, dimension (n).
+ * @param[out]    X      Array of dimension (n).
  *                       The generated random numbers.
  */
 

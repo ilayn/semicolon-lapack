@@ -32,21 +32,21 @@
  *                         = 'T': Transpose, apply Q^T.
  * @param[in]     m      The number of rows of C. m >= 0.
  * @param[in]     n      The number of columns of C. n >= 0.
- * @param[in]     A      Double precision array, dimension (lda, m) if SIDE = 'L',
+ * @param[in]     A      Array of dimension (lda, m) if SIDE = 'L',
  *                       (lda, n) if SIDE = 'R'.
  *                       The vectors which define the elementary reflectors,
  *                       as returned by DSYTRD.
  * @param[in]     lda    The leading dimension of A.
  *                       lda >= max(1, m) if SIDE = 'L'; lda >= max(1, n) if SIDE = 'R'.
- * @param[in]     tau    Double precision array, dimension (m-1) if SIDE = 'L',
+ * @param[in]     tau    Array of dimension (m-1) if SIDE = 'L',
  *                       (n-1) if SIDE = 'R'.
  *                       TAU(i) must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by DSYTRD.
- * @param[in,out] C      Double precision array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C or Q^T*C or C*Q^T or C*Q.
  * @param[in]     ldc    The leading dimension of C. ldc >= max(1, m).
- * @param[out]    work   Double precision array, dimension (max(1, lwork)).
+ * @param[out]    work   Array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork  The dimension of the array work.
  *                       If SIDE = 'L', lwork >= max(1, n);

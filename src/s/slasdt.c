@@ -12,9 +12,9 @@
  * @param[in]     n      The number of diagonal elements of the bidiagonal matrix.
  * @param[out]    lvl    The number of levels on the computation tree.
  * @param[out]    nd     The number of nodes on the tree.
- * @param[out]    inode  Integer array, dimension (n). On exit, centers of subproblems.
- * @param[out]    ndiml  Integer array, dimension (n). On exit, row dimensions of left children.
- * @param[out]    ndimr  Integer array, dimension (n). On exit, row dimensions of right children.
+ * @param[out]    inode  Array of dimension (n). On exit, centers of subproblems.
+ * @param[out]    ndiml  Array of dimension (n). On exit, row dimensions of left children.
+ * @param[out]    ndimr  Array of dimension (n). On exit, row dimensions of right children.
  * @param[in]     msub   The maximum row dimension each subproblem at the bottom of the tree can be of.
  */
 void slasdt(const INT n, INT* lvl, INT* nd,

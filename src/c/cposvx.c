@@ -122,7 +122,7 @@
  * @param[out]    berr   Array of dimension (`nrhs`).
  *                       The componentwise relative backward error of each
  *                       solution vector.
- * @param[out]    work   Complex array of dimension `2*n`.
+ * @param[out]    work   Array of dimension `2*n`.
  * @param[out]    rwork  Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit

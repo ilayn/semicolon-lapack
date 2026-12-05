@@ -15,7 +15,7 @@
  *                      - `'U'`: Upper triangular part of A is stored
  *                      - `'L'`: Lower triangular part of A is stored
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Single complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, the Hermitian matrix A. On exit, rows
  *                      `i1` and `i2` and columns `i1` and `i2` are
  *                      interchanged. The unused triangle is not referenced.

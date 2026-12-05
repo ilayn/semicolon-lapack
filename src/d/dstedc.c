@@ -22,13 +22,13 @@
  *                               matrix used to reduce the original matrix to
  *                               tridiagonal form.
  * @param[in]     n     The dimension of the symmetric tridiagonal matrix. n >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the diagonal elements of the tridiagonal matrix.
  *                      On exit, if info = 0, the eigenvalues in ascending order.
- * @param[in,out] E     Double precision array, dimension (n-1).
+ * @param[in,out] E     Array of dimension (n-1).
  *                      On entry, the subdiagonal elements of the tridiagonal matrix.
  *                      On exit, E has been destroyed.
- * @param[in,out] Z     Double precision array, dimension (ldz, n).
+ * @param[in,out] Z     Array of dimension (ldz, n).
  *                      On entry, if compz = 'V', then Z contains the orthogonal
  *                      matrix used in the reduction to tridiagonal form.
  *                      On exit, if info = 0, then if compz = 'V', Z contains the
@@ -38,7 +38,7 @@
  *                      If compz = 'N', then Z is not referenced.
  * @param[in]     ldz   The leading dimension of the array Z. ldz >= 1.
  *                      If eigenvectors are desired, then ldz >= max(1,n).
- * @param[out]    work  Double precision array, dimension (max(1,lwork)).
+ * @param[out]    work  Array of dimension (max(1,lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The dimension of the array work.
  *                      If compz = 'N' or n <= 1 then lwork must be at least 1.
@@ -51,7 +51,7 @@
  *                      equal to the minimum divide size, usually 25, then lwork need
  *                      only be max(1, 2*(n-1)).
  *                      If lwork = -1, then a workspace query is assumed.
- * @param[out]    iwork Integer array, dimension (max(1,liwork)).
+ * @param[out]    iwork Array of dimension (max(1,liwork)).
  *                      On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in]     liwork The dimension of the array iwork.
  *                      If compz = 'N' or n <= 1 then liwork must be at least 1.

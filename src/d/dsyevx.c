@@ -41,7 +41,7 @@
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of work. LWORK >= 1 when N <= 1, otherwise 8*N.
  *                        If lwork = -1, workspace query only.
- * @param[out]    iwork   Integer workspace array, dimension (5*N).
+ * @param[out]    iwork   Workspace array of dimension (5*N).
  * @param[out]    ifail   If JOBZ = 'V', indices of eigenvectors that failed to converge.
  *                        If JOBZ = 'N', IFAIL is not referenced.
  * @param[out]    info

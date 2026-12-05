@@ -18,18 +18,18 @@
  *                      the triangular matrix A. n >= 0.
  * @param[in]     l     The number of rows of the upper trapezoidal part of B.
  *                      min(m,n) >= l >= 0. See Further Details.
- * @param[in,out] A     Double precision array, dimension (lda,n).
+ * @param[in,out] A     Array of dimension (lda,n).
  *                      On entry, the upper triangular n-by-n matrix A.
  *                      On exit, the elements on and above the diagonal contain
  *                      the upper triangular matrix R.
  * @param[in]     lda   The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B     Double precision array, dimension (ldb,n).
+ * @param[in,out] B     Array of dimension (ldb,n).
  *                      On entry, the pentagonal m-by-n matrix B. The first m-l
  *                      rows are rectangular, and the last l rows are upper
  *                      trapezoidal.
  *                      On exit, B contains the pentagonal matrix V.
  * @param[in]     ldb   The leading dimension of B. ldb >= max(1,m).
- * @param[out]    T     Double precision array, dimension (ldt,n).
+ * @param[out]    T     Array of dimension (ldt,n).
  *                      The n-by-n upper triangular factor T of the block
  *                      reflector. See Further Details.
  * @param[in]     ldt   The leading dimension of T. ldt >= max(1,n).

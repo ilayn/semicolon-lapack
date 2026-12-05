@@ -26,18 +26,18 @@
  * @param[in]     nb      The block size used for the storage of T. k >= nb >= 1.
  *                        This must be the same value of nb used to generate T
  *                        in DTPQRT.
- * @param[in]     V       Double precision array, dimension (ldv,k).
+ * @param[in]     V       Array of dimension (ldv,k).
  *                        The i-th column must contain the vector which defines
  *                        the elementary reflector H(i), as returned by DTPQRT
  *                        in B.
  * @param[in]     ldv     The leading dimension of V.
  *                        If side = 'L', ldv >= max(1,m);
  *                        if side = 'R', ldv >= max(1,n).
- * @param[in]     T       Double precision array, dimension (ldt,k).
+ * @param[in]     T       Array of dimension (ldt,k).
  *                        The upper triangular factors of the block reflectors
  *                        as returned by DTPQRT, stored as a nb-by-k matrix.
  * @param[in]     ldt     The leading dimension of T. ldt >= nb.
- * @param[in,out] A       Double precision array, dimension (lda,n) if side='L'
+ * @param[in,out] A       Array of dimension (lda,n) if side='L'
  *                        or (lda,k) if side='R'.
  *                        On entry, the k-by-n or m-by-k matrix A.
  *                        On exit, A is overwritten by the corresponding block
@@ -45,12 +45,12 @@
  * @param[in]     lda     The leading dimension of A.
  *                        If side = 'L', lda >= max(1,k);
  *                        if side = 'R', lda >= max(1,m).
- * @param[in,out] B       Double precision array, dimension (ldb,n).
+ * @param[in,out] B       Array of dimension (ldb,n).
  *                        On entry, the m-by-n matrix B.
  *                        On exit, B is overwritten by the corresponding block
  *                        of Q*C or Q**T*C or C*Q or C*Q**T.
  * @param[in]     ldb     The leading dimension of B. ldb >= max(1,m).
- * @param[out]    work    Double precision array. Dimension is n*nb if side='L',
+ * @param[out]    work    Array. Dimension is n*nb if side='L',
  *                        or m*nb if side='R'.
  * @param[out]    info
  *                         - = 0: successful exit.

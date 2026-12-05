@@ -19,15 +19,15 @@
  * 1994.
  *
  * @param[in]     n     The number of rows and columns in the matrix. n >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, D contains the diagonal elements of the
  *                      bidiagonal matrix whose SVD is desired. On normal exit,
  *                      D contains the singular values in decreasing order.
- * @param[in,out] E     Double precision array, dimension (n).
+ * @param[in,out] E     Array of dimension (n).
  *                      On entry, elements E[0:n-2] contain the off-diagonal elements
  *                      of the bidiagonal matrix whose SVD is desired.
  *                      On exit, E is overwritten.
- * @param[out]    work  Double precision array, dimension (4*n).
+ * @param[out]    work  Array of dimension (4*n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value

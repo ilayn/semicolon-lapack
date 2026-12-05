@@ -57,11 +57,11 @@
  *                          = 'I': the IL-th through IU-th eigenvalues will be found
  *                                 (0-based indices).
  * @param[in]     n       The order of the matrix. n >= 0.
- * @param[in,out] D       Double precision array, dimension (n).
+ * @param[in,out] D       Array of dimension (n).
  *                        On entry, the n diagonal elements of the tridiagonal matrix.
  *                        On exit, D may be multiplied by a constant factor chosen
  *                        to avoid over/underflow in computing the eigenvalues.
- * @param[in,out] E       Double precision array, dimension (max(1,n-1)).
+ * @param[in,out] E       Array of dimension (max(1,n-1)).
  *                        On entry, the (n-1) subdiagonal elements of the tridiagonal
  *                        matrix in elements 0 to n-2.
  *                        On exit, E may be multiplied by a constant factor chosen
@@ -87,23 +87,23 @@
  *                        or equal to zero, then EPS*|T| will be used in its place.
  * @param[out]    m       The total number of eigenvalues found. 0 <= m <= n.
  *                        If range = 'A', m = n, and if range = 'I', m = iu-il+1.
- * @param[out]    W       Double precision array, dimension (n).
+ * @param[out]    W       Array of dimension (n).
  *                        The first m elements contain the selected eigenvalues in
  *                        ascending order.
- * @param[out]    Z       Double precision array, dimension (ldz, max(1,m)).
+ * @param[out]    Z       Array of dimension (ldz, max(1,m)).
  *                        If jobz = 'V', then if info = 0, the first m columns of Z
  *                        contain the orthonormal eigenvectors of the matrix
  *                        corresponding to the selected eigenvalues.
  * @param[in]     ldz     The leading dimension of the array Z. ldz >= 1, and if
  *                        jobz = 'V', ldz >= max(1,n).
- * @param[out]    isuppz  Integer array, dimension (2*max(1,m)).
+ * @param[out]    isuppz  Array of dimension (2*max(1,m)).
  *                        The support of the eigenvectors in Z, i.e., the indices
  *                        indicating the nonzero elements in Z (0-based).
- * @param[out]    work    Double precision array, dimension (max(1,lwork)).
+ * @param[out]    work    Array of dimension (max(1,lwork)).
  *                        On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork   The dimension of the array work. lwork >= max(1,20*n).
  *                        If lwork = -1, then a workspace query is assumed.
- * @param[out]    iwork   Integer array, dimension (max(1,liwork)).
+ * @param[out]    iwork   Array of dimension (max(1,liwork)).
  *                        On exit, if info = 0, iwork[0] returns the optimal liwork.
  * @param[in]     liwork  The dimension of the array iwork. liwork >= max(1,10*n).
  *                        If liwork = -1, then a workspace query is assumed.

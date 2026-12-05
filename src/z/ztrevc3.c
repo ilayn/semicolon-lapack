@@ -43,21 +43,21 @@
  * @param[in] howmny  'A': compute all right and/or left eigenvectors;
  *                    'B': compute all, backtransformed by VR and/or VL;
  *                    'S': compute selected eigenvectors (as indicated by select).
- * @param[in] select  Integer array, dimension (n).
+ * @param[in] select  Array of dimension (n).
  *                    If howmny = 'S', select specifies which eigenvectors to compute.
  *                    Not referenced if howmny = 'A' or 'B'.
  * @param[in] n       The order of the matrix T. n >= 0.
- * @param[in,out] T   Double complex array, dimension (ldt, n).
+ * @param[in,out] T   Array of dimension (ldt, n).
  *                    The upper triangular matrix T. T is modified, but restored
  *                    on exit.
  * @param[in] ldt     The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] VL  Double complex array, dimension (ldvl, mm).
+ * @param[in,out] VL  Array of dimension (ldvl, mm).
  *                    On entry, if howmny = 'B', must contain an n-by-n matrix Q.
  *                    On exit, contains the left eigenvectors.
  *                    Not referenced if side = 'R'.
  * @param[in] ldvl    The leading dimension of VL. ldvl >= 1, and if
  *                    side = 'L' or 'B', ldvl >= n.
- * @param[in,out] VR  Double complex array, dimension (ldvr, mm).
+ * @param[in,out] VR  Array of dimension (ldvr, mm).
  *                    On entry, if howmny = 'B', must contain an n-by-n matrix Q.
  *                    On exit, contains the right eigenvectors.
  *                    Not referenced if side = 'L'.
@@ -65,11 +65,11 @@
  *                    side = 'R' or 'B', ldvr >= n.
  * @param[in] mm      The number of columns in VL and/or VR. mm >= m.
  * @param[out] m      The number of columns actually used to store eigenvectors.
- * @param[out] work   Double complex array, dimension (max(1, lwork)).
+ * @param[out] work   Array of dimension (max(1, lwork)).
  * @param[in] lwork   Dimension of work. lwork >= max(1, 2*n).
  *                    For optimum performance, lwork >= n + 2*n*nb.
  *                    If lwork = -1, workspace query.
- * @param[out] rwork  Double precision array, dimension (max(1, lrwork)).
+ * @param[out] rwork  Array of dimension (max(1, lrwork)).
  * @param[in] lrwork  Dimension of rwork. lrwork >= max(1, n).
  *                    If lrwork = -1, workspace query.
  * @param[out] info

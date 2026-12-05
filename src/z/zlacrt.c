@@ -15,11 +15,11 @@
  * where c and s are complex and the vectors x and y are complex.
  *
  * @param[in]     n     The number of elements in the vectors CX and CY.
- * @param[in,out] cx    Complex array, dimension (N).
+ * @param[in,out] cx    Array of dimension (N).
  *                      On input, the vector x.
  *                      On output, CX is overwritten with c*x + s*y.
  * @param[in]     incx  The increment between successive values of CX. incx <> 0.
- * @param[in,out] cy    Complex array, dimension (N).
+ * @param[in,out] cy    Array of dimension (N).
  *                      On input, the vector y.
  *                      On output, CY is overwritten with -s*x + c*y.
  * @param[in]     incy  The increment between successive values of CY. incy <> 0.

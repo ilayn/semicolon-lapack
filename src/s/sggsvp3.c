@@ -51,7 +51,7 @@
  * @param[in]     ldv     Leading dimension of V.
  * @param[out]    Q       Orthogonal matrix Q (dimension ldq,n).
  * @param[in]     ldq     Leading dimension of Q.
- * @param[out]    iwork   Integer workspace of dimension n.
+ * @param[out]    iwork   Workspace array of dimension n.
  * @param[out]    tau     Workspace of dimension n.
  * @param[out]    work    Workspace of dimension lwork.
  * @param[in]     lwork   Dimension of work.

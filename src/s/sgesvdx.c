@@ -58,7 +58,7 @@ static const f32 ONE = 1.0f;
  * @param[in]     ldvt    Leading dimension of VT. ldvt >= 1; ldvt >= ns if jobvt='V'.
  * @param[out]    work    Workspace array of dimension lwork.
  * @param[in]     lwork   Dimension of work. If lwork = -1, workspace query.
- * @param[out]    iwork   Integer workspace of dimension 12*min(m,n).
+ * @param[out]    iwork   Workspace array of dimension 12*min(m,n).
  * @param[out]    info
  *                         - = 0: success.
  *                         - < 0: illegal argument.

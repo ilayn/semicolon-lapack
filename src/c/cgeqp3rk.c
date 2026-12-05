@@ -38,7 +38,7 @@
  *          The relative tolerance for maximum column 2-norm.
  *
  * @param[in,out] A
- *          Complex*16 array, dimension (lda, n+nrhs).
+ *          Array of dimension (lda, n+nrhs).
  *          On entry, the M-by-N matrix A and M-by-NRHS matrix B.
  *          On exit, the factors of A and Q(K)**H * B.
  *
@@ -55,13 +55,13 @@
  *          The ratio maxc2nrmk / maxc2nrm.
  *
  * @param[out] jpiv
- *          Integer array, dimension (n). Column pivot indices.
+ *          Array of dimension (n). Column pivot indices.
  *
  * @param[out] tau
- *          Complex*16 array, dimension (min(m, n)).
+ *          Array of dimension (min(m, n)).
  *
  * @param[out] work
- *          Complex*16 workspace of size (max(1, lwork)).
+ *          Workspace array of size (max(1, lwork)).
  *          On exit, work[0] returns the optimal lwork.
  *
  * @param[in] lwork
@@ -70,11 +70,11 @@
  *          If lwork = -1, then a workspace query is assumed.
  *
  * @param[out] rwork
- *          Single precision array, dimension (2*n).
+ *          Array of dimension (2*n).
  *          Used to store partial and exact column 2-norms.
  *
  * @param[out] iwork
- *          Integer array, dimension (n-1).
+ *          Array of dimension (n-1).
  *
  * @param[out] info
  *                         - = 0: successful exit

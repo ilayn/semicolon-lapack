@@ -31,7 +31,7 @@
  *          m-q <= min(p, m-p, q).
  *
  * @param[in,out] X11
- *          Double precision array, dimension (ldx11, q).
+ *          Array of dimension (ldx11, q).
  *          On entry, the top block of the matrix X to be reduced.
  *          On exit, the columns of tril(X11) specify reflectors for P1
  *          and the rows of triu(X11,1) specify reflectors for Q1.
@@ -40,7 +40,7 @@
  *          The leading dimension of X11. ldx11 >= p.
  *
  * @param[in,out] X21
- *          Double precision array, dimension (ldx21, q).
+ *          Array of dimension (ldx21, q).
  *          On entry, the bottom block of the matrix X to be reduced.
  *          On exit, the columns of tril(X21) specify reflectors for P2.
  *
@@ -48,36 +48,36 @@
  *          The leading dimension of X21. ldx21 >= m-p.
  *
  * @param[out] theta
- *          Double precision array, dimension (q).
+ *          Array of dimension (q).
  *          The entries of the bidiagonal blocks B11, B21 are defined by
  *          theta and phi.
  *
  * @param[out] phi
- *          Double precision array, dimension (q-1).
+ *          Array of dimension (q-1).
  *          The entries of the bidiagonal blocks B11, B21 are defined by
  *          theta and phi.
  *
  * @param[out] taup1
- *          Double precision array, dimension (m-q).
+ *          Array of dimension (m-q).
  *          The scalar factors of the elementary reflectors that define P1.
  *
  * @param[out] taup2
- *          Double precision array, dimension (m-q).
+ *          Array of dimension (m-q).
  *          The scalar factors of the elementary reflectors that define P2.
  *
  * @param[out] tauq1
- *          Double precision array, dimension (q).
+ *          Array of dimension (q).
  *          The scalar factors of the elementary reflectors that define Q1.
  *
  * @param[out] phantom
- *          Double precision array, dimension (m).
+ *          Array of dimension (m).
  *          The routine computes an M-by-1 column vector Y that is
  *          orthogonal to the columns of [ X11; X21 ]. PHANTOM(1:P) and
  *          PHANTOM(P+1:M) contain Householder vectors for Y(1:P) and
  *          Y(P+1:M), respectively.
  *
  * @param[out] work
- *          Double precision array, dimension (lwork).
+ *          Array of dimension (lwork).
  *
  * @param[in] lwork
  *          The dimension of the array work. lwork >= m-q.

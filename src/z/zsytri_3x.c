@@ -26,7 +26,7 @@
  *                      - `'U'`: Upper triangle of A is stored
  *                      - `'L'`: Lower triangle of A is stored
  * @param[in]     n     The order of the matrix A. `n>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      On entry, diagonal of the block diagonal matrix D
  *                      and factors U or L as computed by `zsytrf_rk` or
  *                      `zsytrf_bk`:
@@ -49,7 +49,7 @@
  *                      inverse is formed and the part of A above the
  *                      diagonal is not referenced.
  * @param[in]     lda   The leading dimension of the array A. `lda>=max(1,n)`.
- * @param[in]     E     Complex array of dimension `n`.
+ * @param[in]     E     Array of dimension `n`.
  *                      On entry, contains the superdiagonal (or
  *                      subdiagonal) elements of the symmetric block
  *                      diagonal matrix D with 1-by-1 or 2-by-2 diagonal
@@ -63,7 +63,7 @@
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `zsytrf_rk` or `zsytrf_bk`.
- * @param[out]    work  Complex array of dimension `(n+nb+1,nb+3)`.
+ * @param[out]    work  Array of dimension `(n+nb+1,nb+3)`.
  * @param[in]     nb    Block size.
  * @param[out]    info
  *                         - `info=0`: successful exit

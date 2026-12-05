@@ -32,8 +32,8 @@
  * @param[in]     lda    The leading dimension of the array A (lda >= max(1,n)).
  * @param[out]    rcond  The reciprocal of the condition number of the matrix A,
  *                       computed as RCOND = 1/(norm(A) * norm(inv(A))).
- * @param[out]    work   Complex workspace array of dimension (2*n).
- * @param[out]    rwork  Real workspace array of dimension (n).
+ * @param[out]    work   Workspace array of dimension (2*n).
+ * @param[out]    rwork  Workspace array of dimension (n).
  * @param[out]    info
  *                           Exit status:
  *                           - = 0: successful exit

@@ -30,11 +30,11 @@
  * @param[in]     uplo   = 'U':  Upper triangles of A and B are stored;
  *                        = 'L':  Lower triangles of A and B are stored.
  * @param[in]     n      The order of the matrices A and B.  n >= 0.
- * @param[in,out] AP     Complex array, dimension (n*(n+1)/2).
+ * @param[in,out] AP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       matrix A, packed columnwise in a linear array.
  *                       On exit, the contents of AP are destroyed.
- * @param[in,out] BP     Complex array, dimension (n*(n+1)/2).
+ * @param[in,out] BP     Array of dimension (n*(n+1)/2).
  *                       On entry, the upper or lower triangle of the Hermitian
  *                       matrix B, packed columnwise in a linear array.
  *                       On exit, the triangular factor U or L from the Cholesky
@@ -53,18 +53,18 @@
  *                       Not referenced if RANGE = 'A' or 'V'.
  * @param[in]     abstol The absolute error tolerance for the eigenvalues.
  * @param[out]    m      The total number of eigenvalues found. 0 <= m <= n.
- * @param[out]    W      Double precision array, dimension (n).
+ * @param[out]    W      Array of dimension (n).
  *                       On normal exit, the first m elements contain the selected
  *                       eigenvalues in ascending order.
- * @param[out]    Z      Complex array, dimension (ldz, n).
+ * @param[out]    Z      Array of dimension (ldz, n).
  *                       If JOBZ = 'V', the first m columns of Z contain the
  *                       orthonormal eigenvectors.
  * @param[in]     ldz    The leading dimension of the array Z. ldz >= 1, and if
  *                       JOBZ = 'V', ldz >= max(1,n).
- * @param[out]    work   Complex array, dimension (2*n).
- * @param[out]    rwork  Double precision array, dimension (7*n).
- * @param[out]    iwork  Integer array, dimension (5*n).
- * @param[out]    ifail  Integer array, dimension (n).
+ * @param[out]    work   Array of dimension (2*n).
+ * @param[out]    rwork  Array of dimension (7*n).
+ * @param[out]    iwork  Array of dimension (5*n).
+ * @param[out]    ifail  Array of dimension (n).
  *                       If JOBZ = 'V', then if info = 0, the first m elements of
  *                       IFAIL are zero. If info > 0, then IFAIL contains the
  *                       indices of the eigenvectors that failed to converge.

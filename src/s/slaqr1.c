@@ -22,14 +22,14 @@
  * This is useful for starting double implicit shift bulges in the QR algorithm.
  *
  * @param[in] n       Order of the matrix H. n must be either 2 or 3.
- * @param[in] H       Double precision array, dimension (ldh, n).
+ * @param[in] H       Array of dimension (ldh, n).
  *                    The 2-by-2 or 3-by-3 matrix H.
  * @param[in] ldh     Leading dimension of H. ldh >= n.
  * @param[in] sr1     Real part of first shift.
  * @param[in] si1     Imaginary part of first shift.
  * @param[in] sr2     Real part of second shift.
  * @param[in] si2     Imaginary part of second shift.
- * @param[out] v      Double precision array, dimension (n).
+ * @param[out] v      Array of dimension (n).
  *                    A scalar multiple of the first column of the matrix K.
  */
 SEMICOLON_API void slaqr1(const INT n, const f32* H, const INT ldh,

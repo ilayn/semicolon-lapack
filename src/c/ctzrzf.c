@@ -21,7 +21,7 @@
  *
  * @param[in]     m     The number of rows of the matrix A. m >= 0.
  * @param[in]     n     The number of columns of the matrix A. n >= m.
- * @param[in,out] A     Single complex array, dimension (lda, n).
+ * @param[in,out] A     Array of dimension (lda, n).
  *                      On entry, the leading M-by-N upper trapezoidal part of the
  *                      array A must contain the matrix to be factorized.
  *                      On exit, the leading M-by-M upper triangular part of A
@@ -29,9 +29,9 @@
  *                      N of the first M rows of A, with the array TAU, represent the
  *                      unitary matrix Z as a product of M elementary reflectors.
  * @param[in]     lda   The leading dimension of the array A. lda >= max(1, m).
- * @param[out]    tau   Single complex array, dimension (m).
+ * @param[out]    tau   Array of dimension (m).
  *                      The scalar factors of the elementary reflectors.
- * @param[out]    work  Single complex array, dimension (max(1, lwork)).
+ * @param[out]    work  Array of dimension (max(1, lwork)).
  *                      On exit, if info = 0, work[0] returns the optimal lwork.
  * @param[in]     lwork The dimension of the array work. lwork >= max(1, m).
  *                      For optimum performance lwork >= m*nb, where nb is

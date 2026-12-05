@@ -12,12 +12,12 @@
  * using the Pal-Walker-Kahan variant of the QL or QR algorithm.
  *
  * @param[in]     n     The order of the matrix. n >= 0.
- * @param[in,out] D     Double precision array, dimension (n).
+ * @param[in,out] D     Array of dimension (n).
  *                      On entry, the n diagonal elements of the tridiagonal
  *                      matrix.
  *                      On exit, if info = 0, the eigenvalues in ascending
  *                      order.
- * @param[in,out] E     Double precision array, dimension (n-1).
+ * @param[in,out] E     Array of dimension (n-1).
  *                      On entry, the (n-1) subdiagonal elements of the
  *                      tridiagonal matrix.
  *                      On exit, E has been destroyed.

@@ -28,19 +28,19 @@
  *                       defines the matrix Q.
  *                       If SIDE = 'L', m >= k >= 0;
  *                       if SIDE = 'R', n >= k >= 0.
- * @param[in]     A      Double complex array, dimension (lda, k).
+ * @param[in]     A      Array of dimension (lda, k).
  *                       Part of the data structure to represent Q as returned by ZGEQR.
  * @param[in]     lda    The leading dimension of the array A.
  *                       If SIDE = 'L', lda >= max(1, m);
  *                       if SIDE = 'R', lda >= max(1, n).
- * @param[in]     T      Double complex array, dimension (max(5, tsize)).
+ * @param[in]     T      Array of dimension (max(5, tsize)).
  *                       Part of the data structure to represent Q as returned by ZGEQR.
  * @param[in]     tsize  The dimension of the array T. tsize >= 5.
- * @param[in,out] C      Double complex array, dimension (ldc, n).
+ * @param[in,out] C      Array of dimension (ldc, n).
  *                       On entry, the M-by-N matrix C.
  *                       On exit, C is overwritten by Q*C, Q^H*C, C*Q^H, or C*Q.
  * @param[in]     ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work   Double complex workspace array, dimension (max(1, lwork)).
+ * @param[out]    work   Workspace array of dimension (max(1, lwork)).
  *                       On exit, if info = 0, work[0] returns the minimal lwork.
  * @param[in]     lwork  The dimension of the array work.
  *                       If min(m,n,k) = 0, lwork >= 1.

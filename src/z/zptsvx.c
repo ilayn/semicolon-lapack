@@ -52,7 +52,7 @@
  *                       of columns of the matrices B and X. `nrhs>=0`.
  * @param[in]     D      Array of dimension `n`.
  *                       The n diagonal elements of the tridiagonal matrix A.
- * @param[in]     E      Complex array of dimension `n-1`.
+ * @param[in]     E      Array of dimension `n-1`.
  *                       The (n-1) subdiagonal elements of the tridiagonal
  *                       matrix A.
  * @param[in,out] DF     Array of dimension `n`.
@@ -62,7 +62,7 @@
  *                       If `fact='N'`, then DF is an output argument and on
  *                       exit contains the n diagonal elements of the diagonal
  *                       matrix D from the L*D*L**H factorization of A.
- * @param[in,out] EF     Complex array of dimension `n-1`.
+ * @param[in,out] EF     Array of dimension `n-1`.
  *                       If `fact='F'`, then EF is an input argument and on
  *                       entry contains the (n-1) subdiagonal elements of the
  *                       unit bidiagonal factor L from the L*D*L**H factorization
@@ -70,10 +70,10 @@
  *                       If `fact='N'`, then EF is an output argument and on exit
  *                       contains the (n-1) subdiagonal elements of the unit
  *                       bidiagonal factor L from the L*D*L**H factorization of A.
- * @param[in]     B      Complex array of dimension `(ldb,nrhs)`.
+ * @param[in]     B      Array of dimension `(ldb,nrhs)`.
  *                       The n-by-nrhs right hand side matrix B.
  * @param[in]     ldb    The leading dimension of the array B. `ldb>=max(1,n)`.
- * @param[out]    X      Complex array of dimension `(ldx,nrhs)`.
+ * @param[out]    X      Array of dimension `(ldx,nrhs)`.
  *                       If `info=0` or `info=n+1`, the n-by-nrhs solution matrix X.
  * @param[in]     ldx    The leading dimension of the array X. `ldx>=max(1,n)`.
  * @param[out]    rcond  The reciprocal condition number of the matrix A.
@@ -86,7 +86,7 @@
  * @param[out]    berr   Array of dimension `nrhs`.
  *                       The componentwise relative backward error of each
  *                       solution vector X(j).
- * @param[out]    work   Complex array of dimension `n`.
+ * @param[out]    work   Array of dimension `n`.
  * @param[out]    rwork  Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit

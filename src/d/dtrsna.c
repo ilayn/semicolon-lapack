@@ -26,7 +26,7 @@
  * @param[in] howmny  = 'A': compute condition numbers for all eigenpairs;
  *                    = 'S': compute condition numbers for selected eigenpairs
  *                           specified by the array select.
- * @param[in] select  Integer array, dimension (n). If howmny = 'S', select
+ * @param[in] select  Array of dimension (n). If howmny = 'S', select
  *                    specifies the eigenpairs for which condition numbers are
  *                    required (nonzero = selected). If howmny = 'A', not referenced.
  * @param[in] n       The order of the matrix T. n >= 0.
@@ -53,7 +53,7 @@
  *                    If job = 'E', work is not referenced.
  * @param[in] ldwork  The leading dimension of work. ldwork >= 1;
  *                    if job = 'V' or 'B', ldwork >= n.
- * @param[out] iwork  Integer array, dimension (2*(n-1)).
+ * @param[out] iwork  Array of dimension (2*(n-1)).
  *                    If job = 'E', iwork is not referenced.
  * @param[out] info
  *                         - = 0: successful exit

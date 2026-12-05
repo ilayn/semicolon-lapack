@@ -20,7 +20,7 @@
  * @param[in]     n     The order of the matrix A. `n>=0`.
  * @param[in]     nrhs  The number of right hand sides, i.e., the number of
  *                      columns of the matrix B. `nrhs>=0`.
- * @param[in,out] A     Complex array of dimension `(lda,n)`.
+ * @param[in,out] A     Array of dimension `(lda,n)`.
  *                      The block diagonal matrix D and the multipliers used
  *                      to obtain the factor U or L as computed by `csytrf`.
  *                      Note that A is input/output. At the start of the
@@ -30,11 +30,11 @@
  * @param[in]     ipiv  Array of dimension `n`.
  *                      Details of the interchanges and the block structure
  *                      of D as determined by `csytrf`.
- * @param[in,out] B     Complex array of dimension `(ldb,nrhs)`.
+ * @param[in,out] B     Array of dimension `(ldb,nrhs)`.
  *                      On entry, the right hand side matrix B.
  *                      On exit, the solution matrix X.
  * @param[in]     ldb   The leading dimension of the array B. `ldb>=max(1,n)`.
- * @param[out]    work  Complex array of dimension `n`.
+ * @param[out]    work  Array of dimension `n`.
  * @param[out]    info
  *                         - `info=0`: successful exit
  *                         - `info<0`: if `info=-i`, the i-th argument had an illegal

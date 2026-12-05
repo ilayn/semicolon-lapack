@@ -26,22 +26,22 @@
  * @param[in]     m1      The dimension of X1 and the number of rows in Q1. 0 <= M1.
  * @param[in]     m2      The dimension of X2 and the number of rows in Q2. 0 <= M2.
  * @param[in]     n       The number of columns in Q1 and Q2. 0 <= N.
- * @param[in,out] X1      Complex*16 array, dimension (M1).
+ * @param[in,out] X1      Array of dimension (M1).
  *                        On entry, the top part of the vector to be orthogonalized.
  *                        On exit, the top part of the projected vector.
  * @param[in]     incx1   Increment for entries of X1.
- * @param[in,out] X2      Complex*16 array, dimension (M2).
+ * @param[in,out] X2      Array of dimension (M2).
  *                        On entry, the bottom part of the vector to be
  *                        orthogonalized. On exit, the bottom part of the projected
  *                        vector.
  * @param[in]     incx2   Increment for entries of X2.
- * @param[in]     Q1      Complex*16 array, dimension (LDQ1, N).
+ * @param[in]     Q1      Array of dimension (LDQ1, N).
  *                        The top part of the orthonormal basis matrix.
  * @param[in]     ldq1    The leading dimension of Q1. LDQ1 >= M1.
- * @param[in]     Q2      Complex*16 array, dimension (LDQ2, N).
+ * @param[in]     Q2      Array of dimension (LDQ2, N).
  *                        The bottom part of the orthonormal basis matrix.
  * @param[in]     ldq2    The leading dimension of Q2. LDQ2 >= M2.
- * @param[out]    work    Complex*16 array, dimension (LWORK).
+ * @param[out]    work    Array of dimension (LWORK).
  * @param[in]     lwork   The dimension of the array WORK. LWORK >= N.
  * @param[out]    info    = 0: successful exit.
  *                        < 0: if INFO = -i, the i-th argument had an illegal value.

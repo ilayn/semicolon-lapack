@@ -32,7 +32,7 @@
  *                                backtransformed by the matrices in VR and/or VL;
  *                         = 'S': compute selected right and/or left eigenvectors,
  *                                specified by the logical array select.
- * @param[in]     select  Integer array, dimension (n).
+ * @param[in]     select  Array of dimension (n).
  *                        If howmny='S', select specifies the eigenvectors to be
  *                        computed. Nonzero means compute the eigenvector.
  * @param[in]     n       The order of the matrices S and P. n >= 0.

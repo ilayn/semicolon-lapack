@@ -12,16 +12,16 @@
  * sin (S) is complex, and the vectors CX and CY are complex.
  *
  * @param[in]     n     The number of elements in the vectors CX and CY.
- * @param[in,out] CX    Complex*16 array, dimension (N).
+ * @param[in,out] CX    Array of dimension (N).
  *                      On input, the vector X.
  *                      On output, CX is overwritten with C*X + S*Y.
  * @param[in]     incx  The increment between successive values of CX. INCX <> 0.
- * @param[in,out] CY    Complex*16 array, dimension (N).
+ * @param[in,out] CY    Array of dimension (N).
  *                      On input, the vector Y.
  *                      On output, CY is overwritten with -CONJG(S)*X + C*Y.
  * @param[in]     incy  The increment between successive values of CY. INCY <> 0.
- * @param[in]     c     Single precision.
- * @param[in]     s     Complex*16.
+ * @param[in]     c     Real scalar.
+ * @param[in]     s     Complex scalar.
  *                      C and S define a rotation
  *                         [  C          S  ]
  *                         [ -conjg(S)   C  ]

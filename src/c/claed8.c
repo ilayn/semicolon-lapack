@@ -25,7 +25,7 @@
  * @param[in]     qsiz    The dimension of the unitary matrix used to reduce
  *                        the dense or band matrix to tridiagonal form.
  *                        QSIZ >= N if ICOMPQ = 1.
- * @param[in,out] Q       Complex array, dimension (LDQ, N).
+ * @param[in,out] Q       Array of dimension (LDQ, N).
  *                        On entry, Q contains the eigenvectors of the partially
  *                        solved system which has been previously updated in matrix
  *                        multiplies with other partially solved eigensystems.
@@ -33,7 +33,7 @@
  *                        eigenvectors (those which were deflated) in its last
  *                        N-K columns.
  * @param[in]     ldq     The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[in,out] D       Single precision array, dimension (N).
+ * @param[in,out] D       Array of dimension (N).
  *                        On entry, the eigenvalues of the two submatrices to be
  *                        combined.
  *                        On exit, the trailing (N-K) updated eigenvalues
@@ -45,47 +45,47 @@
  *                        SLAED3.
  * @param[in]     cutpnt  The location of the last eigenvalue in the leading
  *                        sub-matrix. min(1,N) <= CUTPNT <= N.
- * @param[in,out] Z       Single precision array, dimension (N).
+ * @param[in,out] Z       Array of dimension (N).
  *                        On entry, Z contains the updating vector (the last row
  *                        of the first sub-eigenvector matrix and the first row of
  *                        the second sub-eigenvector matrix).
  *                        On exit, the contents of Z are destroyed by the updating
  *                        process.
- * @param[out]    dlambda Single precision array, dimension (N).
+ * @param[out]    dlambda Array of dimension (N).
  *                        A copy of the first K eigenvalues which will be used by
  *                        SLAED3 to form the secular equation.
- * @param[out]    Q2      Complex array, dimension (LDQ2, N).
+ * @param[out]    Q2      Array of dimension (LDQ2, N).
  *                        A copy of the first K eigenvectors which will be used by
  *                        SLAED7 in a matrix multiply (SGEMM) to update the new
  *                        eigenvectors.
  * @param[in]     ldq2    The leading dimension of the array Q2. LDQ2 >= max(1,N).
- * @param[out]    W       Single precision array, dimension (N).
+ * @param[out]    W       Array of dimension (N).
  *                        The first k values of the final deflation-altered z-vector
  *                        and will be passed to SLAED3.
- * @param[out]    indxp   Integer array, dimension (N).
+ * @param[out]    indxp   Array of dimension (N).
  *                        The permutation used to place deflated values of D at the
  *                        end of the array. INDXP(0:K-1) points to the nondeflated
  *                        D-values and INDXP(K:N-1) points to the deflated
  *                        eigenvalues.
- * @param[out]    indx    Integer array, dimension (N).
+ * @param[out]    indx    Array of dimension (N).
  *                        The permutation used to sort the contents of D into
  *                        ascending order.
- * @param[in]     indxq   Integer array, dimension (N).
+ * @param[in]     indxq   Array of dimension (N).
  *                        The permutation which separately sorts the two
  *                        sub-problems in D into ascending order. Note that
  *                        elements in the second half of this permutation must
  *                        first have CUTPNT added to their values in order to be
  *                        accurate.
- * @param[out]    perm    Integer array, dimension (N).
+ * @param[out]    perm    Array of dimension (N).
  *                        The permutations (from deflation and sorting) to be applied
  *                        to each eigenblock.
  * @param[out]    givptr  The number of Givens rotations which took place in this
  *                        subproblem.
- * @param[out]    givcol  Integer array, dimension (2 * N).
+ * @param[out]    givcol  Array of dimension (2 * N).
  *                        Each pair of numbers indicates a pair of columns to take
  *                        place in a Givens rotation. Stored column-major with
  *                        leading dimension 2.
- * @param[out]    givnum  Single precision array, dimension (2 * N).
+ * @param[out]    givnum  Array of dimension (2 * N).
  *                        Each number indicates the C and S values to be used in the
  *                        corresponding Givens rotation. Stored column-major with
  *                        leading dimension 2.

@@ -33,8 +33,8 @@
  * @param[in]     ldx    The leading dimension of X. ldx >= max(1,n).
  * @param[out]    ferr   The forward error bound for each solution vector. Array of dimension (nrhs).
  * @param[out]    berr   The backward error for each solution vector. Array of dimension (nrhs).
- * @param[out]    work   Complex workspace array of dimension (2*n).
- * @param[out]    rwork  Double precision workspace array of dimension (n).
+ * @param[out]    work   Workspace array of dimension (2*n).
+ * @param[out]    rwork  Workspace array of dimension (n).
  * @param[out]    info
  *                         - = 0: successful exit
  *                         - < 0: if info = -i, the i-th argument had an illegal value
