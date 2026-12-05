@@ -12,55 +12,57 @@
 /**
  * ZLALSD uses the singular value decomposition of A to solve the least
  * squares problem of finding X to minimize the Euclidean norm of each
- * column of A*X-B, where A is N-by-N upper bidiagonal, and X and B
- * are N-by-NRHS. The solution X overwrites B.
+ * column of `A*X-B`, where A is `n`-by-`n` upper bidiagonal, and X and B
+ * are `n`-by-`nrhs`. The solution X overwrites B.
  *
- * The singular values of A smaller than RCOND times the largest
+ * The singular values of A smaller than `rcond` times the largest
  * singular value are treated as zero in solving the least squares
  * problem; in this case a minimum norm solution is returned.
- * The actual singular values are returned in D in ascending order.
+ * The actual singular values are returned in `D` in ascending order.
  *
- * @param[in]     uplo    = 'U': D and E define an upper bidiagonal matrix.
- *                        = 'L': D and E define a lower bidiagonal matrix.
+ * @param[in]     uplo
+ *                        - `'U'`: `D` and `E` define an upper bidiagonal matrix.
+ *                        - `'L'`: `D` and `E` define a lower bidiagonal matrix.
  * @param[in]     smlsiz  The maximum size of the subproblems at the bottom of the
  *                        computation tree.
- * @param[in]     n       The dimension of the bidiagonal matrix. n >= 0.
- * @param[in]     nrhs    The number of columns of B. nrhs must be at least 1.
- * @param[in,out] D       Double array, dimension (N).
- *                        On entry D contains the main diagonal of the bidiagonal
- *                        matrix. On exit, if info = 0, D contains its singular values.
- * @param[in,out] E       Double array, dimension (N-1).
+ * @param[in]     n       The dimension of the bidiagonal matrix. `n>=0`.
+ * @param[in]     nrhs    The number of columns of `B`. `nrhs` must be at least 1.
+ * @param[in,out] D       Array of dimension (`n`).
+ *                        On entry `D` contains the main diagonal of the bidiagonal
+ *                        matrix. On exit, if `info=0`, `D` contains its singular values.
+ * @param[in,out] E       Array of dimension (`n-1`).
  *                        Contains the super-diagonal entries of the bidiagonal matrix.
- *                        On exit, E has been destroyed.
- * @param[in,out] B       Array of dimension (ldb, nrhs).
- *                        On input, B contains the right hand sides of the least
- *                        squares problem. On output, B contains the solution X.
- * @param[in]     ldb     The leading dimension of B in the calling subprogram.
- *                        ldb must be at least max(1, N).
- * @param[in]     rcond   The singular values of A less than or equal to RCOND times
+ *                        On exit, `E` has been destroyed.
+ * @param[in,out] B       Array of dimension (`ldb`, `nrhs`).
+ *                        On input, `B` contains the right hand sides of the least
+ *                        squares problem. On output, `B` contains the solution X.
+ * @param[in]     ldb     The leading dimension of `B` in the calling subprogram.
+ *                        `ldb` must be at least `max(1,n)`.
+ * @param[in]     rcond   The singular values of A less than or equal to `rcond` times
  *                        the largest singular value are treated as zero in solving
- *                        the least squares problem. If RCOND is negative,
+ *                        the least squares problem. If `rcond<=0` or `rcond>=1`,
  *                        machine precision is used instead.
- *                        For example, if diag(S)*X=B were the least squares problem,
- *                        where diag(S) is a diagonal matrix of singular values, the
- *                        solution would be X(i) = B(i) / S(i) if S(i) is greater than
- *                        RCOND*max(S), and X(i) = 0 if S(i) is less than or equal to
- *                        RCOND*max(S).
- * @param[out]    rank    The number of singular values of A greater than RCOND times
+ *                        For example, if `diag(S)*X=B` were the least squares problem,
+ *                        where `diag(S)` is a diagonal matrix of singular values, the
+ *                        solution would be `X(i) = B(i) / S(i)` if `S(i)` is greater than
+ *                        `rcond*max(S)`, and `X(i) = 0` if `S(i)` is less than or equal to
+ *                        `rcond*max(S)`.
+ * @param[out]    rank    The number of singular values of A greater than `rcond` times
  *                        the largest singular value.
- * @param[out]    work    Array of dimension (N * NRHS).
- * @param[out]    rwork   Double array, dimension at least
- *                        (9*N + 2*N*SMLSIZ + 8*N*NLVL + 3*SMLSIZ*NRHS +
- *                        max((SMLSIZ+1)**2, N*(1+NRHS) + 2*NRHS)),
- *                        where NLVL = max(0, INT(LOG_2(MIN(M,N)/(SMLSIZ+1))) + 1).
- * @param[out]    iwork   Array of dimension at least (3*N*NLVL + 11*N).
- * @param[out]    info    = 0: successful exit.
- *                        < 0: if info = -i, the i-th argument had an illegal value.
- *                             info = -5 or -6 if D or E contains a NaN or an
- *                             infinity; XERBLA is not called in that case.
- *                        > 0: The algorithm failed to compute a singular value while
- *                             working on the submatrix lying in rows and columns
- *                             INFO/(N+1) through MOD(INFO,N+1).
+ * @param[out]    work    Workspace array of dimension (`n*nrhs`).
+ * @param[out]    rwork   Workspace array of dimension at least
+ *                        `9*n + 2*n*smlsiz + 8*n*nlvl + 3*smlsiz*nrhs + max((smlsiz+1)**2, n*(1+nrhs) + 2*nrhs)`,
+ *                        where `nlvl = max(0, int(log_2(n/(smlsiz+1))) + 1)`.
+ * @param[out]    iwork   Workspace array of dimension at least
+ *                        `3*n*nlvl + 11*n`.
+ * @param[out]    info
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                          `info=-5` or `-6` if `D` or `E` contains a NaN or an
+ *                          infinity; XERBLA is not called in that case.
+ *                        - `info>0`: The algorithm failed to compute a singular value while
+ *                          working on the submatrix lying in rows and columns
+ *                          `info/(n+1)` through `mod(info,n+1)`.
  */
 void zlalsd(const char* uplo, const INT smlsiz, const INT n, const INT nrhs,
             f64* restrict D, f64* restrict E,

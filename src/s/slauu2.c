@@ -11,28 +11,29 @@
  * factor U or L is stored in the upper or lower triangular part of
  * the array A.
  *
- * If UPLO = 'U' or 'u' then the upper triangle of the result is stored,
+ * If `uplo='U'` or `'u'` then the upper triangle of the result is stored,
  * overwriting the factor U in A.
- * If UPLO = 'L' or 'l' then the lower triangle of the result is stored,
+ * If `uplo='L'` or `'l'` then the lower triangle of the result is stored,
  * overwriting the factor L in A.
  *
  * This is the unblocked form of the algorithm, calling Level 2 BLAS.
  *
- * @param[in]     uplo  Specifies whether the triangular factor stored in the
- *                      array A is upper or lower triangular:
- *                      = 'U': Upper triangular
- *                      = 'L': Lower triangular
- * @param[in]     n     The order of the triangular factor U or L. n >= 0.
- * @param[in,out] A     Array of dimension (lda, n).
- *                      On entry, the triangular factor U or L.
- *                      On exit, if UPLO = 'U', the upper triangle of A is
- *                      overwritten with the upper triangle of the product U * U**T;
- *                      if UPLO = 'L', the lower triangle of A is overwritten with
- *                      the lower triangle of the product L**T * L.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1, n).
+ * @param[in]     uplo   Specifies whether the triangular factor stored in the array A
+ *                       is upper or lower triangular:
+ *                       - `'U'`: Upper triangular
+ *                       - `'L'`: Lower triangular
+ * @param[in]     n      The order of the triangular factor U or L. `n>=0`.
+ * @param[in,out] A      Array of dimension `(lda,n)`.
+ *                       On entry, the triangular factor U or L.
+ *                       On exit, if `uplo='U'`, the upper triangle of A is
+ *                       overwritten with the upper triangle of the product U * U**T;
+ *                       if `uplo='L'`, the lower triangle of A is overwritten with
+ *                       the lower triangle of the product L**T * L.
+ * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -k, the k-th argument had an illegal value
+ *                         - `info=0`: successful exit
+ *                         - `info<0`: if `info=-k`, the k-th argument had an illegal
+ *                           value
  */
 void slauu2(
     const char* uplo,

@@ -13,61 +13,103 @@
 /**
  * ZGELSY computes the minimum-norm solution to a complex linear least
  * squares problem:
+ * @rst
+ * .. code-block:: text
+ *
  *     minimize || A * X - B ||
- * using a complete orthogonal factorization of A. A is an M-by-N
+ * @endrst
+ * using a complete orthogonal factorization of A. A is an `m`-by-`n`
  * matrix which may be rank-deficient.
  *
  * Several right hand side vectors b and solution vectors x can be
  * handled in a single call; they are stored as the columns of the
- * M-by-NRHS right hand side matrix B and the N-by-NRHS solution
+ * `m`-by-`nrhs` right hand side matrix B and the `n`-by-`nrhs` solution
  * matrix X.
  *
  * The routine first computes a QR factorization with column pivoting:
+ * @rst
+ * .. code-block:: text
+ *
  *     A * P = Q * [ R11 R12 ]
  *                 [  0  R22 ]
+ * @endrst
  * with R11 defined as the largest leading submatrix whose estimated
- * condition number is less than 1/RCOND. The order of R11, RANK,
+ * condition number is less than `1/rcond`. The order of R11, `rank`,
  * is the effective rank of A.
  *
  * Then, R22 is considered to be negligible, and R12 is annihilated
  * by unitary transformations from the right, arriving at the
  * complete orthogonal factorization:
- *    A * P = Q * [ T11 0 ] * Z
- *                [  0  0 ]
- * The minimum-norm solution is then
- *    X = P * Z**H [ inv(T11)*Q1**H*B ]
- *                 [        0         ]
- * where Q1 consists of the first RANK columns of Q.
+ * @rst
+ * .. code-block:: text
  *
- * @param[in]     m      The number of rows of A. m >= 0.
- * @param[in]     n      The number of columns of A. n >= 0.
- * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       On entry, the m-by-n matrix A.
- *                       On exit, overwritten by details of the complete
- *                       orthogonal factorization.
- * @param[in]     lda    Leading dimension of A. lda >= max(1, m).
- * @param[in,out] B      Array of dimension (ldb, nrhs).
- *                       On entry, the m-by-nrhs right hand side matrix.
- *                       On exit, the n-by-nrhs solution matrix X.
- * @param[in]     ldb    Leading dimension of B. ldb >= max(1, m, n).
- * @param[in,out] jpvt   Array of dimension (n).
- *                       On entry, if jpvt[i] != 0, the i-th column of A is
- *                       permuted to the front of AP; otherwise column i is free.
- *                       On exit, if jpvt[i] = k, then the i-th column of A*P
- *                       was the k-th column of A.
- * @param[in]     rcond  Used to determine effective rank of A. Columns
- *                       whose condition number exceeds 1/rcond are treated
- *                       as zero.
- * @param[out]    rank   The effective rank of A, i.e., the order of R11.
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, work[0] returns the optimal lwork.
- * @param[in]     lwork  Dimension of work.
- *                       If lwork == -1, workspace query only.
- * @param[out]    rwork  Array of dimension (2*n).
+ *     A * P = Q * [ T11 0 ] * Z
+ *                 [  0  0 ]
+ * @endrst
+ * The minimum-norm solution is then
+ * @rst
+ * .. code-block:: text
+ *
+ *     X = P * Z**H [ inv(T11)*Q1**H*B ]
+ *                  [        0         ]
+ * @endrst
+ * where Q1 consists of the first `rank` columns of Q.
+ *
+ * This routine is basically identical to the original xGELSX except
+ * three differences:
+ * - The permutation of matrix B (the right hand side) is faster and
+ *   more simple.
+ * - The call to the subroutine xGEQPF has been substituted by the
+ *   call to the subroutine xGEQP3. This subroutine is a Blas-3
+ *   version of the QR factorization with column pivoting.
+ * - Matrix B (the right hand side) is updated with Blas-3.
+ *
+ * @param[in]     m      The number of rows of the matrix `A`. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix `A`. `n>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of
+ *                       columns of matrices B and X. `nrhs>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `m`-by-`n` matrix `A`.
+ *                       On exit, `A` has been overwritten by details of its
+ *                       complete orthogonal factorization.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `nrhs`).
+ *                       On entry, the `m`-by-`nrhs` right hand side matrix B.
+ *                       On exit, the `n`-by-`nrhs` solution matrix X.
+ *                       If `m=0` or `n=0`, `B` is not referenced.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,m,n)`.
+ * @param[in,out] jpvt   Array of dimension (`n`).
+ *                       On entry, if `jpvt[i]!=0`, column i of A is permuted
+ *                       to the front of `A*P`, otherwise column i is a free column.
+ *                       On exit, if `jpvt[i]=k`, then column i of `A*P`
+ *                       was column k of A.
+ * @param[in]     rcond  `rcond` is used to determine the effective rank of `A`, which
+ *                       is defined as the order of the largest leading triangular
+ *                       submatrix R11 in the QR factorization with pivoting of `A`,
+ *                       whose estimated condition number `< 1/rcond`.
+ * @param[out]    rank   The effective rank of `A`, i.e., the order of the submatrix
+ *                       R11. This is the same as the order of the submatrix T11
+ *                       in the complete orthogonal factorization of `A`.
+ *                       If `nrhs=0`, `rank=0` on output.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       The unblocked strategy requires that:
+ *                       `lwork>=mn + max(2*mn, n+1, mn+nrhs)`
+ *                       where `mn = min(m,n)`.
+ *                       The block algorithm requires that:
+ *                       `lwork>=mn + max(2*mn, nb*(n+1), mn+mn*nb, mn+nb*nrhs)`
+ *                       where nb is an upper bound on the blocksize returned
+ *                       by ILAENV for the routines ZGEQP3, ZTZRZF, ZTZRQF, ZUNMQR,
+ *                       and ZUNMRZ.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork  Workspace array of dimension (`2*n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void zgelsy(const INT m, const INT n, const INT nrhs,
             c128* restrict A, const INT lda,

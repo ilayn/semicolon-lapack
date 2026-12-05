@@ -10,54 +10,89 @@
 
 /**
  * CGELST solves overdetermined or underdetermined complex linear systems
- * involving an M-by-N matrix A, or its conjugate-transpose, using a QR or LQ
- * factorization of A with compact WY representation of Q.
+ * involving an `m`-by-`n` matrix `A`, or its conjugate-transpose, using a QR
+ * or LQ factorization of `A` with compact WY representation of Q.
  *
- * It is assumed that A has full rank.
+ * It is assumed that A has full rank, and only a rudimentary protection
+ * against rank-deficient matrices is provided. This subroutine only detects
+ * exact rank-deficiency, where a diagonal element of the triangular factor
+ * of A is exactly zero.
  *
- * @param[in] trans
- *          = 'N': the linear system involves A;
- *          = 'C': the linear system involves A**H.
+ * It is conceivable for one (or more) of the diagonal elements of the triangular
+ * factor of A to be subnormally tiny numbers without this subroutine signalling
+ * an error. The solutions computed for such almost-rank-deficient matrices may
+ * be less accurate due to a loss of numerical precision.
  *
- * @param[in] m
- *          The number of rows of the matrix A. m >= 0.
+ * The following options are provided:
  *
- * @param[in] n
- *          The number of columns of the matrix A. n >= 0.
+ * 1. If `trans='N'` and `m>=n`: find the least squares solution of
+ *    an overdetermined system, i.e., solve the least squares problem
+ *    `minimize || B - A*X ||`.
+ * 2. If `trans='N'` and `m<n`: find the minimum norm solution of
+ *    an underdetermined system `A * X = B`.
+ * 3. If `trans='C'` and `m>=n`: find the minimum norm solution of
+ *    an underdetermined system `A**H * X = B`.
+ * 4. If `trans='C'` and `m<n`: find the least squares solution of
+ *    an overdetermined system, i.e., solve the least squares problem
+ *    `minimize || B - A**H * X ||`.
  *
- * @param[in] nrhs
- *          The number of right hand sides. nrhs >= 0.
+ * Several right hand side vectors b and solution vectors x can be
+ * handled in a single call; they are stored as the columns of the
+ * `m`-by-`nrhs` right hand side matrix B and the `n`-by-`nrhs` solution
+ * matrix X.
  *
- * @param[in,out] A
- *          Array of dimension (lda, n).
- *          On entry, the M-by-N matrix A.
- *          On exit, the factors from QR or LQ factorization.
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, m).
- *
- * @param[in,out] B
- *          Array of dimension (ldb, nrhs).
- *          On entry, the right hand side matrix B.
- *          On exit, the solution matrix X.
- *
- * @param[in] ldb
- *          The leading dimension of the array B. ldb >= max(1, m, n).
- *
- * @param[out] work
- *          Workspace array of size (max(1, lwork)).
- *          On exit, work[0] returns the optimal lwork.
- *
- * @param[in] lwork
- *          The dimension of the array work.
- *          lwork >= max(1, mn + max(mn, nrhs)).
- *          If lwork = -1, then a workspace query is assumed.
- *
- * @param[out] info
- *                         - = 0:  successful exit
- *                         - < 0:  if info = -i, the i-th argument had an illegal value
- *                         - > 0:  if info = i, the i-th diagonal element of the triangular
- *                           factor is zero.
+ * @param[in]     trans
+ *                       - `'N'`: the linear system involves A;
+ *                       - `'C'`: the linear system involves `A**H`.
+ * @param[in]     m      The number of rows of the matrix `A`. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix `A`. `n>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of
+ *                       columns of the matrices B and X. `nrhs>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `m`-by-`n` matrix `A`.
+ *                       On exit,
+ *                       if `m>=n`, `A` is overwritten by details of its QR
+ *                       factorization as returned by CGEQRT;
+ *                       if `m<n`, `A` is overwritten by details of its LQ
+ *                       factorization as returned by CGELQT.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `nrhs`).
+ *                       On entry, the matrix B of right hand side vectors, stored
+ *                       columnwise; B is `m`-by-`nrhs` if `trans='N'`, or `n`-by-`nrhs`
+ *                       if `trans='C'`.
+ *                       On exit, if `info=0`, `B` is overwritten by the solution
+ *                       vectors, stored columnwise:
+ *                       if `trans='N'` and `m>=n`, rows 0 to `n-1` of `B` contain the
+ *                       least squares solution vectors; the residual sum of squares
+ *                       for the solution in each column is given by the sum of
+ *                       squares of the modulus of elements `n` to `m-1` in that column;
+ *                       if `trans='N'` and `m<n`, rows 0 to `n-1` of `B` contain the
+ *                       minimum norm solution vectors;
+ *                       if `trans='C'` and `m>=n`, rows 0 to `m-1` of `B` contain the
+ *                       minimum norm solution vectors;
+ *                       if `trans='C'` and `m<n`, rows 0 to `m-1` of `B` contain the
+ *                       least squares solution vectors; the residual sum of squares
+ *                       for the solution in each column is given by the sum of
+ *                       squares of the modulus of elements `m` to `n-1` in that column.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,m,n)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       `lwork>=max(1, mn + max(mn,nrhs))`.
+ *                       For optimal performance,
+ *                       `lwork>=max(1, (mn + max(mn,nrhs))*nb)`,
+ *                       where `mn = min(m,n)` and nb is the optimum block size.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, the i-th diagonal element of the
+ *                         triangular factor of A is exactly zero, so that A does not
+ *                         have full rank; the least squares solution could not be
+ *                         computed.
  */
 void cgelst(
     const char* trans,

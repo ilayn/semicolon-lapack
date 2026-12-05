@@ -1,5 +1,7 @@
-/** @file dtrcon.c
- * @brief DTRCON estimates the reciprocal condition number of a triangular matrix. */
+/**
+ * @file dtrcon.c
+ * @brief DTRCON estimates the reciprocal condition number of a triangular matrix.
+ */
 
 #include <math.h>
 #include "semicolon_cblas.h"
@@ -12,31 +14,41 @@
  * The norm of A is computed and an estimate is obtained for
  * norm(inv(A)), then the reciprocal of the condition number is
  * computed as
- *    RCOND = 1 / ( norm(A) * norm(inv(A)) ).
+ * @rst
+ * .. code-block:: text
+ *
+ *     rcond = 1 / ( norm(A) * norm(inv(A)) ).
+ * @endrst
  *
  * @param[in]     norm   Specifies whether the 1-norm condition number or the
  *                       infinity-norm condition number is required:
- *                       - '1' or 'O': 1-norm
- *                       - 'I': Infinity-norm
- * @param[in]     uplo   'U': A is upper triangular; 'L': A is lower triangular.
- * @param[in]     diag   'N': A is non-unit triangular; 'U': A is unit triangular.
- * @param[in]     n      The order of the matrix A (n >= 0).
- * @param[in]     A      The triangular matrix A. Array of dimension (lda, n).
- *                       If uplo = 'U', the leading n-by-n upper triangular part
- *                       contains the upper triangular matrix.
- *                       If uplo = 'L', the leading n-by-n lower triangular part
- *                       contains the lower triangular matrix.
- *                       If diag = 'U', the diagonal elements are not referenced
- *                       and are assumed to be 1.
- * @param[in]     lda    The leading dimension of the array A (lda >= max(1,n)).
+ *                       - `'1'` or `'O'`: 1-norm;
+ *                       - `'I'`: Infinity-norm.
+ * @param[in]     uplo
+ *                       - `'U'`: A is upper triangular;
+ *                       - `'L'`: A is lower triangular.
+ * @param[in]     diag
+ *                       - `'N'`: A is non-unit triangular;
+ *                       - `'U'`: A is unit triangular.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     A      Array of dimension `(lda,n)`.
+ *                       The triangular matrix A. If `uplo='U'`, the leading n-by-n
+ *                       upper triangular part of the array A contains the upper
+ *                       triangular matrix, and the strictly lower triangular part of
+ *                       A is not referenced. If `uplo='L'`, the leading n-by-n lower
+ *                       triangular part of the array A contains the lower triangular
+ *                       matrix, and the strictly upper triangular part of A is not
+ *                       referenced. If `diag='U'`, the diagonal elements of A are
+ *                       also not referenced and are assumed to be 1.
+ * @param[in]     lda    The leading dimension of the array A. `lda>=max(1,n)`.
  * @param[out]    rcond  The reciprocal of the condition number of the matrix A,
- *                       computed as RCOND = 1/(norm(A) * norm(inv(A))).
- * @param[out]    work   Workspace array of dimension (3*n).
- * @param[out]    iwork  Workspace array of dimension (n).
+ *                       computed as `rcond = 1/(norm(A) * norm(inv(A)))`.
+ * @param[out]    work   Workspace array of dimension `3*n`.
+ * @param[out]    iwork  Workspace array of dimension `n`.
  * @param[out]    info
- *                           Exit status:
- *                           - = 0: successful exit
- *                           - < 0: if info = -i, the i-th argument had an illegal value.
+ *                         - `info=0`: successful exit
+ *                         - `info<0`: if `info=-i`, the i-th argument had an illegal
+ *                           value
  */
 void dtrcon(const char* norm, const char* uplo, const char* diag,
             const INT n, const f64* restrict A, const INT lda,

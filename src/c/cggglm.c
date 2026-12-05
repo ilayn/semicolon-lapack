@@ -11,101 +11,92 @@
 
 /**
  * CGGGLM solves a general Gauss-Markov linear model (GLM) problem:
+ * @rst
+ * .. code-block:: text
  *
- *         minimize || y ||_2   subject to   d = A*x + B*y
- *             x
+ *     minimize || y ||_2   subject to   d = A*x + B*y
+ *         x
+ * @endrst
+ * where A is an `n`-by-`m` matrix, B is an `n`-by-`p` matrix, and d is a
+ * given `n`-vector. It is assumed that `m <= n <= m+p`, and
+ * @rst
+ * .. code-block:: text
  *
- * where A is an N-by-M matrix, B is an N-by-P matrix, and d is a
- * given N-vector. It is assumed that M <= N <= M+P, and
- *
- *            rank(A) = M    and    rank( A B ) = N.
- *
+ *     rank(A) = M    and    rank( A B ) = N.
+ * @endrst
  * Under these assumptions, the constrained equation is always
  * consistent, and there is a unique solution x and a minimal 2-norm
  * solution y, which is obtained using a generalized QR factorization
  * of the matrices (A, B) given by
+ * @rst
+ * .. code-block:: text
  *
- *    A = Q*(R),   B = Q*T*Z.
- *          (0)
- *
+ *     A = Q*(R),   B = Q*T*Z.
+ *           (0)
+ * @endrst
  * In particular, if matrix B is square nonsingular, then the problem
  * GLM is equivalent to the following weighted linear least squares
  * problem
+ * @rst
+ * .. code-block:: text
  *
- *              minimize || inv(B)*(d-A*x) ||_2
- *                  x
+ *     minimize || inv(B)*(d-A*x) ||_2
+ *         x
+ * @endrst
+ * where `inv(B)` denotes the inverse of B.
  *
- * where inv(B) denotes the inverse of B.
+ * Callers of this subroutine should note that the singularity/rank-deficiency checks
+ * implemented in this subroutine are rudimentary. The CTRTRS subroutine called by this
+ * subroutine only signals a failure due to singularity if the problem is exactly singular.
  *
- * @param[in] n
- *          The number of rows of the matrices A and B. n >= 0.
+ * It is conceivable for one (or more) of the factors involved in the generalized QR
+ * factorization of the pair (A, B) to be subnormally close to singularity without this
+ * subroutine signalling an error. The solutions computed for such almost-rank-deficient
+ * problems may be less accurate due to a loss of numerical precision.
  *
- * @param[in] m
- *          The number of columns of the matrix A. 0 <= m <= n.
- *
- * @param[in] p
- *          The number of columns of the matrix B. p >= n-m.
- *
- * @param[in,out] A
- *          Array of dimension (lda, m).
- *          On entry, the N-by-M matrix A.
- *          On exit, the upper triangular part of the array A contains
- *          the M-by-M upper triangular matrix R.
- *
- * @param[in] lda
- *          The leading dimension of the array A. lda >= max(1, n).
- *
- * @param[in,out] B
- *          Array of dimension (ldb, p).
- *          On entry, the N-by-P matrix B.
- *          On exit, if n <= p, the upper triangle of the subarray
- *          B(1:n, p-n+1:p) contains the N-by-N upper triangular matrix T;
- *          if n > p, the elements on and above the (n-p)th subdiagonal
- *          contain the N-by-P upper trapezoidal matrix T.
- *
- * @param[in] ldb
- *          The leading dimension of the array B. ldb >= max(1, n).
- *
- * @param[in,out] D
- *          Array of dimension (n).
- *          On entry, D is the left hand side of the GLM equation.
- *          On exit, D is destroyed.
- *
- * @param[out] X
- *          Array of dimension (m).
- *
- * @param[out] Y
- *          Array of dimension (p).
- *
- *          On exit, X and Y are the solutions of the GLM problem.
- *
- * @param[out] work
- *          Array of dimension (max(1, lwork)).
- *          On exit, if info = 0, work[0] returns the optimal lwork.
- *
- * @param[in] lwork
- *          The dimension of the array work. lwork >= max(1, n+m+p).
- *          For optimum performance, lwork >= m+min(n,p)+max(n,p)*NB,
- *          where NB is an upper bound for the optimal blocksizes for
- *          CGEQRF, CGERQF, CUNMQR and CUNMRQ.
- *
- *          If lwork = -1, then a workspace query is assumed; the routine
- *          only calculates the optimal size of the work array, returns
- *          this value as the first entry of the work array, and no error
- *          message related to lwork is issued by xerbla.
- *
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                         - = 1: the upper triangular factor R associated with A in the
- *                           generalized QR factorization of the pair (A, B) is exactly
- *                           singular, so that rank(A) < M; the least squares
- *                           solution could not be computed.
- *                         - = 2: the bottom (N-M) by (N-M) part of the upper trapezoidal
- *                           factor T associated with B in the generalized QR
- *                           factorization of the pair (A, B) is exactly singular, so that
- *                           rank( A B ) < N; the least squares solution could not
- *                           be computed.
+ * @param[in]     n      The number of rows of the matrices `A` and `B`. `n>=0`.
+ * @param[in]     m      The number of columns of the matrix `A`. `0<=m<=n`.
+ * @param[in]     p      The number of columns of the matrix `B`. `p>=n-m`.
+ * @param[in,out] A      Array of dimension (`lda`, `m`).
+ *                       On entry, the `n`-by-`m` matrix `A`.
+ *                       On exit, the upper triangular part of the array `A` contains
+ *                       the `m`-by-`m` upper triangular matrix R.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `p`).
+ *                       On entry, the `n`-by-`p` matrix `B`.
+ *                       On exit, if `n<=p`, the upper triangle of the subarray
+ *                       `B[0:n-1, p-n:p-1]` contains the `n`-by-`n` upper triangular matrix T;
+ *                       if `n>p`, the elements on and above the (n-p)-th subdiagonal
+ *                       contain the `n`-by-`p` upper trapezoidal matrix T.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] D      Array of dimension (`n`).
+ *                       On entry, `D` is the left hand side of the GLM equation.
+ *                       On exit, `D` is destroyed.
+ * @param[out]    X      Array of dimension (`m`).
+ * @param[out]    Y      Array of dimension (`p`).
+ *                       On exit, `X` and `Y` are the solutions of the GLM problem.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,n+m+p)`.
+ *                       For optimum performance, `lwork>=m+min(n,p)+max(n,p)*nb`,
+ *                       where nb is an upper bound for the optimal blocksizes for
+ *                       CGEQRF, CGERQF, CUNMQR and CUNMRQ.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info=1`: the upper triangular factor R associated with A in the
+ *                         generalized QR factorization of the pair (A, B) is exactly
+ *                         singular, so that `rank(A) < m`; the least squares
+ *                         solution could not be computed.
+ *                       - `info=2`: the bottom (`n-m`)-by-(`n-m`) part of the upper
+ *                         trapezoidal factor T associated with B in the generalized QR
+ *                         factorization of the pair (A, B) is exactly singular, so that
+ *                         `rank( A B ) < n`; the least squares solution could not
+ *                         be computed.
  */
 void cggglm(
     const INT n,

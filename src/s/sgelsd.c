@@ -15,77 +15,84 @@
 /**
  * SGELSD computes the minimum-norm solution to a real linear least
  * squares problem:
+ * @rst
+ * .. code-block:: text
+ *
  *     minimize 2-norm(| b - A*x |)
- * using the singular value decomposition (SVD) of A. A is an M-by-N
+ * @endrst
+ * using the singular value decomposition (SVD) of A. A is an `m`-by-`n`
  * matrix which may be rank-deficient.
  *
  * Several right hand side vectors b and solution vectors x can be
  * handled in a single call; they are stored as the columns of the
- * M-by-NRHS right hand side matrix B and the N-by-NRHS solution
+ * `m`-by-`nrhs` right hand side matrix B and the `n`-by-`nrhs` solution
  * matrix X.
  *
  * The problem is solved in three steps:
- * (1) Reduce the coefficient matrix A to bidiagonal form with
- *     Householder transformations, reducing the original problem
- *     into a "bidiagonal least squares problem" (BLS)
- * (2) Solve the BLS using a divide and conquer approach.
- * (3) Apply back all the Householder transformations to solve
- *     the original least squares problem.
+ * 1. Reduce the coefficient matrix A to bidiagonal form with
+ *    Householder transformations, reducing the original problem
+ *    into a "bidiagonal least squares problem" (BLS)
+ * 2. Solve the BLS using a divide and conquer approach.
+ * 3. Apply back all the Householder transformations to solve
+ *    the original least squares problem.
  *
  * The effective rank of A is determined by treating as zero those
- * singular values which are less than RCOND times the largest singular
+ * singular values which are less than `rcond` times the largest singular
  * value.
  *
- * @param[in]     m      The number of rows of A. m >= 0.
- * @param[in]     n      The number of columns of A. n >= 0.
- * @param[in]     nrhs   The number of right hand sides. nrhs >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       On entry, the M-by-N matrix A.
- *                       On exit, A has been destroyed.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, m).
- * @param[in,out] B      Array of dimension (ldb, nrhs).
- *                       On entry, the M-by-NRHS right hand side matrix B.
- *                       On exit, B is overwritten by the N-by-NRHS solution
- *                       matrix X. If m >= n and RANK = n, the residual
- *                       sum-of-squares for the solution in the i-th column is
- *                       given by the sum of squares of elements n+1:m in that
- *                       column.
- * @param[in]     ldb    The leading dimension of B. ldb >= max(1, max(m, n)).
- * @param[out]    S      Array of dimension (min(m, n)).
- *                       The singular values of A in decreasing order.
- *                       The condition number of A in the 2-norm = S(1)/S(min(m,n)).
- * @param[in]     rcond  RCOND is used to determine the effective rank of A.
- *                       Singular values S(i) <= RCOND*S(1) are treated as zero.
- *                       If RCOND < 0, machine precision is used instead.
- * @param[out]    rank   The effective rank of A, i.e., the number of singular
- *                       values which are greater than RCOND*S(1).
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of work. lwork must be at least 1.
- *                       The exact minimum amount of workspace needed depends on M,
- *                       N and NRHS. As long as LWORK is at least
- *                           12*N + 2*N*SMLSIZ + 8*N*NLVL + N*NRHS + (SMLSIZ+1)^2,
- *                       if M is greater than or equal to N or
- *                           12*M + 2*M*SMLSIZ + 8*M*NLVL + M*NRHS + (SMLSIZ+1)^2,
- *                       if M is less than N, the code will execute correctly.
+ * @param[in]     m      The number of rows of `A`. `m>=0`.
+ * @param[in]     n      The number of columns of `A`. `n>=0`.
+ * @param[in]     nrhs   The number of right hand sides, i.e., the number of columns
+ *                       of the matrices B and X. `nrhs>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `m`-by-`n` matrix `A`.
+ *                       On exit, `A` has been destroyed.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `nrhs`).
+ *                       On entry, the `m`-by-`nrhs` right hand side matrix B.
+ *                       On exit, `B` is overwritten by the `n`-by-`nrhs` solution
+ *                       matrix X. If `m>=n` and `rank=n`, the residual
+ *                       sum-of-squares for the solution in the i-th column is given
+ *                       by the sum of squares of elements `n` to `m-1` in that column.
+ * @param[in]     ldb    The leading dimension of the array `B`. `ldb>=max(1,max(m,n))`.
+ * @param[out]    S      Array of dimension (`min(m,n)`).
+ *                       The singular values of `A` in decreasing order.
+ *                       The condition number of `A` in the 2-norm = `S[0]/S[min(m,n)-1]`.
+ * @param[in]     rcond  `rcond` is used to determine the effective rank of `A`.
+ *                       Singular values `S[i]<=rcond*S[0]` are treated as zero.
+ *                       If `rcond<=0` or `rcond>=1`, machine precision is used instead.
+ * @param[out]    rank   The effective rank of `A`, i.e., the number of singular values
+ *                       which are greater than `rcond*S[0]`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork` must be at least 1.
+ *                       The exact minimum amount of workspace needed depends on `m`,
+ *                       `n` and `nrhs`. As long as `lwork` is at least
+ *                       `12*n + 2*n*SMLSIZ + 8*n*NLVL + n*nrhs + (SMLSIZ+1)**2`,
+ *                       if `m` is greater than or equal to `n` or
+ *                       `12*m + 2*m*SMLSIZ + 8*m*NLVL + m*nrhs + (SMLSIZ+1)**2`,
+ *                       if `m` is less than `n`, the code will execute correctly.
  *                       SMLSIZ is returned by ILAENV and is equal to the maximum
  *                       size of the subproblems at the bottom of the computation
  *                       tree (usually about 25), and
- *                          NLVL = MAX( 0, INT( LOG_2( MIN( M,N )/(SMLSIZ+1) ) ) + 1 )
- *                       For good performance, LWORK should generally be larger.
- *                       If LWORK = -1, a workspace query is assumed.
- * @param[out]    iwork  Array of dimension (max(1, liwork)).
- *                       liwork >= max(1, 3 * MINMN * NLVL + 11 * MINMN),
- *                       where MINMN = MIN( M,N ).
- *                       On exit, if INFO = 0, IWORK(1) returns the minimum LIWORK.
+ *                       `NLVL = max(0, int(log_2(min(m,n)/(SMLSIZ+1))) + 1)`.
+ *                       For good performance, `lwork` should generally be larger.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork  Array of dimension (`max(1,liwork)`).
+ *                       `liwork>=max(1, 3*minmn*NLVL + 11*minmn)`,
+ *                       where `minmn = min(m,n)`.
+ *                       On exit, if `info=0`, `iwork[0]` returns the minimum `liwork`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
- *                           info = -4 if A contains a NaN or an infinity;
- *                           XERBLA is not called in that case.
- *                         - > 0: the algorithm for computing the SVD failed to converge;
- *                           if info = i, i off-diagonal elements of an intermediate
- *                           bidiagonal form did not converge to zero.
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                         `info=-4` if `A` contains a NaN or an infinity;
+ *                         XERBLA is not called in that case.
+ *                       - `info>0`: the algorithm for computing the SVD failed to converge;
+ *                         if `info=i`, i off-diagonal elements of an intermediate
+ *                         bidiagonal form did not converge to zero.
  */
 void sgelsd(const INT m, const INT n, const INT nrhs,
             f32* restrict A, const INT lda,

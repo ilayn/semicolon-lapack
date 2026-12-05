@@ -13,39 +13,57 @@
  * CLAIC1 applies one step of incremental condition estimation in
  * its simplest version:
  *
- * Let x, twonorm(x) = 1, be an approximate singular vector of an j-by-j
+ * Let x, `twonorm(x) = 1`, be an approximate singular vector of a `j`-by-`j`
  * lower triangular matrix L, such that
- *          twonorm(L*x) = sest
- * Then CLAIC1 computes sestpr, s, c such that
- * the vector
- *                 [ s*x ]
- *          xhat = [  c  ]
- * is an approximate singular vector of
- *                 [ L       0  ]
- *          Lhat = [ w**H gamma ]
- * in the sense that
- *          twonorm(Lhat*xhat) = sestpr.
+ * @rst
+ * .. code-block:: text
  *
- * Depending on JOB, an estimate for the largest or smallest singular
+ *     twonorm(L*x) = sest
+ * @endrst
+ * Then CLAIC1 computes `sestpr`, `s`, `c` such that
+ * the vector
+ * @rst
+ * .. code-block:: text
+ *
+ *            [ s*x ]
+ *     xhat = [  c  ]
+ * @endrst
+ * is an approximate singular vector of
+ * @rst
+ * .. code-block:: text
+ *
+ *            [ L       0  ]
+ *     Lhat = [ w**H gamma ]
+ * @endrst
+ * in the sense that
+ * @rst
+ * .. code-block:: text
+ *
+ *     twonorm(Lhat*xhat) = sestpr.
+ * @endrst
+ * Depending on `job`, an estimate for the largest or smallest singular
  * value is computed.
  *
- * Note that [s c]**H and sestpr**2 is an eigenpair of the system
+ * Note that `[s c]**H` and `sestpr**2` is an eigenpair of the system
+ * @rst
+ * .. code-block:: text
  *
  *     diag(sest*sest, 0) + [alpha  gamma] * [ conjg(alpha) ]
  *                                           [ conjg(gamma) ]
+ * @endrst
+ * where `alpha = x**H * w`.
  *
- * where  alpha =  x**H * w.
- *
- * @param[in]     job    = 1: an estimate for the largest singular value is computed.
- *                         = 2: an estimate for the smallest singular value is computed.
- * @param[in]     j      Length of x and w.
- * @param[in]     x      Array of dimension (j).
- *                        The j-vector x.
- * @param[in]     sest   Estimated singular value of j by j matrix L.
- * @param[in]     w      Array of dimension (j).
- *                        The j-vector w.
+ * @param[in]     job
+ *                       - `job=1`: an estimate for the largest singular value is computed.
+ *                       - `job=2`: an estimate for the smallest singular value is computed.
+ * @param[in]     j      Length of `x` and `w`.
+ * @param[in]     x      Array of dimension (`j`).
+ *                       The j-vector x.
+ * @param[in]     sest   Estimated singular value of `j`-by-`j` matrix L.
+ * @param[in]     w      Array of dimension (`j`).
+ *                       The j-vector w.
  * @param[in]     gamma_ The diagonal element gamma.
- * @param[out]    sestpr Estimated singular value of (j+1) by (j+1) matrix Lhat.
+ * @param[out]    sestpr Estimated singular value of (`j+1`)-by-(`j+1`) matrix Lhat.
  * @param[out]    s      Sine needed in forming xhat.
  * @param[out]    c      Cosine needed in forming xhat.
  */
