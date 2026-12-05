@@ -9,23 +9,28 @@
 #include <math.h>
 
 /**
- * Given a 2-by-2 or 3-by-3 matrix H, CLAQR1 sets v to a scalar multiple of
- * the first column of the product
+ * Given a 2-by-2 or 3-by-3 matrix H, CLAQR1 sets v to a
+ * scalar multiple of the first column of the product
+ * @rst
+ * .. code-block:: text
  *
- *    K = (H - s1*I)*(H - s2*I)
- *
+ *     (*)  K = (H - s1*I)*(H - s2*I)
+ * @endrst
  * scaling to avoid overflows and most underflows.
  *
- * This is useful for starting double implicit shift bulges in the QR algorithm.
+ * This is useful for starting double implicit shift bulges
+ * in the QR algorithm.
  *
- * @param[in] n       Order of the matrix H. n must be either 2 or 3.
- * @param[in] H       Array of dimension (ldh, n).
- *                    The 2-by-2 or 3-by-3 matrix H.
- * @param[in] ldh     Leading dimension of H. ldh >= n.
- * @param[in] s1      First shift.
- * @param[in] s2      Second shift.
- * @param[out] v      Array of dimension (n).
- *                    A scalar multiple of the first column of the matrix K.
+ * @param[in]     n      Order of the matrix H. `n` must be either 2 or 3.
+ * @param[in]     H      Array of dimension `(ldh,n)`.
+ *                       The 2-by-2 or 3-by-3 matrix H in (*).
+ * @param[in]     ldh    The leading dimension of `H` as declared in
+ *                       the calling procedure.  `ldh>=n`
+ * @param[in]     s1
+ * @param[in]     s2     `s1` and `s2` are the shifts defining K in (*) above.
+ * @param[out]    v      Array of dimension `(n)`.
+ *                       A scalar multiple of the first column of the
+ *                       matrix K in (*).
  */
 void claqr1(const INT n, const c64* H, const INT ldh,
             const c64 s1, const c64 s2,

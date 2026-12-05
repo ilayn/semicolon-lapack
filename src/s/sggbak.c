@@ -13,31 +13,42 @@
  * SGGBAL.
  *
  * @param[in]     job     Specifies the type of backward transformation required:
- *                        = 'N': do nothing, return immediately;
- *                        = 'P': do backward transformation for permutation only;
- *                        = 'S': do backward transformation for scaling only;
- *                        = 'B': do backward transformations for both permutation and scaling.
- *                        JOB must be the same as the argument JOB supplied to SGGBAL.
- * @param[in]     side    = 'R': V contains right eigenvectors;
- *                        = 'L': V contains left eigenvectors.
- * @param[in]     n       The number of rows of the matrix V. n >= 0.
- * @param[in]     ilo     The integers ILO and IHI determined by SGGBAL.
- *                        0 <= ILO <= IHI <= N-1, if N > 0; ILO=0 and IHI=-1, if N=0.
- * @param[in]     ihi     See ILO.
- * @param[in]     lscale  Array of dimension (n). Details of the permutations and/or
- *                        scaling factors applied to the left side of A and B, as
- *                        returned by SGGBAL.
- * @param[in]     rscale  Array of dimension (n). Details of the permutations and/or
- *                        scaling factors applied to the right side of A and B, as
- *                        returned by SGGBAL.
- * @param[in]     m       The number of columns of the matrix V. m >= 0.
- * @param[in,out] V       Array of dimension (ldv, m). On entry, the matrix of right
- *                        or left eigenvectors to be transformed, as returned by STGEVC.
- *                        On exit, V is overwritten by the transformed eigenvectors.
- * @param[in]     ldv     The leading dimension of V. ldv >= max(1,n).
+ *                        - `'N'`: do nothing, return immediately;
+ *                        - `'P'`: do backward transformation for permutation only;
+ *                        - `'S'`: do backward transformation for scaling only;
+ *                        - `'B'`: do backward transformations for both permutation and
+ *                          scaling.
+ *                        .
+ *                        `job` must be the same as the argument `job` supplied to SGGBAL.
+ * @param[in]     side
+ *                        - `'R'`: `V` contains right eigenvectors;
+ *                        - `'L'`: `V` contains left eigenvectors.
+ * @param[in]     n       The number of rows of the matrix V. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi     The integers `ilo` and `ihi` determined by SGGBAL.
+ *                        `0<=ilo<=ihi<=n-1`, if `n>0`; `ilo=0` and `ihi=-1`, if `n=0`.
+ * @param[in]     lscale  Array of dimension (`n`).
+ *                        Details of the permutations and/or scaling factors applied
+ *                        to the left side of A and B, as returned by SGGBAL.
+ * @param[in]     rscale  Array of dimension (`n`).
+ *                        Details of the permutations and/or scaling factors applied
+ *                        to the right side of A and B, as returned by SGGBAL.
+ * @param[in]     m       The number of columns of the matrix V. `m>=0`.
+ * @param[in,out] V       Array of dimension (`ldv`, `m`).
+ *                        On entry, the matrix of right or left eigenvectors to be
+ *                        transformed, as returned by STGEVC.
+ *                        On exit, `V` is overwritten by the transformed eigenvectors.
+ * @param[in]     ldv     The leading dimension of the matrix V. `ldv>=max(1,n)`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * See R.C. Ward, Balancing the generalized eigenvalue problem,
+ * SIAM J. Sci. Stat. Comp. 2 (1981), 141-152.
+ * https://doi.org/10.1137/0902012
+ * @endrst
  */
 void sggbak(
     const char* job,

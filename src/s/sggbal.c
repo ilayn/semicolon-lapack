@@ -10,9 +10,9 @@
 /**
  * SGGBAL balances a pair of general real matrices (A,B). This
  * involves, first, permuting A and B by similarity transformations to
- * isolate eigenvalues in the first 0 to ILO-1 and last IHI+1 to N-1
+ * isolate eigenvalues in the first 0 to `ilo-1` and last `ihi+1` to `n-1`
  * elements on the diagonal; and second, applying a diagonal similarity
- * transformation to rows and columns ILO to IHI to make the rows
+ * transformation to rows and columns `ilo` to `ihi` to make the rows
  * and columns as close in norm as possible. Both steps are optional.
  *
  * Balancing may reduce the 1-norm of the matrices, and improve the
@@ -20,49 +20,68 @@
  * generalized eigenvalue problem A*x = lambda*B*x.
  *
  * @param[in]     job     Specifies the operations to be performed on A and B:
- *                        = 'N': none: simply set ILO = 0, IHI = N-1, LSCALE(I) = 1.0
- *                               and RSCALE(I) = 1.0 for i = 0,...,N-1.
- *                        = 'P': permute only;
- *                        = 'S': scale only;
- *                        = 'B': both permute and scale.
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Array of dimension (lda, n). On entry, the input matrix A.
- *                        On exit, A is overwritten by the balanced matrix.
- *                        If job = 'N', A is not referenced.
- * @param[in]     lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B       Array of dimension (ldb, n). On entry, the input matrix B.
- *                        On exit, B is overwritten by the balanced matrix.
- *                        If job = 'N', B is not referenced.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[out]    ilo     See ihi.
- * @param[out]    ihi     ILO and IHI are set to integers such that on exit
+ *                        - `'N'`: none: simply set `ilo=0`, `ihi=n-1`, `lscale[i]=1.0`
+ *                          and `rscale[i]=1.0` for i = 0,...,`n-1`.
+ *                        - `'P'`: permute only;
+ *                        - `'S'`: scale only;
+ *                        - `'B'`: both permute and scale.
+ * @param[in]     n       The order of the matrices A and B. `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the input matrix A.
+ *                        On exit, `A` is overwritten by the balanced matrix.
+ *                        If `job='N'`, `A` is not referenced.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the input matrix B.
+ *                        On exit, `B` is overwritten by the balanced matrix.
+ *                        If `job='N'`, `B` is not referenced.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[out]    ilo
+ * @param[out]    ihi     `ilo` and `ihi` are set to integers such that on exit
  *                        A(i,j) = 0 and B(i,j) = 0 if i > j and
- *                        j = 0,...,ILO-1 or i = IHI+1,...,N-1.
- *                        If job = 'N' or 'S', ILO = 0 and IHI = N-1.
- * @param[out]    lscale  Array of dimension (n). Details of the permutations and
- *                        scaling factors applied to the left side of A and B.
- *                        If P(j) is the index of the row interchanged with row j,
- *                        and D(j) is the scaling factor applied to row j, then
- *                          lscale[j] = P(j)    for j = 0,...,ILO-1
- *                                    = D(j)    for j = ILO,...,IHI
- *                                    = P(j)    for j = IHI+1,...,N-1.
- *                        The order in which the interchanges are made is N-1 to IHI+1,
- *                        then 0 to ILO-1.
- * @param[out]    rscale  Array of dimension (n). Details of the permutations and
- *                        scaling factors applied to the right side of A and B.
- *                        If P(j) is the index of the column interchanged with column j,
- *                        and D(j) is the scaling factor applied to column j, then
- *                          rscale[j] = P(j)    for j = 0,...,ILO-1
- *                                    = D(j)    for j = ILO,...,IHI
- *                                    = P(j)    for j = IHI+1,...,N-1.
- *                        The order in which the interchanges are made is N-1 to IHI+1,
- *                        then 0 to ILO-1.
+ *                        j = 0,...,`ilo-1` or i = `ihi+1`,...,`n-1`.
+ *                        If `job='N'` or `'S'`, `ilo=0` and `ihi=n-1`.
+ * @param[out]    lscale  Array of dimension (`n`).
+ *                        Details of the permutations and scaling factors applied
+ *                        to the left side of A and B. If P(j) is the index of the
+ *                        row interchanged with row j, and D(j)
+ *                        is the scaling factor applied to row j, then
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            lscale[j] = P(j)    for j = 0,...,ilo-1
+ *                                      = D(j)    for j = ilo,...,ihi
+ *                                      = P(j)    for j = ihi+1,...,n-1.
+ *                        @endrst
+ *                        The order in which the interchanges are made is `n-1` to `ihi+1`,
+ *                        then 0 to `ilo-1`.
+ * @param[out]    rscale  Array of dimension (`n`).
+ *                        Details of the permutations and scaling factors applied
+ *                        to the right side of A and B. If P(j) is the index of the
+ *                        column interchanged with column j, and D(j)
+ *                        is the scaling factor applied to column j, then
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            rscale[j] = P(j)    for j = 0,...,ilo-1
+ *                                      = D(j)    for j = ilo,...,ihi
+ *                                      = P(j)    for j = ihi+1,...,n-1.
+ *                        @endrst
+ *                        The order in which the interchanges are made is `n-1` to `ihi+1`,
+ *                        then 0 to `ilo-1`.
  * @param[out]    work    Workspace array of dimension (lwork).
- *                        lwork must be at least max(1, 6*n) when job = 'S' or 'B', and
- *                        at least 1 when job = 'N' or 'P'.
+ *                        lwork must be at least `max(1,6*n)` when `job='S'` or `'B'`, and
+ *                        at least 1 when `job='N'` or `'P'`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *
+ * @par Further Details:
+ * @rst
+ * See R.C. WARD, Balancing the generalized eigenvalue problem,
+ * SIAM J. Sci. Stat. Comp. 2 (1981), 141-152.
+ * https://doi.org/10.1137/0902012
+ * @endrst
  */
 void sggbal(
     const char* job,

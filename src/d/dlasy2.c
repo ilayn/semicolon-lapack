@@ -15,34 +15,50 @@ static const INT xswpiv[4] = {0, 0, 1, 1};
 static const INT bswpiv[4] = {0, 1, 0, 1};
 
 /**
- * DLASY2 solves for the N1 by N2 matrix X, 1 <= N1,N2 <= 2, in
+ * DLASY2 solves for the `n1` by `n2` matrix X, `1 <= n1,n2 <= 2`, in
+ * @rst
+ * .. code-block:: text
  *
- *        op(TL)*X + ISGN*X*op(TR) = SCALE*B,
+ *     op(TL)*X + ISGN*X*op(TR) = SCALE*B,
+ * @endrst
+ * where TL is `n1` by `n1`, TR is `n2` by `n2`, B is `n1` by `n2`, and `isgn` = 1 or
+ * -1.  `op(T) = T` or `T**T`, where `T**T` denotes the transpose of T.
  *
- * where TL is N1 by N1, TR is N2 by N2, B is N1 by N2, and ISGN = 1 or
- * -1.  op(T) = T or T**T, where T**T denotes the transpose of T.
- *
- * @param[in]  ltranl  If nonzero, op(TL) = TL**T. Otherwise op(TL) = TL.
- * @param[in]  ltranr  If nonzero, op(TR) = TR**T. Otherwise op(TR) = TR.
- * @param[in]  isgn    The sign in the equation (+1 or -1).
- * @param[in]  n1      The order of matrix TL. N1 may only be 0, 1 or 2.
- * @param[in]  n2      The order of matrix TR. N2 may only be 0, 1 or 2.
- * @param[in]  TL      N1 by N1 matrix TL, dimension (ldtl, 2).
- * @param[in]  ldtl    Leading dimension of TL. ldtl >= max(1, n1).
- * @param[in]  TR      N2 by N2 matrix TR, dimension (ldtr, 2).
- * @param[in]  ldtr    Leading dimension of TR. ldtr >= max(1, n2).
- * @param[in]  B       N1 by N2 right-hand side matrix, dimension (ldb, 2).
- * @param[in]  ldb     Leading dimension of B. ldb >= max(1, n1).
- * @param[out] scale   Scale factor. Chosen <= 1 to prevent overflow.
- * @param[out] X       N1 by N2 solution matrix, dimension (ldx, 2).
- * @param[in]  ldx     Leading dimension of X. ldx >= max(1, n1).
- * @param[out] xnorm   Infinity-norm of the solution.
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - = 1: TL and TR have too close eigenvalues, so TL or
- *                           TR is perturbed to get a nonsingular equation.
- * @note In the interests of speed, this routine does not check the inputs
- *       for errors.
+ * @param[in]     ltranl On entry, `ltranl` specifies the op(TL):
+ *                       - `ltranl=0`: `op(TL) = TL`,
+ *                       - `ltranl!=0`: `op(TL) = TL**T`.
+ * @param[in]     ltranr On entry, `ltranr` specifies the op(TR):
+ *                       - `ltranr=0`: `op(TR) = TR`,
+ *                       - `ltranr!=0`: `op(TR) = TR**T`.
+ * @param[in]     isgn   On entry, `isgn` specifies the sign of the equation
+ *                       as described before. `isgn` may only be 1 or -1.
+ * @param[in]     n1     On entry, `n1` specifies the order of matrix TL.
+ *                       `n1` may only be 0, 1 or 2.
+ * @param[in]     n2     On entry, `n2` specifies the order of matrix TR.
+ *                       `n2` may only be 0, 1 or 2.
+ * @param[in]     TL     Array of dimension `(ldtl,2)`.
+ *                       On entry, `TL` contains an `n1` by `n1` matrix.
+ * @param[in]     ldtl   The leading dimension of the matrix `TL`. `ldtl>=max(1,n1)`.
+ * @param[in]     TR     Array of dimension `(ldtr,2)`.
+ *                       On entry, `TR` contains an `n2` by `n2` matrix.
+ * @param[in]     ldtr   The leading dimension of the matrix `TR`. `ldtr>=max(1,n2)`.
+ * @param[in]     B      Array of dimension `(ldb,2)`.
+ *                       On entry, the `n1` by `n2` matrix `B` contains the right-hand
+ *                       side of the equation.
+ * @param[in]     ldb    The leading dimension of the matrix `B`. `ldb>=max(1,n1)`.
+ * @param[out]    scale  On exit, `scale` contains the scale factor. `scale` is chosen
+ *                       less than or equal to 1 to prevent the solution overflowing.
+ * @param[out]    X      Array of dimension `(ldx,2)`.
+ *                       On exit, `X` contains the `n1` by `n2` solution.
+ * @param[in]     ldx    The leading dimension of the matrix `X`. `ldx>=max(1,n1)`.
+ * @param[out]    xnorm  On exit, `xnorm` is the infinity-norm of the solution.
+ * @param[out]    info   On exit, `info` is set to
+ *                       - `0`: successful exit.
+ *                       - `1`: TL and TR have too close eigenvalues, so TL or
+ *                         TR is perturbed to get a nonsingular equation.
+ *                       .
+ *                       NOTE: In the interests of speed, this routine does not
+ *                       check the inputs for errors.
  */
 void dlasy2(const INT ltranl, const INT ltranr, const INT isgn,
             const INT n1, const INT n2,

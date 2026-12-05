@@ -7,25 +7,34 @@
 #include "semicolon_lapack_single.h"
 
 /**
- * Given a 3-by-3 matrix pencil (A,B), SLAQZ1 sets v to a scalar multiple
- * of the first column of the product
+ * Given a 3-by-3 matrix pencil (A,B), SLAQZ1 sets v to a
+ * scalar multiple of the first column of the product
+ * @rst
+ * .. code-block:: text
  *
- *     K = (A - (beta2*sr2 - i*si)*B)*B^(-1)*(beta1*A - (sr1 + i*si)*B)*B^(-1).
+ *     (*)  K = (A - (beta2*sr2 - i*si)*B)*B^(-1)*(beta1*A - (sr1 + i*si)*B)*B^(-1).
+ * @endrst
+ * It is assumed that either 1) `sr1=sr2` or 2) `si=0`.
  *
- * It is assumed that either sr1 = sr2 or si = 0.
+ * This is useful for starting double implicit shift bulges
+ * in the QZ algorithm.
  *
- * This is useful for starting double implicit shift bulges in the QZ algorithm.
- *
- * @param[in]     A       3x3 matrix A.
- * @param[in]     lda     Leading dimension of A.
- * @param[in]     B       3x3 matrix B.
- * @param[in]     ldb     Leading dimension of B.
- * @param[in]     sr1     First shift real part.
- * @param[in]     sr2     Second shift real part.
- * @param[in]     si      Shift imaginary part.
- * @param[in]     beta1   First shift beta.
- * @param[in]     beta2   Second shift beta.
- * @param[out]    v       Output vector of length 3.
+ * @param[in]     A       Array of dimension (`lda`, 3).
+ *                        The 3-by-3 matrix A in (*).
+ * @param[in]     lda     The leading dimension of `A` as declared in
+ *                        the calling procedure.
+ * @param[in]     B       Array of dimension (`ldb`, 3).
+ *                        The 3-by-3 matrix B in (*).
+ * @param[in]     ldb     The leading dimension of `B` as declared in
+ *                        the calling procedure.
+ * @param[in]     sr1
+ * @param[in]     sr2
+ * @param[in]     si
+ * @param[in]     beta1
+ * @param[in]     beta2
+ * @param[out]    v       Array of dimension (3).
+ *                        A scalar multiple of the first column of the
+ *                        matrix K in (*).
  */
 void slaqz1(
     const f32* restrict A,

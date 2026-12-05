@@ -18,26 +18,30 @@
  * has its diagonal elements equal and its off-diagonal elements of
  * opposite sign.
  *
- * @param[in]     wantq  If nonzero, accumulate the transformation in Q.
- * @param[in]     n      The order of the matrix T. n >= 0.
- * @param[in,out] T      On entry, the upper quasi-triangular matrix T, in
- *                       Schur canonical form. On exit, the updated matrix T.
- *                       Dimension (ldt, n).
- * @param[in]     ldt    The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] Q      On entry, if wantq is nonzero, the orthogonal matrix Q.
- *                       On exit, if wantq is nonzero, the updated Q.
- *                       Not referenced if wantq is zero. Dimension (ldq, n).
- * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and if wantq
- *                       is nonzero, ldq >= n.
+ * @param[in]     wantq
+ *                       - `wantq!=0`: accumulate the transformation in the matrix Q;
+ *                       - `wantq=0`: do not accumulate the transformation.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ * @param[in,out] T      Array of dimension `(ldt,n)`.
+ *                       On entry, the upper quasi-triangular matrix T, in Schur
+ *                       canonical form.
+ *                       On exit, the updated matrix T, again in Schur canonical form.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in,out] Q      Array of dimension `(ldq,n)`.
+ *                       On entry, if `wantq` is nonzero, the orthogonal matrix Q.
+ *                       On exit, if `wantq` is nonzero, the updated matrix Q.
+ *                       If `wantq=0`, `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`.
+ *                       `ldq>=1`; and if `wantq` is nonzero, `ldq>=n`.
  * @param[in]     j1     The index of the first row of the first block T11.
- * @param[in]     n1     The order of the first block T11. n1 = 0, 1 or 2.
- * @param[in]     n2     The order of the second block T22. n2 = 0, 1 or 2.
- * @param[out]    work   Workspace array, dimension (n).
+ * @param[in]     n1     The order of the first block T11. `n1` = 0, 1 or 2.
+ * @param[in]     n2     The order of the second block T22. `n2` = 0, 1 or 2.
+ * @param[out]    work   Array of dimension `(n)`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - = 1: the transformed matrix T would be too far from
- *                           Schur form; the blocks are not swapped and T and
- *                           Q are unchanged.
+ *                       - `info=0`: successful exit
+ *                       - `info=1`: the transformed matrix T would be too far from Schur
+ *                         form; the blocks are not swapped and `T` and `Q` are
+ *                         unchanged.
  */
 void dlaexc(const INT wantq, const INT n, f64* T, const INT ldt,
             f64* Q, const INT ldq, const INT j1, const INT n1,

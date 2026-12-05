@@ -8,37 +8,70 @@
 #include "lapack_tuning.h"
 
 /**
- * DORMHR overwrites the general real M-by-N matrix C with
+ * DORMHR overwrites the general real `m`-by-`n` matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *     SIDE = 'L'     SIDE = 'R'
- *     Q * C          C * Q       (TRANS = 'N')
- *     Q^T * C        C * Q^T     (TRANS = 'T')
+ *                     SIDE = 'L'     SIDE = 'R'
+ *     TRANS = 'N':      Q * C          C * Q
+ *     TRANS = 'T':      Q**T * C       C * Q**T
+ * @endrst
+ * where Q is a real orthogonal matrix of order nq, with `nq=m` if
+ * `side='L'` and `nq=n` if `side='R'`. Q is defined as the product of
+ * `ihi-ilo` elementary reflectors, as returned by DGEHRD:
+ * @rst
+ * .. code-block:: text
  *
- * where Q is a real orthogonal matrix of order nq (nq = m if SIDE = 'L',
- * nq = n if SIDE = 'R'). Q is defined as the product of IHI-ILO elementary
- * reflectors, as returned by DGEHRD:
+ *     Q = H(ilo) H(ilo+1) . . . H(ihi-1).
+ * @endrst
  *
- *     Q = H(ilo) H(ilo+1) ... H(ihi-1)
- *
- * @param[in] side    'L' to apply Q or Q^T from the Left;
- *                    'R' to apply Q or Q^T from the Right.
- * @param[in] trans   'N' for no transpose; 'T' for transpose.
- * @param[in] m       Number of rows of C. m >= 0.
- * @param[in] n       Number of columns of C. n >= 0.
- * @param[in] ilo     Index ilo from DGEHRD.
- * @param[in] ihi     Index ihi from DGEHRD.
- * @param[in] A       Array containing the elementary reflectors from DGEHRD.
- * @param[in] lda     Leading dimension of A.
- * @param[in] tau     Array of scalar factors from DGEHRD.
- * @param[in,out] C   On entry, the M-by-N matrix C.
- *                    On exit, C is overwritten by Q*C or Q^T*C or C*Q^T or C*Q.
- * @param[in] ldc     Leading dimension of C. ldc >= max(1, m).
- * @param[out] work   Workspace array, dimension (max(1, lwork)).
- * @param[in] lwork   Dimension of work array.
- *                    If lwork = -1, workspace query is assumed.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     side
+ *                       - `'L'`: apply Q or `Q**T` from the Left;
+ *                       - `'R'`: apply Q or `Q**T` from the Right.
+ * @param[in]     trans
+ *                       - `'N'`: No transpose, apply Q;
+ *                       - `'T'`: Transpose, apply `Q**T`.
+ * @param[in]     m      The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n      The number of columns of the matrix C. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi    `ilo` and `ihi` must have the same values as in the previous call
+ *                       of DGEHRD. Q is equal to the unit matrix except in the
+ *                       submatrix `Q[ilo+1:ihi, ilo+1:ihi]`.
+ *                       If `side='L'`, then `0<=ilo<=ihi<=m-1`, if `m>0`, and
+ *                       `ilo=0` and `ihi=-1`, if `m=0`;
+ *                       if `side='R'`, then `0<=ilo<=ihi<=n-1`, if `n>0`, and
+ *                       `ilo=0` and `ihi=-1`, if `n=0`.
+ * @param[in]     A      Array of dimension
+ *                       (`lda`, `m`) if `side='L'`;
+ *                       (`lda`, `n`) if `side='R'`.
+ *                       The vectors which define the elementary reflectors, as
+ *                       returned by DGEHRD.
+ * @param[in]     lda    The leading dimension of the array `A`.
+ *                       `lda>=max(1,m)` if `side='L'`; `lda>=max(1,n)` if `side='R'`.
+ * @param[in]     tau    Array of dimension
+ *                       (`m-1`) if `side='L'`;
+ *                       (`n-1`) if `side='R'`.
+ *                       `tau[i]` must contain the scalar factor of the elementary
+ *                       reflector H(i), as returned by DGEHRD.
+ * @param[in,out] C      Array of dimension (`ldc`, `n`).
+ *                       On entry, the `m`-by-`n` matrix C.
+ *                       On exit, `C` is overwritten by `Q*C` or `Q**T*C` or `C*Q**T` or `C*Q`.
+ * @param[in]     ldc    The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`.
+ *                       If `side='L'`, `lwork>=max(1,n)`;
+ *                       if `side='R'`, `lwork>=max(1,m)`.
+ *                       For optimum performance `lwork>=n*nb` if `side='L'`, and
+ *                       `lwork>=m*nb` if `side='R'`, where `nb` is the optimal
+ *                       blocksize.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 SEMICOLON_API void dormhr(const char* side, const char* trans,
                           const INT m, const INT n,

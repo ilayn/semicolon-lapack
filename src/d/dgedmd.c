@@ -18,103 +18,354 @@ static inline INT imax3(INT a, INT b, INT c) { return imax2(imax2(a, b), c); }
 /** @endcond */
 
 /**
- * DGEDMD computes the Dynamic Mode Decomposition (DMD) for a pair of data
- * snapshot matrices. For the input matrices X and Y such that Y = A*X with an
- * unaccessible matrix A, DGEDMD computes a certain number of Ritz pairs of A
- * using the standard Rayleigh-Ritz extraction from a subspace of range(X) that
- * is determined using the leading left singular vectors of X. Optionally,
- * DGEDMD returns the residuals of the computed Ritz pairs, the information
- * needed for a refinement of the Ritz vectors, or the eigenvectors of the
- * Exact DMD.
+ * DGEDMD computes the Dynamic Mode Decomposition (DMD) for
+ * a pair of data snapshot matrices. For the input matrices
+ * X and Y such that `Y = A*X` with an unaccessible matrix
+ * A, DGEDMD computes a certain number of Ritz pairs of A using
+ * the standard Rayleigh-Ritz extraction from a subspace of
+ * range(X) that is determined using the leading left singular
+ * vectors of X. Optionally, DGEDMD returns the residuals
+ * of the computed Ritz pairs, the information needed for
+ * a refinement of the Ritz vectors, or the eigenvectors of
+ * the Exact DMD.
  *
- * @param[in]     jobs    Determines whether the initial data snapshots are
- *                        scaled by a diagonal matrix.
- *                        'S' :: X and Y are multiplied with a diagonal matrix D
- *                               so that X*D has unit nonzero columns.
- *                        'C' :: as 'S'; additionally if X(:,i)=0 and Y(:,i)/=0
- *                               then Y(:,i) is set to zero and a warning raised.
- *                        'Y' :: X and Y are multiplied by a diagonal matrix D
- *                               so that Y*D has unit nonzero columns.
- *                        'N' :: No data scaling.
- * @param[in]     jobz    Determines whether the eigenvectors (Koopman modes)
- *                        will be computed.
- *                        'V' :: eigenvectors computed and returned in Z.
- *                        'F' :: eigenvectors returned in factored form
- *                               X(:,1:K)*W.
- *                        'N' :: eigenvectors are not computed.
- * @param[in]     jobr    Determines whether to compute the residuals.
- *                        'R' :: residuals computed and stored in RES.
- *                        'N' :: residuals are not computed.
- * @param[in]     jobf    Specifies whether to store information needed for
- *                        post-processing.
- *                        'R' :: matrix needed for the refinement of the Ritz
- *                               vectors is stored in B.
- *                        'E' :: unscaled eigenvectors of the Exact DMD are
- *                               stored in B.
- *                        'N' :: no eigenvector refinement data is computed.
- * @param[in]     whtsvd  Selects the SVD algorithm from LAPACK, in {1,2,3,4}.
- *                        1 :: dgesvd, 2 :: dgesdd, 3 :: dgesvdq, 4 :: dgejsv.
- * @param[in]     m       The state space dimension (rows of X, Y). m >= 0.
- * @param[in]     n       The number of data snapshot pairs. 0 <= n <= m.
- * @param[in,out] X       M-by-N array. On entry the data
- *                        snapshot matrix X. On exit, the leading K columns
- *                        contain a POD basis (leading K left singular vectors).
- * @param[in]     ldx     The leading dimension of X. ldx >= m.
- * @param[in,out] Y       M-by-N array. On entry the data
- *                        snapshot matrix Y. On exit, if jobr=='R' the leading K
- *                        columns contain the residual vectors; if jobr=='N', Y
- *                        contains the original input data, scaled per jobs.
- * @param[in]     ldy     The leading dimension of Y. ldy >= m.
- * @param[in]     nrnk    Determines how to compute the numerical rank.
- *                        -1 :: sigma(i) truncated if sigma(i) <= tol*sigma(1).
- *                        -2 :: sigma(i) truncated if sigma(i) <= tol*sigma(i-1).
- *                        0 < nrnk <= n :: at most nrnk largest singular values.
- * @param[in]     tol     Tolerance for truncating small singular values,
- *                        0 <= tol < 1.
- * @param[out]    k       0 <= k <= n. The dimension of the POD basis and the
- *                        number of computed Ritz pairs.
- * @param[out]    reig    N-by-1 array. reig[0:K] contain the real parts of the
- *                        computed eigenvalues.
- * @param[out]    imeig   N-by-1 array. imeig[0:K] contain the imaginary parts
- *                        of the computed eigenvalues. Complex conjugate pairs
- *                        have consecutive indices, positive imaginary part
- *                        first.
- * @param[out]    Z       M-by-N array. If jobz=='V', contains the real Ritz
- *                        vectors. If jobz=='F', the descriptions hold for
- *                        X(:,1:K)*W(1:K,1:K).
- * @param[in]     ldz     The leading dimension of Z. ldz >= m.
- * @param[out]    res     N-by-1 array. res[0:K] contain the residuals for the K
- *                        computed Ritz pairs.
- * @param[out]    B       M-by-N array. If jobf=='R', B(1:M,1:K) contains
- *                        A*U(:,1:K). If jobf=='E', B(1:M,1:K) contains
- *                        A*U(:,1:K)*W(1:K,1:K). If jobf=='N', not referenced.
- * @param[in]     ldb     The leading dimension of B. ldb >= m.
- * @param[out]    W       N-by-N array. On exit W(1:K,1:K) contains the K
- *                        computed eigenvectors of the Rayleigh quotient. Also
- *                        used as workspace for the right singular vectors of X.
- * @param[in]     ldw     The leading dimension of W. ldw >= n.
- * @param[out]    S       N-by-N array. S(1:K,1:K) is used for the Rayleigh
- *                        quotient, overwritten during the eigenvalue
- *                        decomposition by dgeev.
- * @param[in]     lds     The leading dimension of S. lds >= n.
- * @param[out]    work    Workspace/output array. On exit work[0:N] contains the
- *                        singular values of (scaled) X. If whtsvd==4, work[N]
- *                        and work[N+1] contain a scaling factor. On workspace
- *                        query, work[0] is the minimal and work[1] the optimal
- *                        workspace length.
- * @param[in]     lwork   The length of work. If lwork = -1, a workspace query
- *                        is assumed.
- * @param[out]    iwork   Workspace, required only if whtsvd in {2,3,4}.
- * @param[in]     liwork  The length of iwork. If liwork = -1, a workspace query
- *                        is assumed.
- * @param[out]    info    = -i < 0 : the i-th argument had an illegal value.
- *                        = 0 : successful return.
- *                        = 1 : void input (m=0 or n=0), quick exit.
- *                        = 2 : the SVD computation of X did not converge.
- *                        = 3 : the computation of the eigenvalues did not
- *                              converge.
- *                        = 4 : data inconsistency detected and (for jobs=='C')
- *                              a column of Y was zeroed; warning flag.
+ * For further details see the references listed
+ * below. For more details of the implementation see [3].
+ *
+ * @param[in]     jobs   Determines whether the initial data snapshots are scaled
+ *                       by a diagonal matrix.
+ *                       - `'S'`: The data snapshots matrices X and Y are multiplied
+ *                         with a diagonal matrix D so that X*D has unit
+ *                         nonzero columns (in the Euclidean 2-norm)
+ *                       - `'C'`: The snapshots are scaled as with the `'S'` option.
+ *                         If it is found that an i-th column of X is zero
+ *                         vector and the corresponding i-th column of Y is
+ *                         non-zero, then the i-th column of Y is set to
+ *                         zero and a warning flag is raised.
+ *                       - `'Y'`: The data snapshots matrices X and Y are multiplied
+ *                         by a diagonal matrix D so that Y*D has unit
+ *                         nonzero columns (in the Euclidean 2-norm)
+ *                       - `'N'`: No data scaling.
+ * @param[in]     jobz   Determines whether the eigenvectors (Koopman modes) will
+ *                       be computed.
+ *                       - `'V'`: The eigenvectors (Koopman modes) will be computed
+ *                         and returned in the matrix `Z`.
+ *                         See the description of `Z`.
+ *                       - `'F'`: The eigenvectors (Koopman modes) will be returned
+ *                         in factored form as the product `X[:,0:k-1]*W`, where X
+ *                         contains a POD basis (leading left singular vectors
+ *                         of the data matrix X) and W contains the eigenvectors
+ *                         of the corresponding Rayleigh quotient.
+ *                         See the descriptions of `k`, `X`, `W`, `Z`.
+ *                       - `'N'`: The eigenvectors are not computed.
+ * @param[in]     jobr   Determines whether to compute the residuals.
+ *                       - `'R'`: The residuals for the computed eigenpairs will be
+ *                         computed and stored in the array `res`.
+ *                         See the description of `res`.
+ *                         For this option to be legal, `jobz` must be `'V'`.
+ *                       - `'N'`: The residuals are not computed.
+ * @param[in]     jobf   Specifies whether to store information needed for post-
+ *                       processing (e.g. computing refined Ritz vectors)
+ *                       - `'R'`: The matrix needed for the refinement of the Ritz
+ *                         vectors is computed and stored in the array `B`.
+ *                         See the description of `B`.
+ *                       - `'E'`: The unscaled eigenvectors of the Exact DMD are
+ *                         computed and returned in the array `B`. See the
+ *                         description of `B`.
+ *                       - `'N'`: No eigenvector refinement data is computed.
+ * @param[in]     whtsvd `whtsvd` in { 1, 2, 3, 4 }.
+ *                       Allows for a selection of the SVD algorithm from the
+ *                       LAPACK library.
+ *                       - 1: DGESVD (the QR SVD algorithm)
+ *                       - 2: DGESDD (the Divide and Conquer algorithm; if enough
+ *                         workspace available, this is the fastest option)
+ *                       - 3: DGESVDQ (the preconditioned QR SVD; this and 4
+ *                         are the most accurate options)
+ *                       - 4: DGEJSV (the preconditioned Jacobi SVD; this and 3
+ *                         are the most accurate options)
+ *                       .
+ *                       For the four methods above, a significant difference in
+ *                       the accuracy of small singular values is possible if
+ *                       the snapshots vary in norm so that X is severely
+ *                       ill-conditioned. If small (smaller than EPS*||X||)
+ *                       singular values are of interest and `jobs='N'`, then
+ *                       the options (3, 4) give the most accurate results, where
+ *                       the option 4 is slightly better and with stronger
+ *                       theoretical background.
+ *                       If `jobs='S'`, i.e. the columns of X will be normalized,
+ *                       then all methods give nearly equally accurate results.
+ * @param[in]     m      `m>=0`.
+ *                       The state space dimension (the row dimension of X, Y).
+ * @param[in]     n      `0<=n<=m`.
+ *                       The number of data snapshot pairs
+ *                       (the number of columns of X and Y).
+ * @param[in,out] X      Array of dimension (`ldx`, `n`).
+ *                       On entry, `X` contains the data snapshot matrix X. It is
+ *                       assumed that the column norms of X are in the range of
+ *                       the normalized floating point numbers.
+ *                       On exit, the leading `k` columns of `X` contain a POD basis,
+ *                       i.e. the leading `k` left singular vectors of the input
+ *                       data matrix X, `U[:,0:k-1]`. All `n` columns of `X` contain all
+ *                       left singular vectors of the input matrix X.
+ *                       See the descriptions of `k`, `Z` and `W`.
+ * @param[in]     ldx    `ldx>=m`.
+ *                       The leading dimension of the array `X`.
+ * @param[in,out] Y      Array of dimension (`ldy`, `n`).
+ *                       On entry, `Y` contains the data snapshot matrix Y.
+ *                       On exit,
+ *                       if `jobr='R'`, the leading `k` columns of `Y` contain
+ *                       the residual vectors for the computed Ritz pairs.
+ *                       See the description of `res`.
+ *                       If `jobr='N'`, `Y` contains the original input data,
+ *                       scaled according to the value of `jobs`.
+ * @param[in]     ldy    `ldy>=m`.
+ *                       The leading dimension of the array `Y`.
+ * @param[in]     nrnk   Determines the mode how to compute the numerical rank,
+ *                       i.e. how to truncate small singular values of the input
+ *                       matrix X. On input, if
+ *                       - `nrnk=-1`: i-th singular value sigma(i) is truncated
+ *                         if sigma(i) <= `tol`*sigma(1).
+ *                         This option is recommended.
+ *                       - `nrnk=-2`: i-th singular value sigma(i) is truncated
+ *                         if sigma(i) <= `tol`*sigma(i-1)
+ *                         This option is included for R&D purposes.
+ *                         It requires highly accurate SVD, which
+ *                         may not be feasible.
+ *                       .
+ *                       The numerical rank can be enforced by using positive
+ *                       value of `nrnk` as follows:
+ *                       - `0<nrnk<=n`: at most `nrnk` largest singular values
+ *                         will be used. If the number of the computed nonzero
+ *                         singular values is less than `nrnk`, then only those
+ *                         nonzero values will be used and the actually used
+ *                         dimension is less than `nrnk`. The actual number of
+ *                         the nonzero singular values is returned in the variable
+ *                         `k`. See the descriptions of `tol` and `k`.
+ * @param[in]     tol    `0<=tol<1`.
+ *                       The tolerance for truncating small singular values.
+ *                       See the description of `nrnk`.
+ * @param[out]    k      `0<=k<=n`.
+ *                       The dimension of the POD basis for the data snapshot
+ *                       matrix X and the number of the computed Ritz pairs.
+ *                       The value of `k` is determined according to the rule set
+ *                       by the parameters `nrnk` and `tol`.
+ *                       See the descriptions of `nrnk` and `tol`.
+ * @param[out]    reig   Array of dimension (`n`).
+ *                       The leading `k` (`k<=n`) entries of `reig` contain
+ *                       the real parts of the computed eigenvalues
+ *                       `reig[0:k-1] + sqrt(-1)*imeig[0:k-1]`.
+ *                       See the descriptions of `k`, `imeig`, and `Z`.
+ * @param[out]    imeig  Array of dimension (`n`).
+ *                       The leading `k` (`k<=n`) entries of `imeig` contain
+ *                       the imaginary parts of the computed eigenvalues
+ *                       `reig[0:k-1] + sqrt(-1)*imeig[0:k-1]`.
+ *                       The eigenvalues are determined as follows:
+ *                       If `imeig[i]=0`, then the corresponding eigenvalue is
+ *                       real, `LAMBDA(i) = reig[i]`.
+ *                       If `imeig[i]>0`, then the corresponding complex
+ *                       conjugate pair of eigenvalues reads
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           LAMBDA(i)   = reig[i] + sqrt(-1)*imeig[i]
+ *                           LAMBDA(i+1) = reig[i] - sqrt(-1)*imeig[i]
+ *                       @endrst
+ *                       That is, complex conjugate pairs have consecutive
+ *                       indices (i,i+1), with the positive imaginary part
+ *                       listed first.
+ *                       See the descriptions of `k`, `reig`, and `Z`.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'` then
+ *                       `Z` contains real Ritz vectors as follows:
+ *                       If `imeig[i]=0`, then `Z[:,i]` is an eigenvector of
+ *                       Ritz value i; `||Z[:,i]||_2=1`.
+ *                       If `imeig[i]>0` (and `imeig[i+1]<0`) then
+ *                       `[Z[:,i] Z[:,i+1]]` span an invariant subspace and
+ *                       the Ritz values extracted from this subspace are
+ *                       `reig[i] + sqrt(-1)*imeig[i]` and
+ *                       `reig[i] - sqrt(-1)*imeig[i]`.
+ *                       The corresponding eigenvectors are
+ *                       `Z[:,i] + sqrt(-1)*Z[:,i+1]` and
+ *                       `Z[:,i] - sqrt(-1)*Z[:,i+1]`, respectively.
+ *                       `||Z[:,i:i+1]||_F = 1`.
+ *                       If `jobz='F'`, then the above descriptions hold for
+ *                       the columns of `X[:,0:k-1]*W[0:k-1,0:k-1]`, where the columns
+ *                       of `W[0:k-1,0:k-1]` are the computed eigenvectors of the
+ *                       `k`-by-`k` Rayleigh quotient. The columns of `W[0:k-1,0:k-1]`
+ *                       are similarly structured: If `imeig[i]=0` then
+ *                       `X[:,0:k-1]*W[:,i]` is an eigenvector, and if `imeig[i]>0`
+ *                       then `X[:,0:k-1]*W[:,i]+sqrt(-1)*X[:,0:k-1]*W[:,i+1]` and
+ *                       `X[:,0:k-1]*W[:,i]-sqrt(-1)*X[:,0:k-1]*W[:,i+1]`
+ *                       are the eigenvectors of LAMBDA(i), LAMBDA(i+1).
+ *                       See the descriptions of `reig`, `imeig`, `X` and `W`.
+ * @param[in]     ldz    `ldz>=m`.
+ *                       The leading dimension of the array `Z`.
+ * @param[out]    res    Array of dimension (`n`).
+ *                       `res[0:k-1]` contains the residuals for the `k` computed
+ *                       Ritz pairs.
+ *                       If LAMBDA(i) is real, then
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           res[i] = || A * Z[:,i] - LAMBDA(i)*Z[:,i])||_2.
+ *                       @endrst
+ *                       If [LAMBDA(i), LAMBDA(i+1)] is a complex conjugate pair
+ *                       then
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           res[i]=res[i+1] = || A * Z[:,i:i+1] - Z[:,i:i+1] *B||_F
+ *                           where B = [ real(LAMBDA(i)) imag(LAMBDA(i)) ]
+ *                                     [-imag(LAMBDA(i)) real(LAMBDA(i)) ].
+ *                       @endrst
+ *                       It holds that
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           res[i]   = || A*ZC[:,i]   - LAMBDA(i)  *ZC[:,i]   ||_2
+ *                           res[i+1] = || A*ZC[:,i+1] - LAMBDA(i+1)*ZC[:,i+1] ||_2
+ *                           where ZC[:,i]   =  Z[:,i] + sqrt(-1)*Z[:,i+1]
+ *                                 ZC[:,i+1] =  Z[:,i] - sqrt(-1)*Z[:,i+1]
+ *                       @endrst
+ *                       See the description of `reig`, `imeig` and `Z`.
+ * @param[out]    B      Array of dimension (`ldb`, `n`).
+ *                       If `jobf='R'`, `B[0:m-1,0:k-1]` contains `A*U[:,0:k-1]`, and can
+ *                       be used for computing the refined vectors; see further
+ *                       details in the provided references.
+ *                       If `jobf='E'`, `B[0:m-1,0:k-1]` contains
+ *                       `A*U[:,0:k-1]*W[0:k-1,0:k-1]`, which are the vectors from the
+ *                       Exact DMD, up to scaling by the inverse eigenvalues.
+ *                       If `jobf='N'`, then `B` is not referenced.
+ *                       See the descriptions of `X`, `W`, `k`.
+ * @param[in]     ldb    `ldb>=m`.
+ *                       The leading dimension of the array `B`.
+ * @param[out]    W      Array of dimension (`ldw`, `n`).
+ *                       On exit, `W[0:k-1,0:k-1]` contains the `k` computed
+ *                       eigenvectors of the matrix Rayleigh quotient (real and
+ *                       imaginary parts for each complex conjugate pair of the
+ *                       eigenvalues). The Ritz vectors (returned in `Z`) are the
+ *                       product of X (containing a POD basis for the input
+ *                       matrix X) and W. See the descriptions of `k`, `S`, `X` and `Z`.
+ *                       `W` is also used as a workspace to temporarily store the
+ *                       right singular vectors of X.
+ * @param[in]     ldw    `ldw>=n`.
+ *                       The leading dimension of the array `W`.
+ * @param[out]    S      Array of dimension (`lds`, `n`).
+ *                       The array `S[0:k-1,0:k-1]` is used for the matrix Rayleigh
+ *                       quotient. This content is overwritten during
+ *                       the eigenvalue decomposition by DGEEV.
+ *                       See the description of `k`.
+ * @param[in]     lds    `lds>=n`.
+ *                       The leading dimension of the array `S`.
+ * @param[out]    work   Array of dimension (`lwork`).
+ *                       On exit, `work[0:n-1]` contains the singular values of
+ *                       X (for `jobs='N'`) or column scaled X (`jobs='S'`, `'C'`).
+ *                       If `whtsvd=4`, then `work[n]` and `work[n+1]` contain
+ *                       scaling factor `work[n+1]/work[n]` used to scale X
+ *                       and Y to avoid overflow in the SVD of X.
+ *                       This may be of interest if the scaling option is off
+ *                       and as many as possible smallest eigenvalues are
+ *                       desired to the highest feasible accuracy.
+ *                       If the call to DGEDMD is only workspace query, then
+ *                       `work[0]` contains the minimal workspace length and
+ *                       `work[1]` is the optimal workspace length. Hence, the
+ *                       length of `work` is at least 2.
+ *                       See the description of `lwork`.
+ * @param[in]     lwork  The minimal length of the workspace vector `work`.
+ *                       `lwork` is calculated as follows:
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           If whtsvd == 1 ::
+ *                              If jobz == 'V', then
+ *                              lwork >= max(2, n + LWORK_SVD, n+max(1,4*n)).
+ *                              If jobz == 'N'  then
+ *                              lwork >= max(2, n + LWORK_SVD, n+max(1,3*n)).
+ *                              Here LWORK_SVD = max(1,3*n+m,5*n) is the minimal
+ *                              workspace length of DGESVD.
+ *                           If whtsvd == 2 ::
+ *                              If jobz == 'V', then
+ *                              lwork >= max(2, n + LWORK_SVD, n+max(1,4*n))
+ *                              If jobz == 'N', then
+ *                              lwork >= max(2, n + LWORK_SVD, n+max(1,3*n))
+ *                              Here LWORK_SVD = max(m, 5*n*n+4*n)+3*n*n is the
+ *                              minimal workspace length of DGESDD.
+ *                           If whtsvd == 3 ::
+ *                              If jobz == 'V', then
+ *                              lwork >= max(2, n+LWORK_SVD,n+max(1,4*n))
+ *                              If jobz == 'N', then
+ *                              lwork >= max(2, n+LWORK_SVD,n+max(1,3*n))
+ *                              Here LWORK_SVD = n+m+max(3*n+1,
+ *                                              max(1,3*n+m,5*n),max(1,n))
+ *                              is the minimal workspace length of DGESVDQ.
+ *                           If whtsvd == 4 ::
+ *                              If jobz == 'V', then
+ *                              lwork >= max(2, n+LWORK_SVD,n+max(1,4*n))
+ *                              If jobz == 'N', then
+ *                              lwork >= max(2, n+LWORK_SVD,n+max(1,3*n))
+ *                              Here LWORK_SVD = max(7,2*m+n,4*n+n*n,2*n+n*n+6) is the
+ *                              minimal workspace length of DGEJSV.
+ *                       @endrst
+ *                       The above expressions are not simplified in order to
+ *                       make the usage of `work` more transparent, and for
+ *                       easier checking. In any case, `lwork>=2`.
+ *                       If on entry `lwork=-1`, then a workspace query is
+ *                       assumed and the procedure only computes the minimal
+ *                       and the optimal workspace lengths for both `work` and
+ *                       `iwork`. See the descriptions of `work` and `iwork`.
+ * @param[out]    iwork  Array of dimension (`liwork`).
+ *                       Workspace that is required only if `whtsvd` equals
+ *                       2, 3 or 4. (See the description of `whtsvd`).
+ *                       If on entry `lwork=-1` or `liwork=-1`, then the
+ *                       minimal length of `iwork` is computed and returned in
+ *                       `iwork[0]`. See the description of `liwork`.
+ * @param[in]     liwork The minimal length of the workspace vector `iwork`.
+ *                       - If `whtsvd=1`, then only `iwork[0]` is used; `liwork>=1`
+ *                       - If `whtsvd=2`, then `liwork>=max(1,8*min(m,n))`
+ *                       - If `whtsvd=3`, then `liwork>=max(1,m+n-1)`
+ *                       - If `whtsvd=4`, then `liwork>=max(3,m+3*n)`
+ *                       .
+ *                       If on entry `liwork=-1`, then a workspace query is
+ *                       assumed and the procedure only computes the minimal
+ *                       and the optimal workspace lengths for both `work` and
+ *                       `iwork`. See the descriptions of `work` and `iwork`.
+ * @param[out]    info
+ *                       - `info<0`: if `info=-i`, the i-th argument had an
+ *                         illegal value
+ *                       - `info=0`: Successful return.
+ *                       - `info=1`: Void input. Quick exit (`m=0` or `n=0`).
+ *                       - `info=2`: The SVD computation of X did not converge.
+ *                         Suggestion: Check the input data and/or
+ *                         repeat with different `whtsvd`.
+ *                       - `info=3`: The computation of the eigenvalues did not
+ *                         converge.
+ *                       - `info=4`: If data scaling was requested on input and
+ *                         the procedure found inconsistency in the data
+ *                         such that for some column index i,
+ *                         `X[:,i]=0` but `Y[:,i]!=0`, then `Y[:,i]` is set
+ *                         to zero if `jobs='C'`. The computation proceeds
+ *                         with original or modified data and warning
+ *                         flag is set with `info=4`.
+ *
+ * @par References:
+ * @rst
+ * [1] P. Schmid: Dynamic mode decomposition of numerical
+ * and experimental data,
+ * Journal of Fluid Mechanics 656, 5-28, 2010.
+ *
+ * [2] Z. Drmac, I. Mezic, R. Mohr: Data driven modal
+ * decompositions: analysis and enhancements,
+ * SIAM J. on Sci. Comp. 40 (4), A2253-A2285, 2018.
+ *
+ * [3] Z. Drmac: A LAPACK implementation of the Dynamic
+ * Mode Decomposition I. Technical report. AIMDyn Inc.
+ * and LAPACK Working Note 298.
+ *
+ * [4] J. Tu, C. W. Rowley, D. M. Luchtenburg, S. L.
+ * Brunton, N. Kutz: On Dynamic Mode Decomposition:
+ * Theory and Applications, Journal of Computational
+ * Dynamics 1(2), 391-421, 2014.
+ * @endrst
  */
 void dgedmd(const char* jobs, const char* jobz, const char* jobr,
             const char* jobf, const INT whtsvd, const INT m, const INT n,

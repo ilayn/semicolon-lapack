@@ -8,49 +8,60 @@
 #include "semicolon_cblas.h"
 
 /**
- * ZUNM22 overwrites the general complex M-by-N matrix C with
+ * ZUNM22 overwrites the general complex `m`-by-`n` matrix C with
+ * @rst
+ * .. code-block:: text
  *
- *                SIDE = 'L'     SIDE = 'R'
- * TRANS = 'N':      Q * C          C * Q
- * TRANS = 'C':      Q**H * C       C * Q**H
- *
- * where Q is a complex unitary matrix of order NQ, with NQ = M if
- * SIDE = 'L' and NQ = N if SIDE = 'R'.
+ *                     SIDE = 'L'     SIDE = 'R'
+ *     TRANS = 'N':      Q * C          C * Q
+ *     TRANS = 'C':      Q**H * C       C * Q**H
+ * @endrst
+ * where Q is a complex unitary matrix of order NQ, with NQ = `m` if
+ * `side='L'` and NQ = `n` if `side='R'`.
  * The unitary matrix Q processes a 2-by-2 block structure
+ * @rst
+ * .. code-block:: text
  *
- *         [  Q11  Q12  ]
- *     Q = [            ]
- *         [  Q21  Q22  ],
+ *            [  Q11  Q12  ]
+ *        Q = [            ]
+ *            [  Q21  Q22  ],
+ * @endrst
+ * where Q12 is an `n1`-by-`n1` lower triangular matrix and Q21 is an
+ * `n2`-by-`n2` upper triangular matrix.
  *
- * where Q12 is an N1-by-N1 lower triangular matrix and Q21 is an
- * N2-by-N2 upper triangular matrix.
- *
- * @param[in]     side    = 'L': apply Q or Q**H from the Left;
- *                         = 'R': apply Q or Q**H from the Right.
- * @param[in]     trans   = 'N': apply Q (No transpose);
- *                         = 'C': apply Q**H (Conjugate transpose).
- * @param[in]     m       The number of rows of the matrix C. m >= 0.
- * @param[in]     n       The number of columns of the matrix C. n >= 0.
- * @param[in]     n1      The dimension of Q12. n1 >= 0.
- * @param[in]     n2      The dimension of Q21. n2 >= 0.
- *                        n1 + n2 = m if SIDE = 'L' and n1 + n2 = n if SIDE = 'R'.
- * @param[in]     Q       Array of dimension (ldq, m) if SIDE = 'L',
- *                        (ldq, n) if SIDE = 'R'.
- * @param[in]     ldq     The leading dimension of the array Q.
- *                        ldq >= max(1, m) if SIDE = 'L'; ldq >= max(1, n) if SIDE = 'R'.
- * @param[in,out] C       Array of dimension (ldc, n).
- *                        On entry, the M-by-N matrix C.
- *                        On exit, C is overwritten by Q*C or Q**H*C or C*Q**H or C*Q.
- * @param[in]     ldc     The leading dimension of the array C. ldc >= max(1, m).
- * @param[out]    work    Array of dimension (max(1, lwork)).
- *                        On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork   The dimension of the array work.
- *                        If SIDE = 'L', lwork >= max(1, n);
- *                        if SIDE = 'R', lwork >= max(1, m).
- *                        For optimum performance lwork >= m*n.
- *                        If lwork = -1, then a workspace query is assumed.
- * @param[out]    info    = 0: successful exit
- *                        < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     side
+ *                        - `'L'`: apply Q or `Q**H` from the Left;
+ *                        - `'R'`: apply Q or `Q**H` from the Right.
+ * @param[in]     trans
+ *                        - `'N'`: apply Q (No transpose);
+ *                        - `'C'`: apply `Q**H` (Conjugate transpose).
+ * @param[in]     m       The number of rows of the matrix C. `m>=0`.
+ * @param[in]     n       The number of columns of the matrix C. `n>=0`.
+ * @param[in]     n1
+ * @param[in]     n2      The dimension of Q12 and Q21, respectively. `n1`, `n2>=0`.
+ *                        The following requirement must be satisfied:
+ *                        `n1+n2=m` if `side='L'` and `n1+n2=n` if `side='R'`.
+ * @param[in]     Q       Array of dimension (`ldq`, `m`) if `side='L'`,
+ *                        (`ldq`, `n`) if `side='R'`.
+ * @param[in]     ldq     The leading dimension of the array `Q`.
+ *                        `ldq>=max(1,m)` if `side='L'`; `ldq>=max(1,n)` if `side='R'`.
+ * @param[in,out] C       Array of dimension (`ldc`, `n`).
+ *                        On entry, the `m`-by-`n` matrix C.
+ *                        On exit, `C` is overwritten by `Q*C` or `Q**H*C` or `C*Q**H` or `C*Q`.
+ * @param[in]     ldc     The leading dimension of the array `C`. `ldc>=max(1,m)`.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The dimension of the array `work`.
+ *                        If `side='L'`, `lwork>=max(1,m)`;
+ *                        if `side='R'`, `lwork>=max(1,n)`.
+ *                        For optimum performance `lwork>=m*n`.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void zunm22(const char* side, const char* trans,
             const INT m, const INT n, const INT n1, const INT n2,

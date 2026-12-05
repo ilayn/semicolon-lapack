@@ -10,35 +10,35 @@
 
 /**
  * ZLAESY computes the eigendecomposition of a 2-by-2 symmetric matrix
- *    ( ( A, B );( B, C ) )
+ * `( ( A, B );( B, C ) )`
  * provided the norm of the matrix of eigenvectors is larger than
  * some threshold value.
  *
- * RT1 is the eigenvalue of larger absolute value, and RT2 of
+ * `rt1` is the eigenvalue of larger absolute value, and `rt2` of
  * smaller absolute value.  If the eigenvectors are computed, then
- * on return ( CS1, SN1 ) is the unit eigenvector for RT1, hence
+ * on return ( `cs1`, `sn1` ) is the unit eigenvector for `rt1`, hence
+ * @rst
+ * .. code-block:: text
  *
- * [  CS1     SN1   ] . [ A  B ] . [ CS1    -SN1   ] = [ RT1  0  ]
- * [ -SN1     CS1   ]   [ B  C ]   [ SN1     CS1   ]   [  0  RT2 ]
+ *     [  CS1     SN1   ] . [ A  B ] . [ CS1    -SN1   ] = [ RT1  0  ]
+ *     [ -SN1     CS1   ]   [ B  C ]   [ SN1     CS1   ]   [  0  RT2 ]
+ * @endrst
  *
- * @param[in]     a       The ( 1, 1 ) element of input matrix.
- * @param[in]     b       The ( 1, 2 ) element of input matrix.  The ( 2, 1 )
- *                        element is also given by B, since the 2-by-2 matrix
- *                        is symmetric.
- * @param[in]     c       The ( 2, 2 ) element of input matrix.
- * @param[out]    rt1     The eigenvalue of larger modulus.
- * @param[out]    rt2     The eigenvalue of smaller modulus.
- * @param[out]    evscal  The complex value by which the eigenvector matrix was
- *                        scaled to make it orthonormal.  If EVSCAL is zero,
- *                        the eigenvectors were not computed.  This means one of
- *                        two things:  the 2-by-2 matrix could not be
- *                        diagonalized, or the norm of the matrix of
- *                        eigenvectors before scaling was larger than the
- *                        threshold value THRESH (set below).
- * @param[out]    cs1     If EVSCAL .NE. 0, ( CS1, SN1 ) is the unit right
- *                        eigenvector for RT1.
- * @param[out]    sn1     If EVSCAL .NE. 0, ( CS1, SN1 ) is the unit right
- *                        eigenvector for RT1.
+ * @param[in]     a      The ( 1, 1 ) element of input matrix.
+ * @param[in]     b      The ( 1, 2 ) element of input matrix.  The ( 2, 1 ) element
+ *                       is also given by `b`, since the 2-by-2 matrix is symmetric.
+ * @param[in]     c      The ( 2, 2 ) element of input matrix.
+ * @param[out]    rt1    The eigenvalue of larger modulus.
+ * @param[out]    rt2    The eigenvalue of smaller modulus.
+ * @param[out]    evscal The complex value by which the eigenvector matrix was scaled
+ *                       to make it orthonormal.  If `evscal` is zero, the eigenvectors
+ *                       were not computed.  This means one of two things:  the 2-by-2
+ *                       matrix could not be diagonalized, or the norm of the matrix
+ *                       of eigenvectors before scaling was larger than the threshold
+ *                       value THRESH (set below).
+ * @param[out]    cs1
+ * @param[out]    sn1    If `evscal != 0`,  ( `cs1`, `sn1` ) is the unit right eigenvector
+ *                       for `rt1`.
  */
 void zlaesy(
     const c128 a,

@@ -7,39 +7,87 @@
 
 /**
  * ZTGEXC reorders the generalized Schur decomposition of a complex
- * matrix pair (A,B), using an unitary equivalence transformation
+ * matrix pair (A,B), using a unitary equivalence transformation
  * (A, B) := Q * (A, B) * Z**H, so that the diagonal block of (A, B) with
- * row index IFST is moved to row ILST.
+ * row index `ifst` is moved to row `ilst`.
  *
  * (A, B) must be in generalized Schur canonical form, that is, A and
  * B are both upper triangular.
  *
  * Optionally, the matrices Q and Z of generalized Schur vectors are
  * updated.
+ * @rst
+ * .. code-block:: text
  *
- *        Q(in) * A(in) * Z(in)**H = Q(out) * A(out) * Z(out)**H
- *        Q(in) * B(in) * Z(in)**H = Q(out) * B(out) * Z(out)**H
+ *     Q(in) * A(in) * Z(in)**H = Q(out) * A(out) * Z(out)**H
+ *     Q(in) * B(in) * Z(in)**H = Q(out) * B(out) * Z(out)**H
+ * @endrst
  *
- * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
- * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Array of dimension (lda, n). Upper triangular.
- * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Array of dimension (ldb, n). Upper triangular.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q       Array of dimension (ldq, n). The unitary matrix Q.
- *                        Not referenced if wantq = 0.
- * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Array of dimension (ldz, n). The unitary matrix Z.
- *                        Not referenced if wantz = 0.
- * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in]     ifst    Index of block to move.
- * @param[in,out] ilst    On entry, target index. On exit, actual position.
+ * @param[in]     wantq
+ *                        - nonzero: update the left transformation matrix Q;
+ *                        - `0`: do not update Q.
+ * @param[in]     wantz
+ *                        - nonzero: update the right transformation matrix Z;
+ *                        - `0`: do not update Z.
+ * @param[in]     n       The order of the matrices A and B. `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the upper triangular matrix A in the pair (A, B).
+ *                        On exit, the updated matrix A.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the upper triangular matrix B in the pair (A, B).
+ *                        On exit, the updated matrix B.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, if `wantq` is nonzero, the unitary matrix Q.
+ *                        On exit, the updated matrix Q.
+ *                        If `wantq=0`, `Q` is not referenced.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=1`;
+ *                        If `wantq` is nonzero, `ldq>=n`.
+ * @param[in,out] Z       Array of dimension (`ldz`, `n`).
+ *                        On entry, if `wantz` is nonzero, the unitary matrix Z.
+ *                        On exit, the updated matrix Z.
+ *                        If `wantz=0`, `Z` is not referenced.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`;
+ *                        If `wantz` is nonzero, `ldz>=n`.
+ * @param[in]     ifst
+ * @param[in,out] ilst    Specify the reordering of the diagonal blocks of (A, B).
+ *                        The block with row index `ifst` is moved to row `ilst`, by a
+ *                        sequence of swapping between adjacent blocks.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - = 1: swap failed, matrices partially reordered,
- *                                ilst points to current position of block.
+ *                        - `info=0`: Successful exit.
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                        - `info=1`: The transformed matrix pair (A, B) would be too far
+ *                          from generalized Schur form; the problem is ill-
+ *                          conditioned. (A, B) may have been partially reordered,
+ *                          and `ilst` points to the first row of the current
+ *                          position of the block being moved.
+ *
+ * @par References:
+ * @rst
+ * [1] B. Kagstrom; A Direct Method for Reordering Eigenvalues in the
+ * Generalized Real Schur Form of a Regular Matrix Pair (A, B), in
+ * M.S. Moonen et al (eds), Linear Algebra for Large Scale and
+ * Real-Time Applications, Kluwer Academic Publ. 1993, pp 195-218.
+ * https://doi.org/10.1007/978-94-015-8196-7_11
+ *
+ * [2] B. Kagstrom and P. Poromaa; Computing Eigenspaces with Specified
+ * Eigenvalues of a Regular Matrix Pair (A, B) and Condition
+ * Estimation: Theory, Algorithms and Software, Report
+ * UMINF - 94.04, Department of Computing Science, Umea University,
+ * S-901 87 Umea, Sweden, 1994. Also as LAPACK Working Note 87.
+ * To appear in Numerical Algorithms, 1996.
+ * https://doi.org/10.1007/BF02142813
+ *
+ * [3] B. Kagstrom and P. Poromaa, LAPACK-Style Algorithms and Software
+ * for Solving the Generalized Sylvester Equation and Estimating the
+ * Separation between Regular Matrix Pairs, Report UMINF - 93.23,
+ * Department of Computing Science, Umea University, S-901 87 Umea,
+ * Sweden, December 1993, Revised April 1994, Also as LAPACK working
+ * Note 75. To appear in ACM Trans. on Math. Software, Vol 22, No 1,
+ * 1996.
+ * https://doi.org/10.1145/225545.225552
+ * @endrst
  */
 void ztgexc(
     const INT wantq,

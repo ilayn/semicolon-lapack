@@ -1,7 +1,7 @@
 /**
  * @file clahr2.c
  * @brief CLAHR2 reduces the first NB columns of a general rectangular matrix
- *        so that elements below the k-th subdiagonal are zero.
+ *        so that elements below the specified subdiagonal are zero.
  */
 
 #include <complex.h>
@@ -9,31 +9,83 @@
 #include "semicolon_lapack_complex_single.h"
 
 /**
- * CLAHR2 reduces the first NB columns of A complex general n-BY-(n-k+1)
- * matrix A so that elements below the k-th subdiagonal are zero. The
- * reduction is performed by an unitary similarity transformation
- * Q**H * A * Q. The routine returns the matrices V and T which determine
- * Q as a block reflector I - V*T*V**H, and also the matrix Y = A * V * T.
+ * CLAHR2 reduces the first `nb` columns of a complex general n-BY-(n-k)
+ * matrix A so that elements below the (k+1)-th subdiagonal are zero. The
+ * reduction is performed by a unitary similarity transformation
+ * `Q**H * A * Q`. The routine returns the matrices V and T which determine
+ * Q as a block reflector `I - V*T*V**H`, and also the matrix `Y = A * V * T`.
  *
  * This is an auxiliary routine called by CGEHRD.
  *
  * @param[in]     n      The order of the matrix A.
- * @param[in]     k      The offset for the reduction. Elements below the k-th
- *                       subdiagonal in the first NB columns are reduced to zero.
- *                       k < n.
+ * @param[in]     k      The offset for the reduction. Elements below the (k+1)-th
+ *                       subdiagonal in the first `nb` columns are reduced to zero.
+ *                       `k<n-1`.
  * @param[in]     nb     The number of columns to be reduced.
- * @param[in,out] A      On entry, the n-by-(n-k) general matrix A.
- *                       On exit, the elements on and above the k-th subdiagonal
- *                       in the first NB columns are overwritten with the
- *                       corresponding elements of the reduced matrix.
- *                       Dimension (lda, n-k).
- * @param[in]     lda    The leading dimension of A. lda >= max(1, n).
- * @param[out]    tau    The scalar factors of the elementary reflectors.
- *                       Dimension (nb).
- * @param[out]    T      The upper triangular matrix T. Dimension (ldt, nb).
- * @param[in]     ldt    The leading dimension of T. ldt >= nb.
- * @param[out]    Y      The n-by-nb matrix Y. Dimension (ldy, nb).
- * @param[in]     ldy    The leading dimension of Y. ldy >= n.
+ * @param[in,out] A      Array of dimension (`lda`, `n-k`).
+ *                       On entry, the n-by-(n-k) general matrix A.
+ *                       On exit, the elements on and above the (k+1)-th subdiagonal in
+ *                       the first `nb` columns are overwritten with the corresponding
+ *                       elements of the reduced matrix; the elements below the (k+1)-th
+ *                       subdiagonal, with the array `tau`, represent the matrix Q as a
+ *                       product of elementary reflectors. The other columns of `A` are
+ *                       unchanged. See Further Details.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    tau    Array of dimension (`nb`).
+ *                       The scalar factors of the elementary reflectors. See Further
+ *                       Details.
+ * @param[out]    T      Array of dimension (`ldt`, `nb`).
+ *                       The upper triangular matrix T.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=nb`.
+ * @param[out]    Y      Array of dimension (`ldy`, `nb`).
+ *                       The n-by-nb matrix Y.
+ * @param[in]     ldy    The leading dimension of the array `Y`. `ldy>=n`.
+ *
+ * @par Further Details:
+ * @rst
+ * The matrix Q is represented as a product of nb elementary reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(nb-1).
+ *
+ *     Each H(i) has the form
+ *
+ *     H(i) = I - tau * v * v**H
+ *
+ *     where tau is a complex scalar, and v is a complex vector with
+ *     v[0:i+k] = 0, v[i+k+1] = 1; v[i+k+2:n-1] is stored on exit in
+ *     A[i+k+2:n-1, i], and tau in tau[i].
+ *
+ * The elements of the vectors v together form the (n-k)-by-nb matrix
+ * V which is needed, with T and Y, to apply the transformation to the
+ * unreduced part of the matrix, using an update of the form:
+ * ``A := (I - V*T*V**H) * (A - Y*V**H)``.
+ *
+ * The contents of A on exit are illustrated by the following example
+ * with n = 7, k = 2 and nb = 2:
+ *
+ * .. code-block:: text
+ *
+ *     ( a   a   a   a   a )
+ *     ( a   a   a   a   a )
+ *     ( a   a   a   a   a )
+ *     ( h   h   a   a   a )
+ *     ( v0  h   a   a   a )
+ *     ( v0  v1  a   a   a )
+ *     ( v0  v1  a   a   a )
+ *
+ * where a denotes an element of the original matrix A, h denotes a
+ * modified element of the upper Hessenberg matrix H, and vi denotes an
+ * element of the vector defining H(i).
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * Gregorio Quintana-Orti and Robert van de Geijn, "Improving the
+ * performance of reduction to Hessenberg form," ACM Transactions on
+ * Mathematical Software, 32(2):180-194, June 2006.
+ * @endrst
  */
 void clahr2(const INT n, const INT k, const INT nb,
             c64* A, const INT lda, c64* tau,

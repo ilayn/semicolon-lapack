@@ -10,31 +10,37 @@
 /**
  * DLANV2 computes the Schur factorization of a real 2-by-2 nonsymmetric
  * matrix in standard form:
+ * @rst
+ * .. code-block:: text
  *
- *      [ A  B ] = [ CS -SN ] [ AA  BB ] [ CS  SN ]
- *      [ C  D ]   [ SN  CS ] [ CC  DD ] [-SN  CS ]
- *
+ *     [ A  B ] = [ CS -SN ] [ AA  BB ] [ CS  SN ]
+ *     [ C  D ]   [ SN  CS ] [ CC  DD ] [-SN  CS ]
+ * @endrst
  * where either
- * 1) CC = 0 so that AA and DD are real eigenvalues of the matrix, or
- * 2) AA = DD and BB*CC < 0, so that AA +/- sqrt(BB*CC) are complex
- *    conjugate eigenvalues.
+ * 1) `CC = 0` so that AA and DD are real eigenvalues of the matrix, or
+ * 2) `AA = DD` and `BB*CC < 0`, so that `AA + or - sqrt(BB*CC)` are complex
+ * conjugate eigenvalues.
  *
- * @param[in,out] a      On entry, the (1,1) element of the input matrix.
- *                       On exit, the (1,1) element of the Schur form.
- * @param[in,out] b      On entry, the (1,2) element of the input matrix.
- *                       On exit, the (1,2) element of the Schur form.
- * @param[in,out] c      On entry, the (2,1) element of the input matrix.
- *                       On exit, the (2,1) element of the Schur form.
- * @param[in,out] d      On entry, the (2,2) element of the input matrix.
- *                       On exit, the (2,2) element of the Schur form.
- * @param[out]    rt1r   The real part of the first eigenvalue.
- * @param[out]    rt1i   The imaginary part of the first eigenvalue.
- * @param[out]    rt2r   The real part of the second eigenvalue.
- * @param[out]    rt2i   The imaginary part of the second eigenvalue.
- *                       If the eigenvalues are a complex conjugate pair,
- *                       RT1I > 0.
- * @param[out]    cs     Cosine of the rotation matrix.
- * @param[out]    sn     Sine of the rotation matrix.
+ * @param[in,out] a
+ * @param[in,out] b
+ * @param[in,out] c
+ * @param[in,out] d      On entry, the elements of the input matrix.
+ *                       On exit, they are overwritten by the elements of the
+ *                       standardised Schur form.
+ * @param[out]    rt1r
+ * @param[out]    rt1i
+ * @param[out]    rt2r
+ * @param[out]    rt2i   The real and imaginary parts of the eigenvalues. If the
+ *                       eigenvalues are a complex conjugate pair, `rt1i>0`.
+ * @param[out]    cs
+ * @param[out]    sn     Parameters of the rotation matrix.
+ *
+ * @par Further Details:
+ * @rst
+ * Modified to reduce the risk of cancellation errors,
+ * when computing real eigenvalues, and to ensure, if possible, that
+ * ``abs(rt1r) >= abs(rt2r)``.
+ * @endrst
  */
 void dlanv2(f64* a, f64* b, f64* c, f64* d,
             f64* rt1r, f64* rt1i, f64* rt2r, f64* rt2i,

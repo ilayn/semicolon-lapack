@@ -11,77 +11,118 @@
 #include "semicolon_cblas.h"
 
 /**
- * CGGES3 computes for a pair of N-by-N complex nonsymmetric matrices
+ * CGGES3 computes for a pair of `n`-by-`n` complex nonsymmetric matrices
  * (A,B), the generalized eigenvalues, the generalized complex Schur
  * form (S, T), and optionally left and/or right Schur vectors (VSL
  * and VSR). This gives the generalized Schur factorization
+ * @rst
+ * .. code-block:: text
  *
- *      (A,B) = ( (VSL)*S*(VSR)**H, (VSL)*T*(VSR)**H )
- *
- * where (VSR)**H is the conjugate-transpose of VSR.
+ *         (A,B) = ( (VSL)*S*(VSR)**H, (VSL)*T*(VSR)**H )
+ * @endrst
+ * where `(VSR)**H` is the conjugate-transpose of VSR.
  *
  * Optionally, it also orders the eigenvalues so that a selected cluster
  * of eigenvalues appears in the leading diagonal blocks of the upper
  * triangular matrix S and the upper triangular matrix T. The leading
- * columns of VSL and VSR then form an unitary basis for the
+ * columns of VSL and VSR then form a unitary basis for the
  * corresponding left and right eigenspaces (deflating subspaces).
  *
  * (If only the generalized eigenvalues are needed, use the driver
  * CGGEV instead, which is faster.)
  *
  * A generalized eigenvalue for a pair of matrices (A,B) is a scalar w
- * or a ratio alpha/beta = w, such that  A - w*B is singular.  It is
+ * or a ratio `alpha/beta = w`, such that `A - w*B` is singular. It is
  * usually represented as the pair (alpha,beta), as there is a
- * reasonable interpretation for beta=0, and even for both being zero.
+ * reasonable interpretation for `beta=0`, and even for both being zero.
  *
  * A pair of matrices (S,T) is in generalized complex Schur form if S
  * and T are upper triangular and, in addition, the diagonal elements
  * of T are non-negative real numbers.
  *
- * @param[in] jobvsl  = 'N': do not compute the left Schur vectors;
- *                    = 'V': compute the left Schur vectors.
- * @param[in] jobvsr  = 'N': do not compute the right Schur vectors;
- *                    = 'V': compute the right Schur vectors.
- * @param[in] sort    = 'N': Eigenvalues are not ordered;
- *                    = 'S': Eigenvalues are ordered (see selctg).
- * @param[in] selctg  Selection function. If sort = 'S', selctg is used to
- *                    select eigenvalues to sort to the top left of the
- *                    Schur form. If sort = 'N', selctg is not referenced.
- * @param[in] n       The order of the matrices A, B, VSL, and VSR. n >= 0.
- * @param[in,out] A   On entry, the first of the pair of matrices.
- *                    On exit, A has been overwritten by its generalized
- *                    Schur form S.
- * @param[in] lda     The leading dimension of A. lda >= max(1,n).
- * @param[in,out] B   On entry, the second of the pair of matrices.
- *                    On exit, B has been overwritten by its generalized
- *                    Schur form T.
- * @param[in] ldb     The leading dimension of B. ldb >= max(1,n).
- * @param[out] sdim   If sort = 'N', sdim = 0. If sort = 'S', sdim = number
- *                    of eigenvalues for which selctg is true.
- * @param[out] alpha  Array of dimension (n).
- * @param[out] beta   Array of dimension (n).
- *                    On exit, ALPHA(j)/BETA(j), j=1,...,N, will be the
- *                    generalized eigenvalues.
- * @param[out] VSL    If jobvsl = 'V', the left Schur vectors.
- * @param[in] ldvsl   The leading dimension of VSL.
- * @param[out] VSR    If jobvsr = 'V', the right Schur vectors.
- * @param[in] ldvsr   The leading dimension of VSR.
- * @param[out] work   Workspace array of dimension (max(1,lwork)).
- *                    On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in] lwork   The dimension of work. lwork >= max(1,2*n).
- *                    If lwork = -1, a workspace query is assumed.
- * @param[out] rwork  Array of dimension (8*n).
- * @param[out] bwork  Array of dimension (n). Not referenced if sort = 'N'.
- * @param[out] info
- *                    - = 0: successful exit
- *                    - < 0: if info = -i, the i-th argument had an illegal value
- *                    - = 1,...,n: the QZ iteration failed
- *                    - = n+1: other than QZ iteration failed in CLAQZ0
- *                    - = n+2: after reordering, roundoff changed values of
- *                             some complex eigenvalues so that leading
- *                             eigenvalues in the Generalized Schur form no
- *                             longer satisfy SELCTG=.TRUE.
- *                    - = n+3: reordering failed in CTGSEN
+ * @param[in]     jobvsl
+ *                       - `'N'`: do not compute the left Schur vectors;
+ *                       - `'V'`: compute the left Schur vectors.
+ * @param[in]     jobvsr
+ *                       - `'N'`: do not compute the right Schur vectors;
+ *                       - `'V'`: compute the right Schur vectors.
+ * @param[in]     sort   Specifies whether or not to order the eigenvalues on the
+ *                       diagonal of the generalized Schur form.
+ *                       - `'N'`: Eigenvalues are not ordered;
+ *                       - `'S'`: Eigenvalues are ordered (see `selctg`).
+ * @param[in]     selctg `selctg` is a function of two arguments.
+ *                       If `sort='N'`, `selctg` is not referenced.
+ *                       If `sort='S'`, `selctg` is used to select eigenvalues to sort
+ *                       to the top left of the Schur form.
+ *                       An eigenvalue `alpha[j]/beta[j]` is selected if
+ *                       `selctg(&alpha[j], &beta[j])` is true.
+ *                       Note that a selected complex eigenvalue may no longer satisfy
+ *                       `selctg(&alpha[j], &beta[j])` true after ordering, since
+ *                       ordering may change the value of complex eigenvalues
+ *                       (especially if the eigenvalue is ill-conditioned), in this
+ *                       case `info` is set to `n+2` (See `info` below).
+ * @param[in]     n      The order of the matrices A, B, VSL, and VSR. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the first of the pair of matrices.
+ *                       On exit, `A` has been overwritten by its generalized Schur
+ *                       form S.
+ * @param[in]     lda    The leading dimension of `A`. `lda>=max(1,n)`.
+ * @param[in,out] B      Array of dimension (`ldb`, `n`).
+ *                       On entry, the second of the pair of matrices.
+ *                       On exit, `B` has been overwritten by its generalized Schur
+ *                       form T.
+ * @param[in]     ldb    The leading dimension of `B`. `ldb>=max(1,n)`.
+ * @param[out]    sdim   If `sort='N'`, `sdim=0`.
+ *                       If `sort='S'`, `sdim` = number of eigenvalues (after sorting)
+ *                       for which `selctg` is true.
+ * @param[out]    alpha  Array of dimension (`n`).
+ * @param[out]    beta   Array of dimension (`n`).
+ *                       On exit, `alpha[j]/beta[j]`, j=0,...,`n-1`, will be the
+ *                       generalized eigenvalues. `alpha[j]`, j=0,...,`n-1` and `beta[j]`,
+ *                       j=0,...,`n-1` are the diagonals of the complex Schur form (A,B)
+ *                       output by CGGES3. The `beta[j]` will be non-negative real.
+ *                       Note: the quotients `alpha[j]/beta[j]` may easily over- or
+ *                       underflow, and `beta[j]` may even be zero. Thus, the user
+ *                       should avoid naively computing the ratio alpha/beta.
+ *                       However, `alpha` will be always less than and usually
+ *                       comparable with norm(A) in magnitude, and `beta` always less
+ *                       than and usually comparable with norm(B).
+ * @param[out]    VSL    Array of dimension (`ldvsl`, `n`).
+ *                       If `jobvsl='V'`, `VSL` will contain the left Schur vectors.
+ *                       Not referenced if `jobvsl='N'`.
+ * @param[in]     ldvsl  The leading dimension of the matrix `VSL`. `ldvsl>=1`, and
+ *                       if `jobvsl='V'`, `ldvsl>=n`.
+ * @param[out]    VSR    Array of dimension (`ldvsr`, `n`).
+ *                       If `jobvsr='V'`, `VSR` will contain the right Schur vectors.
+ *                       Not referenced if `jobvsr='N'`.
+ * @param[in]     ldvsr  The leading dimension of the matrix `VSR`. `ldvsr>=1`, and
+ *                       if `jobvsr='V'`, `ldvsr>=n`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,2*n)`.
+ *                       For good performance, `lwork` must generally be larger.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork  Workspace array of dimension (`8*n`).
+ * @param[out]    bwork  Workspace array of dimension (`n`).
+ *                       Not referenced if `sort='N'`.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info=1,...,n`:
+ *                         The QZ iteration failed. (A,B) are not in Schur
+ *                         form, but `alpha[j]` and `beta[j]` should be correct for
+ *                         j=`info`,...,`n-1`.
+ *                       - `info>n`:
+ *                         - `=n+1`: other than QZ iteration failed in CLAQZ0
+ *                         - `=n+2`: after reordering, roundoff changed values of
+ *                           some complex eigenvalues so that leading
+ *                           eigenvalues in the Generalized Schur form no
+ *                           longer satisfy `selctg` true. This could also
+ *                           be caused due to scaling.
+ *                         - `=n+3`: reordering failed in CTGSEN.
  */
 void cgges3(const char* jobvsl, const char* jobvsr, const char* sort,
             cselect2_t selctg, const INT n,

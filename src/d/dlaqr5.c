@@ -8,35 +8,86 @@
 #include <math.h>
 
 /**
- * DLAQR5, called by DLAQR0, performs a single small-bulge multi-shift QR sweep.
+ * DLAQR5, called by DLAQR0, performs a
+ * single small-bulge multi-shift QR sweep.
  *
- * @param[in] wantt   If nonzero, the quasi-triangular Schur factor is being computed.
- * @param[in] wantz   If nonzero, the orthogonal Schur factor is being computed.
- * @param[in] kacc22  Specifies the computation mode of far-from-diagonal orthogonal updates.
- *                    = 0: Does not accumulate reflections and does not use matrix-matrix multiply.
- *                    = 1 or 2: Accumulates reflections and uses matrix-matrix multiply.
- * @param[in] n       The order of the Hessenberg matrix H. n >= 0.
- * @param[in] ktop    First row/column of isolated diagonal block.
- * @param[in] kbot    Last row/column of isolated diagonal block.
- * @param[in] nshfts  Number of simultaneous shifts. Must be positive and even.
- * @param[in,out] sr  Array of dimension (nshfts). Real parts of shifts.
- * @param[in,out] si  Array of dimension (nshfts). Imaginary parts of shifts.
- * @param[in,out] H   Array of dimension (ldh, n). The Hessenberg matrix.
- * @param[in] ldh     Leading dimension of H. ldh >= max(1, n).
- * @param[in] iloz    First row of Z to which transformations must be applied.
- * @param[in] ihiz    Last row of Z to which transformations must be applied.
- * @param[in,out] Z   Array of dimension (ldz, n). The orthogonal matrix.
- * @param[in] ldz     Leading dimension of Z. ldz >= n.
- * @param[out] V      Array of dimension (ldv, nshfts/2).
- * @param[in] ldv     Leading dimension of V. ldv >= 3.
- * @param[out] U      Array of dimension (ldu, 2*nshfts).
- * @param[in] ldu     Leading dimension of U. ldu >= 2*nshfts.
- * @param[in] nv      Number of rows in WV available for workspace. nv >= 1.
- * @param[out] WV     Array of dimension (ldwv, 2*nshfts).
- * @param[in] ldwv    Leading dimension of WV. ldwv >= nv.
- * @param[in] nh      Number of columns in WH available for workspace. nh >= 1.
- * @param[out] WH     Array of dimension (ldwh, nh).
- * @param[in] ldwh    Leading dimension of WH. ldwh >= 2*nshfts.
+ * @param[in]     wantt   `wantt` is nonzero if the quasi-triangular Schur factor
+ *                        is being computed.  `wantt` is set to zero otherwise.
+ * @param[in]     wantz   `wantz` is nonzero if the orthogonal Schur factor is being
+ *                        computed.  `wantz` is set to zero otherwise.
+ * @param[in]     kacc22  With value 0, 1, or 2.
+ *                        Specifies the computation mode of far-from-diagonal
+ *                        orthogonal updates.
+ *                        - `kacc22=0`: DLAQR5 does not accumulate reflections and does not
+ *                          use matrix-matrix multiply to update far-from-diagonal
+ *                          matrix entries.
+ *                        - `kacc22=1`: DLAQR5 accumulates reflections and uses matrix-matrix
+ *                          multiply to update the far-from-diagonal matrix entries.
+ *                        - `kacc22=2`: Same as `kacc22=1`. This option used to enable exploiting
+ *                          the 2-by-2 structure during matrix multiplications, but
+ *                          this is no longer supported.
+ * @param[in]     n       `n` is the order of the Hessenberg matrix H upon which this
+ *                        subroutine operates.
+ * @param[in]     ktop
+ * @param[in]     kbot    These are the first and last rows and columns of an
+ *                        isolated diagonal block upon which the QR sweep is to be
+ *                        applied. It is assumed without a check that
+ *                        either `ktop=0`  or   `H(ktop,ktop-1) = 0`
+ *                        and
+ *                        either `kbot=n-1`  or   `H(kbot+1,kbot) = 0`.
+ * @param[in]     nshfts  `nshfts` gives the number of simultaneous shifts.  `nshfts`
+ *                        must be positive and even.
+ * @param[in,out] sr      Array of dimension `(nshfts)`.
+ * @param[in,out] si      Array of dimension `(nshfts)`.
+ *                        `sr` contains the real parts and `si` contains the imaginary
+ *                        parts of the `nshfts` shifts of origin that define the
+ *                        multi-shift QR sweep.  On output `sr` and `si` may be
+ *                        reordered.
+ * @param[in,out] H       Array of dimension `(ldh,n)`.
+ *                        On input `H` contains a Hessenberg matrix.  On output a
+ *                        multi-shift QR sweep with shifts `sr[j]+i*si[j]` is applied
+ *                        to the isolated diagonal block in rows and columns `ktop`
+ *                        through `kbot`.
+ * @param[in]     ldh     `ldh` is the leading dimension of `H` just as declared in the
+ *                        calling procedure.  `ldh>=max(1,n)`.
+ * @param[in]     iloz
+ * @param[in]     ihiz    Specify the rows of Z to which transformations must be
+ *                        applied if `wantz` is nonzero. `0<=iloz<=ihiz<=n-1`
+ * @param[in,out] Z       Array of dimension `(ldz,ihiz+1)`.
+ *                        If `wantz` is nonzero, then the QR Sweep orthogonal
+ *                        similarity transformation is accumulated into
+ *                        `Z(iloz:ihiz,iloz:ihiz)` from the right.
+ *                        If `wantz=0`, then `Z` is unreferenced.
+ * @param[in]     ldz     `ldz` is the leading dimension of `Z` just as declared in
+ *                        the calling procedure. `ldz>=n`.
+ * @param[out]    V       Array of dimension `(ldv,nshfts/2)`.
+ * @param[in]     ldv     `ldv` is the leading dimension of `V` as declared in the
+ *                        calling procedure.  `ldv>=3`.
+ * @param[out]    U       Array of dimension `(ldu,2*nshfts)`.
+ * @param[in]     ldu     `ldu` is the leading dimension of `U` just as declared in the
+ *                        calling subroutine.  `ldu>=2*nshfts`.
+ * @param[in]     nv      `nv` is the number of rows in `WV` available for workspace.
+ *                        `nv>=1`.
+ * @param[out]    WV      Array of dimension `(ldwv,2*nshfts)`.
+ * @param[in]     ldwv    `ldwv` is the leading dimension of `WV` as declared in the
+ *                        calling subroutine.  `ldwv>=nv`.
+ * @param[in]     nh      `nh` is the number of columns in array `WH` available for
+ *                        workspace. `nh>=1`.
+ * @param[out]    WH      Array of dimension `(ldwh,nh)`.
+ * @param[in]     ldwh    Leading dimension of `WH` just as declared in the
+ *                        calling procedure.  `ldwh>=2*nshfts`.
+ *
+ * @par References:
+ * @rst
+ * K. Braman, R. Byers and R. Mathias, The Multi-Shift QR
+ * Algorithm Part I: Maintaining Well Focused Shifts, and Level 3
+ * Performance, SIAM Journal of Matrix Analysis, volume 23, pages
+ * 929--947, 2002.
+ *
+ * Lars Karlsson, Daniel Kressner, and Bruno Lang, Optimally packed
+ * chains of bulges in multishift QR algorithms.
+ * ACM Trans. Math. Softw. 40, 2, Article 12 (February 2014).
+ * @endrst
  */
 SEMICOLON_API void dlaqr5(const INT wantt, const INT wantz, const INT kacc22,
                           const INT n, const INT ktop, const INT kbot,

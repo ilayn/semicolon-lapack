@@ -18,14 +18,16 @@ static inline f32 pow2_exponent(const f32 x)
 
 /**
  * STRSYL3 solves the real Sylvester matrix equation:
+ * @rst
+ * .. code-block:: text
  *
- *    op(A)*X + X*op(B) = scale*C or
- *    op(A)*X - X*op(B) = scale*C,
- *
- * where op(A) = A or A**T, and A and B are both upper quasi-
- * triangular. A is M-by-M and B is N-by-N; the right hand side C and
- * the solution X are M-by-N; and scale is an output scale factor, set
- * <= 1 to avoid overflow in X.
+ *     op(A)*X + X*op(B) = scale*C or
+ *     op(A)*X - X*op(B) = scale*C,
+ * @endrst
+ * where `op(A) = A` or `A**T`, and  A and B are both upper
+ * quasi-triangular. A is `m`-by-`m` and B is `n`-by-`n`; the right hand side C and
+ * the solution X are `m`-by-`n`; and `scale` is an output scale factor, set
+ * `<= 1` to avoid overflow in X.
  *
  * A and B must be in Schur canonical form (as returned by SHSEQR), that
  * is, block upper triangular with 1-by-1 and 2-by-2 diagonal blocks;
@@ -34,54 +36,61 @@ static inline f32 pow2_exponent(const f32 x)
  *
  * This is the block version of the algorithm.
  *
- * @param[in] trana  Specifies the option op(A):
- *                   = 'N': op(A) = A    (No transpose)
- *                   = 'T': op(A) = A**T (Transpose)
- *                   = 'C': op(A) = A**H (Conjugate transpose = Transpose)
- * @param[in] tranb  Specifies the option op(B):
- *                   = 'N': op(B) = B    (No transpose)
- *                   = 'T': op(B) = B**T (Transpose)
- *                   = 'C': op(B) = B**H (Conjugate transpose = Transpose)
- * @param[in] isgn   Specifies the sign in the equation:
- *                   = +1: solve op(A)*X + X*op(B) = scale*C
- *                   = -1: solve op(A)*X - X*op(B) = scale*C
- * @param[in] m      The order of the matrix A, and the number of rows in the
- *                   matrices X and C. m >= 0.
- * @param[in] n      The order of the matrix B, and the number of columns in the
- *                   matrices X and C. n >= 0.
- * @param[in] A      Array of dimension (lda, m).
- *                   The upper quasi-triangular matrix A, in Schur canonical form.
- * @param[in] lda    The leading dimension of the array A. lda >= max(1, m).
- * @param[in] B      Array of dimension (ldb, n).
- *                   The upper quasi-triangular matrix B, in Schur canonical form.
- * @param[in] ldb    The leading dimension of the array B. ldb >= max(1, n).
- * @param[in,out] C  Array of dimension (ldc, n).
- *                   On entry, the M-by-N right hand side matrix C.
- *                   On exit, C is overwritten by the solution matrix X.
- * @param[in] ldc    The leading dimension of the array C. ldc >= max(1, m).
- * @param[out] scale The scale factor, scale, set <= 1 to avoid overflow in X.
- * @param[out] iwork Array of dimension (MAX(1, liwork)).
- *                   On exit, if info = 0, iwork[0] returns the optimal liwork.
- * @param[in] liwork The dimension of the array iwork.
- *                   liwork >= ((m + nb - 1) / nb + 1) + ((n + nb - 1) / nb + 1),
- *                   where nb is the optimal block size.
- *                   If liwork = -1, then a workspace query is assumed.
- * @param[out] swork Array of dimension (MAX(2, rows), MAX(1, cols)).
- *                   On exit, if info = 0, swork[0] returns the optimal rows
- *                   and swork[1] returns the optimal cols.
- * @param[in] ldswork The leading dimension of the array swork.
- *                    ldswork >= MAX(2, rows) + MAX(m, n),
- *                    where rows = ((m + nb - 1) / nb + 1).
- *                    This is MAX(m, n) more than the reference requires: the
- *                    C port keeps the workspace of the infinity norms (the
- *                    reference's local array WNRM) in swork.
- *                    If ldswork = -1, then a workspace query is assumed.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - = 1: A and B have common or very close eigenvalues; perturbed
- *                           values were used to solve the equation (but the matrices
- *                           A and B are unchanged).
+ * @param[in]     trana   Specifies the option op(A):
+ *                        - `'N'`: `op(A) = A`    (No transpose)
+ *                        - `'T'`: `op(A) = A**T` (Transpose)
+ *                        - `'C'`: `op(A) = A**H` (Conjugate transpose = Transpose)
+ * @param[in]     tranb   Specifies the option op(B):
+ *                        - `'N'`: `op(B) = B`    (No transpose)
+ *                        - `'T'`: `op(B) = B**T` (Transpose)
+ *                        - `'C'`: `op(B) = B**H` (Conjugate transpose = Transpose)
+ * @param[in]     isgn    Specifies the sign in the equation:
+ *                        - `+1`: solve `op(A)*X + X*op(B) = scale*C`
+ *                        - `-1`: solve `op(A)*X - X*op(B) = scale*C`
+ * @param[in]     m       The order of the matrix A, and the number of rows in the
+ *                        matrices X and C. `m>=0`.
+ * @param[in]     n       The order of the matrix B, and the number of columns in the
+ *                        matrices X and C. `n>=0`.
+ * @param[in]     A       Array of dimension `(lda,m)`.
+ *                        The upper quasi-triangular matrix A, in Schur canonical form.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,m)`.
+ * @param[in]     B       Array of dimension `(ldb,n)`.
+ *                        The upper quasi-triangular matrix B, in Schur canonical form.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] C       Array of dimension `(ldc,n)`.
+ *                        On entry, the `m`-by-`n` right hand side matrix C.
+ *                        On exit, `C` is overwritten by the solution matrix X.
+ * @param[in]     ldc     The leading dimension of the array `C`. `ldc>=max(1,m)`
+ * @param[out]    scale   The scale factor, `scale`, set `<= 1` to avoid overflow in X.
+ * @param[out]    iwork   Array of dimension `(max(1,liwork))`.
+ *                        On exit, if `info=0`, `iwork[0]` returns the optimal `liwork`.
+ * @param[in]     liwork  The dimension of the array `iwork`.
+ *                        `liwork >= ((m + nb - 1) / nb + 1) + ((n + nb - 1) / nb + 1)`,
+ *                        where `nb` is the optimal block size.
+ *                        If `liwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal dimension of the `iwork` array,
+ *                        returns this value as the first entry of the `iwork` array, and
+ *                        no error message related to `liwork` is issued by XERBLA.
+ * @param[out]    swork   Array of dimension `(max(2,rows), max(1,cols))`.
+ *                        On exit, if `info=0`, `swork[0]` returns the optimal value `rows`
+ *                        and `swork[1]` returns the optimal `cols`.
+ * @param[in]     ldswork `ldswork >= max(2,rows) + max(m,n)`, where
+ *                        `rows = ((m + nb - 1) / nb + 1)` and `nb` is the optimal block
+ *                        size.
+ *                        This is `max(m,n)` more than the reference requires: the
+ *                        C port keeps the workspace of the infinity norms (the
+ *                        reference's local array WNRM) in `swork`.
+ *                        If `ldswork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal dimensions of the `swork` matrix,
+ *                        returns these values as the first and second entry of the `swork`
+ *                        matrix, and no error message related to `ldswork` is issued by
+ *                        XERBLA.
+ * @param[out]    info
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info=1`: A and B have common or very close eigenvalues; perturbed
+ *                          values were used to solve the equation (but the matrices
+ *                          A and B are unchanged).
  */
 void strsyl3(const char* trana, const char* tranb, const INT isgn,
              const INT m, const INT n,

@@ -13,56 +13,98 @@
  * ZTREVC computes some or all of the right and/or left eigenvectors of
  * a complex upper triangular matrix T.
  * Matrices of this type are produced by the Schur factorization of
- * a complex general matrix:  A = Q*T*Q**H, as computed by ZHSEQR.
+ * a complex general matrix:  `A = Q*T*Q**H`, as computed by ZHSEQR.
  *
  * The right eigenvector x and the left eigenvector y of T corresponding
  * to an eigenvalue w are defined by:
+ * @rst
+ * .. code-block:: text
  *
- *    T*x = w*x,     (y**H)*T = w*(y**H)
- *
- * where y**H denotes the conjugate transpose of the vector y.
+ *     T*x = w*x,     (y**H)*T = w*(y**H)
+ * @endrst
+ * where `y**H` denotes the conjugate transpose of the vector y.
  * The eigenvalues are not input to this routine, but are read directly
  * from the diagonal of T.
  *
  * This routine returns the matrices X and/or Y of right and left
- * eigenvectors of T, or the products Q*X and/or Q*Y, where Q is an
+ * eigenvectors of T, or the products `Q*X` and/or `Q*Y`, where Q is an
  * input matrix.  If Q is the unitary factor that reduces a matrix A to
- * Schur form T, then Q*X and Q*Y are the matrices of right and left
+ * Schur form T, then `Q*X` and `Q*Y` are the matrices of right and left
  * eigenvectors of A.
  *
- * @param[in] side    'R': compute right eigenvectors only;
- *                    'L': compute left eigenvectors only;
- *                    'B': compute both right and left eigenvectors.
- * @param[in] howmny  'A': compute all right and/or left eigenvectors;
- *                    'B': compute all, backtransformed by VR and/or VL;
- *                    'S': compute selected eigenvectors (as indicated by select).
- * @param[in] select  Array of dimension (n).
- *                    If howmny = 'S', select specifies which eigenvectors to compute.
- *                    Nonzero = selected. Not referenced if howmny = 'A' or 'B'.
- * @param[in] n       The order of the matrix T. n >= 0.
- * @param[in,out] T   Array of dimension (ldt, n).
- *                    The upper triangular matrix T. T is modified, but restored
- *                    on exit.
- * @param[in] ldt     The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] VL  Array of dimension (ldvl, mm).
- *                    On entry, if howmny = 'B', must contain an n-by-n matrix Q.
- *                    On exit, contains the left eigenvectors.
- *                    Not referenced if side = 'R'.
- * @param[in] ldvl    The leading dimension of VL. ldvl >= 1, and if
- *                    side = 'L' or 'B', ldvl >= n.
- * @param[in,out] VR  Array of dimension (ldvr, mm).
- *                    On entry, if howmny = 'B', must contain an n-by-n matrix Q.
- *                    On exit, contains the right eigenvectors.
- *                    Not referenced if side = 'L'.
- * @param[in] ldvr    The leading dimension of VR. ldvr >= 1, and if
- *                    side = 'R' or 'B', ldvr >= n.
- * @param[in] mm      The number of columns in VL and/or VR. mm >= m.
- * @param[out] m      The number of columns actually used to store eigenvectors.
- * @param[out] work   Array of dimension (2*n).
- * @param[out] rwork  Array of dimension (n).
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ * @param[in]     side
+ *                       - `'R'`: compute right eigenvectors only;
+ *                       - `'L'`: compute left eigenvectors only;
+ *                       - `'B'`: compute both right and left eigenvectors.
+ * @param[in]     howmny
+ *                       - `'A'`: compute all right and/or left eigenvectors;
+ *                       - `'B'`: compute all right and/or left eigenvectors,
+ *                         backtransformed using the matrices supplied in
+ *                         `VR` and/or `VL`;
+ *                       - `'S'`: compute selected right and/or left eigenvectors,
+ *                         as indicated by the array `select`.
+ * @param[in]     select Array of dimension `(n)`.
+ *                       If `howmny='S'`, `select` specifies the eigenvectors to be
+ *                       computed.
+ *                       The eigenvector corresponding to the j-th eigenvalue is
+ *                       computed if `select[j-1]` is nonzero.
+ *                       Not referenced if `howmny='A'` or `'B'`.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ * @param[in,out] T      Array of dimension `(ldt,n)`.
+ *                       The upper triangular matrix T.  `T` is modified, but restored
+ *                       on exit.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in,out] VL     Array of dimension `(ldvl,mm)`.
+ *                       On entry, if `side='L'` or `'B'` and `howmny='B'`, `VL` must
+ *                       contain an `n`-by-`n` matrix Q (usually the unitary matrix Q of
+ *                       Schur vectors returned by ZHSEQR).
+ *                       On exit, if `side='L'` or `'B'`, `VL` contains:
+ *                       - if `howmny='A'`, the matrix Y of left eigenvectors of T;
+ *                       - if `howmny='B'`, the matrix `Q*Y`;
+ *                       - if `howmny='S'`, the left eigenvectors of T specified by
+ *                         `select`, stored consecutively in the columns
+ *                         of `VL`, in the same order as their
+ *                         eigenvalues.
+ *                       .
+ *                       Not referenced if `side='R'`.
+ * @param[in]     ldvl   The leading dimension of the array `VL`.  `ldvl>=1`, and if
+ *                       `side='L'` or `'B'`, `ldvl>=n`.
+ * @param[in,out] VR     Array of dimension `(ldvr,mm)`.
+ *                       On entry, if `side='R'` or `'B'` and `howmny='B'`, `VR` must
+ *                       contain an `n`-by-`n` matrix Q (usually the unitary matrix Q of
+ *                       Schur vectors returned by ZHSEQR).
+ *                       On exit, if `side='R'` or `'B'`, `VR` contains:
+ *                       - if `howmny='A'`, the matrix X of right eigenvectors of T;
+ *                       - if `howmny='B'`, the matrix `Q*X`;
+ *                       - if `howmny='S'`, the right eigenvectors of T specified by
+ *                         `select`, stored consecutively in the columns
+ *                         of `VR`, in the same order as their
+ *                         eigenvalues.
+ *                       .
+ *                       Not referenced if `side='L'`.
+ * @param[in]     ldvr   The leading dimension of the array `VR`.  `ldvr>=1`, and if
+ *                       `side='R'` or `'B'`, `ldvr>=n`.
+ * @param[in]     mm     The number of columns in the arrays `VL` and/or `VR`. `mm>=m`.
+ * @param[out]    m      The number of columns in the arrays `VL` and/or `VR` actually
+ *                       used to store the eigenvectors.  If `howmny='A'` or `'B'`, `m`
+ *                       is set to `n`.  Each selected eigenvector occupies one
+ *                       column.
+ * @param[out]    work   Array of dimension `(2*n)`.
+ * @param[out]    rwork  Array of dimension `(n)`.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The algorithm used in this program is basically backward (forward)
+ * substitution, with scaling to make the code robust against
+ * possible overflow.
+ *
+ * Each eigenvector is normalized so that the element of largest
+ * magnitude has magnitude 1; here the magnitude of a complex number
+ * (x,y) is taken to be ``|x| + |y|``.
+ * @endrst
  */
 void ztrevc(const char* side, const char* howmny, INT* select, const INT n,
             c128* T, const INT ldt, c128* VL, const INT ldvl,

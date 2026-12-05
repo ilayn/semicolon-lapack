@@ -10,83 +10,92 @@
 #include "semicolon_cblas.h"
 
 /**
- * ZGEESX computes for an N-by-N complex nonsymmetric matrix A, the
+ * ZGEESX computes for an `n`-by-`n` complex nonsymmetric matrix A, the
  * eigenvalues, the Schur form T, and, optionally, the matrix of Schur
- * vectors Z.  This gives the Schur factorization A = Z*T*(Z**H).
+ * vectors Z. This gives the Schur factorization `A = Z*T*(Z**H)`.
  *
  * Optionally, it also orders the eigenvalues on the diagonal of the
  * Schur form so that selected eigenvalues are at the top left;
  * computes a reciprocal condition number for the average of the
- * selected eigenvalues (RCONDE); and computes a reciprocal condition
+ * selected eigenvalues (`rconde`); and computes a reciprocal condition
  * number for the right invariant subspace corresponding to the
- * selected eigenvalues (RCONDV).  The leading columns of Z form an
+ * selected eigenvalues (`rcondv`). The leading columns of Z form an
  * orthonormal basis for this invariant subspace.
  *
- * For further explanation of the reciprocal condition numbers RCONDE
- * and RCONDV, see Section 4.10 of the LAPACK Users' Guide (where
+ * For further explanation of the reciprocal condition numbers `rconde`
+ * and `rcondv`, see Section 4.10 of the LAPACK Users' Guide (where
  * these quantities are called s and sep respectively).
  *
  * A complex matrix is in Schur form if it is upper triangular.
  *
- * @param[in] jobvs  = 'N': Schur vectors are not computed;
- *                   = 'V': Schur vectors are computed.
- * @param[in] sort   Specifies whether or not to order the eigenvalues:
- *                   = 'N': Eigenvalues are not ordered;
- *                   = 'S': Eigenvalues are ordered (see select).
- * @param[in] select Eigenvalue selection callback. If sort = 'S', select is used
- *                   to select eigenvalues to sort to the top left of the Schur form.
- *                   If sort = 'N', select is not referenced and may be NULL.
- *                   An eigenvalue W(j) is selected if select(W(j)) is true.
- * @param[in] sense  Determines which reciprocal condition numbers are computed:
- *                   = 'N': None are computed;
- *                   = 'E': Computed for average of selected eigenvalues only;
- *                   = 'V': Computed for selected right invariant subspace only;
- *                   = 'B': Computed for both.
- *                   If sense = 'E', 'V' or 'B', sort must equal 'S'.
- * @param[in] n      The order of the matrix A. n >= 0.
- * @param[in,out] A  On entry, the N-by-N matrix A.
- *                   On exit, A has been overwritten by its Schur form T.
- *                   Dimension (lda, n).
- * @param[in] lda    The leading dimension of A. lda >= max(1, n).
- * @param[out] sdim  If sort = 'N', sdim = 0.
- *                   If sort = 'S', sdim = number of eigenvalues for which
- *                   select is true.
- * @param[out] W     Array of dimension (n). Contains the computed
- *                   eigenvalues, in the same order that they appear on the
- *                   diagonal of the output Schur form T.
- * @param[out] VS    If jobvs = 'V', VS contains the unitary matrix Z of Schur
- *                   vectors. Dimension (ldvs, n).
- *                   If jobvs = 'N', VS is not referenced.
- * @param[in] ldvs   The leading dimension of VS. ldvs >= 1;
- *                   if jobvs = 'V', ldvs >= n.
- * @param[out] rconde If sense = 'E' or 'B', contains the reciprocal condition number
- *                    for the average of the selected eigenvalues.
- * @param[out] rcondv If sense = 'V' or 'B', contains the reciprocal condition number
- *                    for the selected right invariant subspace.
- * @param[out] work  Workspace array of dimension (max(1, lwork)).
- *                   On exit, if info = 0, work[0] returns optimal lwork.
- * @param[in] lwork  The dimension of work. lwork >= max(1, 2*n).
- *                   Also, if sense = 'E' or 'V' or 'B', lwork >= 2*sdim*(n-sdim),
- *                   where sdim is the number of selected eigenvalues computed by
- *                   this routine. Note that 2*sdim*(n-sdim) <= n*n/2.
- *                   If lwork = -1, a workspace query is assumed.
- * @param[out] rwork Array of dimension (n).
- * @param[out] bwork Array of dimension (n). Not referenced if sort = 'N'.
- * @param[out] info
- *                   - = 0: successful exit
- *                   - < 0: if info = -i, the i-th argument had an illegal value
- *                   - > 0: if info = i, and i is
- *                   - <= n: the QR algorithm failed to compute all eigenvalues;
- *                     elements 0:ilo-1 and i:n-1 of W contain those
- *                     eigenvalues which have converged; if jobvs = 'V', VS
- *                     contains the transformation which reduces A to its
- *                     partially converged Schur form.
- *                   - = n+1: eigenvalues could not be reordered because some
- *                     eigenvalues were too close to separate (the problem
- *                     is very ill-conditioned);
- *                   - = n+2: after reordering, roundoff changed values of some
- *                     complex eigenvalues so that leading eigenvalues in
- *                     the Schur form no longer satisfy select=true.
+ * @param[in]     jobvs
+ *                       - `'N'`: Schur vectors are not computed;
+ *                       - `'V'`: Schur vectors are computed.
+ * @param[in]     sort   Specifies whether or not to order the eigenvalues on the
+ *                       diagonal of the Schur form.
+ *                       - `'N'`: Eigenvalues are not ordered;
+ *                       - `'S'`: Eigenvalues are ordered (see `select`).
+ * @param[in]     select `select` is a function of one argument.
+ *                       If `sort='S'`, `select` is used to select eigenvalues to order
+ *                       to the top left of the Schur form.
+ *                       If `sort='N'`, `select` is not referenced.
+ *                       An eigenvalue `W[j]` is selected if `select(&W[j])` is true.
+ * @param[in]     sense  Determines which reciprocal condition numbers are computed.
+ *                       - `'N'`: None are computed;
+ *                       - `'E'`: Computed for average of selected eigenvalues only;
+ *                       - `'V'`: Computed for selected right invariant subspace only;
+ *                       - `'B'`: Computed for both.
+ *                       .
+ *                       If `sense='E'`, `'V'` or `'B'`, `sort` must equal `'S'`.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `n`-by-`n` matrix A.
+ *                       On exit, `A` is overwritten by its Schur form T.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    sdim   If `sort='N'`, `sdim=0`.
+ *                       If `sort='S'`, `sdim` = number of eigenvalues for which
+ *                       `select` is true.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       `W` contains the computed eigenvalues, in the same order
+ *                       that they appear on the diagonal of the output Schur form T.
+ * @param[out]    VS     Array of dimension (`ldvs`, `n`).
+ *                       If `jobvs='V'`, `VS` contains the unitary matrix Z of Schur
+ *                       vectors.
+ *                       If `jobvs='N'`, `VS` is not referenced.
+ * @param[in]     ldvs   The leading dimension of the array `VS`. `ldvs>=1`, and if
+ *                       `jobvs='V'`, `ldvs>=n`.
+ * @param[out]    rconde If `sense='E'` or `'B'`, `rconde` contains the reciprocal
+ *                       condition number for the average of the selected eigenvalues.
+ *                       Not referenced if `sense='N'` or `'V'`.
+ * @param[out]    rcondv If `sense='V'` or `'B'`, `rcondv` contains the reciprocal
+ *                       condition number for the selected right invariant subspace.
+ *                       Not referenced if `sense='N'` or `'E'`.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,2*n)`.
+ *                       Also, if `sense='E'` or `'V'` or `'B'`, `lwork>=2*sdim*(n-sdim)`,
+ *                       where `sdim` is the number of selected eigenvalues computed by
+ *                       this routine. Note that `2*sdim*(n-sdim)<=n*n/2`. Note also
+ *                       that an error is only returned if `lwork<max(1,2*n)`, but if
+ *                       `sense='E'` or `'V'` or `'B'` this may not be large enough.
+ *                       For good performance, `lwork` must generally be larger.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates upper bound on the optimal size of the
+ *                       array `work`, returns this value as the first entry of the `work`
+ *                       array, and no error message related to `lwork` is issued by
+ *                       XERBLA.
+ * @param[out]    rwork  Workspace array of dimension (`n`).
+ * @param[out]    bwork  Workspace array of dimension (`n`).
+ *                       Not referenced if `sort='N'`.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, and i is
+ *                         - `<=n`: the QR algorithm failed to compute all the
+ *                           eigenvalues; elements `0:ilo-1` and `i:n-1` of `W`
+ *                           contain those eigenvalues which have converged; if
+ *                           `jobvs='V'`, `VS` contains the transformation which
+ *                           reduces A to its partially converged Schur form.
  */
 void zgeesx(const char* jobvs, const char* sort, zselect1_t select,
             const char* sense, const INT n, c128* A, const INT lda,

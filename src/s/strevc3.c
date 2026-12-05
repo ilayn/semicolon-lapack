@@ -1,9 +1,6 @@
 /**
  * @file strevc3.c
  * @brief STREVC3 computes eigenvectors of a real upper quasi-triangular matrix.
- *
- * This is the Level 3 BLAS version with blocked back-transformation.
- * Faithful port from LAPACK SRC/strevc3.f
  */
 
 #include "semicolon_lapack_single.h"
@@ -18,33 +15,117 @@
 /**
  * STREVC3 computes some or all of the right and/or left eigenvectors of
  * a real upper quasi-triangular matrix T.
+ * Matrices of this type are produced by the Schur factorization of
+ * a real general matrix:  `A = Q*T*Q**T`, as computed by SHSEQR.
+ *
+ * The right eigenvector x and the left eigenvector y of T corresponding
+ * to an eigenvalue w are defined by:
+ * @rst
+ * .. code-block:: text
+ *
+ *     T*x = w*x,     (y**T)*T = w*(y**T)
+ * @endrst
+ * where `y**T` denotes the transpose of the vector y.
+ * The eigenvalues are not input to this routine, but are read directly
+ * from the diagonal blocks of T.
+ *
+ * This routine returns the matrices X and/or Y of right and left
+ * eigenvectors of T, or the products `Q*X` and/or `Q*Y`, where Q is an
+ * input matrix.  If Q is the orthogonal factor that reduces a matrix
+ * A to Schur form T, then `Q*X` and `Q*Y` are the matrices of right and
+ * left eigenvectors of A.
  *
  * This uses a Level 3 BLAS version of the back transformation.
  *
- * @param[in] side    'R': right eigenvectors only
- *                    'L': left eigenvectors only
- *                    'B': both right and left eigenvectors
- * @param[in] howmny  'A': compute all eigenvectors
- *                    'B': compute all eigenvectors, backtransformed
- *                    'S': compute selected eigenvectors
- * @param[in,out] select  Array of dimension (n).
- *                        If howmny='S', specifies which eigenvectors to compute.
- * @param[in] n       Order of matrix T. n >= 0.
- * @param[in] T       Upper quasi-triangular matrix T, dimension (ldt, n).
- * @param[in] ldt     Leading dimension of T. ldt >= max(1, n).
- * @param[in,out] VL  Left eigenvectors, dimension (ldvl, mm).
- * @param[in] ldvl    Leading dimension of VL.
- * @param[in,out] VR  Right eigenvectors, dimension (ldvr, mm).
- * @param[in] ldvr    Leading dimension of VR.
- * @param[in] mm      Number of columns in VL and/or VR.
- * @param[out] m      Number of columns actually used.
- * @param[out] work   Workspace, dimension (max(1, lwork)).
- * @param[in] lwork   Dimension of work. lwork >= max(1, 3*n).
- *                    For optimum performance, lwork >= n + 2*n*nb.
- *                    If lwork = -1, workspace query.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ * @param[in]     side
+ *                       - `'R'`: compute right eigenvectors only;
+ *                       - `'L'`: compute left eigenvectors only;
+ *                       - `'B'`: compute both right and left eigenvectors.
+ * @param[in]     howmny
+ *                       - `'A'`: compute all right and/or left eigenvectors;
+ *                       - `'B'`: compute all right and/or left eigenvectors,
+ *                         backtransformed by the matrices in `VR` and/or `VL`;
+ *                       - `'S'`: compute selected right and/or left eigenvectors,
+ *                         as indicated by the array `select`.
+ * @param[in,out] select Array of dimension `(n)`.
+ *                       If `howmny='S'`, `select` specifies the eigenvectors to be
+ *                       computed.
+ *                       If w(j) is a real eigenvalue, the corresponding real
+ *                       eigenvector is computed if `select[j]` is nonzero.
+ *                       If w(j) and w(j+1) are the real and imaginary parts of a
+ *                       complex eigenvalue, the corresponding complex eigenvector is
+ *                       computed if either `select[j]` or `select[j+1]` is nonzero, and
+ *                       on exit `select[j]` is set to 1 and `select[j+1]` is set to
+ *                       0.
+ *                       Not referenced if `howmny='A'` or `'B'`.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ * @param[in]     T      Array of dimension `(ldt,n)`.
+ *                       The upper quasi-triangular matrix T in Schur canonical form.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in,out] VL     Array of dimension `(ldvl,mm)`.
+ *                       On entry, if `side='L'` or `'B'` and `howmny='B'`, `VL` must
+ *                       contain an `n`-by-`n` matrix Q (usually the orthogonal matrix Q
+ *                       of Schur vectors returned by SHSEQR).
+ *                       On exit, if `side='L'` or `'B'`, `VL` contains:
+ *                       - if `howmny='A'`, the matrix Y of left eigenvectors of T;
+ *                       - if `howmny='B'`, the matrix `Q*Y`;
+ *                       - if `howmny='S'`, the left eigenvectors of T specified by
+ *                         `select`, stored consecutively in the columns
+ *                         of `VL`, in the same order as their
+ *                         eigenvalues.
+ *                       .
+ *                       A complex eigenvector corresponding to a complex eigenvalue
+ *                       is stored in two consecutive columns, the first holding the
+ *                       real part, and the second the imaginary part.
+ *                       Not referenced if `side='R'`.
+ * @param[in]     ldvl   The leading dimension of the array `VL`.  `ldvl>=1`, and if
+ *                       `side='L'` or `'B'`, `ldvl>=n`.
+ * @param[in,out] VR     Array of dimension `(ldvr,mm)`.
+ *                       On entry, if `side='R'` or `'B'` and `howmny='B'`, `VR` must
+ *                       contain an `n`-by-`n` matrix Q (usually the orthogonal matrix Q
+ *                       of Schur vectors returned by SHSEQR).
+ *                       On exit, if `side='R'` or `'B'`, `VR` contains:
+ *                       - if `howmny='A'`, the matrix X of right eigenvectors of T;
+ *                       - if `howmny='B'`, the matrix `Q*X`;
+ *                       - if `howmny='S'`, the right eigenvectors of T specified by
+ *                         `select`, stored consecutively in the columns
+ *                         of `VR`, in the same order as their
+ *                         eigenvalues.
+ *                       .
+ *                       A complex eigenvector corresponding to a complex eigenvalue
+ *                       is stored in two consecutive columns, the first holding the
+ *                       real part and the second the imaginary part.
+ *                       Not referenced if `side='L'`.
+ * @param[in]     ldvr   The leading dimension of the array `VR`.  `ldvr>=1`, and if
+ *                       `side='R'` or `'B'`, `ldvr>=n`.
+ * @param[in]     mm     The number of columns in the arrays `VL` and/or `VR`. `mm>=m`.
+ * @param[out]    m      The number of columns in the arrays `VL` and/or `VR` actually
+ *                       used to store the eigenvectors.
+ *                       If `howmny='A'` or `'B'`, `m` is set to `n`.
+ *                       Each selected real eigenvector occupies one column and each
+ *                       selected complex eigenvector occupies two columns.
+ * @param[out]    work   Array of dimension `(max(1,lwork))`.
+ * @param[in]     lwork  The dimension of array `work`. `lwork>=max(1,3*n)`.
+ *                       For optimum performance, `lwork>=n+2*n*nb`, where `nb` is
+ *                       the optimal blocksize.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The algorithm used in this program is basically backward (forward)
+ * substitution, with scaling to make the code robust against
+ * possible overflow.
+ *
+ * Each eigenvector is normalized so that the element of largest
+ * magnitude has magnitude 1; here the magnitude of a complex number
+ * (x,y) is taken to be ``|x| + |y|``.
+ * @endrst
  */
 SEMICOLON_API void strevc3(const char* side, const char* howmny, INT* select,
                            const INT n, f32* T, const INT ldt,

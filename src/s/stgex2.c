@@ -16,30 +16,85 @@
  * of size 1-by-1 or 2-by-2 in an upper (quasi) triangular matrix pair
  * (A, B) by an orthogonal equivalence transformation.
  *
- * @param[in]     wantq   If nonzero, update the left transformation matrix Q.
- * @param[in]     wantz   If nonzero, update the right transformation matrix Z.
- * @param[in]     n       The order of the matrices A and B. n >= 0.
- * @param[in,out] A       Array of dimension (lda, n). On entry, the matrix A.
+ * (A, B) must be in generalized real Schur canonical form (as returned
+ * by SGGES), i.e. A is block upper triangular with 1-by-1 and 2-by-2
+ * diagonal blocks. B is upper triangular.
+ *
+ * Optionally, the matrices Q and Z of generalized Schur vectors are
+ * updated.
+ * @rst
+ * .. code-block:: text
+ *
+ *     Q(in) * A(in) * Z(in)**T = Q(out) * A(out) * Z(out)**T
+ *     Q(in) * B(in) * Z(in)**T = Q(out) * B(out) * Z(out)**T
+ * @endrst
+ *
+ * @param[in]     wantq
+ *                        - nonzero: update the left transformation matrix Q;
+ *                        - `0`: do not update Q.
+ * @param[in]     wantz
+ *                        - nonzero: update the right transformation matrix Z;
+ *                        - `0`: do not update Z.
+ * @param[in]     n       The order of the matrices A and B. `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the matrix A in the pair (A, B).
  *                        On exit, the updated matrix A.
- * @param[in]     lda     The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B       Array of dimension (ldb, n). On entry, the matrix B.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B       Array of dimension (`ldb`, `n`).
+ *                        On entry, the matrix B in the pair (A, B).
  *                        On exit, the updated matrix B.
- * @param[in]     ldb     The leading dimension of B. ldb >= max(1, n).
- * @param[in,out] Q       Array of dimension (ldq, n). If wantq, the orthogonal matrix Q.
- *                        On exit, the updated matrix Q. Not referenced if !wantq.
- * @param[in]     ldq     The leading dimension of Q. ldq >= 1; if wantq, ldq >= n.
- * @param[in,out] Z       Array of dimension (ldz, n). If wantz, the orthogonal matrix Z.
- *                        On exit, the updated matrix Z. Not referenced if !wantz.
- * @param[in]     ldz     The leading dimension of Z. ldz >= 1; if wantz, ldz >= n.
- * @param[in]     j1      The index to the first block (A11, B11). 0 <= j1 < n.
- * @param[in]     n1      The order of the first block. n1 = 0, 1, or 2.
- * @param[in]     n2      The order of the second block. n2 = 0, 1, or 2.
- * @param[out]    work    Array of dimension (lwork).
- * @param[in]     lwork   The dimension of work. lwork >= max(1, n*(n2+n1), (n2+n1)^2 * 2).
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=max(1,n)`.
+ * @param[in,out] Q       Array of dimension (`ldq`, `n`).
+ *                        On entry, if `wantq` is nonzero, the orthogonal matrix Q.
+ *                        On exit, the updated matrix Q.
+ *                        Not referenced if `wantq=0`.
+ * @param[in]     ldq     The leading dimension of the array `Q`. `ldq>=1`.
+ *                        If `wantq` is nonzero, `ldq>=n`.
+ * @param[in,out] Z       Array of dimension (`ldz`, `n`).
+ *                        On entry, if `wantz` is nonzero, the orthogonal matrix Z.
+ *                        On exit, the updated matrix Z.
+ *                        Not referenced if `wantz=0`.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`.
+ *                        If `wantz` is nonzero, `ldz>=n`.
+ * @param[in]     j1      The index to the first block (A11, B11). `0<=j1<=n-1`.
+ * @param[in]     n1      The order of the first block (A11, B11). `n1` = 0, 1 or 2.
+ * @param[in]     n2      The order of the second block (A22, B22). `n2` = 0, 1 or 2.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ * @param[in]     lwork   The dimension of the array `work`.
+ *                        `lwork>=max(1,n*(n2+n1),(n2+n1)*(n2+n1)*2)`.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - = 1: the swap was rejected; blocks not swapped
- *                         - = -16: lwork too small
+ *                        - `info=0`: Successful exit
+ *                        - `info>0`: If `info=1`, the transformed matrix (A, B) would be
+ *                          too far from generalized Schur form; the blocks are
+ *                          not swapped and (A, B) and (Q, Z) are unchanged.
+ *                          The problem of swapping is too ill-conditioned.
+ *                        - `info<0`: If `info=-16`: `lwork` is too small. Appropriate value
+ *                          for `lwork` is returned in `work[0]`.
+ *
+ * @par Further Details:
+ * @rst
+ * In the current code both weak and strong stability tests are
+ * performed. The user can omit the strong stability test by changing
+ * the internal logical parameter ``WANDS`` to 0. See ref. [2] for
+ * details.
+ * @endrst
+ *
+ * @par References:
+ * @rst
+ * [1] B. Kagstrom; A Direct Method for Reordering Eigenvalues in the
+ * Generalized Real Schur Form of a Regular Matrix Pair (A, B), in
+ * M.S. Moonen et al (eds), Linear Algebra for Large Scale and
+ * Real-Time Applications, Kluwer Academic Publ. 1993, pp 195-218.
+ * https://doi.org/10.1007/978-94-015-8196-7_11
+ *
+ * [2] B. Kagstrom and P. Poromaa; Computing Eigenspaces with Specified
+ * Eigenvalues of a Regular Matrix Pair (A, B) and Condition
+ * Estimation: Theory, Algorithms and Software,
+ * Report UMINF - 94.04, Department of Computing Science, Umea
+ * University, S-901 87 Umea, Sweden, 1994. Also as LAPACK Working
+ * Note 87. To appear in Numerical Algorithms, 1996.
+ * https://doi.org/10.1007/BF02142813
+ * @endrst
  */
 void stgex2(
     const INT wantq,

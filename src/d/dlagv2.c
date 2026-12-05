@@ -1,6 +1,7 @@
 /**
  * @file dlagv2.c
- * @brief DLAGV2 computes the Generalized Schur factorization of a real 2-by-2 matrix pencil.
+ * @brief DLAGV2 computes the Generalized Schur factorization of a real 2-by-2 matrix pencil
+ *        (A,B) where B is upper triangular.
  */
 
 #include <math.h>
@@ -10,38 +11,50 @@
 /**
  * DLAGV2 computes the Generalized Schur factorization of a real 2-by-2
  * matrix pencil (A,B) where B is upper triangular. This routine
- * computes orthogonal (rotation) matrices given by CSL, SNL and CSR,
- * SNR such that
+ * computes orthogonal (rotation) matrices given by `csl`, `snl` and `csr`,
+ * `snr` such that
  *
  * 1) if the pencil (A,B) has two real eigenvalues (include 0/0 or 1/0
- *    types), then
+ * types), then
+ * @rst
+ * .. code-block:: text
  *
- *    [ a11 a12 ] := [  CSL  SNL ] [ a11 a12 ] [  CSR -SNR ]
- *    [  0  a22 ]    [ -SNL  CSL ] [ a21 a22 ] [  SNR  CSR ]
+ *     [ a11 a12 ] := [  CSL  SNL ] [ a11 a12 ] [  CSR -SNR ]
+ *     [  0  a22 ]    [ -SNL  CSL ] [ a21 a22 ] [  SNR  CSR ]
  *
- *    [ b11 b12 ] := [  CSL  SNL ] [ b11 b12 ] [  CSR -SNR ]
- *    [  0  b22 ]    [ -SNL  CSL ] [  0  b22 ] [  SNR  CSR ],
- *
+ *     [ b11 b12 ] := [  CSL  SNL ] [ b11 b12 ] [  CSR -SNR ]
+ *     [  0  b22 ]    [ -SNL  CSL ] [  0  b22 ] [  SNR  CSR ],
+ * @endrst
  * 2) if the pencil (A,B) has a pair of complex conjugate eigenvalues,
- *    then
+ * then
+ * @rst
+ * .. code-block:: text
  *
- *    [ a11 a12 ] := [  CSL  SNL ] [ a11 a12 ] [  CSR -SNR ]
- *    [ a21 a22 ]    [ -SNL  CSL ] [ a21 a22 ] [  SNR  CSR ]
+ *     [ a11 a12 ] := [  CSL  SNL ] [ a11 a12 ] [  CSR -SNR ]
+ *     [ a21 a22 ]    [ -SNL  CSL ] [ a21 a22 ] [  SNR  CSR ]
  *
- *    [ b11  0  ] := [  CSL  SNL ] [ b11 b12 ] [  CSR -SNR ]
- *    [  0  b22 ]    [ -SNL  CSL ] [  0  b22 ] [  SNR  CSR ]
+ *     [ b11  0  ] := [  CSL  SNL ] [ b11 b12 ] [  CSR -SNR ]
+ *     [  0  b22 ]    [ -SNL  CSL ] [  0  b22 ] [  SNR  CSR ]
  *
- *    where b11 >= b22 > 0.
+ *     where b11 >= b22 > 0.
+ * @endrst
  *
- * @param[in,out] A       Array of dimension (lda, 2). On entry, the 2x2 matrix A.
- *                        On exit, overwritten by the "A-part" of the generalized Schur form.
- * @param[in]     lda     The leading dimension of A. lda >= 2.
- * @param[in,out] B       Array of dimension (ldb, 2). On entry, the upper triangular 2x2 matrix B.
- *                        On exit, overwritten by the "B-part" of the generalized Schur form.
- * @param[in]     ldb     The leading dimension of B. ldb >= 2.
- * @param[out]    alphar  Array of dimension (2). Real parts of eigenvalue numerators.
- * @param[out]    alphai  Array of dimension (2). Imaginary parts of eigenvalue numerators.
- * @param[out]    beta    Array of dimension (2). Eigenvalue denominators.
+ * @param[in,out] A       Array of dimension (`lda`, 2).
+ *                        On entry, the 2 x 2 matrix A.
+ *                        On exit, `A` is overwritten by the "A-part" of the
+ *                        generalized Schur form.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=2`.
+ * @param[in,out] B       Array of dimension (`ldb`, 2).
+ *                        On entry, the upper triangular 2 x 2 matrix B.
+ *                        On exit, `B` is overwritten by the "B-part" of the
+ *                        generalized Schur form.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=2`.
+ * @param[out]    alphar  Array of dimension (2).
+ * @param[out]    alphai  Array of dimension (2).
+ * @param[out]    beta    Array of dimension (2).
+ *                        `(alphar[k]+i*alphai[k])/beta[k]` are the eigenvalues of the
+ *                        pencil (A,B), k = 0,1, i = sqrt(-1). Note that `beta[k]` may
+ *                        be zero.
  * @param[out]    csl     The cosine of the left rotation matrix.
  * @param[out]    snl     The sine of the left rotation matrix.
  * @param[out]    csr     The cosine of the right rotation matrix.

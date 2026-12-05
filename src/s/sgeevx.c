@@ -9,94 +9,160 @@
 #include "semicolon_cblas.h"
 
 /**
- * SGEEVX computes for an N-by-N real nonsymmetric matrix A, the
+ * SGEEVX computes for an `n`-by-`n` real nonsymmetric matrix A, the
  * eigenvalues and, optionally, the left and/or right eigenvectors.
  *
  * Optionally also, it computes a balancing transformation to improve
- * the conditioning of the eigenvalues and eigenvectors (ILO, IHI,
- * SCALE, and ABNRM), reciprocal condition numbers for the eigenvalues
- * (RCONDE), and reciprocal condition numbers for the right
- * eigenvectors (RCONDV).
+ * the conditioning of the eigenvalues and eigenvectors (`ilo`, `ihi`,
+ * `scale`, and `abnrm`), reciprocal condition numbers for the eigenvalues
+ * (`rconde`), and reciprocal condition numbers for the right
+ * eigenvectors (`rcondv`).
  *
  * The right eigenvector v(j) of A satisfies
+ * @rst
+ * .. code-block:: text
+ *
  *                  A * v(j) = lambda(j) * v(j)
+ * @endrst
  * where lambda(j) is its eigenvalue.
  * The left eigenvector u(j) of A satisfies
+ * @rst
+ * .. code-block:: text
+ *
  *               u(j)**H * A = lambda(j) * u(j)**H
- * where u(j)**H denotes the conjugate-transpose of u(j).
+ * @endrst
+ * where `u(j)**H` denotes the conjugate-transpose of u(j).
  *
  * The computed eigenvectors are normalized to have Euclidean norm
  * equal to 1 and largest component real.
  *
  * Balancing a matrix means permuting the rows and columns to make it
  * more nearly upper triangular, and applying a diagonal similarity
- * transformation D * A * D**(-1), where D is a diagonal matrix, to
+ * transformation `D * A * D**(-1)`, where D is a diagonal matrix, to
  * make its rows and columns closer in norm and the condition numbers
- * of its eigenvalues and eigenvectors smaller.
+ * of its eigenvalues and eigenvectors smaller. The computed
+ * reciprocal condition numbers correspond to the balanced matrix.
+ * Permuting rows and columns will not change the condition numbers
+ * (in exact arithmetic) but diagonal scaling will. For further
+ * explanation of balancing, see section 4.10.2 of the LAPACK
+ * Users' Guide.
  *
- * @param[in] balanc  Indicates how the input matrix should be diagonally scaled
- *                    and/or permuted to improve the conditioning:
- *                    = 'N': Do not diagonally scale or permute;
- *                    = 'P': Perform permutations to make the matrix more nearly
- *                           upper triangular. Do not diagonally scale;
- *                    = 'S': Diagonally scale the matrix, i.e. replace A by
- *                           D*A*D**(-1), where D is a diagonal matrix;
- *                    = 'B': Both diagonally scale and permute A.
- * @param[in] jobvl   = 'N': left eigenvectors of A are not computed;
- *                    = 'V': left eigenvectors of A are computed.
- *                    If sense = 'E' or 'B', jobvl must = 'V'.
- * @param[in] jobvr   = 'N': right eigenvectors of A are not computed;
- *                    = 'V': right eigenvectors of A are computed.
- *                    If sense = 'E' or 'B', jobvr must = 'V'.
- * @param[in] sense   Determines which reciprocal condition numbers are computed:
- *                    = 'N': None are computed;
- *                    = 'E': Computed for eigenvalues only;
- *                    = 'V': Computed for right eigenvectors only;
- *                    = 'B': Computed for eigenvalues and right eigenvectors.
- * @param[in] n       The order of the matrix A. n >= 0.
- * @param[in,out] A   On entry, the N-by-N matrix A.
- *                    On exit, A has been overwritten. If jobvl = 'V' or
- *                    jobvr = 'V', A contains the real Schur form of the balanced
- *                    version of the input matrix A.
- *                    Dimension (lda, n).
- * @param[in] lda     The leading dimension of A. lda >= max(1, n).
- * @param[out] wr     Array, dimension (n). Real parts of eigenvalues.
- * @param[out] wi     Array, dimension (n). Imaginary parts of eigenvalues.
- * @param[out] VL     If jobvl = 'V', the left eigenvectors u(j) are stored one
- *                    after another in the columns of VL. Dimension (ldvl, n).
- *                    If jobvl = 'N', VL is not referenced.
- * @param[in] ldvl    The leading dimension of VL. ldvl >= 1;
- *                    if jobvl = 'V', ldvl >= n.
- * @param[out] VR     If jobvr = 'V', the right eigenvectors v(j) are stored one
- *                    after another in the columns of VR. Dimension (ldvr, n).
- *                    If jobvr = 'N', VR is not referenced.
- * @param[in] ldvr    The leading dimension of VR. ldvr >= 1;
- *                    if jobvr = 'V', ldvr >= n.
- * @param[out] ilo    Integer value determined when A was balanced.
- * @param[out] ihi    Integer value determined when A was balanced.
- *                    The balanced A(i,j) = 0 if I > J and
- *                    J = 0,...,ilo-2 or I = ihi,...,n-1.
- * @param[out] scale  Array, dimension (n). Details of the permutations and
- *                    scaling factors applied when balancing A.
- * @param[out] abnrm  The one-norm of the balanced matrix.
- * @param[out] rconde Array, dimension (n). Reciprocal condition numbers of
- *                    the eigenvalues.
- * @param[out] rcondv Array, dimension (n). Reciprocal condition numbers of
- *                    the right eigenvectors.
- * @param[out] work   Workspace array, dimension (max(1, lwork)).
- *                    On exit, if info = 0, work[0] returns optimal lwork.
- * @param[in] lwork   The dimension of work. If sense = 'N' or 'E',
- *                    lwork >= max(1, 2*n), and if jobvl = 'V' or jobvr = 'V',
- *                    lwork >= 3*n. If sense = 'V' or 'B', lwork >= n*(n+6).
- *                    If lwork = -1, a workspace query is assumed.
- * @param[out] iwork  Array of dimension (2*n-2).
- *                    If sense = 'N' or 'E', not referenced.
- * @param[out] info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, the QR algorithm failed to compute all
- *                           eigenvalues; elements 0:ilo-2 and i:n-1 of wr and wi
- *                           contain eigenvalues which have converged.
+ * @param[in]     balanc Indicates how the input matrix should be diagonally scaled
+ *                       and/or permuted to improve the conditioning of its
+ *                       eigenvalues.
+ *                       - `'N'`: Do not diagonally scale or permute;
+ *                       - `'P'`: Perform permutations to make the matrix more nearly
+ *                         upper triangular. Do not diagonally scale;
+ *                       - `'S'`: Diagonally scale the matrix, i.e. replace A by
+ *                         `D*A*D**(-1)`, where D is a diagonal matrix chosen
+ *                         to make the rows and columns of A more equal in
+ *                         norm. Do not permute;
+ *                       - `'B'`: Both diagonally scale and permute A.
+ *                       .
+ *                       Computed reciprocal condition numbers will be for the matrix
+ *                       after balancing and/or permuting. Permuting does not change
+ *                       condition numbers (in exact arithmetic), but balancing does.
+ * @param[in]     jobvl
+ *                       - `'N'`: left eigenvectors of A are not computed;
+ *                       - `'V'`: left eigenvectors of A are computed.
+ *                       .
+ *                       If `sense='E'` or `'B'`, `jobvl` must be `'V'`.
+ * @param[in]     jobvr
+ *                       - `'N'`: right eigenvectors of A are not computed;
+ *                       - `'V'`: right eigenvectors of A are computed.
+ *                       .
+ *                       If `sense='E'` or `'B'`, `jobvr` must be `'V'`.
+ * @param[in]     sense  Determines which reciprocal condition numbers are computed.
+ *                       - `'N'`: None are computed;
+ *                       - `'E'`: Computed for eigenvalues only;
+ *                       - `'V'`: Computed for right eigenvectors only;
+ *                       - `'B'`: Computed for eigenvalues and right eigenvectors.
+ *                       .
+ *                       If `sense='E'` or `'B'`, both left and right eigenvectors
+ *                       must also be computed (`jobvl='V'` and `jobvr='V'`).
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the `n`-by-`n` matrix A.
+ *                       On exit, `A` has been overwritten. If `jobvl='V'` or
+ *                       `jobvr='V'`, `A` contains the real Schur form of the balanced
+ *                       version of the input matrix A.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    wr     Array of dimension (`n`).
+ * @param[out]    wi     Array of dimension (`n`).
+ *                       `wr` and `wi` contain the real and imaginary parts,
+ *                       respectively, of the computed eigenvalues. Complex
+ *                       conjugate pairs of eigenvalues will appear consecutively
+ *                       with the eigenvalue having the positive imaginary part
+ *                       first.
+ * @param[out]    VL     Array of dimension (`ldvl`, `n`).
+ *                       If `jobvl='V'`, the left eigenvectors u(j) are stored one
+ *                       after another in the columns of `VL`, in the same order
+ *                       as their eigenvalues.
+ *                       If `jobvl='N'`, `VL` is not referenced.
+ *                       If eigenvalue j is real, then `u(j) = VL[:,j]`,
+ *                       column j of `VL`.
+ *                       If eigenvalues j and j+1 form a complex
+ *                       conjugate pair, then `u(j) = VL[:,j] + i*VL[:,j+1]` and
+ *                       `u(j+1) = VL[:,j] - i*VL[:,j+1]`.
+ * @param[in]     ldvl   The leading dimension of the array `VL`. `ldvl>=1`; if
+ *                       `jobvl='V'`, `ldvl>=n`.
+ * @param[out]    VR     Array of dimension (`ldvr`, `n`).
+ *                       If `jobvr='V'`, the right eigenvectors v(j) are stored one
+ *                       after another in the columns of `VR`, in the same order
+ *                       as their eigenvalues.
+ *                       If `jobvr='N'`, `VR` is not referenced.
+ *                       If eigenvalue j is real, then `v(j) = VR[:,j]`,
+ *                       column j of `VR`.
+ *                       If eigenvalues j and j+1 form a complex
+ *                       conjugate pair, then `v(j) = VR[:,j] + i*VR[:,j+1]` and
+ *                       `v(j+1) = VR[:,j] - i*VR[:,j+1]`.
+ * @param[in]     ldvr   The leading dimension of the array `VR`. `ldvr>=1`, and if
+ *                       `jobvr='V'`, `ldvr>=n`.
+ * @param[out]    ilo
+ * @param[out]    ihi    `ilo` and `ihi` are integer values determined when A was
+ *                       balanced. The balanced `A(i,j)=0` if `i>j` and
+ *                       j = 0,...,`ilo-1` or i = `ihi+1`,...,`n-1`.
+ * @param[out]    scale  Array of dimension (`n`).
+ *                       Details of the permutations and scaling factors applied
+ *                       when balancing A. If P(j) is the index of the row and column
+ *                       interchanged with row and column j, and D(j) is the scaling
+ *                       factor applied to row and column j, then
+ *                       @rst
+ *                       .. code-block:: text
+ *
+ *                           scale[j] = P(j),    for j = 0,...,ilo-1
+ *                                    = D(j),    for j = ilo,...,ihi
+ *                                    = P(j)     for j = ihi+1,...,n-1.
+ *                       @endrst
+ *                       The order in which the interchanges are made is `n-1` to `ihi+1`,
+ *                       then 0 to `ilo-1`.
+ * @param[out]    abnrm  The one-norm of the balanced matrix (the maximum
+ *                       of the sum of absolute values of elements of any column).
+ * @param[out]    rconde Array of dimension (`n`).
+ *                       `rconde[j]` is the reciprocal condition number of eigenvalue
+ *                       j.
+ * @param[out]    rcondv Array of dimension (`n`).
+ *                       `rcondv[j]` is the reciprocal condition number of right
+ *                       eigenvector j.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. If `sense='N'` or `'E'`,
+ *                       `lwork>=max(1,2*n)`, and if `jobvl='V'` or `jobvr='V'`,
+ *                       `lwork>=3*n`. If `sense='V'` or `'B'`, `lwork>=n*(n+6)`.
+ *                       For good performance, `lwork` must generally be larger.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    iwork  Workspace array of dimension (`2*n-2`).
+ *                       If `sense='N'` or `'E'`, not referenced.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, the QR algorithm failed to compute all the
+ *                         eigenvalues, and no eigenvectors or condition numbers
+ *                         have been computed; elements `0:ilo-1` and `i:n-1` of `wr`
+ *                         and `wi` contain eigenvalues which have converged.
  */
 void sgeevx(const char* balanc, const char* jobvl, const char* jobvr,
             const char* sense, const INT n, f32* A, const INT lda,

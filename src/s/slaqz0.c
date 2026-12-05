@@ -1,6 +1,6 @@
 /**
  * @file slaqz0.c
- * @brief SLAQZ0 computes the eigenvalues of a matrix pair (H,T) using multishift QZ.
+ * @brief SLAQZ0 computes the eigenvalues of a real matrix pair (H,T) using multishift QZ.
  */
 
 #include <math.h>
@@ -11,30 +11,178 @@
 /**
  * SLAQZ0 computes the eigenvalues of a real matrix pair (H,T),
  * where H is an upper Hessenberg matrix and T is upper triangular,
- * using the double-shift QZ method with aggressive early deflation.
+ * using the double-shift QZ method.
+ * Matrix pairs of this type are produced by the reduction to
+ * generalized upper Hessenberg form of a real matrix pair (A,B):
+ * @rst
+ * .. code-block:: text
  *
- * @param[in]     wants    'E': Compute eigenvalues only; 'S': Compute Schur form.
- * @param[in]     wantq    'N': Q not computed; 'I': Q initialized; 'V': Q updated.
- * @param[in]     wantz    'N': Z not computed; 'I': Z initialized; 'V': Z updated.
- * @param[in]     n        The order of the matrices A, B, Q, and Z. n >= 0.
- * @param[in]     ilo      Lower bound of active submatrix.
- * @param[in]     ihi      Upper bound of active submatrix.
- * @param[in,out] A        Upper Hessenberg matrix A.
- * @param[in]     lda      Leading dimension of A.
- * @param[in,out] B        Upper triangular matrix B.
- * @param[in]     ldb      Leading dimension of B.
- * @param[out]    alphar   Real parts of eigenvalues.
- * @param[out]    alphai   Imaginary parts of eigenvalues.
- * @param[out]    beta     Scale factors for eigenvalues.
- * @param[in,out] Q        Left Schur vectors.
- * @param[in]     ldq      Leading dimension of Q.
- * @param[in,out] Z        Right Schur vectors.
- * @param[in]     ldz      Leading dimension of Z.
- * @param[out]    work     Workspace array.
- * @param[in]     lwork    Dimension of workspace. If lwork = -1, workspace query.
- * @param[in]     rec      Current recursion level. Should be set to 0 on first call.
+ *     A = Q1*H*Z1**T,  B = Q1*T*Z1**T,
+ * @endrst
+ * as computed by SGGHRD.
+ *
+ * If `wants='S'`, then the Hessenberg-triangular pair (H,T) is
+ * also reduced to generalized Schur form,
+ * @rst
+ * .. code-block:: text
+ *
+ *     H = Q*S*Z**T,  T = Q*P*Z**T,
+ * @endrst
+ * where Q and Z are orthogonal matrices, P is an upper triangular
+ * matrix, and S is a quasi-triangular matrix with 1-by-1 and 2-by-2
+ * diagonal blocks.
+ *
+ * The 1-by-1 blocks correspond to real eigenvalues of the matrix pair
+ * (H,T) and the 2-by-2 blocks correspond to complex conjugate pairs of
+ * eigenvalues.
+ *
+ * Additionally, the 2-by-2 upper triangular diagonal blocks of P
+ * corresponding to 2-by-2 blocks of S are reduced to positive diagonal
+ * form, i.e., if S(j+1,j) is non-zero, then P(j+1,j) = P(j,j+1) = 0,
+ * P(j,j) > 0, and P(j+1,j+1) > 0.
+ *
+ * Optionally, the orthogonal matrix Q from the generalized Schur
+ * factorization may be postmultiplied into an input matrix Q1, and the
+ * orthogonal matrix Z may be postmultiplied into an input matrix Z1.
+ * If Q1 and Z1 are the orthogonal matrices from SGGHRD that reduced
+ * the matrix pair (A,B) to generalized upper Hessenberg form, then the
+ * output matrices Q1*Q and Z1*Z are the orthogonal factors from the
+ * generalized Schur factorization of (A,B):
+ * @rst
+ * .. code-block:: text
+ *
+ *     A = (Q1*Q)*S*(Z1*Z)**T,  B = (Q1*Q)*P*(Z1*Z)**T.
+ * @endrst
+ * To avoid overflow, eigenvalues of the matrix pair (H,T) (equivalently,
+ * of (A,B)) are computed as a pair of values (alpha,beta), where alpha is
+ * complex and beta real.
+ * If beta is nonzero, lambda = alpha / beta is an eigenvalue of the
+ * generalized nonsymmetric eigenvalue problem (GNEP)
+ * @rst
+ * .. code-block:: text
+ *
+ *     A*x = lambda*B*x
+ * @endrst
+ * and if alpha is nonzero, mu = beta / alpha is an eigenvalue of the
+ * alternate form of the GNEP
+ * @rst
+ * .. code-block:: text
+ *
+ *     mu*A*y = B*y.
+ * @endrst
+ * Real eigenvalues can be read directly from the generalized Schur
+ * form:
+ * @rst
+ * .. code-block:: text
+ *
+ *     alpha = S(i,i), beta = P(i,i).
+ * @endrst
+ *
+ * @param[in]     wants
+ *                         - `'E'`: Compute eigenvalues only;
+ *                         - `'S'`: Compute eigenvalues and the Schur form.
+ * @param[in]     wantq
+ *                         - `'N'`: Left Schur vectors (Q) are not computed;
+ *                         - `'I'`: `Q` is initialized to the unit matrix and the matrix Q
+ *                           of left Schur vectors of (A,B) is returned;
+ *                         - `'V'`: `Q` must contain an orthogonal matrix Q1 on entry and
+ *                           the product Q1*Q is returned.
+ * @param[in]     wantz
+ *                         - `'N'`: Right Schur vectors (Z) are not computed;
+ *                         - `'I'`: `Z` is initialized to the unit matrix and the matrix Z
+ *                           of right Schur vectors of (A,B) is returned;
+ *                         - `'V'`: `Z` must contain an orthogonal matrix Z1 on entry and
+ *                           the product Z1*Z is returned.
+ * @param[in]     n        The order of the matrices A, B, Q, and Z. `n>=0`.
+ * @param[in]     ilo
+ * @param[in]     ihi      `ilo` and `ihi` mark the rows and columns of A which are in
+ *                         Hessenberg form. It is assumed that A is already upper
+ *                         triangular in rows and columns `0:ilo-1` and `ihi+1:n-1`.
+ *                         If `n>0`, `0<=ilo<=ihi<=n-1`; if `n=0`, `ilo=0` and `ihi=-1`.
+ * @param[in,out] A        Array of dimension (`lda`, `n`).
+ *                         On entry, the `n`-by-`n` upper Hessenberg matrix A.
+ *                         On exit, if `wants='S'`, `A` contains the upper quasi-triangular
+ *                         matrix S from the generalized Schur factorization.
+ *                         If `wants='E'`, the diagonal blocks of `A` match those of S, but
+ *                         the rest of `A` is unspecified.
+ * @param[in]     lda      The leading dimension of the array `A`. `lda>=n`.
+ * @param[in,out] B        Array of dimension (`ldb`, `n`).
+ *                         On entry, the `n`-by-`n` upper triangular matrix B.
+ *                         On exit, if `wants='S'`, `B` contains the upper triangular
+ *                         matrix P from the generalized Schur factorization;
+ *                         2-by-2 diagonal blocks of P corresponding to 2-by-2 blocks of S
+ *                         are reduced to positive diagonal form, i.e., if A(j+1,j) is
+ *                         non-zero, then B(j+1,j) = B(j,j+1) = 0, B(j,j) > 0, and
+ *                         B(j+1,j+1) > 0.
+ *                         If `wants='E'`, the diagonal blocks of `B` match those of P, but
+ *                         the rest of `B` is unspecified.
+ * @param[in]     ldb      The leading dimension of the array `B`. `ldb>=n`.
+ * @param[out]    alphar   Array of dimension (`n`).
+ *                         The real parts of each scalar alpha defining an eigenvalue
+ *                         of GNEP.
+ * @param[out]    alphai   Array of dimension (`n`).
+ *                         The imaginary parts of each scalar alpha defining an
+ *                         eigenvalue of GNEP.
+ *                         If `alphai[j]` is zero, then eigenvalue j is real; if
+ *                         positive, then eigenvalues j and j+1 are a
+ *                         complex conjugate pair, with `alphai[j+1]=-alphai[j]`.
+ * @param[out]    beta     Array of dimension (`n`).
+ *                         The scalars beta that define the eigenvalues of GNEP.
+ *                         Together, the quantities alpha = (`alphar[j]`, `alphai[j]`) and
+ *                         beta = `beta[j]` represent eigenvalue j of the matrix
+ *                         pair (A,B), in one of the forms lambda = alpha/beta or
+ *                         mu = beta/alpha. Since either lambda or mu may overflow,
+ *                         they should not, in general, be computed.
+ * @param[in,out] Q        Array of dimension (`ldq`, `n`).
+ *                         On entry, if `wantq='V'`, the orthogonal matrix Q1 used in
+ *                         the reduction of (A,B) to generalized Hessenberg form.
+ *                         On exit, if `wantq='I'`, the orthogonal matrix of left Schur
+ *                         vectors of (A,B), and if `wantq='V'`, the orthogonal matrix
+ *                         of left Schur vectors of (A,B).
+ *                         Not referenced if `wantq='N'`.
+ * @param[in]     ldq      The leading dimension of the array `Q`. `ldq>=1`.
+ *                         If `wantq='V'` or `'I'`, then `ldq>=n`.
+ * @param[in,out] Z        Array of dimension (`ldz`, `n`).
+ *                         On entry, if `wantz='V'`, the orthogonal matrix Z1 used in
+ *                         the reduction of (A,B) to generalized Hessenberg form.
+ *                         On exit, if `wantz='I'`, the orthogonal matrix of
+ *                         right Schur vectors of (H,T), and if `wantz='V'`, the
+ *                         orthogonal matrix of right Schur vectors of (A,B).
+ *                         Not referenced if `wantz='N'`.
+ * @param[in]     ldz      The leading dimension of the array `Z`. `ldz>=1`.
+ *                         If `wantz='V'` or `'I'`, then `ldz>=n`.
+ * @param[out]    work     Array of dimension (`max(1,lwork)`).
+ *                         On exit, if `info>=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork    The dimension of the array `work`. `lwork>=max(1,n)`.
+ *                         If `lwork=-1`, then a workspace query is assumed; the routine
+ *                         only calculates the optimal size of the `work` array, returns
+ *                         this value as the first entry of the `work` array, and no error
+ *                         message related to `lwork` is issued by XERBLA.
+ * @param[in]     rec      `rec` indicates the current recursion level. Should be set
+ *                         to 0 on first call.
  * @param[out]    info
- *                         - = 0: successful exit.
+ *                         - `info=0`: successful exit
+ *                         - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                         - `info=1,...,n`: the QZ iteration did not converge. (A,B) is not
+ *                           in Schur form, but `alphar[i]`, `alphai[i]`, and
+ *                           `beta[i]`, `i=info,...,n-1` should be correct.
+ *
+ * @par References:
+ * @rst
+ * [1] C.B. Moler & G.W. Stewart, "An Algorithm for Generalized Matrix
+ * Eigenvalue Problems", SIAM J. Numer. Anal., 10(1973),
+ * pp. 241--256.
+ * https://doi.org/10.1137/0710024
+ *
+ * [2] B. Kagstrom, D. Kressner, "Multishift Variants of the QZ
+ * Algorithm with Aggressive Early Deflation", SIAM J. Numer.
+ * Anal., 29(2006), pp. 199--227.
+ * https://doi.org/10.1137/05064521X
+ *
+ * [3] T. Steel, D. Camps, K. Meerbergen, R. Vandebril "A multishift,
+ * multipole rational QZ method with aggressive early deflation"
+ * https://doi.org/10.1137/19M1249631
+ * @endrst
  */
 void slaqz0(
     const char* wants,

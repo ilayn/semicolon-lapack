@@ -8,36 +8,37 @@
 
 /**
  * ZTREXC reorders the Schur factorization of a complex matrix
- * A = Q*T*Q**H, so that the diagonal element of T with row index IFST
- * is moved to row ILST.
+ * `A = Q*T*Q**H`, so that the diagonal element of T with row index `ifst`
+ * is moved to row `ilst`.
  *
  * The Schur form T is reordered by a unitary similarity transformation
- * Z**H*T*Z, and optionally the matrix Q of Schur vectors is updated by
+ * `Z**H*T*Z`, and optionally the matrix Q of Schur vectors is updated by
  * postmultiplying it with Z.
  *
- * @param[in]     compq  'V': update the matrix Q of Schur vectors.
- *                       'N': do not update Q.
- * @param[in]     n      The order of the matrix T. n >= 0.
- *                       If n == 0, arguments ilst and ifst may be any value.
- * @param[in,out] T      Array of dimension (ldt, n).
+ * @param[in]     compq
+ *                       - `'V'`: update the matrix Q of Schur vectors;
+ *                       - `'N'`: do not update Q.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ *                       If `n=0` arguments `ilst` and `ifst` may be any value.
+ * @param[in,out] T      Array of dimension `(ldt,n)`.
  *                       On entry, the upper triangular matrix T.
  *                       On exit, the reordered upper triangular matrix.
- * @param[in]     ldt    The leading dimension of T. ldt >= max(1, n).
- * @param[in,out] Q      Array of dimension (ldq, n).
- *                       On entry, if compq = 'V', the matrix Q of Schur vectors.
- *                       On exit, if compq = 'V', Q has been postmultiplied by
- *                       the unitary transformation matrix Z which reorders T.
- *                       If compq = 'N', Q is not referenced.
- * @param[in]     ldq    The leading dimension of Q. ldq >= 1, and if
- *                       compq = 'V', ldq >= max(1, n).
- * @param[in]     ifst   Specify the reordering of the diagonal elements of T:
- *                       The element with row index IFST is moved to row ILST
- *                       by a sequence of transpositions between adjacent elements.
- *                       0 <= ifst < n.
- * @param[in]     ilst   0 <= ilst < n.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in,out] Q      Array of dimension `(ldq,n)`.
+ *                       On entry, if `compq='V'`, the matrix Q of Schur vectors.
+ *                       On exit, if `compq='V'`, `Q` has been postmultiplied by the
+ *                       unitary transformation matrix Z which reorders T.
+ *                       If `compq='N'`, `Q` is not referenced.
+ * @param[in]     ldq    The leading dimension of the array `Q`.  `ldq>=1`, and if
+ *                       `compq='V'`, `ldq>=max(1,n)`.
+ * @param[in]     ifst
+ * @param[in]     ilst   Specify the reordering of the diagonal elements of T:
+ *                       The element with row index `ifst` is moved to row `ilst` by a
+ *                       sequence of transpositions between adjacent elements.
+ *                       `0<=ifst<=n-1`; `0<=ilst<=n-1`.
  * @param[out]    info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void ztrexc(const char* compq, const INT n, c128* T, const INT ldt,
             c128* Q, const INT ldq, const INT ifst, const INT ilst,

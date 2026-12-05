@@ -11,52 +11,120 @@
 /**
  * ZTRSNA estimates reciprocal condition numbers for specified
  * eigenvalues and/or right eigenvectors of a complex upper triangular
- * matrix T (or of any matrix Q*T*Q**H with Q unitary).
+ * matrix T (or of any matrix `Q*T*Q**H` with Q unitary).
  *
- * @param[in] job     Specifies whether condition numbers are required for
- *                    eigenvalues (S) or eigenvectors (SEP):
- *                    = 'E': for eigenvalues only (S);
- *                    = 'V': for eigenvectors only (SEP);
- *                    = 'B': for both eigenvalues and eigenvectors (S and SEP).
- * @param[in] howmny  = 'A': compute condition numbers for all eigenpairs;
- *                    = 'S': compute condition numbers for selected eigenpairs
- *                           specified by the array select.
- * @param[in] select  Array of dimension (n). If howmny = 'S', select
- *                    specifies the eigenpairs for which condition numbers are
- *                    required (nonzero = selected). If howmny = 'A', not referenced.
- * @param[in] n       The order of the matrix T. n >= 0.
- * @param[in] T       Array of dimension (ldt, n).
- *                    The upper triangular matrix T.
- * @param[in] ldt     The leading dimension of T. ldt >= max(1, n).
- * @param[in] VL      Array of dimension (ldvl, m).
- *                    If job = 'E' or 'B', left eigenvectors of T.
- *                    If job = 'V', VL is not referenced.
- * @param[in] ldvl    The leading dimension of VL. ldvl >= 1;
- *                    if job = 'E' or 'B', ldvl >= n.
- * @param[in] VR      Array of dimension (ldvr, m).
- *                    If job = 'E' or 'B', right eigenvectors of T.
- *                    If job = 'V', VR is not referenced.
- * @param[in] ldvr    The leading dimension of VR. ldvr >= 1;
- *                    if job = 'E' or 'B', ldvr >= n.
- * @param[out] S      Array of dimension (mm).
- *                    If job = 'E' or 'B', the reciprocal condition numbers
- *                    of the selected eigenvalues.
- *                    If job = 'V', S is not referenced.
- * @param[out] sep    Array of dimension (mm).
- *                    If job = 'V' or 'B', the estimated reciprocal condition
- *                    numbers of the selected eigenvectors.
- *                    If job = 'E', sep is not referenced.
- * @param[in] mm      The number of elements in the arrays S and/or sep. mm >= m.
- * @param[out] m      The number of elements of S and/or sep actually used.
- * @param[out] work   Array of dimension (ldwork, n+6).
- *                    If job = 'E', work is not referenced.
- * @param[in] ldwork  The leading dimension of work. ldwork >= 1;
- *                    if job = 'V' or 'B', ldwork >= n.
- * @param[out] rwork  Array of dimension (n).
- *                    If job = 'E', rwork is not referenced.
- * @param[out] info
- *                    - = 0: successful exit
- *                    - < 0: if info = -i, the i-th argument had an illegal value.
+ * @param[in]     job    Specifies whether condition numbers are required for
+ *                       eigenvalues (S) or eigenvectors (SEP):
+ *                       - `'E'`: for eigenvalues only (S);
+ *                       - `'V'`: for eigenvectors only (SEP);
+ *                       - `'B'`: for both eigenvalues and eigenvectors (S and SEP).
+ * @param[in]     howmny
+ *                       - `'A'`: compute condition numbers for all eigenpairs;
+ *                       - `'S'`: compute condition numbers for selected eigenpairs
+ *                         specified by the array `select`.
+ * @param[in]     select Array of dimension `(n)`.
+ *                       If `howmny='S'`, `select` specifies the eigenpairs for which
+ *                       condition numbers are required. To select condition numbers
+ *                       for the j-th eigenpair, `select[j-1]` must be set to nonzero.
+ *                       If `howmny='A'`, `select` is not referenced.
+ * @param[in]     n      The order of the matrix T. `n>=0`.
+ * @param[in]     T      Array of dimension `(ldt,n)`.
+ *                       The upper triangular matrix T.
+ * @param[in]     ldt    The leading dimension of the array `T`. `ldt>=max(1,n)`.
+ * @param[in]     VL     Array of dimension `(ldvl,m)`.
+ *                       If `job='E'` or `'B'`, `VL` must contain left eigenvectors of T
+ *                       (or of any `Q*T*Q**H` with Q unitary), corresponding to the
+ *                       eigenpairs specified by `howmny` and `select`. The eigenvectors
+ *                       must be stored in consecutive columns of `VL`, as returned by
+ *                       ZHSEIN or ZTREVC.
+ *                       If `job='V'`, `VL` is not referenced.
+ * @param[in]     ldvl   The leading dimension of the array `VL`.
+ *                       `ldvl>=1`; and if `job='E'` or `'B'`, `ldvl>=n`.
+ * @param[in]     VR     Array of dimension `(ldvr,m)`.
+ *                       If `job='E'` or `'B'`, `VR` must contain right eigenvectors of T
+ *                       (or of any `Q*T*Q**H` with Q unitary), corresponding to the
+ *                       eigenpairs specified by `howmny` and `select`. The eigenvectors
+ *                       must be stored in consecutive columns of `VR`, as returned by
+ *                       ZHSEIN or ZTREVC.
+ *                       If `job='V'`, `VR` is not referenced.
+ * @param[in]     ldvr   The leading dimension of the array `VR`.
+ *                       `ldvr>=1`; and if `job='E'` or `'B'`, `ldvr>=n`.
+ * @param[out]    S      Array of dimension `(mm)`.
+ *                       If `job='E'` or `'B'`, the reciprocal condition numbers of the
+ *                       selected eigenvalues, stored in consecutive elements of the
+ *                       array. Thus `S[j-1]`, `sep[j-1]`, and the j-th columns of `VL`
+ *                       and `VR` all correspond to the same eigenpair (but not in general the
+ *                       j-th eigenpair, unless all eigenpairs are selected).
+ *                       If `job='V'`, `S` is not referenced.
+ * @param[out]    sep    Array of dimension `(mm)`.
+ *                       If `job='V'` or `'B'`, the estimated reciprocal condition
+ *                       numbers of the selected eigenvectors, stored in consecutive
+ *                       elements of the array.
+ *                       If `job='E'`, `sep` is not referenced.
+ * @param[in]     mm     The number of elements in the arrays `S` (if `job='E'` or `'B'`)
+ *                       and/or `sep` (if `job='V'` or `'B'`). `mm>=m`.
+ * @param[out]    m      The number of elements of the arrays `S` and/or `sep` actually
+ *                       used to store the estimated condition numbers.
+ *                       If `howmny='A'`, `m` is set to `n`.
+ * @param[out]    work   Array of dimension `(ldwork,n+6)`.
+ *                       If `job='E'`, `work` is not referenced.
+ * @param[in]     ldwork The leading dimension of the array `work`.
+ *                       `ldwork>=1`; and if `job='V'` or `'B'`, `ldwork>=n`.
+ * @param[out]    rwork  Array of dimension `(n)`.
+ *                       If `job='E'`, `rwork` is not referenced.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * The reciprocal of the condition number of an eigenvalue lambda is
+ * defined as
+ *
+ * .. code-block:: text
+ *
+ *     S(lambda) = |v**H*u| / (norm(u)*norm(v))
+ *
+ * where u and v are the right and left eigenvectors of T corresponding
+ * to lambda; v**H denotes the conjugate transpose of v, and norm(u)
+ * denotes the Euclidean norm. These reciprocal condition numbers always
+ * lie between zero (very badly conditioned) and one (very well
+ * conditioned). If n = 1, S(lambda) is defined to be 1.
+ *
+ * An approximate error bound for a computed eigenvalue W(i) is given by
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm(T) / S[i]
+ *
+ * where EPS is the machine precision.
+ *
+ * The reciprocal of the condition number of the right eigenvector u
+ * corresponding to lambda is defined as follows. Suppose
+ *
+ * .. code-block:: text
+ *
+ *     T = ( lambda  c  )
+ *         (   0    T22 )
+ *
+ * Then the reciprocal condition number is
+ *
+ * .. code-block:: text
+ *
+ *     SEP( lambda, T22 ) = sigma-min( T22 - lambda*I )
+ *
+ * where sigma-min denotes the smallest singular value. We approximate
+ * the smallest singular value by the reciprocal of an estimate of the
+ * one-norm of the inverse of T22 - lambda*I. If n = 1, ``sep[0]`` is
+ * defined to be abs(T(0,0)).
+ *
+ * An approximate error bound for a computed right eigenvector VR(i)
+ * is given by
+ *
+ * .. code-block:: text
+ *
+ *     EPS * norm(T) / sep[i]
+ * @endrst
  */
 void ztrsna(const char* job, const char* howmny, const INT* select,
             const INT n, const c128* T, const INT ldt,
