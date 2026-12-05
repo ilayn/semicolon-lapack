@@ -1,6 +1,6 @@
 /**
  * @file dlagts.c
- * @brief DLAGTS solves (T - lambda*I)*x = y or (T - lambda*I)^T*x = y.
+ * @brief DLAGTS solves (T - lambda*I)*x = y or (T - lambda*I)**T*x = y.
  */
 
 #include <math.h>
@@ -9,53 +9,76 @@
 
 /**
  * DLAGTS may be used to solve one of the systems of equations
+ * @rst
+ * .. code-block:: text
  *
- *    (T - lambda*I)*x = y   or   (T - lambda*I)**T*x = y,
- *
+ *     (T - lambda*I)*x = y   or   (T - lambda*I)**T*x = y,
+ * @endrst
  * where T is an n by n tridiagonal matrix, for x, following the
  * factorization of (T - lambda*I) as
+ * @rst
+ * .. code-block:: text
  *
- *    (T - lambda*I) = P*L*U,
- *
+ *     (T - lambda*I) = P*L*U ,
+ * @endrst
  * by routine DLAGTF. The choice of equation to be solved is
- * controlled by the argument job, and in each case there is an option
+ * controlled by the argument `job`, and in each case there is an option
  * to perturb zero or very small diagonal elements of U, this option
  * being intended for use in applications such as inverse iteration.
  *
- * @param[in]     job   Specifies the job to be performed:
- *                      =  1: (T - lambda*I)x = y, no perturbation of U.
- *                      = -1: (T - lambda*I)x = y, with perturbation of U.
- *                      =  2: (T - lambda*I)^T x = y, no perturbation of U.
- *                      = -2: (T - lambda*I)^T x = y, with perturbation of U.
- * @param[in]     n     The order of the matrix T. n >= 0.
- * @param[in]     A     Array of dimension (n).
- *                      The diagonal elements of U as returned from DLAGTF.
- * @param[in]     B     Array of dimension (n-1).
- *                      The first super-diagonal elements of U as returned
- *                      from DLAGTF.
- * @param[in]     C     Array of dimension (n-1).
- *                      The sub-diagonal elements of L as returned from DLAGTF.
- * @param[in]     D     Array of dimension (n-2).
- *                      The second super-diagonal elements of U as returned
- *                      from DLAGTF.
- * @param[in]     in    Array of dimension (n).
- *                      Details of the permutation matrix P as returned from
- *                      DLAGTF.
- * @param[in,out] Y     Array of dimension (n).
+ * @param[in]     job   Specifies the job to be performed by DLAGTS as follows:
+ *                      - `1`: The equations `(T - lambda*I)x = y` are to be
+ *                        solved, but diagonal elements of U are not to be
+ *                        perturbed.
+ *                      - `-1`: The equations `(T - lambda*I)x = y` are to be
+ *                        solved and, if overflow would otherwise occur, the
+ *                        diagonal elements of U are to be perturbed. See
+ *                        argument `tol` below.
+ *                      - `2`: The equations `(T - lambda*I)**Tx = y` are to be
+ *                        solved, but diagonal elements of U are not to be
+ *                        perturbed.
+ *                      - `-2`: The equations `(T - lambda*I)**Tx = y` are to be
+ *                        solved and, if overflow would otherwise occur, the
+ *                        diagonal elements of U are to be perturbed. See
+ *                        argument `tol` below.
+ * @param[in]     n     The order of the matrix T. `n>=0`.
+ * @param[in]     A     Array of dimension (`n`).
+ *                      On entry, `A` must contain the diagonal elements of U as
+ *                      returned from DLAGTF.
+ * @param[in]     B     Array of dimension (`n-1`).
+ *                      On entry, `B` must contain the first super-diagonal
+ *                      elements of U as returned from DLAGTF.
+ * @param[in]     C     Array of dimension (`n-1`).
+ *                      On entry, `C` must contain the sub-diagonal elements of
+ *                      L as returned from DLAGTF.
+ * @param[in]     D     Array of dimension (`n-2`).
+ *                      On entry, `D` must contain the second super-diagonal
+ *                      elements of U as returned from DLAGTF.
+ * @param[in]     in    Array of dimension (`n`).
+ *                      On entry, `in` must contain details of the matrix P as
+ *                      returned from DLAGTF.
+ * @param[in,out] Y     Array of dimension (`n`).
  *                      On entry, the right hand side vector y.
- *                      On exit, overwritten by the solution vector x.
- * @param[in,out] tol   On entry, with job < 0, tol should be the minimum
+ *                      On exit, `Y` is overwritten by the solution vector x.
+ * @param[in,out] tol   On entry, with `job<0`, `tol` should be the minimum
  *                      perturbation to be made to very small diagonal elements
- *                      of U. If tol is supplied as non-positive, then it is
- *                      reset to eps*max(|u(i,j)|).
- *                      If job > 0 then tol is not referenced.
- *                      On exit, tol is changed as described above, only if
- *                      tol is non-positive on entry.
+ *                      of U. `tol` should normally be chosen as about
+ *                      eps*norm(U), where eps is the relative machine
+ *                      precision, but if `tol` is supplied as non-positive,
+ *                      then it is reset to eps*max( abs( u(i,j) ) ).
+ *                      If `job>0` then `tol` is not referenced.
+ *                      On exit, `tol` is changed as described above, only if
+ *                      `tol` is non-positive on entry. Otherwise `tol` is
+ *                      unchanged.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: overflow would occur when computing the info-th
- *                           element of the solution vector x (job > 0 only).
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                      - `info>0`: overflow would occur when computing the
+ *                        info(th) element of the solution vector x. This can
+ *                        only occur when `job` is supplied as positive and
+ *                        either means that a diagonal element of U is very
+ *                        small, or that the elements of the right-hand side
+ *                        vector y are very large.
  */
 void dlagts(
     const INT job,

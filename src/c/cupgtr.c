@@ -10,28 +10,33 @@
  * CUPGTR generates a complex unitary matrix Q which is defined as the
  * product of n-1 elementary reflectors H(i) of order n, as returned by
  * CHPTRD using packed storage:
+ * @rst
+ * .. code-block:: text
  *
- * if UPLO = 'U', Q = H(n-1) . . . H(2) H(1),
+ *     if uplo = 'U', Q = H(n-2) . . . H(1) H(0),
  *
- * if UPLO = 'L', Q = H(1) H(2) . . . H(n-1).
+ *     if uplo = 'L', Q = H(0) H(1) . . . H(n-2).
+ * @endrst
  *
- * @param[in]     uplo   = 'U': Upper triangular packed storage used in previous
- *                               call to CHPTRD;
- *                         = 'L': Lower triangular packed storage used in previous
- *                               call to CHPTRD.
- * @param[in]     n      The order of the matrix Q. N >= 0.
- * @param[in]     AP     Array of dimension (N*(N+1)/2).
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangular packed storage used in previous
+ *                         call to CHPTRD;
+ *                       - `'L'`: Lower triangular packed storage used in previous
+ *                         call to CHPTRD.
+ * @param[in]     n      The order of the matrix Q. `n>=0`.
+ * @param[in]     AP     Array of dimension (`n*(n+1)/2`).
  *                       The vectors which define the elementary reflectors, as
  *                       returned by CHPTRD.
- * @param[in]     tau    Array of dimension (N-1).
- *                       TAU(i) must contain the scalar factor of the elementary
+ * @param[in]     tau    Array of dimension (`n-1`).
+ *                       `tau[i]` must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by CHPTRD.
- * @param[out]    Q      Array of dimension (LDQ,N).
+ * @param[out]    Q      Array of dimension (`ldq`, `n`).
  *                       The N-by-N unitary matrix Q.
- * @param[in]     ldq    The leading dimension of the array Q. LDQ >= max(1,N).
- * @param[out]    work   Array of dimension (N-1).
- * @param[out]    info   = 0:  successful exit
- *                       < 0:  if INFO = -i, the i-th argument had an illegal value
+ * @param[in]     ldq    The leading dimension of the array `Q`. `ldq>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`n-1`).
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void cupgtr(const char* uplo, const INT n, const c64* AP,
             const c64* tau, c64* Q, const INT ldq,

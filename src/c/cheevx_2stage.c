@@ -12,39 +12,150 @@
 /**
  * CHEEVX_2STAGE computes selected eigenvalues and, optionally, eigenvectors
  * of a complex Hermitian matrix A using the 2stage technique for
- * the reduction to tridiagonal. Eigenvalues and eigenvectors can be
- * selected by specifying either a range of values or a range of indices
- * for the desired eigenvalues.
+ * the reduction to tridiagonal. Eigenvalues and eigenvectors can
+ * be selected by specifying either a range of values or a range of
+ * indices for the desired eigenvalues.
  *
- * @param[in]     jobz    = 'N': eigenvalues only; = 'V': not available in this release.
- * @param[in]     range   = 'A': all eigenvalues; = 'V': eigenvalues in (vl,vu];
- *                          = 'I': il-th through iu-th eigenvalues.
- * @param[in]     uplo    = 'U': upper triangle stored; = 'L': lower triangle stored
- * @param[in]     n       The order of the matrix A. n >= 0.
- * @param[in,out] A       Hermitian matrix A. On exit, destroyed.
- * @param[in]     lda     Leading dimension of A. lda >= max(1, n).
- * @param[in]     vl      Lower bound if range='V'.
- * @param[in]     vu      Upper bound if range='V'. vl < vu.
- * @param[in]     il      Smallest eigenvalue index if range='I'.
- * @param[in]     iu      Largest eigenvalue index if range='I'.
- * @param[in]     abstol  Absolute error tolerance for eigenvalues.
- * @param[out]    m       Number of eigenvalues found.
- * @param[out]    W       Selected eigenvalues in ascending order.
- * @param[out]    Z       Eigenvectors if jobz='V'; not referenced if jobz='N'.
- * @param[in]     ldz     Leading dimension of Z. ldz >= 1, or ldz >= n if jobz='V'.
- * @param[out]    work    Workspace. On exit, work[0] = optimal LWORK.
- * @param[in]     lwork   Length of work. If -1, workspace query.
- * @param[out]    rwork   Workspace array of dimension (7*n).
- * @param[out]    iwork   Workspace array of dimension (5*n).
- * @param[out]    ifail   Indices of eigenvectors that failed to converge.
+ * @param[in]     jobz
+ *                        - `'N'`: Compute eigenvalues only;
+ *                        - `'V'`: Compute eigenvalues and eigenvectors.
+ *                          Not available in this release.
+ * @param[in]     range
+ *                        - `'A'`: all eigenvalues will be found.
+ *                        - `'V'`: all eigenvalues in the half-open interval (`vl`,`vu`]
+ *                          will be found.
+ *                        - `'I'`: the `il`-th through `iu`-th eigenvalues will be found.
+ * @param[in]     uplo
+ *                        - `'U'`: Upper triangle of A is stored;
+ *                        - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n       The order of the matrix A. `n>=0`.
+ * @param[in,out] A       Array of dimension (`lda`, `n`).
+ *                        On entry, the Hermitian matrix A. If `uplo='U'`, the
+ *                        leading `n`-by-`n` upper triangular part of `A` contains the
+ *                        upper triangular part of the matrix A. If `uplo='L'`,
+ *                        the leading `n`-by-`n` lower triangular part of `A` contains
+ *                        the lower triangular part of the matrix A.
+ *                        On exit, the lower triangle (if `uplo='L'`) or the upper
+ *                        triangle (if `uplo='U'`) of `A`, including the diagonal, is
+ *                        destroyed.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in]     vl      If `range='V'`, the lower bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     vu      If `range='V'`, the upper bound of the interval to
+ *                        be searched for eigenvalues. `vl<vu`.
+ *                        Not referenced if `range='A'` or `'I'`.
+ * @param[in]     il      If `range='I'`, the index of the
+ *                        smallest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     iu      If `range='I'`, the index of the
+ *                        largest eigenvalue to be returned.
+ *                        `0<=il<=iu<=n-1`, if `n>0`; `il=0` and `iu=-1` if `n=0`.
+ *                        Not referenced if `range='A'` or `'V'`.
+ * @param[in]     abstol  The absolute error tolerance for the eigenvalues.
+ *                        An approximate eigenvalue is accepted as converged
+ *                        when it is determined to lie in an interval [a,b]
+ *                        of width less than or equal to `abstol + EPS*max(|a|,|b|)`,
+ *                        where EPS is the machine precision. If `abstol` is less than
+ *                        or equal to zero, then `EPS*|T|` will be used in its place,
+ *                        where `|T|` is the 1-norm of the tridiagonal matrix obtained
+ *                        by reducing A to tridiagonal form.
+ *                        Eigenvalues will be computed most accurately when `abstol` is
+ *                        set to twice the underflow threshold `2*SLAMCH('S')`, not zero.
+ *                        If this routine returns with `info>0`, indicating that some
+ *                        eigenvectors did not converge, try setting `abstol` to
+ *                        `2*SLAMCH('S')`.
+ *                        See "Computing Small Singular Values of Bidiagonal Matrices
+ *                        with Guaranteed High Relative Accuracy," by Demmel and
+ *                        Kahan, LAPACK Working Note #3.
+ * @param[out]    m       The total number of eigenvalues found. `0<=m<=n`.
+ *                        If `range='A'`, `m=n`, and if `range='I'`, `m=iu-il+1`.
+ * @param[out]    W       Array of dimension (`n`).
+ *                        On normal exit, the first `m` elements contain the selected
+ *                        eigenvalues in ascending order.
+ * @param[out]    Z       Array of dimension (`ldz`, `max(1,m)`).
+ *                        If `jobz='V'`, then if `info=0`, the first `m` columns of `Z`
+ *                        contain the orthonormal eigenvectors of the matrix A
+ *                        corresponding to the selected eigenvalues, with column `i`
+ *                        of `Z` holding the eigenvector associated with `W[i]`.
+ *                        If an eigenvector fails to converge, then that column of `Z`
+ *                        contains the latest approximation to the eigenvector, and the
+ *                        index of the eigenvector is returned in `ifail`.
+ *                        If `jobz='N'`, then `Z` is not referenced.
+ *                        Note: the user must ensure that at least `max(1,m)` columns are
+ *                        supplied in the array `Z`; if `range='V'`, the exact value of `m`
+ *                        is not known in advance and an upper bound must be used.
+ * @param[in]     ldz     The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                        `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work    Array of dimension (`max(1,lwork)`).
+ *                        On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork   The length of the array `work`. `lwork>=1`, when `n<=1`;
+ *                        otherwise
+ *                        If `jobz='N'` and `n>1`, `lwork` must be queried.
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            LWORK = MAX(1, dimension) where
+ *                            dimension = max(stage1,stage2) + (KD+1)*N + N
+ *                                      = N*KD + N*max(KD+1,FACTOPTNB)
+ *                                        + max(2*KD*KD, KD*NTHREADS)
+ *                                        + (KD+1)*N + N
+ *                        @endrst
+ *                        where KD is the blocking size of the reduction,
+ *                        FACTOPTNB is the blocking used by the QR or LQ
+ *                        algorithm, usually FACTOPTNB=128 is a good choice,
+ *                        NTHREADS is the number of threads used when
+ *                        openMP compilation is enabled, otherwise =1.
+ *                        If `jobz='V'` and `n>1`, `lwork` must be queried. Not yet
+ *                        available.
+ *                        If `lwork=-1`, then a workspace query is assumed; the routine
+ *                        only calculates the optimal size of the `work` array, returns
+ *                        this value as the first entry of the `work` array, and no error
+ *                        message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork   Array of dimension (`7*n`).
+ * @param[out]    iwork   Array of dimension (`5*n`).
+ * @param[out]    ifail   Array of dimension (`n`).
+ *                        If `jobz='V'`, then if `info=0`, the first `m` elements of
+ *                        `ifail` are -1. If `info>0`, then `ifail` contains the
+ *                        indices of the eigenvectors that failed to converge.
+ *                        If `jobz='N'`, then `ifail` is not referenced.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, and i is:
- *                           - <= n: then i eigenvectors failed to converge in
- *                             CSTEIN; their indices are stored in ifail.
- *                           - > n: SSTEBZ returned info = i - n;
- *                             see SSTEBZ for details.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                        - `info>0`: if `info=i`, and i is:
+ *                          - `<=n`: then i eigenvectors failed to converge in
+ *                            CSTEIN; their indices are stored in `ifail`.
+ *                          - `>n`: SSTEBZ returned `info=i-n`;
+ *                            see SSTEBZ for details.
+ *
+ * @par Further Details:
+ * @rst
+ * All details about the 2stage techniques are available in:
+ *
+ * Azzam Haidar, Hatem Ltaief, and Jack Dongarra.
+ * Parallel reduction to condensed forms for symmetric eigenvalue problems
+ * using aggregated fine-grained and memory-aware kernels. In Proceedings
+ * of 2011 International Conference for High Performance Computing,
+ * Networking, Storage and Analysis (SC '11), New York, NY, USA,
+ * Article 8 , 11 pages.
+ * https://doi.org/10.1145/2063384.2063394
+ *
+ * A. Haidar, J. Kurzak, P. Luszczek, 2013.
+ * An improved parallel singular value algorithm and its implementation
+ * for multicore hardware, In Proceedings of 2013 International Conference
+ * for High Performance Computing, Networking, Storage and Analysis (SC '13).
+ * Denver, Colorado, USA, 2013.
+ * Article 90, 12 pages.
+ * https://doi.org/10.1145/2503210.2503292
+ *
+ * A. Haidar, R. Solca, S. Tomov, T. Schulthess and J. Dongarra.
+ * A novel hybrid CPU-GPU generalized eigensolver for electronic structure
+ * calculations based on fine-grained memory aware tasks.
+ * International Journal of High Performance Computing Applications.
+ * Volume 28 Issue 2, Pages 196-209, May 2014.
+ * https://doi.org/10.1177/1094342013502097
+ * @endrst
  */
 void cheevx_2stage(
     const char* jobz,

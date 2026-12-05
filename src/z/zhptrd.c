@@ -11,67 +11,80 @@
 /**
  * ZHPTRD reduces a complex Hermitian matrix A stored in packed form to
  * real symmetric tridiagonal form T by a unitary similarity
- * transformation: Q**H * A * Q = T.
+ * transformation: `Q**H * A * Q = T`.
  *
- * @param[in]     uplo  = 'U':  Upper triangle of A is stored;
- *                        = 'L':  Lower triangle of A is stored.
- * @param[in]     n     The order of the matrix A.  N >= 0.
- * @param[in,out] AP    Array of dimension (N*(N+1)/2).
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
  *                       On entry, the upper or lower triangle of the Hermitian
- *                       matrix A, packed columnwise in a linear array.  The
- *                       j-th column of A is stored in the array AP as follows:
- *                       if UPLO = 'U', AP(i + (j-1)*j/2) = A(i,j) for 0<=i<=j;
- *                       if UPLO = 'L', AP(i + (j-1)*(2*n-j)/2) = A(i,j) for j<=i<=n-1.
- *                       On exit, if UPLO = 'U', the diagonal and first
+ *                       matrix A, packed columnwise in a linear array. The j-th
+ *                       column of A is stored in the array AP as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, if `uplo='U'`, the diagonal and first
  *                       superdiagonal of A are overwritten by the corresponding
  *                       elements of the tridiagonal matrix T, and the elements
- *                       above the first superdiagonal, with the array TAU,
+ *                       above the first superdiagonal, with the array `tau`,
  *                       represent the unitary matrix Q as a product of
- *                       elementary reflectors; if UPLO = 'L', the diagonal and
- *                       first subdiagonal of A are overwritten by the
+ *                       elementary reflectors; if `uplo='L'`, the diagonal and
+ *                       first subdiagonal of A are over-written by the
  *                       corresponding elements of the tridiagonal matrix T, and
  *                       the elements below the first subdiagonal, with the
- *                       array TAU, represent the unitary matrix Q as a product
- *                       of elementary reflectors. See Further Details.
- * @param[out]    d     Array of dimension (N).
+ *                       array `tau`, represent the unitary matrix Q as a
+ *                       product of elementary reflectors. See Further Details.
+ * @param[out]    d      Array of dimension (`n`).
  *                       The diagonal elements of the tridiagonal matrix T:
- *                       D(i) = A(i,i).
- * @param[out]    e     Array of dimension (N-1).
+ *                       `d[i] = A(i,i)`.
+ * @param[out]    e      Array of dimension (`n-1`).
  *                       The off-diagonal elements of the tridiagonal matrix T:
- *                       E(i) = A(i,i+1) if UPLO = 'U', E(i) = A(i+1,i) if
- *                       UPLO = 'L'.
- * @param[out]    tau   Array of dimension (N-1).
+ *                       `e[i] = A(i,i+1)` if `uplo='U'`, `e[i] = A(i+1,i)` if
+ *                       `uplo='L'`.
+ * @param[out]    tau    Array of dimension (`n-1`).
  *                       The scalar factors of the elementary reflectors (see
  *                       Further Details).
- * @param[out]    info  = 0:  successful exit
- *                       < 0:  if info = -i, the i-th argument had an illegal
- *                             value.
+ * @param[out]    info
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  *
- *  If UPLO = 'U', the matrix Q is represented as a product of elementary
- *  reflectors
+ * @par Further Details:
+ * @rst
+ * If ``uplo='U'``, the matrix Q is represented as a product of elementary
+ * reflectors
  *
- *     Q = H(n-1) . . . H(2) H(1).
+ * .. code-block:: text
  *
- *  Each H(i) has the form
+ *     Q = H(n-2) . . . H(1) H(0).
  *
- *     H(i) = I - tau * v * v**H
+ * Each H(i) has the form
  *
- *  where tau is a complex scalar, and v is a complex vector with
- *  v(i+1:n) = 0 and v(i) = 1; v(1:i-1) is stored on exit in AP,
- *  overwriting A(1:i-1,i+1), and tau is stored in TAU(i).
- *
- *  If UPLO = 'L', the matrix Q is represented as a product of elementary
- *  reflectors
- *
- *     Q = H(1) H(2) . . . H(n-1).
- *
- *  Each H(i) has the form
+ * .. code-block:: text
  *
  *     H(i) = I - tau * v * v**H
  *
- *  where tau is a complex scalar, and v is a complex vector with
- *  v(1:i) = 0 and v(i+1) = 1; v(i+2:n) is stored on exit in AP,
- *  overwriting A(i+2:n,i), and tau is stored in TAU(i).
+ * where tau is a complex scalar, and v is a complex vector with
+ * v[i+1:n-1] = 0 and v[i] = 1; v[0:i-1] is stored on exit in AP,
+ * overwriting A[0:i-1, i+1], and tau is stored in ``tau[i]``.
+ *
+ * If ``uplo='L'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(n-2).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**H
+ *
+ * where tau is a complex scalar, and v is a complex vector with
+ * v[0:i] = 0 and v[i+1] = 1; v[i+2:n-1] is stored on exit in AP,
+ * overwriting A[i+2:n-1, i], and tau is stored in ``tau[i]``.
+ * @endrst
  */
 void zhptrd(const char* uplo, const INT n, c128* AP,
             f64* d, f64* e, c128* tau, INT* info)

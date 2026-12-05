@@ -17,42 +17,44 @@
  * X = S**(-1)*Q and Q is a unitary matrix chosen to preserve the
  * bandwidth of A.
  *
- * @param[in]     vect   = 'N': do not form the transformation matrix X
- *                        = 'V': form X
- * @param[in]     uplo   = 'U': Upper triangle of A is stored
- *                        = 'L': Lower triangle of A is stored
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in]     ka     The number of superdiagonals (if uplo='U') or
- *                       subdiagonals (if uplo='L') of A. ka >= 0.
- * @param[in]     kb     The number of superdiagonals (if uplo='U') or
- *                       subdiagonals (if uplo='L') of B. ka >= kb >= 0.
- * @param[in,out] AB     Array of dimension (ldab, n).
- *                       On entry, the upper or lower triangle of the
- *                       Hermitian band matrix A, stored in the first ka+1
- *                       rows of the array. The j-th column of A is stored
- *                       in the j-th column of the array AB as follows:
- *                       if uplo = 'U', AB(ka+1+i-j,j) = A(i,j) for
- *                       max(1,j-ka)<=i<=j;
- *                       if uplo = 'L', AB(1+i-j,j) = A(i,j) for
- *                       j<=i<=min(n,j+ka).
- *                       On exit, the transformed matrix X**H*A*X, stored
- *                       in the same format as A.
- * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in]     BB     Array of dimension (ldbb, n).
- *                       The banded factor S from the split Cholesky
- *                       factorization of B, as returned by ZPBSTF, stored
- *                       in the first kb+1 rows of the array.
- * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    X      Array of dimension (ldx, n).
- *                       If vect = 'V', the n-by-n matrix X.
- *                       If vect = 'N', the array X is not referenced.
- * @param[in]     ldx    The leading dimension of X.
- *                       ldx >= max(1,n) if vect = 'V'; ldx >= 1 otherwise.
- * @param[out]    work   Workspace array of dimension (n).
- * @param[out]    rwork  Workspace array of dimension (n).
+ * @param[in]     vect
+ *                       - `'N'`: do not form the transformation matrix X;
+ *                       - `'V'`: form X.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in]     ka     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=0`.
+ * @param[in]     kb     The number of superdiagonals of the matrix B if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=kb>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the Hermitian band
+ *                       matrix A, stored in the first `ka+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[ka+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-ka)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+ka)`.
+ *                       On exit, the transformed matrix X**H*A*X, stored in the same
+ *                       format as A.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=ka+1`.
+ * @param[in]     BB     Array of dimension (`ldbb`, `n`).
+ *                       The banded factor S from the split Cholesky factorization of
+ *                       B, as returned by ZPBSTF, stored in the first `kb+1` rows of
+ *                       the array.
+ * @param[in]     ldbb   The leading dimension of the array `BB`. `ldbb>=kb+1`.
+ * @param[out]    X      Array of dimension (`ldx`, `n`).
+ *                       If `vect='V'`, the `n`-by-`n` matrix X.
+ *                       If `vect='N'`, the array `X` is not referenced.
+ * @param[in]     ldx    The leading dimension of the array `X`.
+ *                       `ldx>=max(1,n)` if `vect='V'`; `ldx>=1` otherwise.
+ * @param[out]    work   Array of dimension (`n`).
+ * @param[out]    rwork  Array of dimension (`n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void zhbgst(
     const char* vect,

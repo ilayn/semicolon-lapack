@@ -1,6 +1,7 @@
 /**
  * @file dsbgv.c
- * @brief DSBGV computes all eigenvalues of a generalized symmetric-definite banded eigenproblem.
+ * @brief DSBGV computes all the eigenvalues, and optionally, the eigenvectors
+ *        of a real generalized symmetric-definite banded eigenproblem.
  */
 
 #include "semicolon_lapack_double.h"
@@ -8,34 +9,65 @@
 /**
  * DSBGV computes all the eigenvalues, and optionally, the eigenvectors
  * of a real generalized symmetric-definite banded eigenproblem, of
- * the form A*x = lambda*B*x. Here A and B are assumed to be symmetric
+ * the form A*x=(lambda)*B*x. Here A and B are assumed to be symmetric
  * and banded, and B is also positive definite.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only
- *                        = 'V': Compute eigenvalues and eigenvectors
- * @param[in]     uplo   = 'U': Upper triangles of A and B are stored
- *                        = 'L': Lower triangles of A and B are stored
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in]     ka     The number of superdiagonals (if uplo='U') or
- *                       subdiagonals (if uplo='L') of A. ka >= 0.
- * @param[in]     kb     The number of superdiagonals (if uplo='U') or
- *                       subdiagonals (if uplo='L') of B. kb >= 0.
- * @param[in,out] AB     The banded matrix A. Array of dimension (ldab, n).
- *                       On exit, contents are destroyed.
- * @param[in]     ldab   The leading dimension of AB. ldab >= ka+1.
- * @param[in,out] BB     The banded matrix B. Array of dimension (ldbb, n).
- *                       On exit, the split Cholesky factor S from dpbstf.
- * @param[in]     ldbb   The leading dimension of BB. ldbb >= kb+1.
- * @param[out]    W      The eigenvalues in ascending order. Array of dimension (n).
- * @param[out]    Z      If jobz='V', the eigenvectors. Array of dimension (ldz, n).
- * @param[in]     ldz    The leading dimension of Z.
- *                       ldz >= 1, and if jobz='V', ldz >= n.
- * @param[out]    work   Workspace array of dimension (3*n).
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangles of A and B are stored;
+ *                       - `'L'`: Lower triangles of A and B are stored.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in]     ka     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=0`.
+ * @param[in]     kb     The number of superdiagonals of the matrix B if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `ka>=kb>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the symmetric band
+ *                       matrix A, stored in the first `ka+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[ka+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-ka)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+ka)`.
+ *                       On exit, the contents of `AB` are destroyed.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=ka+1`.
+ * @param[in,out] BB     Array of dimension (`ldbb`, `n`).
+ *                       On entry, the upper or lower triangle of the symmetric band
+ *                       matrix B, stored in the first `kb+1` rows of the array. The
+ *                       j-th column of B is stored in the j-th column of the array `BB`
+ *                       as follows:
+ *                       if `uplo='U'`, `BB[kb+i-j + j*ldbb] = B(i,j)` for
+ *                       `max(0,j-kb)<=i<=j`;
+ *                       if `uplo='L'`, `BB[i-j + j*ldbb] = B(i,j)` for
+ *                       `j<=i<=min(n-1,j+kb)`.
+ *                       On exit, the factor S from the split Cholesky factorization
+ *                       `B = S**T*S`, as returned by DPBSTF.
+ * @param[in]     ldbb   The leading dimension of the array `BB`. `ldbb>=kb+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the matrix Z of
+ *                       eigenvectors, with column `i` of `Z` holding the
+ *                       eigenvector associated with `W[i]`. The eigenvectors are
+ *                       normalized so that `Z**T*B*Z = I`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=n`.
+ * @param[out]    work   Array of dimension (`3*n`).
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, for i <= n, the algorithm failed to converge
- *                           if info = n + i, dpbstf returned info = i (B not positive definite)
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, and i is:
+ *                         - `<=n`: the algorithm failed to converge:
+ *                           i off-diagonal elements of an intermediate
+ *                           tridiagonal form did not converge to zero;
+ *                         - `>n`: if `info=n+i`, for `1<=i<=n`, then DPBSTF
+ *                           returned `info=i`: B is not positive definite.
+ *                           The factorization of B could not be completed and
+ *                           no eigenvalues or eigenvectors were computed.
  */
 void dsbgv(
     const char* jobz,

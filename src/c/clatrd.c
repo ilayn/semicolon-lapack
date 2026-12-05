@@ -9,37 +9,121 @@
 #include "semicolon_cblas.h"
 
 /**
- * CLATRD reduces NB rows and columns of a complex Hermitian matrix A to
+ * CLATRD reduces `nb` rows and columns of a complex Hermitian matrix A to
  * Hermitian tridiagonal form by a unitary similarity
- * transformation Q**H * A * Q, and returns the matrices V and W which are
+ * transformation `Q**H * A * Q`, and returns the matrices V and W which are
  * needed to apply the transformation to the unreduced part of A.
  *
- * If UPLO = 'U', CLATRD reduces the last NB rows and columns of a
+ * If `uplo='U'`, CLATRD reduces the last `nb` rows and columns of a
  * matrix, of which the upper triangle is supplied;
- * if UPLO = 'L', CLATRD reduces the first NB rows and columns of a
+ * if `uplo='L'`, CLATRD reduces the first `nb` rows and columns of a
  * matrix, of which the lower triangle is supplied.
  *
  * This is an auxiliary routine called by CHETRD.
  *
  * @param[in]     uplo  Specifies whether the upper or lower triangular part
  *                      of the Hermitian matrix A is stored:
- *                      = 'U': Upper triangular
- *                      = 'L': Lower triangular
- * @param[in]     n     The order of the matrix A. n >= 0.
+ *                      - `'U'`: Upper triangular
+ *                      - `'L'`: Lower triangular
+ * @param[in]     n     The order of the matrix A.
  * @param[in]     nb    The number of rows and columns to be reduced.
- * @param[in,out] A     Array of dimension (lda, n).
- *                      On entry, the Hermitian matrix A.
- *                      On exit, if UPLO = 'U', the last NB columns have been
- *                      reduced to tridiagonal form; if UPLO = 'L', the first
- *                      NB columns have been reduced to tridiagonal form.
- * @param[in]     lda   The leading dimension of the array A. lda >= max(1,n).
- * @param[out]    E     Array of dimension (n-1).
- *                      The off-diagonal elements of the tridiagonal matrix.
- * @param[out]    tau   Array of dimension (n-1).
- *                      The scalar factors of the elementary reflectors.
- * @param[out]    W     Array of dimension (ldw, nb).
- *                      The n-by-nb matrix W.
- * @param[in]     ldw   The leading dimension of the array W. ldw >= max(1,n).
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the Hermitian matrix A. If `uplo='U'`, the
+ *                      leading n-by-n upper triangular part of `A` contains the
+ *                      upper triangular part of the matrix A, and the strictly
+ *                      lower triangular part of `A` is not referenced. If
+ *                      `uplo='L'`, the leading n-by-n lower triangular part of
+ *                      `A` contains the lower triangular part of the matrix A,
+ *                      and the strictly upper triangular part of `A` is not
+ *                      referenced.
+ *                      On exit:
+ *                      - if `uplo='U'`, the last `nb` columns have been reduced
+ *                        to tridiagonal form, with the diagonal elements
+ *                        overwriting the diagonal elements of `A`; the elements
+ *                        above the diagonal with the array `tau`, represent the
+ *                        unitary matrix Q as a product of elementary
+ *                        reflectors;
+ *                      - if `uplo='L'`, the first `nb` columns have been reduced
+ *                        to tridiagonal form, with the diagonal elements
+ *                        overwriting the diagonal elements of `A`; the elements
+ *                        below the diagonal with the array `tau`, represent the
+ *                        unitary matrix Q as a product of elementary
+ *                        reflectors.
+ *                      .
+ *                      See Further Details.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    E     Array of dimension (`n-1`).
+ *                      If `uplo='U'`, `E[n-nb-1:n-2]` contains the superdiagonal
+ *                      elements of the last `nb` columns of the reduced matrix;
+ *                      if `uplo='L'`, `E[0:nb-1]` contains the subdiagonal
+ *                      elements of the first `nb` columns of the reduced matrix.
+ * @param[out]    tau   Array of dimension (`n-1`).
+ *                      The scalar factors of the elementary reflectors, stored
+ *                      in `tau[n-nb-1:n-2]` if `uplo='U'`, and in `tau[0:nb-1]`
+ *                      if `uplo='L'`. See Further Details.
+ * @param[out]    W     Array of dimension (`ldw`, `nb`).
+ *                      The n-by-nb matrix W required to update the unreduced
+ *                      part of A.
+ * @param[in]     ldw   The leading dimension of the array `W`. `ldw>=max(1,n)`.
+ *
+ * @par Further Details:
+ * @rst
+ * If ``uplo='U'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(n-1) H(n-2) . . . H(n-nb).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**H
+ *
+ * where tau is a complex scalar, and v is a complex vector with
+ * v[i:n-1] = 0 and v[i-1] = 1; v[0:i-1] is stored on exit in A[0:i-1, i],
+ * and tau in ``tau[i-1]``.
+ *
+ * If ``uplo='L'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(nb-1).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**H
+ *
+ * where tau is a complex scalar, and v is a complex vector with
+ * v[0:i] = 0 and v[i+1] = 1; v[i+1:n-1] is stored on exit in A[i+1:n-1, i],
+ * and tau in ``tau[i]``.
+ *
+ * The elements of the vectors v together form the n-by-nb matrix V
+ * which is needed, with W, to apply the transformation to the unreduced
+ * part of the matrix, using a Hermitian rank-2k update of the form:
+ * A := A - V*W**H - W*V**H.
+ *
+ * The contents of A on exit are illustrated by the following examples
+ * with n = 5 and nb = 2:
+ *
+ * .. code-block:: text
+ *
+ *     if uplo = 'U':                       if uplo = 'L':
+ *
+ *       (  a   a   a   v3  v4 )              (  d                  )
+ *       (      a   a   v3  v4 )              (  1   d              )
+ *       (          a   1   v4 )              (  v0  1   a          )
+ *       (              d   1  )              (  v0  v1  a   a      )
+ *       (                  d  )              (  v0  v1  a   a   a  )
+ *
+ * where d denotes a diagonal element of the reduced matrix, a denotes
+ * an element of the original matrix that is unchanged, and vi denotes
+ * an element of the vector defining H(i).
+ * @endrst
  */
 void clatrd(const char* uplo, const INT n, const INT nb,
             c64* restrict A, const INT lda,

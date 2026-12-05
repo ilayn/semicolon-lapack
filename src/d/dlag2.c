@@ -11,23 +11,57 @@
  * problem  A - w B, with scaling as necessary to avoid over-/underflow.
  *
  * The scaling factor "s" results in a modified eigenvalue equation
+ * @rst
+ * .. code-block:: text
  *
  *     s A - w B
- *
+ * @endrst
  * where  s  is a non-negative scaling factor chosen so that  w,  w B,
  * and  s A  do not overflow and, if possible, do not underflow, either.
  *
- * @param[in]     A       2x2 matrix A. It is assumed that its 1-norm
- *                        is less than 1/SAFMIN.
- * @param[in]     lda     Leading dimension of A. lda >= 2.
- * @param[in]     B       2x2 upper triangular matrix B.
- * @param[in]     ldb     Leading dimension of B. ldb >= 2.
- * @param[in]     safmin  The smallest positive number s.t. 1/SAFMIN does not overflow.
- * @param[out]    scale1  Scaling factor for the first eigenvalue.
- * @param[out]    scale2  Scaling factor for the second eigenvalue.
- * @param[out]    wr1     Real part of the first eigenvalue (scaled by scale1).
- * @param[out]    wr2     Real part of the second eigenvalue (scaled by scale2).
- * @param[out]    wi      Imaginary part of eigenvalues (scaled by scale1). Non-negative.
+ * @param[in]     A       Array of dimension (`lda`, 2).
+ *                        On entry, the 2 x 2 matrix A. It is assumed that its 1-norm
+ *                        is less than 1/`safmin`. Entries less than
+ *                        `sqrt(safmin)*norm(A)` are subject to being treated as zero.
+ * @param[in]     lda     The leading dimension of the array `A`. `lda>=2`.
+ * @param[in]     B       Array of dimension (`ldb`, 2).
+ *                        On entry, the 2 x 2 upper triangular matrix B. It is
+ *                        assumed that the one-norm of B is less than 1/`safmin`. The
+ *                        diagonals should be at least `sqrt(safmin)` times the largest
+ *                        element of B (in absolute value); if a diagonal is smaller
+ *                        than that, then +/- `sqrt(safmin)` will be used instead of
+ *                        that diagonal.
+ * @param[in]     ldb     The leading dimension of the array `B`. `ldb>=2`.
+ * @param[in]     safmin  The smallest positive number s.t. 1/`safmin` does not
+ *                        overflow. (This should always be `DLAMCH('S')` -- it is an
+ *                        argument in order to avoid having to call DLAMCH frequently.)
+ * @param[out]    scale1  A scaling factor used to avoid over-/underflow in the
+ *                        eigenvalue equation which defines the first eigenvalue. If
+ *                        the eigenvalues are complex, then the eigenvalues are
+ *                        ( `wr1` +/- `wi` i ) / `scale1` (which may lie outside the
+ *                        exponent range of the machine), `scale1=scale2`, and `scale1`
+ *                        will always be positive. If the eigenvalues are real, then
+ *                        the first (real) eigenvalue is `wr1 / scale1`, but this may
+ *                        overflow or underflow, and in fact, `scale1` may be zero or
+ *                        less than the underflow threshold if the exact eigenvalue
+ *                        is sufficiently large.
+ * @param[out]    scale2  A scaling factor used to avoid over-/underflow in the
+ *                        eigenvalue equation which defines the second eigenvalue. If
+ *                        the eigenvalues are complex, then `scale2=scale1`. If the
+ *                        eigenvalues are real, then the second (real) eigenvalue is
+ *                        `wr2 / scale2`, but this may overflow or underflow, and in
+ *                        fact, `scale2` may be zero or less than the underflow
+ *                        threshold if the exact eigenvalue is sufficiently large.
+ * @param[out]    wr1     If the eigenvalue is real, then `wr1` is `scale1` times the
+ *                        eigenvalue closest to the (2,2) element of A B**(-1). If the
+ *                        eigenvalue is complex, then `wr1=wr2` is `scale1` times the real
+ *                        part of the eigenvalues.
+ * @param[out]    wr2     If the eigenvalue is real, then `wr2` is `scale2` times the
+ *                        other eigenvalue. If the eigenvalue is complex, then
+ *                        `wr1=wr2` is `scale1` times the real part of the eigenvalues.
+ * @param[out]    wi      If the eigenvalue is real, then `wi` is zero. If the
+ *                        eigenvalue is complex, then `wi` is `scale1` times the imaginary
+ *                        part of the eigenvalues. `wi` will always be non-negative.
  */
 void dlag2(
     const f64* restrict A,

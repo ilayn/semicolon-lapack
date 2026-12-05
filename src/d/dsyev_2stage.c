@@ -9,51 +9,55 @@
 
 /**
  * DSYEV_2STAGE computes all eigenvalues and, optionally, eigenvectors of a
- * real symmetric matrix `A` using the 2stage technique for the reduction to
- * tridiagonal.
+ * real symmetric matrix A using the 2stage technique for
+ * the reduction to tridiagonal.
  *
- * @param[in]     jobz  `'N'`: Compute eigenvalues only;
- *                      `'V'`: Compute eigenvalues and eigenvectors.
- *                             Not available in this release.
- * @param[in]     uplo  `'U'`: Upper triangle of `A` is stored;
- *                      `'L'`: Lower triangle of `A` is stored.
- * @param[in]     n     The order of the matrix `A`. `n>=0`.
- * @param[in,out] A     On entry, the symmetric matrix `A`. If `uplo='U'`, the
+ * @param[in]     jobz
+ *                      - `'N'`: Compute eigenvalues only;
+ *                      - `'V'`: Compute eigenvalues and eigenvectors.
+ *                        Not available in this release.
+ * @param[in]     uplo
+ *                      - `'U'`: Upper triangle of A is stored;
+ *                      - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n     The order of the matrix A. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the symmetric matrix A. If `uplo='U'`, the
  *                      leading `n`-by-`n` upper triangular part of `A` contains the
- *                      upper triangular part of the matrix `A`. If `uplo='L'`,
+ *                      upper triangular part of the matrix A. If `uplo='L'`,
  *                      the leading `n`-by-`n` lower triangular part of `A` contains
- *                      the lower triangular part of the matrix `A`.
+ *                      the lower triangular part of the matrix A.
  *                      On exit, if `jobz='V'`, then if `info=0`, `A` contains the
- *                      orthonormal eigenvectors of the matrix `A`.
+ *                      orthonormal eigenvectors of the matrix A.
  *                      If `jobz='N'`, then on exit the lower triangle (if `uplo='L'`)
  *                      or the upper triangle (if `uplo='U'`) of `A`, including the
  *                      diagonal, is destroyed.
  * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,n)`.
- * @param[out]    W     Array of dimension (`n`). If `info=0`, the eigenvalues in
- *                      ascending order.
- * @param[out]    work  On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[out]    W     Array of dimension (`n`).
+ *                      If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    work  Array of dimension (`max(1,lwork)`).
+ *                      On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
  * @param[in]     lwork The length of the array `work`. `lwork>=1`, when `n<=1`;
- *                      otherwise:
+ *                      otherwise
  *                      If `jobz='N'` and `n>1`, `lwork` must be queried.
  *                      @rst
  *                      .. code-block:: text
  *
- *                          lwork = MAX(1, dimension) where
- *                          dimension = max(stage1,stage2) + (kd+1)*n + 2*n
- *                                    = n*kd + n*max(kd+1,FACTOPTNB)
- *                                      + max(2*kd*kd, kd*NTHREADS)
- *                                      + (kd+1)*n + 2*n
+ *                          LWORK = MAX(1, dimension) where
+ *                          dimension = max(stage1,stage2) + (KD+1)*N + 2*N
+ *                                    = N*KD + N*max(KD+1,FACTOPTNB)
+ *                                      + max(2*KD*KD, KD*NTHREADS)
+ *                                      + (KD+1)*N + 2*N
  *                      @endrst
- *                      where `kd` is the blocking size of the reduction,
+ *                      where KD is the blocking size of the reduction,
  *                      FACTOPTNB is the blocking used by the QR or LQ
  *                      algorithm, usually FACTOPTNB=128 is a good choice,
- *                      NTHREADS is the number of threads used when openMP
- *                      compilation is enabled, otherwise =1.
+ *                      NTHREADS is the number of threads used when
+ *                      openMP compilation is enabled, otherwise =1.
  *                      If `jobz='V'` and `n>1`, `lwork` must be queried. Not yet available.
  *                      If `lwork=-1`, then a workspace query is assumed; the routine
  *                      only calculates the optimal size of the `work` array, returns
  *                      this value as the first entry of the `work` array, and no error
- *                      message related to `lwork` is issued.
+ *                      message related to `lwork` is issued by XERBLA.
  * @param[out]    info
  *                      - `info=0`: successful exit
  *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value

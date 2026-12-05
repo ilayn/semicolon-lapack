@@ -11,56 +11,109 @@
 /**
  * DSYTRD reduces a real symmetric matrix A to real symmetric
  * tridiagonal form T by an orthogonal similarity transformation:
- * Q**T * A * Q = T.
+ * `Q**T * A * Q = T`.
  *
- * @param[in]     uplo   Specifies whether the upper or lower triangular part
- *                       of the symmetric matrix A is stored:
- *                       = 'U': Upper triangle of A is stored;
- *                       = 'L': Lower triangle of A is stored.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       On entry, the symmetric matrix A. If uplo = 'U', the
- *                       leading n-by-n upper triangular part of A contains the
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the symmetric matrix A. If `uplo='U'`, the
+ *                       leading N-by-N upper triangular part of `A` contains the
  *                       upper triangular part of the matrix A, and the strictly
- *                       lower triangular part of A is not referenced. If
- *                       uplo = 'L', the leading n-by-n lower triangular part of
- *                       A contains the lower triangular part of the matrix A,
- *                       and the strictly upper triangular part of A is not
+ *                       lower triangular part of `A` is not referenced. If
+ *                       `uplo='L'`, the leading N-by-N lower triangular part of
+ *                       `A` contains the lower triangular part of the matrix A,
+ *                       and the strictly upper triangular part of `A` is not
  *                       referenced.
- *                       On exit, if uplo = 'U', the diagonal and first
- *                       superdiagonal of A are overwritten by the corresponding
+ *                       On exit, if `uplo='U'`, the diagonal and first
+ *                       superdiagonal of `A` are overwritten by the corresponding
  *                       elements of the tridiagonal matrix T, and the elements
- *                       above the first superdiagonal, with the array tau,
+ *                       above the first superdiagonal, with the array `tau`,
  *                       represent the orthogonal matrix Q as a product of
- *                       elementary reflectors; if uplo = 'L', the diagonal and
- *                       first subdiagonal of A are overwritten by the
+ *                       elementary reflectors; if `uplo='L'`, the diagonal and
+ *                       first subdiagonal of `A` are over-written by the
  *                       corresponding elements of the tridiagonal matrix T, and
  *                       the elements below the first subdiagonal, with the array
- *                       tau, represent the orthogonal matrix Q as a product of
- *                       elementary reflectors.
- * @param[in]     lda    The leading dimension of the array A. lda >= max(1, n).
- * @param[out]    D      Array of dimension (n).
+ *                       `tau`, represent the orthogonal matrix Q as a product of
+ *                       elementary reflectors. See Further Details.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    D      Array of dimension (`n`).
  *                       The diagonal elements of the tridiagonal matrix T:
- *                       D[i] = A[i + i*lda].
- * @param[out]    E      Array of dimension (n-1).
+ *                       `D[i] = A(i,i)`.
+ * @param[out]    E      Array of dimension (`n-1`).
  *                       The off-diagonal elements of the tridiagonal matrix T:
- *                       E[i] = A[i + (i+1)*lda] if uplo = 'U',
- *                       E[i] = A[(i+1) + i*lda] if uplo = 'L'.
- * @param[out]    tau    Array of dimension (n-1).
- *                       The scalar factors of the elementary reflectors.
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of the array work. lwork >= 1.
- *                       For optimum performance lwork >= n*nb, where nb is the
+ *                       `E[i] = A(i,i+1)` if `uplo='U'`, `E[i] = A(i+1,i)` if
+ *                       `uplo='L'`.
+ * @param[out]    tau    Array of dimension (`n-1`).
+ *                       The scalar factors of the elementary reflectors (see
+ *                       Further Details).
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=1`.
+ *                       For optimum performance `lwork>=n*nb`, where `nb` is the
  *                       optimal blocksize.
- *                       If lwork = -1, then a workspace query is assumed; the
- *                       routine only calculates the optimal size of the work
- *                       array, returns this value as the first entry of the work
- *                       array, and no error message related to lwork is issued
- *                       by xerbla.
+ *                       If `lwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the optimal size of the `work`
+ *                       array, returns this value as the first entry of the
+ *                       `work` array, and no error message related to `lwork`
+ *                       is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *
+ * @par Further Details:
+ * @rst
+ * If ``uplo='U'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(n-2) . . . H(1) H(0).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ * where tau is a real scalar, and v is a real vector with
+ * v[i+1:n-1] = 0 and v[i] = 1; v[0:i-1] is stored on exit in
+ * A[0:i-1, i+1], and tau in ``tau[i]``.
+ *
+ * If ``uplo='L'``, the matrix Q is represented as a product of elementary
+ * reflectors
+ *
+ * .. code-block:: text
+ *
+ *     Q = H(0) H(1) . . . H(n-2).
+ *
+ * Each H(i) has the form
+ *
+ * .. code-block:: text
+ *
+ *     H(i) = I - tau * v * v**T
+ *
+ * where tau is a real scalar, and v is a real vector with
+ * v[0:i] = 0 and v[i+1] = 1; v[i+2:n-1] is stored on exit in A[i+2:n-1, i],
+ * and tau in ``tau[i]``.
+ *
+ * The contents of A on exit are illustrated by the following examples
+ * with n = 5:
+ *
+ * .. code-block:: text
+ *
+ *     if uplo = 'U':                       if uplo = 'L':
+ *
+ *       (  d   e   v1  v2  v3 )              (  d                  )
+ *       (      d   e   v2  v3 )              (  e   d              )
+ *       (          d   e   v3 )              (  v0  e   d          )
+ *       (              d   e  )              (  v0  v1  e   d      )
+ *       (                  d  )              (  v0  v1  v2  e   d  )
+ *
+ * where d and e denote diagonal and off-diagonal elements of T, and vi
+ * denotes an element of the vector defining H(i).
+ * @endrst
  */
 void dsytrd(const char* uplo, const INT n, f64* A, const INT lda,
             f64* D, f64* E, f64* tau, f64* work,

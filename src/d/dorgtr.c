@@ -11,33 +11,41 @@
  * DORGTR generates a real orthogonal matrix Q which is defined as the
  * product of n-1 elementary reflectors of order N, as returned by
  * DSYTRD:
+ * @rst
+ * .. code-block:: text
  *
- * if UPLO = 'U', Q = H(n-1) . . . H(2) H(1),
+ *     if uplo = 'U', Q = H(n-2) . . . H(1) H(0),
  *
- * if UPLO = 'L', Q = H(1) H(2) . . . H(n-1).
+ *     if uplo = 'L', Q = H(0) H(1) . . . H(n-2).
+ * @endrst
  *
- * @param[in]     uplo   = 'U': Upper triangle of A contains elementary reflectors
- *                              from DSYTRD;
- *                         = 'L': Lower triangle of A contains elementary reflectors
- *                              from DSYTRD.
- * @param[in]     n      The order of the matrix Q. n >= 0.
- * @param[in,out] A      Array of dimension (lda, n).
- *                       On entry, the vectors which define the elementary reflectors,
- *                       as returned by DSYTRD.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of `A` contains elementary
+ *                         reflectors from DSYTRD;
+ *                       - `'L'`: Lower triangle of `A` contains elementary
+ *                         reflectors from DSYTRD.
+ * @param[in]     n      The order of the matrix Q. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the vectors which define the elementary
+ *                       reflectors, as returned by DSYTRD.
  *                       On exit, the N-by-N orthogonal matrix Q.
- * @param[in]     lda    The leading dimension of the array A. lda >= max(1, n).
- * @param[in]     tau    Array of dimension (n-1).
- *                       TAU(i) must contain the scalar factor of the elementary
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in]     tau    Array of dimension (`n-1`).
+ *                       `tau[i]` must contain the scalar factor of the elementary
  *                       reflector H(i), as returned by DSYTRD.
- * @param[out]    work   Array of dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of the array work. lwork >= max(1, n-1).
- *                       For optimum performance lwork >= (n-1)*nb, where nb is
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The dimension of the array `work`. `lwork>=max(1,n-1)`.
+ *                       For optimum performance `lwork>=(n-1)*nb`, where `nb` is
  *                       the optimal blocksize.
- *                       If lwork = -1, then a workspace query is assumed.
+ *                       If `lwork=-1`, then a workspace query is assumed; the
+ *                       routine only calculates the optimal size of the `work`
+ *                       array, returns this value as the first entry of the
+ *                       `work` array, and no error message related to `lwork`
+ *                       is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void dorgtr(const char* uplo, const INT n,
             f64* restrict A, const INT lda,

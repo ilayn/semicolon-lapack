@@ -9,29 +9,45 @@
 #include "semicolon_cblas.h"
 
 /**
- * CHEGST reduces a complex Hermitian-definite generalized eigenproblem
- * to standard form.
+ * CHEGST reduces a complex Hermitian-definite generalized
+ * eigenproblem to standard form.
  *
- * If ITYPE = 1, the problem is A*x = lambda*B*x,
+ * If `itype=1`, the problem is A*x = lambda*B*x,
  * and A is overwritten by inv(U**H)*A*inv(U) or inv(L)*A*inv(L**H)
  *
- * If ITYPE = 2 or 3, the problem is A*B*x = lambda*x or
+ * If `itype=2` or `3`, the problem is A*B*x = lambda*x or
  * B*A*x = lambda*x, and A is overwritten by U*A*U**H or L**H*A*L.
  *
  * B must have been previously factorized as U**H*U or L*L**H by CPOTRF.
  *
- * @param[in]     itype = 1: compute inv(U**H)*A*inv(U) or inv(L)*A*inv(L**H);
- *                      = 2 or 3: compute U*A*U**H or L**H*A*L.
- * @param[in]     uplo  = 'U': Upper triangle stored, B = U**H*U;
- *                      = 'L': Lower triangle stored, B = L*L**H.
- * @param[in]     n     The order of the matrices A and B. n >= 0.
- * @param[in,out] A     On entry, the Hermitian matrix A. On exit, the transformed matrix.
- * @param[in]     lda   The leading dimension of A. lda >= max(1, n).
- * @param[in,out] B     The triangular factor from Cholesky factorization of B.
- *                      B is modified by the routine but restored on exit.
- * @param[in]     ldb   The leading dimension of B. ldb >= max(1, n).
+ * @param[in]     itype
+ *                      - `1`: compute inv(U**H)*A*inv(U) or inv(L)*A*inv(L**H);
+ *                      - `2` or `3`: compute U*A*U**H or L**H*A*L.
+ * @param[in]     uplo
+ *                      - `'U'`: Upper triangle of A is stored and B is factored as
+ *                        U**H*U;
+ *                      - `'L'`: Lower triangle of A is stored and B is factored as
+ *                        L*L**H.
+ * @param[in]     n     The order of the matrices A and B. `n>=0`.
+ * @param[in,out] A     Array of dimension (`lda`, `n`).
+ *                      On entry, the Hermitian matrix A. If `uplo='U'`, the leading
+ *                      `n`-by-`n` upper triangular part of `A` contains the upper
+ *                      triangular part of the matrix A, and the strictly lower
+ *                      triangular part of `A` is not referenced. If `uplo='L'`, the
+ *                      leading `n`-by-`n` lower triangular part of `A` contains the lower
+ *                      triangular part of the matrix A, and the strictly upper
+ *                      triangular part of `A` is not referenced.
+ *                      On exit, if `info=0`, the transformed matrix, stored in the
+ *                      same format as A.
+ * @param[in]     lda   The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[in,out] B     Array of dimension (`ldb`, `n`).
+ *                      The triangular factor from the Cholesky factorization of B,
+ *                      as returned by CPOTRF.
+ *                      `B` is modified by the routine but restored on exit.
+ * @param[in]     ldb   The leading dimension of the array `B`. `ldb>=max(1,n)`.
  * @param[out]    info
- *                         - = 0: successful exit; < 0: if -i, the i-th argument was illegal.
+ *                      - `info=0`: successful exit
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void chegst(
     const INT itype,

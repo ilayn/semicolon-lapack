@@ -45,8 +45,6 @@
  *
  * @par Further Details:
  * @rst
- * Implemented by Azzam Haidar.
- *
  * All detail are available on technical report, SC11, SC13 papers.
  *
  * Azzam Haidar, Hatem Ltaief, and Jack Dongarra.

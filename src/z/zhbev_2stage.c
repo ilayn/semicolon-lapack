@@ -1,7 +1,8 @@
 /**
  * @file zhbev_2stage.c
- * @brief ZHBEV_2STAGE computes all eigenvalues and optionally eigenvectors of a
- *        complex Hermitian band matrix using 2-stage reduction to tridiagonal.
+ * @brief ZHBEV_2STAGE computes all the eigenvalues and, optionally, eigenvectors
+ *        of a complex Hermitian band matrix A using the 2stage technique for the
+ *        reduction to tridiagonal.
  */
 
 #include "semicolon_lapack_complex_double.h"
@@ -14,23 +15,91 @@
  * a complex Hermitian band matrix A using the 2stage technique for
  * the reduction to tridiagonal.
  *
- * @param[in]     jobz   = 'N': eigenvalues only; = 'V': not available in this release.
- * @param[in]     uplo   = 'U': upper triangle stored; = 'L': lower triangle stored.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in]     kd     Number of super/sub-diagonals. kd >= 0.
- * @param[in,out] AB     Array of dimension (ldab, n). Band matrix,
- *                       overwritten on exit.
- * @param[in]     ldab   Leading dimension of AB. ldab >= kd+1.
- * @param[out]    W      Array of dimension (n). Eigenvalues in
- *                       ascending order.
- * @param[out]    Z      Array of dimension (ldz, n). Eigenvectors if
- *                       jobz='V'; not referenced if jobz='N'.
- * @param[in]     ldz    Leading dimension of Z. ldz >= 1, or ldz >= n if jobz='V'.
- * @param[out]    work   Workspace. On exit, work[0] = optimal LWORK.
- * @param[in]     lwork  Length of work. If -1, workspace query.
- * @param[out]    rwork  Array of dimension (max(1, 3*n-2)).
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ *                         Not available in this release.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in]     kd     The number of superdiagonals of the matrix A if `uplo='U'`,
+ *                       or the number of subdiagonals if `uplo='L'`. `kd>=0`.
+ * @param[in,out] AB     Array of dimension (`ldab`, `n`).
+ *                       On entry, the upper or lower triangle of the Hermitian band
+ *                       matrix A, stored in the first `kd+1` rows of the array. The
+ *                       j-th column of A is stored in the j-th column of the array `AB`
+ *                       as follows:
+ *                       if `uplo='U'`, `AB[kd+i-j + j*ldab] = A(i,j)` for
+ *                       `max(0,j-kd)<=i<=j`;
+ *                       if `uplo='L'`, `AB[i-j + j*ldab] = A(i,j)` for
+ *                       `j<=i<=min(n-1,j+kd)`.
+ *                       On exit, `AB` is overwritten by values generated during the
+ *                       reduction to tridiagonal form. If `uplo='U'`, the first
+ *                       superdiagonal and the diagonal of the tridiagonal matrix T
+ *                       are returned in rows `kd-1` and `kd` of `AB`, and if `uplo='L'`,
+ *                       the diagonal and first subdiagonal of T are returned in the
+ *                       first two rows of `AB`.
+ * @param[in]     ldab   The leading dimension of the array `AB`. `ldab>=kd+1`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    Z      Array of dimension (`ldz`, `n`).
+ *                       If `jobz='V'`, then if `info=0`, `Z` contains the orthonormal
+ *                       eigenvectors of the matrix A, with column `i` of `Z`
+ *                       holding the eigenvector associated with `W[i]`.
+ *                       If `jobz='N'`, then `Z` is not referenced.
+ * @param[in]     ldz    The leading dimension of the array `Z`. `ldz>=1`, and if
+ *                       `jobz='V'`, `ldz>=max(1,n)`.
+ * @param[out]    work   Array of dimension (`lwork`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The length of the array `work`. `lwork>=1`, when `n<=1`;
+ *                       otherwise
+ *                       If `jobz='N'` and `n>1`, `lwork` must be queried.
+ *                       `lwork = max(1, dimension)` where
+ *                       `dimension = (2*kd+1)*n + kd*NTHREADS`
+ *                       where `kd` is the size of the band.
+ *                       NTHREADS is the number of threads used when
+ *                       openMP compilation is enabled, otherwise =1.
+ *                       If `jobz='V'` and `n>1`, `lwork` must be queried. Not yet available.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
+ * @param[out]    rwork  Array of dimension (`max(1,3*n-2)`).
  * @param[out]    info
- *                         - = 0: success; < 0: illegal argument; > 0: convergence failure.
+ *                       - `info=0`: successful exit.
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value.
+ *                       - `info>0`: if `info=i`, the algorithm failed to converge; i
+ *                         off-diagonal elements of an intermediate tridiagonal
+ *                         form did not converge to zero.
+ *
+ * @par Further Details:
+ * @rst
+ * All details about the 2stage techniques are available in:
+ *
+ * Azzam Haidar, Hatem Ltaief, and Jack Dongarra.
+ * Parallel reduction to condensed forms for symmetric eigenvalue problems
+ * using aggregated fine-grained and memory-aware kernels. In Proceedings
+ * of 2011 International Conference for High Performance Computing,
+ * Networking, Storage and Analysis (SC '11), New York, NY, USA,
+ * Article 8 , 11 pages.
+ * https://doi.org/10.1145/2063384.2063394
+ *
+ * A. Haidar, J. Kurzak, P. Luszczek, 2013.
+ * An improved parallel singular value algorithm and its implementation
+ * for multicore hardware, In Proceedings of 2013 International Conference
+ * for High Performance Computing, Networking, Storage and Analysis (SC '13).
+ * Denver, Colorado, USA, 2013.
+ * Article 90, 12 pages.
+ * https://doi.org/10.1145/2503210.2503292
+ *
+ * A. Haidar, R. Solca, S. Tomov, T. Schulthess and J. Dongarra.
+ * A novel hybrid CPU-GPU generalized eigensolver for electronic structure
+ * calculations based on fine-grained memory aware tasks.
+ * International Journal of High Performance Computing Applications.
+ * Volume 28 Issue 2, Pages 196-209, May 2014.
+ * https://doi.org/10.1177/1094342013502097
+ * @endrst
  */
 void zhbev_2stage(
     const char* jobz,

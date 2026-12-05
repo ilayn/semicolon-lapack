@@ -13,33 +13,42 @@
  * SSYEV computes all eigenvalues and, optionally, eigenvectors of a
  * real symmetric matrix A.
  *
- * @param[in]     jobz   = 'N': Compute eigenvalues only;
- *                         = 'V': Compute eigenvalues and eigenvectors.
- * @param[in]     uplo   = 'U': Upper triangle of A is stored;
- *                         = 'L': Lower triangle of A is stored.
- * @param[in]     n      The order of the matrix A. n >= 0.
- * @param[in,out] A      On entry, the symmetric matrix A. If UPLO = 'U', the
- *                       leading N-by-N upper triangular part of A contains the
- *                       upper triangular part of the matrix A. If UPLO = 'L',
- *                       the leading N-by-N lower triangular part of A contains
+ * @param[in]     jobz
+ *                       - `'N'`: Compute eigenvalues only;
+ *                       - `'V'`: Compute eigenvalues and eigenvectors.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored;
+ *                       - `'L'`: Lower triangle of A is stored.
+ * @param[in]     n      The order of the matrix A. `n>=0`.
+ * @param[in,out] A      Array of dimension (`lda`, `n`).
+ *                       On entry, the symmetric matrix A. If `uplo='U'`, the
+ *                       leading `n`-by-`n` upper triangular part of `A` contains the
+ *                       upper triangular part of the matrix A. If `uplo='L'`,
+ *                       the leading `n`-by-`n` lower triangular part of `A` contains
  *                       the lower triangular part of the matrix A.
- *                       On exit, if JOBZ = 'V', then A contains the orthonormal
- *                       eigenvectors of the matrix A.
- *                       If JOBZ = 'N', then on exit the lower/upper triangle
- *                       of A, including the diagonal, is destroyed.
- * @param[in]     lda    The leading dimension of A. lda >= max(1, n).
- * @param[out]    W      Array of dimension (n). The eigenvalues in ascending order.
- * @param[out]    work   Workspace array, dimension (max(1, lwork)).
- *                       On exit, if info = 0, work[0] returns the optimal lwork.
- * @param[in]     lwork  The dimension of work. lwork >= max(1, 3*n-1).
- *                       For optimal efficiency, lwork >= (NB+2)*N where NB is
- *                       the blocksize for SSYTRD.
- *                       If lwork = -1, workspace query only.
+ *                       On exit, if `jobz='V'`, then if `info=0`, `A` contains the
+ *                       orthonormal eigenvectors of the matrix A.
+ *                       If `jobz='N'`, then on exit the lower triangle (if `uplo='L'`)
+ *                       or the upper triangle (if `uplo='U'`) of `A`, including the
+ *                       diagonal, is destroyed.
+ * @param[in]     lda    The leading dimension of the array `A`. `lda>=max(1,n)`.
+ * @param[out]    W      Array of dimension (`n`).
+ *                       If `info=0`, the eigenvalues in ascending order.
+ * @param[out]    work   Array of dimension (`max(1,lwork)`).
+ *                       On exit, if `info=0`, `work[0]` returns the optimal `lwork`.
+ * @param[in]     lwork  The length of the array `work`. `lwork>=max(1,3*n-1)`.
+ *                       For optimal efficiency, `lwork>=(nb+2)*n`,
+ *                       where `nb` is the blocksize for SSYTRD returned by ILAENV.
+ *                       If `lwork=-1`, then a workspace query is assumed; the routine
+ *                       only calculates the optimal size of the `work` array, returns
+ *                       this value as the first entry of the `work` array, and no error
+ *                       message related to `lwork` is issued by XERBLA.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value
- *                         - > 0: if info = i, the algorithm failed to converge; i
- *                           off-diagonal elements did not converge to zero.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
+ *                       - `info>0`: if `info=i`, the algorithm failed to converge; i
+ *                         off-diagonal elements of an intermediate tridiagonal
+ *                         form did not converge to zero.
  */
 void ssyev(const char* jobz, const char* uplo, const INT n,
            f32* restrict A, const INT lda,

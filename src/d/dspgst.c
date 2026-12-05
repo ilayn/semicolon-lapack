@@ -11,31 +11,38 @@
  * DSPGST reduces a real symmetric-definite generalized eigenproblem
  * to standard form, using packed storage.
  *
- * If ITYPE = 1, the problem is A*x = lambda*B*x,
+ * If `itype=1`, the problem is A*x = lambda*B*x,
  * and A is overwritten by inv(U**T)*A*inv(U) or inv(L)*A*inv(L**T)
  *
- * If ITYPE = 2 or 3, the problem is A*B*x = lambda*x or
+ * If `itype=2` or `3`, the problem is A*B*x = lambda*x or
  * B*A*x = lambda*x, and A is overwritten by U*A*U**T or L**T*A*L.
  *
  * B must have been previously factorized as U**T*U or L*L**T by DPPTRF.
  *
- * @param[in]     itype  = 1: compute inv(U**T)*A*inv(U) or inv(L)*A*inv(L**T);
- *                       = 2 or 3: compute U*A*U**T or L**T*A*L.
- * @param[in]     uplo   = 'U': Upper triangle of A is stored and B is factored
- *                              as U**T*U;
- *                       = 'L': Lower triangle of A is stored and B is factored
- *                              as L*L**T.
- * @param[in]     n      The order of the matrices A and B. n >= 0.
- * @param[in,out] AP     Array of dimension (n*(n+1)/2).
- *                       On entry, the upper or lower triangle of the symmetric
- *                       matrix A, packed columnwise in a linear array.
- *                       On exit, if info = 0, the transformed matrix.
- * @param[in]     BP     Array of dimension (n*(n+1)/2).
- *                       The triangular factor from the Cholesky factorization
- *                       of B, stored in the same format as A.
+ * @param[in]     itype
+ *                       - `1`: compute inv(U**T)*A*inv(U) or inv(L)*A*inv(L**T);
+ *                       - `2` or `3`: compute U*A*U**T or L**T*A*L.
+ * @param[in]     uplo
+ *                       - `'U'`: Upper triangle of A is stored and B is factored as
+ *                         U**T*U;
+ *                       - `'L'`: Lower triangle of A is stored and B is factored as
+ *                         L*L**T.
+ * @param[in]     n      The order of the matrices A and B. `n>=0`.
+ * @param[in,out] AP     Array of dimension (`n*(n+1)/2`).
+ *                       On entry, the upper or lower triangle of the symmetric matrix
+ *                       A, packed columnwise in a linear array. The j-th column of A
+ *                       is stored in the array `AP` as follows:
+ *                       if `uplo='U'`, `AP[i + j*(j+1)/2] = A(i,j)` for `0<=i<=j`;
+ *                       if `uplo='L'`, `AP[i + j*(2*n-j-1)/2] = A(i,j)` for
+ *                       `j<=i<=n-1`.
+ *                       On exit, if `info=0`, the transformed matrix, stored in the
+ *                       same format as A.
+ * @param[in]     BP     Array of dimension (`n*(n+1)/2`).
+ *                       The triangular factor from the Cholesky factorization of B,
+ *                       stored in the same format as A, as returned by DPPTRF.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ *                       - `info=0`: successful exit
+ *                       - `info<0`: if `info=-i`, the i-th argument had an illegal value
  */
 void dspgst(const INT itype, const char* uplo, const INT n,
             f64* restrict AP, const f64* restrict BP,

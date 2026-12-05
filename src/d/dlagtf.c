@@ -10,9 +10,11 @@
 /**
  * DLAGTF factorizes the matrix (T - lambda*I), where T is an n by n
  * tridiagonal matrix and lambda is a scalar, as
+ * @rst
+ * .. code-block:: text
  *
- *    T - lambda*I = P*L*U,
- *
+ *     T - lambda*I = PLU,
+ * @endrst
  * where P is a permutation matrix, L is a unit lower tridiagonal matrix
  * with at most one non-zero sub-diagonal elements per column and U is
  * an upper triangular matrix with at most two non-zero super-diagonal
@@ -21,42 +23,60 @@
  * The factorization is obtained by Gaussian elimination with partial
  * pivoting and implicit row scaling.
  *
- * The parameter LAMBDA is included in the routine so that DLAGTF may
+ * The parameter `lambda` is included in the routine so that DLAGTF may
  * be used, in conjunction with DLAGTS, to obtain eigenvectors of T by
  * inverse iteration.
  *
- * @param[in]     n       The order of the matrix T. n >= 0.
- * @param[in,out] A       Array of dimension (n).
- *                        On entry, the diagonal elements of T.
- *                        On exit, the n diagonal elements of U.
- * @param[in]     lambda  The scalar lambda.
- * @param[in,out] B       Array of dimension (n-1).
- *                        On entry, the (n-1) super-diagonal elements of T.
- *                        On exit, the (n-1) super-diagonal elements of U.
- * @param[in,out] C       Array of dimension (n-1).
- *                        On entry, the (n-1) sub-diagonal elements of T.
- *                        On exit, the (n-1) sub-diagonal elements of L.
- * @param[in]     tol     A relative tolerance used to indicate whether or
- *                        not the matrix (T - lambda*I) is nearly singular.
- *                        If tol is supplied as less than eps, where eps is the
- *                        relative machine precision, then eps is used in place
- *                        of tol.
- * @param[out]    D       Array of dimension (n-2).
- *                        On exit, the (n-2) second super-diagonal elements of U.
- * @param[out]    in      Array of dimension (n).
- *                        On exit, contains details of the permutation matrix P.
- *                        If an interchange occurred at the k-th step of the
- *                        elimination, then in[k] = 1, otherwise in[k] = 0,
- *                        for 0 <= k < n-1.
- *                        The element in[n-1] returns the smallest
+ * @param[in]     n       The order of the matrix T. `n>=0`.
+ * @param[in,out] A       Array of dimension (`n`).
+ *                        On entry, `A` must contain the diagonal elements of T.
+ *                        On exit, `A` is overwritten by the n diagonal elements
+ *                        of the upper triangular matrix U of the factorization
+ *                        of T.
+ * @param[in]     lambda  On entry, the scalar lambda.
+ * @param[in,out] B       Array of dimension (`n-1`).
+ *                        On entry, `B` must contain the (n-1) super-diagonal
+ *                        elements of T.
+ *                        On exit, `B` is overwritten by the (n-1) super-diagonal
+ *                        elements of the matrix U of the factorization of T.
+ * @param[in,out] C       Array of dimension (`n-1`).
+ *                        On entry, `C` must contain the (n-1) sub-diagonal
+ *                        elements of T.
+ *                        On exit, `C` is overwritten by the (n-1) sub-diagonal
+ *                        elements of the matrix L of the factorization of T.
+ * @param[in]     tol     On entry, a relative tolerance used to indicate whether
+ *                        or not the matrix (T - lambda*I) is nearly singular.
+ *                        `tol` should normally be chosen as approximately the
+ *                        largest relative error in the elements of T. For
+ *                        example, if the elements of T are correct to about 4
+ *                        significant figures, then `tol` should be set to about
+ *                        `5*10**(-4)`. If `tol` is supplied as less than eps,
+ *                        where eps is the relative machine precision, then the
+ *                        value eps is used in place of `tol`.
+ * @param[out]    D       Array of dimension (`n-2`).
+ *                        On exit, `D` is overwritten by the (n-2) second
+ *                        super-diagonal elements of the matrix U of the
+ *                        factorization of T.
+ * @param[out]    in      Array of dimension (`n`).
+ *                        On exit, `in` contains details of the permutation
+ *                        matrix P. If an interchange occurred at step `k` of
+ *                        the elimination (`0<=k<n-1`), then `in[k]=1`, otherwise
+ *                        `in[k]=0`. The element `in[n-1]` returns the smallest
  *                        index j such that
- *                          |u(j,j)| <= norm((T - lambda*I)(j)) * tol,
- *                        where norm(A(j)) denotes the sum of absolute values of
- *                        the j-th row of A. If no such j exists then in[n-1]
- *                        is returned as -1.
+ *                        @rst
+ *                        .. code-block:: text
+ *
+ *                            abs( u(j,j) ) <= norm( (T - lambda*I)(j) )*tol,
+ *                        @endrst
+ *                        where norm( A(j) ) denotes the sum of the absolute
+ *                        values of row j of the matrix A. If no such j
+ *                        exists then `in[n-1]` is returned as -1. If `in[n-1]`
+ *                        is returned as non-negative, then a diagonal element
+ *                        of U is small, indicating that (T - lambda*I) is
+ *                        singular or nearly singular.
  * @param[out]    info
- *                         - = 0: successful exit
- *                         - < 0: if info = -k, the k-th argument had an illegal value.
+ *                        - `info=0`: successful exit
+ *                        - `info<0`: if `info=-k`, the kth argument had an illegal value
  */
 void dlagtf(
     const INT n,

@@ -1,6 +1,8 @@
 /**
  * @file sdisna.c
- * @brief SDISNA computes the reciprocal condition numbers for the eigenvectors.
+ * @brief SDISNA computes the reciprocal condition numbers for the
+ *        eigenvectors of a symmetric/Hermitian matrix or for the left or
+ *        right singular vectors of a general matrix.
  */
 
 #include <math.h>
@@ -13,47 +15,40 @@
  * condition number is the 'gap' between the corresponding eigenvalue or
  * singular value and the nearest other one.
  *
- * The bound on the error, measured by angle in radians, in the I-th
- * computed vector is given by
+ * The bound on the error, measured by angle in radians, in the computed
+ * vector `i` is given by
+ * @rst
+ * .. code-block:: text
  *
- *        SLAMCH( 'E' ) * ( ANORM / SEP( I ) )
- *
- * where ANORM = 2-norm(A) = max( abs( D(j) ) ).  SEP(I) is not allowed
- * to be smaller than SLAMCH( 'E' )*ANORM in order to limit the size of
+ *     SLAMCH( 'E' ) * ( ANORM / SEP[i] )
+ * @endrst
+ * where `ANORM = 2-norm(A) = max(abs(D[j]))`. `SEP[i]` is not allowed
+ * to be smaller than `SLAMCH('E')*ANORM` in order to limit the size of
  * the error bound.
  *
  * SDISNA may also be used to compute error bounds for eigenvectors of
  * the generalized symmetric definite eigenproblem.
  *
- * @param[in] job
- *          Specifies for which problem the reciprocal condition numbers
- *          should be computed:
- *          = 'E': the eigenvectors of a symmetric/Hermitian matrix;
- *          = 'L': the left singular vectors of a general matrix;
- *          = 'R': the right singular vectors of a general matrix.
- *
- * @param[in] m
- *          The number of rows of the matrix. m >= 0.
- *
- * @param[in] n
- *          If job = 'L' or 'R', the number of columns of the matrix,
- *          in which case n >= 0. Ignored if job = 'E'.
- *
- * @param[in] D
- *          Array of dimension (m) if job = 'E'
- *                          dimension (min(m,n)) if job = 'L' or 'R'
- *          The eigenvalues (if job = 'E') or singular values (if job =
- *          'L' or 'R') of the matrix, in either increasing or decreasing
- *          order. If singular values, they must be non-negative.
- *
- * @param[out] SEP
- *          Array of dimension (m) if job = 'E'
- *                           dimension (min(m,n)) if job = 'L' or 'R'
- *          The reciprocal condition numbers of the vectors.
- *
- * @param[out] info
- *                         - = 0: successful exit.
- *                         - < 0: if info = -i, the i-th argument had an illegal value.
+ * @param[in]     job   Specifies for which problem the reciprocal condition
+ *                      numbers should be computed:
+ *                      - `'E'`: the eigenvectors of a symmetric/Hermitian matrix;
+ *                      - `'L'`: the left singular vectors of a general matrix;
+ *                      - `'R'`: the right singular vectors of a general matrix.
+ * @param[in]     m     The number of rows of the matrix. `m>=0`.
+ * @param[in]     n     If `job='L'` or `'R'`, the number of columns of the
+ *                      matrix, in which case `n>=0`. Ignored if `job='E'`.
+ * @param[in]     D     Array of dimension (`m`) if `job='E'`,
+ *                      dimension (`min(m,n)`) if `job='L'` or `'R'`.
+ *                      The eigenvalues (if `job='E'`) or singular values (if
+ *                      `job='L'` or `'R'`) of the matrix, in either increasing
+ *                      or decreasing order. If singular values, they must be
+ *                      non-negative.
+ * @param[out]    SEP   Array of dimension (`m`) if `job='E'`,
+ *                      dimension (`min(m,n)`) if `job='L'` or `'R'`.
+ *                      The reciprocal condition numbers of the vectors.
+ * @param[out]    info
+ *                      - `info=0`: successful exit.
+ *                      - `info<0`: if `info=-i`, the i-th argument had an illegal value.
  */
 void sdisna(
     const char* job,
