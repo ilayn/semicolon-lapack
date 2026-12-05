@@ -84,6 +84,23 @@ FUNCPTR_TYPES = frozenset({
 # They are evaluated in C at the point where they appear in the generated code.
 # ---------------------------------------------------------------------------
 
+# ISUPPZ of the MRRR drivers.  The C fills it 0-based only when it succeeds
+# and is not answering a workspace query (on an argument error M is never set),
+# and only for eigenvectors: xSTEMR/xSTEGR for any RANGE; xSTEVR/xSYEVR/xHEEVR
+# on the xSTEMR path, i.e. RANGE = 'A' or RANGE = 'I' with IU-IL = N-1 (il/iu
+# are still the caller's 1-based values here); xSYEVR/xHEEVR also when N = 1,
+# where both entries are set even if M = 0.
+_WANTZ = "(*jobz == 'V' || *jobz == 'v')"
+_FULL = ("((*range == 'A' || *range == 'a') || "
+         "((*range == 'I' || *range == 'i') && *iu - *il == *n - 1))")
+_ISUPPZ_STEMR = f"*info == 0 && *liwork != -1 && *nzc != -1 && {_WANTZ}"
+_ISUPPZ_STEGR = f"*info == 0 && *liwork != -1 && {_WANTZ}"
+_ISUPPZ_STEVR = f"*info == 0 && *liwork != -1 && {_WANTZ} && {_FULL}"
+_ISUPPZ_SYEVR = f"*info == 0 && *liwork != -1 && {_WANTZ} && ({_FULL} || *n == 1)"
+_ISUPPZ_HEEVR = (f"*info == 0 && *lrwork != -1 && *liwork != -1 && {_WANTZ} && "
+                 f"({_FULL} || *n == 1)")
+_ISUPPZ_EVR_SIZE = "(*n == 1 ? 2 : 2 * (*m))"
+
 INDEX_RULES = {
     # --- LU factorization family ---
     'getrf':  [('out_pivot', 'ipiv', '((*m < *n) ? *m : *n)')],
@@ -318,27 +335,27 @@ INDEX_RULES = {
     'stevx':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
                ('out_fail_arr', 'ifail', '*n')],
     'stevr':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'range', "(*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a')")],
+               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'range', _ISUPPZ_STEVR)],
     'stegr':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'jobz', "(*jobz == 'V' || *jobz == 'v')")],
+               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'jobz', _ISUPPZ_STEGR)],
     'stemr':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'jobz', "(*jobz == 'V' || *jobz == 'v')")],
+               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'jobz', _ISUPPZ_STEMR)],
     'syevx':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
                ('out_fail_arr', 'ifail', '*n')],
     'syevr':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'range', "(*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a')")],
+               ('cond_out_idx_arr', 'isuppz', _ISUPPZ_EVR_SIZE, 'range', _ISUPPZ_SYEVR)],
     'syevx_2stage': [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
                      ('out_fail_arr', 'ifail', '*n')],
     'syevr_2stage': [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-                     ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'range', "(*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a')")],
+                     ('cond_out_idx_arr', 'isuppz', _ISUPPZ_EVR_SIZE, 'range', _ISUPPZ_SYEVR)],
     'heevx':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
                ('out_fail_arr', 'ifail', '*n')],
     'heevr':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-               ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'range', "(*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a')")],
+               ('cond_out_idx_arr', 'isuppz', _ISUPPZ_EVR_SIZE, 'range', _ISUPPZ_HEEVR)],
     'heevx_2stage': [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
                      ('out_fail_arr', 'ifail', '*n')],
     'heevr_2stage': [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
-                     ('cond_out_idx_arr', 'isuppz', '2 * (*m)', 'range', "(*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a')")],
+                     ('cond_out_idx_arr', 'isuppz', _ISUPPZ_EVR_SIZE, 'range', _ISUPPZ_HEEVR)],
     'spevx':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),
                ('out_fail_arr', 'ifail', '*n')],
     'hpevx':  [('in_scalar_idx', 'il'), ('in_scalar_idx', 'iu'),

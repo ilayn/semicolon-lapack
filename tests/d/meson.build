@@ -84,6 +84,7 @@ lapack_tests_d = {
   'ddrvsx': ['test_ddrvsx.c', 'eigen'],      # Non-symmetric Schur form expert (DGEESX)
   'ddrvvx': ['test_ddrvvx.c', 'eigen'],      # Non-symmetric eigenvalue expert (DGEEVX)
   'ddrvst': ['test_ddrvst.c', 'eigen'],      # Symmetric eigenvalue drivers
+  'dsyevr_isuppz': ['test_dsyevr_isuppz.c', 'eigen'],
   'ddrvst2stg': ['test_ddrvst2stg.c', 'eigen'], # 2-stage symmetric eigenvalue drivers
   'dchkst': ['test_dchkst.c', 'eigen'],      # Symmetric tridiagonal eigenvalue
   'dchkst2stg': ['test_dchkst2stg.c', 'eigen'], # Symmetric tridiagonal eigenvalue (2-stage)

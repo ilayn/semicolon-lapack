@@ -1329,7 +1329,7 @@ void cheevr_(char* jobz, char* range, char* uplo, INT* n, c64* A, INT* lda, f32*
     INT _iu = *iu - 1;
     cheevr(jobz, range, uplo, *n, A, *lda, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, rwork, *lrwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *lrwork != -1 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v') && (((*range == 'A' || *range == 'a') || ((*range == 'I' || *range == 'i') && *iu - *il == *n - 1)) || *n == 1))) { INT _sz = (*n == 1 ? 2 : 2 * (*m)); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -1338,7 +1338,7 @@ void cheevr_2stage_(char* jobz, char* range, char* uplo, INT* n, c64* A, INT* ld
     INT _iu = *iu - 1;
     cheevr_2stage(jobz, range, uplo, *n, A, *lda, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, rwork, *lrwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v') && (*range == 'A' || *range == 'a'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *lrwork != -1 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v') && (((*range == 'A' || *range == 'a') || ((*range == 'I' || *range == 'i') && *iu - *il == *n - 1)) || *n == 1))) { INT _sz = (*n == 1 ? 2 : 2 * (*m)); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -2640,7 +2640,7 @@ void cstegr_(char* jobz, char* range, INT* n, f32* D, f32* E, f32* vl, f32* vu, 
     INT _iu = *iu - 1;
     cstegr(jobz, range, *n, D, E, *vl, *vu, _il, _iu, *abstol, m, W, Z, *ldz, isuppz, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && (*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 
@@ -2675,7 +2675,7 @@ void cstemr_(char* jobz, char* range, INT* n, f32* D, f32* E, f32* vl, f32* vu, 
     INT _iu = *iu - 1;
     cstemr(jobz, range, *n, D, E, *vl, *vu, _il, _iu, m, W, Z, *ldz, *nzc, isuppz, tryrac, work, *lwork, iwork, *liwork, info);
     if (*lwork != -1) {
-        if (isuppz && ((*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
+        if (isuppz && (*info == 0 && *liwork != -1 && *nzc != -1 && (*jobz == 'V' || *jobz == 'v'))) { INT _sz = 2 * (*m); for (INT _i = 0; _i < _sz; _i++) isuppz[_i]++; }
     }
 }
 

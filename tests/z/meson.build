@@ -135,6 +135,7 @@ lapack_tests_z = {
   'zdrgsx': ['test_zdrgsx.c', 'eigen'],
   'zdrgvx': ['test_zdrgvx.c', 'eigen'],
   'zdrvst': ['test_zdrvst.c', 'eigen'],
+  'zheevr_isuppz': ['test_zheevr_isuppz.c', 'eigen'],
   'zdrvst2stg': ['test_zdrvst2stg.c', 'eigen'],
   'zdrvsg': ['test_zdrvsg.c', 'eigen'],
   'zdrvsg2stg': ['test_zdrvsg2stg.c', 'eigen'],

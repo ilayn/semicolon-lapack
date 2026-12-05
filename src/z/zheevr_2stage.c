@@ -367,8 +367,8 @@ void zheevr_2stage(
         }
         if (wantz) {
             Z[0] = CMPLX(1.0, 0.0);
-            isuppz[0] = 1;
-            isuppz[1] = 1;
+            isuppz[0] = 0;
+            isuppz[1] = 0;
         }
         return;
     }
