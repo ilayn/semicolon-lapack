@@ -114,7 +114,7 @@ void dsyt22(const INT itype, const char* uplo, const INT n, const INT m,
         result[0] = (wnorm / anorm) / (m * ulp);
     } else {
         if (anorm < ONE) {
-            f64 tmp = fmin(wnorm, (f64)m * anorm);
+            f64 tmp = (wnorm < (f64)m * anorm) ? wnorm : (f64)m * anorm;
             result[0] = (tmp / anorm) / (m * ulp);
         } else {
             f64 tmp = fmin(wnorm / anorm, (f64)m);

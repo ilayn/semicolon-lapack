@@ -160,7 +160,7 @@ f64 zlanhb(
             if (creal(AB[l + j * ldab]) != ZERO) {
                 absa = fabs(creal(AB[l + j * ldab]));
                 if (scale < absa) {
-                    sum = ONE + sum * (scale / absa) * (scale / absa);
+                    sum = ONE + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);

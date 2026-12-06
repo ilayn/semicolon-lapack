@@ -395,12 +395,18 @@ static void test_ddrgev_case(void** state)
            next two tests (Reference-LAPACK 1f7b0760a). */
         f64 result = 0.0;
         for (INT j = 0; j < n; j++) {
-            result = fmax(result, fabs(g_ws->alphar[j] - g_ws->alphr1[j]) /
-                          fmax(fmax(fabs(g_ws->alphar[j]), fabs(g_ws->alphr1[j])), safmin));
-            result = fmax(result, fabs(g_ws->alphai[j] - g_ws->alphi1[j]) /
-                          fmax(fmax(fabs(g_ws->alphai[j]), fabs(g_ws->alphi1[j])), safmin));
-            result = fmax(result, fabs(g_ws->beta[j] - g_ws->beta1[j]) /
-                          fmax(fmax(fabs(g_ws->beta[j]), fabs(g_ws->beta1[j])), safmin));
+            f64 temp = fabs(g_ws->alphar[j] - g_ws->alphr1[j]) /
+                       fmax((fabs(g_ws->alphar[j]) > fabs(g_ws->alphr1[j]))
+                            ? fabs(g_ws->alphar[j]) : fabs(g_ws->alphr1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabs(g_ws->alphai[j] - g_ws->alphi1[j]) /
+                   fmax((fabs(g_ws->alphai[j]) > fabs(g_ws->alphi1[j]))
+                        ? fabs(g_ws->alphai[j]) : fabs(g_ws->alphi1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabs(g_ws->beta[j] - g_ws->beta1[j]) /
+                   fmax((fabs(g_ws->beta[j]) > fabs(g_ws->beta1[j]))
+                        ? fabs(g_ws->beta[j]) : fabs(g_ws->beta1[j]), safmin);
+            result = (result > temp) ? result : temp;
         }
         assert_residual_below(result, THRESH);
 
@@ -420,12 +426,18 @@ static void test_ddrgev_case(void** state)
         }
         f64 result = 0.0;
         for (INT j = 0; j < n; j++) {
-            result = fmax(result, fabs(g_ws->alphar[j] - g_ws->alphr1[j]) /
-                          fmax(fmax(fabs(g_ws->alphar[j]), fabs(g_ws->alphr1[j])), safmin));
-            result = fmax(result, fabs(g_ws->alphai[j] - g_ws->alphi1[j]) /
-                          fmax(fmax(fabs(g_ws->alphai[j]), fabs(g_ws->alphi1[j])), safmin));
-            result = fmax(result, fabs(g_ws->beta[j] - g_ws->beta1[j]) /
-                          fmax(fmax(fabs(g_ws->beta[j]), fabs(g_ws->beta1[j])), safmin));
+            f64 temp = fabs(g_ws->alphar[j] - g_ws->alphr1[j]) /
+                       fmax((fabs(g_ws->alphar[j]) > fabs(g_ws->alphr1[j]))
+                            ? fabs(g_ws->alphar[j]) : fabs(g_ws->alphr1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabs(g_ws->alphai[j] - g_ws->alphi1[j]) /
+                   fmax((fabs(g_ws->alphai[j]) > fabs(g_ws->alphi1[j]))
+                        ? fabs(g_ws->alphai[j]) : fabs(g_ws->alphi1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabs(g_ws->beta[j] - g_ws->beta1[j]) /
+                   fmax((fabs(g_ws->beta[j]) > fabs(g_ws->beta1[j]))
+                        ? fabs(g_ws->beta[j]) : fabs(g_ws->beta1[j]), safmin);
+            result = (result > temp) ? result : temp;
         }
         for (INT j = 0; j < n; j++) {
             for (INT jc = 0; jc < n; jc++) {
@@ -451,12 +463,18 @@ static void test_ddrgev_case(void** state)
         }
         f64 result = 0.0;
         for (INT j = 0; j < n; j++) {
-            result = fmax(result, fabs(g_ws->alphar[j] - g_ws->alphr1[j]) /
-                          fmax(fmax(fabs(g_ws->alphar[j]), fabs(g_ws->alphr1[j])), safmin));
-            result = fmax(result, fabs(g_ws->alphai[j] - g_ws->alphi1[j]) /
-                          fmax(fmax(fabs(g_ws->alphai[j]), fabs(g_ws->alphi1[j])), safmin));
-            result = fmax(result, fabs(g_ws->beta[j] - g_ws->beta1[j]) /
-                          fmax(fmax(fabs(g_ws->beta[j]), fabs(g_ws->beta1[j])), safmin));
+            f64 temp = fabs(g_ws->alphar[j] - g_ws->alphr1[j]) /
+                       fmax((fabs(g_ws->alphar[j]) > fabs(g_ws->alphr1[j]))
+                            ? fabs(g_ws->alphar[j]) : fabs(g_ws->alphr1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabs(g_ws->alphai[j] - g_ws->alphi1[j]) /
+                   fmax((fabs(g_ws->alphai[j]) > fabs(g_ws->alphi1[j]))
+                        ? fabs(g_ws->alphai[j]) : fabs(g_ws->alphi1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabs(g_ws->beta[j] - g_ws->beta1[j]) /
+                   fmax((fabs(g_ws->beta[j]) > fabs(g_ws->beta1[j]))
+                        ? fabs(g_ws->beta[j]) : fabs(g_ws->beta1[j]), safmin);
+            result = (result > temp) ? result : temp;
         }
         for (INT j = 0; j < n; j++) {
             for (INT jc = 0; jc < n; jc++) {

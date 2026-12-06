@@ -46,7 +46,8 @@ void dget10(const INT m, const INT n,
     for (j = 0; j < n; j++) {
         cblas_dcopy(m, &A[j * lda], 1, work, 1);
         cblas_daxpy(m, -ONE, &B[j * ldb], 1, work, 1);
-        wnorm = fmax(wnorm, cblas_dasum(n, work, 1));
+        f64 tmp = cblas_dasum(n, work, 1);
+        wnorm = (wnorm > tmp) ? wnorm : tmp;
     }
 
     anorm = fmax(dlange("1", m, n, A, lda, work), unfl);
@@ -55,7 +56,8 @@ void dget10(const INT m, const INT n,
         *result = (wnorm / anorm) / ((f64)m * eps);
     } else {
         if (anorm < ONE) {
-            *result = (fmin(wnorm, (f64)m * anorm) / anorm) / ((f64)m * eps);
+            *result = (((wnorm < (f64)m * anorm)
+                        ? wnorm : (f64)m * anorm) / anorm) / ((f64)m * eps);
         } else {
             *result = fmin(wnorm / anorm, (f64)m) / ((f64)m * eps);
         }

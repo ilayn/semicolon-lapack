@@ -361,7 +361,7 @@ static void test_dggbak(void** state)
         for (INT j = 0; j < m; j++)
             for (INT i = 0; i < m; i++) {
                 f64 diff = fabs(e[i + j * LD] - f[i + j * LD]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
 
         f64 maxnorm = anorm > bnorm ? anorm : bnorm;
@@ -388,7 +388,7 @@ static void test_dggbak(void** state)
         for (INT j = 0; j < m; j++)
             for (INT i = 0; i < m; i++) {
                 f64 diff = fabs(e[i + j * LD] - f[i + j * LD]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
 
         vmax = vmax / (eps * maxnorm);

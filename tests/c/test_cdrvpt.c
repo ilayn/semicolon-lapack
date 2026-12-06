@@ -260,7 +260,7 @@ static void run_zdrvpt_single(INT n, INT imat, INT ifact)
             ws->X[i] = CMPLXF(1.0f, 0.0f);
             cpttrs("Lower", n, 1, DF, EF, ws->X, lda, &info);
             f32 colsum = cblas_scasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         /* Compute the 1-norm condition number of A */

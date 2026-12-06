@@ -46,7 +46,8 @@ void sget10(const INT m, const INT n,
     for (j = 0; j < n; j++) {
         cblas_scopy(m, &A[j * lda], 1, work, 1);
         cblas_saxpy(m, -ONE, &B[j * ldb], 1, work, 1);
-        wnorm = fmaxf(wnorm, cblas_sasum(n, work, 1));
+        f32 tmp = cblas_sasum(n, work, 1);
+        wnorm = (wnorm > tmp) ? wnorm : tmp;
     }
 
     anorm = fmaxf(slange("1", m, n, A, lda, work), unfl);
@@ -55,7 +56,8 @@ void sget10(const INT m, const INT n,
         *result = (wnorm / anorm) / ((f32)m * eps);
     } else {
         if (anorm < ONE) {
-            *result = (fminf(wnorm, (f32)m * anorm) / anorm) / ((f32)m * eps);
+            *result = (((wnorm < (f32)m * anorm)
+                        ? wnorm : (f32)m * anorm) / anorm) / ((f32)m * eps);
         } else {
             *result = fminf(wnorm / anorm, (f32)m) / ((f32)m * eps);
         }

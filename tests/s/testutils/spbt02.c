@@ -75,9 +75,7 @@ void spbt02(const char* uplo, const INT n, const INT kd, const INT nrhs,
             *resid = ONE / eps;
         } else {
             f32 tmp = ((bnorm / anorm) / xnorm) / eps;
-            if (tmp > *resid) {
-                *resid = tmp;
-            }
+            *resid = (*resid > tmp) ? *resid : tmp;
         }
     }
 }

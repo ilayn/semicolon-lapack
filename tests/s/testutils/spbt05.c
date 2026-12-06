@@ -91,9 +91,7 @@ void spbt05(const char* uplo, const INT n, const INT kd, const INT nrhs,
         f32 diff = ZERO;
         for (INT i = 0; i < n; i++) {
             f32 tmp = fabsf(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (tmp > diff) {
-                diff = tmp;
-            }
+            diff = (diff > tmp) ? diff : tmp;
         }
 
         if (xnorm > ONE) {
@@ -108,9 +106,7 @@ void spbt05(const char* uplo, const INT n, const INT kd, const INT nrhs,
 label20:
         if (diff / xnorm <= ferr[j]) {
             f32 tmp = (diff / xnorm) / ferr[j];
-            if (tmp > errbnd) {
-                errbnd = tmp;
-            }
+            errbnd = (errbnd > tmp) ? errbnd : tmp;
         } else {
             errbnd = ONE / eps;
         }
@@ -145,9 +141,7 @@ label20:
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) {
-                    axbi = tmp;
-                }
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
         f32 denom = nz * eps + nz * unfl / ((axbi > nz * unfl) ? axbi : nz * unfl);
@@ -155,9 +149,7 @@ label20:
         if (k == 0) {
             reslts[1] = ratio;
         } else {
-            if (ratio > reslts[1]) {
-                reslts[1] = ratio;
-            }
+            reslts[1] = (reslts[1] > ratio) ? reslts[1] : ratio;
         }
     }
 }

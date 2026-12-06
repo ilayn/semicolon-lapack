@@ -323,7 +323,7 @@ void dggbal(
         }
 
         gamma = coef * gamma - coef2 * (ew * ew + ewc * ewc) -
-                coef5 * (ew - ewc) * (ew - ewc);
+                coef5 * ((ew - ewc) * (ew - ewc));
         if (gamma == ZERO)
             break;
         if (it != 1)

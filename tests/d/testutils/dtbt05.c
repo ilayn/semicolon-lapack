@@ -92,7 +92,7 @@ void dtbt05(const char* uplo, const char* trans, const char* diag,
         diff = ZERO;
         for (i = 0; i < n; i++) {
             f64 d = fabs(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -106,7 +106,7 @@ void dtbt05(const char* uplo, const char* trans, const char* diag,
 
         if (diff / xnorm <= ferr[j]) {
             f64 r = (diff / xnorm) / ferr[j];
-            if (r > errbnd) errbnd = r;
+            errbnd = (errbnd > r) ? errbnd : r;
         } else {
             errbnd = ONE / eps;
         }
@@ -170,14 +170,14 @@ void dtbt05(const char* uplo, const char* trans, const char* diag,
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
         tmp = berr[k] / (nz * eps + nz * unfl / fmax(axbi, nz * unfl));
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            if (tmp > reslts[1]) reslts[1] = tmp;
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

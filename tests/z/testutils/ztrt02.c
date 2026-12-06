@@ -95,9 +95,7 @@ void ztrt02(const char* uplo, const char* trans, const char* diag,
             *resid = ONE / eps;
         } else {
             f64 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

@@ -136,8 +136,8 @@ void dget23(const INT comp, const char* balanc, const INT jtype,
             tnrm = dlapy2(cblas_dnrm2(n, &VR[j * ldvr], 1),
                           cblas_dnrm2(n, &VR[(j + 1) * ldvr], 1));
         }
-        result[2] = fmax(result[2],
-                         fmin(ulpinv, fabs(tnrm - ONE) / ulp));
+        v = (ulpinv < fabs(tnrm - ONE) / ulp) ? ulpinv : fabs(tnrm - ONE) / ulp;
+        result[2] = (result[2] > v) ? result[2] : v;
         if (wi[j] > ZERO) {
             vmx = ZERO;
             vrmx = ZERO;
@@ -163,8 +163,8 @@ void dget23(const INT comp, const char* balanc, const INT jtype,
             tnrm = dlapy2(cblas_dnrm2(n, &VL[j * ldvl], 1),
                           cblas_dnrm2(n, &VL[(j + 1) * ldvl], 1));
         }
-        result[3] = fmax(result[3],
-                         fmin(ulpinv, fabs(tnrm - ONE) / ulp));
+        v = (ulpinv < fabs(tnrm - ONE) / ulp) ? ulpinv : fabs(tnrm - ONE) / ulp;
+        result[3] = (result[3] > v) ? result[3] : v;
         if (wi[j] > ZERO) {
             vmx = ZERO;
             vrmx = ZERO;
@@ -206,12 +206,14 @@ void dget23(const INT comp, const char* balanc, const INT jtype,
         wdif = ZERO;
         for (j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(fabs(wr[j]) + fabs(wi[j]),
-                                   fabs(wr1[k]) + fabs(wi1[k])));
-            wdif = fmax(wdif, fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]));
+            wnrm = (wnrm > fabs(wr[j]) + fabs(wi[j])) ? wnrm : fabs(wr[j]) + fabs(wi[j]);
+            wnrm = (wnrm > fabs(wr1[k]) + fabs(wi1[k])) ? wnrm : fabs(wr1[k]) + fabs(wi1[k]);
+            wdif = (wdif > fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]))
+                   ? wdif : fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]);
         }
-        result[4] = fmax(result[4],
-                         wdif / fmax(smlnum, ulp * (f64)n * fmax(wnrm, wdif)));
+        v = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        v = wdif / ((smlnum > v) ? smlnum : v);
+        result[4] = (result[4] > v) ? result[4] : v;
 
         /* Do Test (8) */
         if (!nobal) {
@@ -252,12 +254,14 @@ void dget23(const INT comp, const char* balanc, const INT jtype,
         wdif = ZERO;
         for (j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(fabs(wr[j]) + fabs(wi[j]),
-                                   fabs(wr1[k]) + fabs(wi1[k])));
-            wdif = fmax(wdif, fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]));
+            wnrm = (wnrm > fabs(wr[j]) + fabs(wi[j])) ? wnrm : fabs(wr[j]) + fabs(wi[j]);
+            wnrm = (wnrm > fabs(wr1[k]) + fabs(wi1[k])) ? wnrm : fabs(wr1[k]) + fabs(wi1[k]);
+            wdif = (wdif > fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]))
+                   ? wdif : fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]);
         }
-        result[4] = fmax(result[4],
-                         wdif / fmax(smlnum, ulp * (f64)n * fmax(wnrm, wdif)));
+        v = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        v = wdif / ((smlnum > v) ? smlnum : v);
+        result[4] = (result[4] > v) ? result[4] : v;
 
         /* Do Test (6) */
         for (j = 0; j < n; j++) {
@@ -306,12 +310,14 @@ void dget23(const INT comp, const char* balanc, const INT jtype,
         wdif = ZERO;
         for (j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(fabs(wr[j]) + fabs(wi[j]),
-                                   fabs(wr1[k]) + fabs(wi1[k])));
-            wdif = fmax(wdif, fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]));
+            wnrm = (wnrm > fabs(wr[j]) + fabs(wi[j])) ? wnrm : fabs(wr[j]) + fabs(wi[j]);
+            wnrm = (wnrm > fabs(wr1[k]) + fabs(wi1[k])) ? wnrm : fabs(wr1[k]) + fabs(wi1[k]);
+            wdif = (wdif > fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]))
+                   ? wdif : fabs(wr[j] - wr1[k]) + fabs(wi[j] - wi1[k]);
         }
-        result[4] = fmax(result[4],
-                         wdif / fmax(smlnum, ulp * (f64)n * fmax(wnrm, wdif)));
+        v = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        v = wdif / ((smlnum > v) ? smlnum : v);
+        result[4] = (result[4] > v) ? result[4] : v;
 
         /* Do Test (7) */
         for (j = 0; j < n; j++) {
@@ -415,7 +421,7 @@ label_190:
             } else {
                 vmax = ONE;
             }
-            result[9] = fmax(result[9], vmax);
+            result[9] = (result[9] > vmax) ? result[9] : vmax;
         }
 
         /* Compare condition numbers for eigenvalues
@@ -445,7 +451,7 @@ label_190:
             } else {
                 vmax = ONE;
             }
-            result[10] = fmax(result[10], vmax);
+            result[10] = (result[10] > vmax) ? result[10] : vmax;
         }
 label_250:
         ;

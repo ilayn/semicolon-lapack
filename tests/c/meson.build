@@ -117,6 +117,8 @@ lapack_tests_c = {
   'cgesvj_emptsw': ['test_cgesvj_emptsw.c', 'eigen'],
   'cstein_unconverged': ['test_cstein_unconverged.c', 'eigen'],
   'cstedc_deflate': ['test_cstedc_deflate.c', 'eigen'],
+  'cstedc_merge': ['test_cstedc_merge.c', 'eigen'],
+  'cstemr_range': ['test_cstemr_range.c', 'eigen'],
   'cgeqp3_fixed': ['test_cgeqp3_fixed.c', 'qr'],
   'ctgsen_lwork': ['test_ctgsen_lwork.c', 'eigen'],
   'ctgsen_difl': ['test_ctgsen_difl.c', 'eigen'],

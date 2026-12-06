@@ -68,9 +68,11 @@ void zstt22(const INT n, const INT m, const INT kband,
     if (n > 1) {
         anorm = fabs(AD[0]) + fabs(AE[0]);
         for (j = 1; j < n - 1; j++) {
-            anorm = fmax(anorm, fabs(AD[j]) + fabs(AE[j]) + fabs(AE[j - 1]));
+            anorm = (anorm > fabs(AD[j]) + fabs(AE[j]) + fabs(AE[j - 1]))
+                    ? anorm : fabs(AD[j]) + fabs(AE[j]) + fabs(AE[j - 1]);
         }
-        anorm = fmax(anorm, fabs(AD[n - 1]) + fabs(AE[n - 2]));
+        anorm = (anorm > fabs(AD[n - 1]) + fabs(AE[n - 2]))
+                ? anorm : fabs(AD[n - 1]) + fabs(AE[n - 2]);
     } else {
         anorm = fabs(AD[0]);
     }
@@ -104,7 +106,8 @@ void zstt22(const INT n, const INT m, const INT kband,
         result[0] = (wnorm / anorm) / ((f64)m * ulp);
     } else {
         if (anorm < ONE) {
-            result[0] = (fmin(wnorm, (f64)m * anorm) / anorm) / ((f64)m * ulp);
+            result[0] = (((wnorm < (f64)m * anorm)
+                          ? wnorm : (f64)m * anorm) / anorm) / ((f64)m * ulp);
         } else {
             result[0] = fmin(wnorm / anorm, (f64)m) / ((f64)m * ulp);
         }
@@ -122,6 +125,6 @@ void zstt22(const INT n, const INT m, const INT kband,
         work[j + j * m] = work[j + j * m] - ONE;
     }
 
-    result[1] = fmin((f64)m,
-                     zlange("1", m, m, work, m, rwork)) / ((f64)m * ulp);
+    f64 tmp = zlange("1", m, m, work, m, rwork);
+    result[1] = (((f64)m < tmp) ? (f64)m : tmp) / ((f64)m * ulp);
 }

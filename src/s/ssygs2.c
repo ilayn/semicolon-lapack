@@ -145,7 +145,7 @@ void ssygs2(
                             &A[0 + k * lda], 1, &B[0 + k * ldb], 1, A, lda);
                 cblas_saxpy(k, ct, &B[0 + k * ldb], 1, &A[0 + k * lda], 1);
                 cblas_sscal(k, bkk, &A[0 + k * lda], 1);
-                A[k + k * lda] = akk * bkk * bkk;
+                A[k + k * lda] = akk * (bkk * bkk);
             }
         } else {
             /* Compute L**T*A*L */
@@ -161,7 +161,7 @@ void ssygs2(
                             &A[k + 0 * lda], lda, &B[k + 0 * ldb], ldb, A, lda);
                 cblas_saxpy(k, ct, &B[k + 0 * ldb], ldb, &A[k + 0 * lda], lda);
                 cblas_sscal(k, bkk, &A[k + 0 * lda], lda);
-                A[k + k * lda] = akk * bkk * bkk;
+                A[k + k * lda] = akk * (bkk * bkk);
             }
         }
     }

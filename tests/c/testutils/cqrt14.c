@@ -119,7 +119,7 @@ f32 cqrt14(const char* trans, const INT m, const INT n, const INT nrhs,
             INT iend = (m < j + 1) ? m : j + 1;
             for (i = n; i < iend; i++) {
                 f32 val = cabsf(work[i + j * ldwork]);
-                if (val > err) err = val;
+                err = (err > val) ? err : val;
             }
         }
     } else {
@@ -146,7 +146,7 @@ f32 cqrt14(const char* trans, const INT m, const INT n, const INT nrhs,
         for (j = m; j < n; j++) {
             for (i = j; i < ldwork; i++) {
                 f32 val = cabsf(work[i + j * ldwork]);
-                if (val > err) err = val;
+                err = (err > val) ? err : val;
             }
         }
     }

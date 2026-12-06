@@ -79,7 +79,8 @@ void sptt05(
         f32 xnorm = fmaxf(fabsf(X[imax + j * ldx]), unfl);
         f32 diff = ZERO;
         for (INT i = 0; i < n; i++) {
-            diff = fmaxf(diff, fabsf(X[i + j * ldx] - XACT[i + j * ldxact]));
+            diff = (diff > fabsf(X[i + j * ldx] - XACT[i + j * ldxact]))
+                   ? diff : fabsf(X[i + j * ldx] - XACT[i + j * ldxact]);
         }
 
         if (xnorm > ONE) {
@@ -92,7 +93,7 @@ void sptt05(
         }
 
         if (diff / xnorm <= FERR[j]) {
-            errbnd = fmaxf(errbnd, (diff / xnorm) / FERR[j]);
+            errbnd = (errbnd > (diff / xnorm) / FERR[j]) ? errbnd : (diff / xnorm) / FERR[j];
         } else {
             errbnd = ONE / eps;
         }
@@ -113,18 +114,18 @@ void sptt05(
                             fabsf(E[i - 1] * X[i - 1 + k * ldx]) +
                             fabsf(D[i] * X[i + k * ldx]) +
                             fabsf(E[i] * X[i + 1 + k * ldx]);
-                axbi = fminf(axbi, tmp);
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
             f32 tmp = fabsf(B[n - 1 + k * ldb]) +
                         fabsf(E[n - 2] * X[n - 2 + k * ldx]) +
                         fabsf(D[n - 1] * X[n - 1 + k * ldx]);
-            axbi = fminf(axbi, tmp);
+            axbi = (axbi < tmp) ? axbi : tmp;
         }
         f32 tmp = BERR[k] / (nz * eps + nz * unfl / fmaxf(axbi, nz * unfl));
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            reslts[1] = fmaxf(reslts[1], tmp);
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

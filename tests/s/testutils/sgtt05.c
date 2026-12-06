@@ -100,7 +100,7 @@ void sgtt05(
         diff = ZERO;
         for (i = 0; i < n; i++) {
             f32 d = fabsf(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -114,7 +114,7 @@ void sgtt05(
 
         if (diff / xnorm <= ferr[j]) {
             f32 ratio = (diff / xnorm) / ferr[j];
-            if (ratio > errbnd) errbnd = ratio;
+            errbnd = (errbnd > ratio) ? errbnd : ratio;
         } else {
             errbnd = ONE / eps;
         }
@@ -138,12 +138,12 @@ void sgtt05(
                           + fabsf(DL[i - 1] * X[(i - 1) + k * ldx])
                           + fabsf(D[i] * X[i + k * ldx])
                           + fabsf(DU[i] * X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = fabsf(B[(n - 1) + k * ldb])
                       + fabsf(DL[n - 2] * X[(n - 2) + k * ldx])
                       + fabsf(D[n - 1] * X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         } else {
             if (n == 1) {
@@ -156,20 +156,18 @@ void sgtt05(
                           + fabsf(DU[i - 1] * X[(i - 1) + k * ldx])
                           + fabsf(D[i] * X[i + k * ldx])
                           + fabsf(DL[i] * X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = fabsf(B[(n - 1) + k * ldb])
                       + fabsf(DU[n - 2] * X[(n - 2) + k * ldx])
                       + fabsf(D[n - 1] * X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
 
         f32 denom = nz * eps + nz * unfl / (axbi > nz * unfl ? axbi : nz * unfl);
         tmp = berr[k] / denom;
 
-        if (tmp > reslts[1]) {
-            reslts[1] = tmp;
-        }
+        reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
     }
 }

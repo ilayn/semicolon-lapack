@@ -212,7 +212,7 @@ static void test_zgebak(void** state)
                 f64 x = cabs1(e[i + j * LDE] - ein[i + j * LDE]) / eps;
                 if (cabs1(e[i + j * LDE]) > safmin)
                     x = x / cabs1(e[i + j * LDE]);
-                if (x > vmax) vmax = x;
+                vmax = (vmax > x) ? vmax : x;
             }
         }
 

@@ -171,8 +171,7 @@ void sget35(f32* rmax, INT* lmax, INT* ninfo, INT* knt)
                                         for (INT i = 0; i < m; i++) {
                                             for (INT j = 0; j < n; j++) {
                                                 c[i + j * LDA] = sinf((f32)((i + 1) * (j + 1)));
-                                                if (c[i + j * LDA] > cnrm)
-                                                    cnrm = c[i + j * LDA];
+                                                cnrm = (cnrm > c[i + j * LDA]) ? cnrm : c[i + j * LDA];
                                                 cc[i + j * LDA] = c[i + j * LDA];
                                             }
                                         }

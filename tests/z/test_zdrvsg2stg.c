@@ -441,10 +441,12 @@ static void run_zdrvsg2stg_single(zdrvsg2stg_params_t* params)
             {
                 f64 temp1 = 0.0, temp2 = 0.0;
                 for (INT j = 0; j < n; j++) {
-                    temp1 = fmax(temp1, fmax(fabs(D[j]), fabs(D2[j])));
-                    temp2 = fmax(temp2, fabs(D[j] - D2[j]));
+                    temp1 = (temp1 > fabs(D[j])) ? temp1 : fabs(D[j]);
+                    temp1 = (temp1 > fabs(D2[j])) ? temp1 : fabs(D2[j]);
+                    temp2 = (temp2 > fabs(D[j] - D2[j])) ? temp2 : fabs(D[j] - D2[j]);
                 }
-                ws->result[ntest - 1] = temp2 / fmax(unfl, ulp * fmax(temp1, temp2));
+                ws->result[ntest - 1] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                                 ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
             }
 
             /* ============ Test ZHEGVD ============ */

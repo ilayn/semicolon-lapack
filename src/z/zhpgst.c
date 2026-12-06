@@ -169,7 +169,7 @@ void zhpgst(
                     cblas_zaxpy(k, &ct, &BP[k1], 1, &AP[k1], 1);
                     cblas_zdscal(k, bkk, &AP[k1], 1);
                 }
-                AP[kk] = CMPLX(akk * bkk * bkk, 0.0);
+                AP[kk] = CMPLX(akk * (bkk * bkk), 0.0);
             }
         } else {
 

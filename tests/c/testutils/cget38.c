@@ -314,7 +314,7 @@ void cget38(f32 rmax[3], INT lmax[3], INT ninfo[3], INT* knt)
 
             chst01(n, 0, n - 1, tsav, LDT, t, LDT, q, LDT, work, LWORK,
                    rwork, result);
-            f32 vmax = fmaxf(result[0], result[1]);
+            f32 vmax = (result[0] > result[1]) ? result[0] : result[1];
             if (vmax > rmax[0]) {
                 rmax[0] = vmax;
                 if (ninfo[0] == 0)

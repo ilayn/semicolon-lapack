@@ -222,7 +222,7 @@ void ssyt21(const INT itype, const char* uplo, const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f32 tmp = fminf(wnorm, (f32)n * anorm);
+            f32 tmp = (wnorm < (f32)n * anorm) ? wnorm : (f32)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f32 tmp = fminf(wnorm / anorm, (f32)n);
@@ -240,6 +240,6 @@ void ssyt21(const INT itype, const char* uplo, const INT n, const INT kband,
         }
 
         f32 tmp = slange("1", n, n, work, n, &work[n * n]);
-        result[1] = fminf((f32)n, tmp) / (n * ulp);
+        result[1] = ((tmp < (f32)n) ? tmp : (f32)n) / (n * ulp);
     }
 }

@@ -100,7 +100,7 @@ void dgtt05(
         diff = ZERO;
         for (i = 0; i < n; i++) {
             f64 d = fabs(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -114,7 +114,7 @@ void dgtt05(
 
         if (diff / xnorm <= ferr[j]) {
             f64 ratio = (diff / xnorm) / ferr[j];
-            if (ratio > errbnd) errbnd = ratio;
+            errbnd = (errbnd > ratio) ? errbnd : ratio;
         } else {
             errbnd = ONE / eps;
         }
@@ -138,12 +138,12 @@ void dgtt05(
                           + fabs(DL[i - 1] * X[(i - 1) + k * ldx])
                           + fabs(D[i] * X[i + k * ldx])
                           + fabs(DU[i] * X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = fabs(B[(n - 1) + k * ldb])
                       + fabs(DL[n - 2] * X[(n - 2) + k * ldx])
                       + fabs(D[n - 1] * X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         } else {
             if (n == 1) {
@@ -156,20 +156,18 @@ void dgtt05(
                           + fabs(DU[i - 1] * X[(i - 1) + k * ldx])
                           + fabs(D[i] * X[i + k * ldx])
                           + fabs(DL[i] * X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = fabs(B[(n - 1) + k * ldb])
                       + fabs(DU[n - 2] * X[(n - 2) + k * ldx])
                       + fabs(D[n - 1] * X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
 
         f64 denom = nz * eps + nz * unfl / (axbi > nz * unfl ? axbi : nz * unfl);
         tmp = berr[k] / denom;
 
-        if (tmp > reslts[1]) {
-            reslts[1] = tmp;
-        }
+        reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
     }
 }

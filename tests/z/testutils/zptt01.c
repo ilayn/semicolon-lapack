@@ -58,13 +58,15 @@ void zptt01(
         anorm = D[0];
         residval = cabs(work[0]);
     } else {
-        anorm = fmax(D[0] + cabs(E[0]), D[n - 1] + cabs(E[n - 2]));
-        residval = fmax(cabs(work[0]) + cabs(work[n]),
-                       cabs(work[n - 1]) + cabs(work[2 * n - 2]));
+        anorm = (D[0] + cabs(E[0]) > D[n - 1] + cabs(E[n - 2]))
+                ? D[0] + cabs(E[0]) : D[n - 1] + cabs(E[n - 2]);
+        residval = (cabs(work[0]) + cabs(work[n]) > cabs(work[n - 1]) + cabs(work[2 * n - 2]))
+                   ? cabs(work[0]) + cabs(work[n]) : cabs(work[n - 1]) + cabs(work[2 * n - 2]);
         for (INT i = 1; i < n - 1; i++) {
-            anorm = fmax(anorm, D[i] + cabs(E[i]) + cabs(E[i - 1]));
-            residval = fmax(residval, cabs(work[i]) + cabs(work[n + i - 1]) +
-                                      cabs(work[n + i]));
+            anorm = (anorm > D[i] + cabs(E[i]) + cabs(E[i - 1]))
+                    ? anorm : D[i] + cabs(E[i]) + cabs(E[i - 1]);
+            residval = (residval > cabs(work[i]) + cabs(work[n + i - 1]) + cabs(work[n + i]))
+                       ? residval : cabs(work[i]) + cabs(work[n + i - 1]) + cabs(work[n + i]);
         }
     }
 

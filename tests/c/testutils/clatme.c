@@ -229,9 +229,7 @@ void clatme(const INT n, const char* dist, c64* D,
         temp = cabsf(D[0]);
         for (i = 1; i < n; i++) {
             f32 t = cabsf(D[i]);
-            if (t > temp) {
-                temp = t;
-            }
+            temp = (temp > t) ? temp : t;
         }
 
         if (temp > ZERO) {

@@ -234,8 +234,8 @@ L80:
                 coltyp[nj] = 1;
             coltyp[pj] = 3;
             cblas_drot(n, &Q[0 + pj * ldq], 1, &Q[0 + nj * ldq], 1, c, s);
-            t = D[pj] * c * c + D[nj] * s * s;
-            D[nj] = D[pj] * s * s + D[nj] * c * c;
+            t = D[pj] * (c * c) + D[nj] * (s * s);
+            D[nj] = D[pj] * (s * s) + D[nj] * (c * c);
             D[pj] = t;
             k2 = k2 - 1;
             i = 1;

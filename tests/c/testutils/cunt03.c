@@ -116,7 +116,8 @@ void cunt03(const char* rc, const INT mu, const INT mv, const INT n,
             }
             s = sv / su;
             for (j = 0; j < n; j++) {
-                res1 = fmaxf(res1, cabsf(U[i + j * ldu] - s * V[i + j * ldv]));
+                res1 = (res1 > cabsf(U[i + j * ldu] - s * V[i + j * ldv]))
+                       ? res1 : cabsf(U[i + j * ldu] - s * V[i + j * ldv]);
             }
         }
         res1 = res1 / ((f32)n * ulp);
@@ -146,7 +147,8 @@ void cunt03(const char* rc, const INT mu, const INT mv, const INT n,
             }
             s = sv / su;
             for (j = 0; j < n; j++) {
-                res1 = fmaxf(res1, cabsf(U[j + i * ldu] - s * V[j + i * ldv]));
+                res1 = (res1 > cabsf(U[j + i * ldu] - s * V[j + i * ldv]))
+                       ? res1 : cabsf(U[j + i * ldu] - s * V[j + i * ldv]);
             }
         }
         res1 = res1 / ((f32)n * ulp);

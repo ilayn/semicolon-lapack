@@ -95,9 +95,9 @@ void claqp2(const INT m, const INT n, const INT offset,
                  * NOTE: The following lines follow from the analysis in
                  * LAPACK Working Note 176.
                  */
-                f32 temp = 1.0f - powf(cabsf(A[offpi + j * lda]) / vn1[j], 2);
+                f32 temp = 1.0f - ((cabsf(A[offpi + j * lda]) / vn1[j]) * (cabsf(A[offpi + j * lda]) / vn1[j]));
                 temp = temp > 0.0f ? temp : 0.0f;
-                f32 temp2 = temp * powf(vn1[j] / vn2[j], 2);
+                f32 temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                 if (temp2 <= tol3z) {
                     if (offpi < m - 1) {
                         vn1[j] = cblas_scnrm2(m - offpi - 1,

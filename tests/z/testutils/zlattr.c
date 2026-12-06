@@ -287,7 +287,7 @@ void zlattr(const INT imat, const char* uplo, const char* trans, char* diag,
         zlarnv_rng(2, n, B, state);
         iy = cblas_izamax(n, B, 1);
         bnorm = cabs(B[iy]);
-        bscal = bignum / fmax(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_zdscal(n, bscal, B, 1);
     }
     /* IMAT = 12: Small diagonal, small off-diagonal (CNORM < 1) */
@@ -487,7 +487,7 @@ void zlattr(const INT imat, const char* uplo, const char* trans, char* diag,
         zlarnv_rng(2, n, B, state);
         iy = cblas_izamax(n, B, 1);
         bnorm = cabs(B[iy]);
-        bscal = bignum / fmax(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_zdscal(n, bscal, B, 1);
     }
     /* IMAT = 19: Large elements causing column norm to exceed BIGNUM */

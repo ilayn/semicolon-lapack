@@ -302,9 +302,9 @@ void claqp2rk(
             for (j = kk + 1; j < n; j++) {
                 if (vn1[j] != 0.0f) {
 
-                    temp = 1.0f - powf(cabsf(A[i + j * lda]) / vn1[j], 2.0f);
+                    temp = 1.0f - ((cabsf(A[i + j * lda]) / vn1[j]) * (cabsf(A[i + j * lda]) / vn1[j]));
                     temp = (temp > 0.0f) ? temp : 0.0f;
-                    temp2 = temp * powf(vn1[j] / vn2[j], 2.0f);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
 
                         vn1[j] = cblas_scnrm2(m - i - 1, &A[(i + 1) + j * lda], 1);

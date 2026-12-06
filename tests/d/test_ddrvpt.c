@@ -276,7 +276,7 @@ static void run_ddrvpt_single(INT n, INT imat, INT ifact)
             ws->X[i] = 1.0;
             dpttrs(n, 1, DF, EF, ws->X, lda, &info);
             f64 colsum = cblas_dasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         /* Compute the 1-norm condition number of A */

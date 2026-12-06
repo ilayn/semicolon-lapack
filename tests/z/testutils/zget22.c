@@ -96,10 +96,10 @@ void zget22(const char* transa, const char* transe, const char* transw,
         for (jvec = 0; jvec < n; jvec++) {
             temp1 = ZERO;
             for (INT j = 0; j < n; j++) {
-                temp1 = fmax(temp1, cabs1(E[j + jvec * lde]));
+                temp1 = (temp1 > cabs1(E[j + jvec * lde])) ? temp1 : cabs1(E[j + jvec * lde]);
             }
-            enrmin = fmin(enrmin, temp1);
-            enrmax = fmax(enrmax, temp1);
+            enrmin = (enrmin < temp1) ? enrmin : temp1;
+            enrmax = (enrmax > temp1) ? enrmax : temp1;
         }
     } else {
         for (jvec = 0; jvec < n; jvec++) {
@@ -108,13 +108,14 @@ void zget22(const char* transa, const char* transe, const char* transw,
 
         for (INT j = 0; j < n; j++) {
             for (jvec = 0; jvec < n; jvec++) {
-                rwork[jvec] = fmax(rwork[jvec], cabs1(E[jvec + j * lde]));
+                rwork[jvec] = (rwork[jvec] > cabs1(E[jvec + j * lde]))
+                              ? rwork[jvec] : cabs1(E[jvec + j * lde]);
             }
         }
 
         for (jvec = 0; jvec < n; jvec++) {
-            enrmin = fmin(enrmin, rwork[jvec]);
-            enrmax = fmax(enrmax, rwork[jvec]);
+            enrmin = (enrmin < rwork[jvec]) ? enrmin : rwork[jvec];
+            enrmax = (enrmax > rwork[jvec]) ? enrmax : rwork[jvec];
         }
     }
 
@@ -195,6 +196,7 @@ void zget22(const char* transa, const char* transe, const char* transw,
 
     /* Compute RESULT(2) : the normalization error in E. */
 
-    result[1] = fmax(fabs(enrmax - ONE), fabs(enrmin - ONE)) /
+    result[1] = ((fabs(enrmax - ONE) > fabs(enrmin - ONE))
+                 ? fabs(enrmax - ONE) : fabs(enrmin - ONE)) /
                 ((f64)n * ulp);
 }

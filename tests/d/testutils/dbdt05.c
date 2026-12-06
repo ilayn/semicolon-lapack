@@ -87,9 +87,7 @@ void dbdt05(const INT m, const INT n, const f64* const restrict A, const INT lda
         for (INT k = 0; k < ns; k++) {
             colsum += fabs(work[j + k]);
         }
-        if (colsum > *resid) {
-            *resid = colsum;
-        }
+        *resid = (*resid > colsum) ? *resid : colsum;
         j += ns;
     }
 
@@ -103,7 +101,7 @@ void dbdt05(const INT m, const INT n, const f64* const restrict A, const INT lda
             *resid = (*resid / anorm) / ((f64)n * eps);
         } else {
             if (anorm < ONE) {
-                f64 tmp = fmin(*resid, (f64)n * anorm);
+                f64 tmp = (*resid < (f64)n * anorm) ? *resid : (f64)n * anorm;
                 *resid = (tmp / anorm) / ((f64)n * eps);
             } else {
                 f64 tmp = fmin(*resid / anorm, (f64)n);

@@ -153,7 +153,7 @@ f32 clanhp(
             if (crealf(AP[k]) != ZERO) {
                 absa = fabsf(crealf(AP[k]));
                 if (scale < absa) {
-                    sum = ONE + sum * (scale / absa) * (scale / absa);
+                    sum = ONE + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);

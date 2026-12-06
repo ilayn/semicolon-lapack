@@ -302,9 +302,9 @@ void zlaqp2rk(
             for (j = kk + 1; j < n; j++) {
                 if (vn1[j] != 0.0) {
 
-                    temp = 1.0 - pow(cabs(A[i + j * lda]) / vn1[j], 2.0);
+                    temp = 1.0 - ((cabs(A[i + j * lda]) / vn1[j]) * (cabs(A[i + j * lda]) / vn1[j]));
                     temp = (temp > 0.0) ? temp : 0.0;
-                    temp2 = temp * pow(vn1[j] / vn2[j], 2.0);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
 
                         vn1[j] = cblas_dznrm2(m - i - 1, &A[(i + 1) + j * lda], 1);

@@ -76,9 +76,7 @@ void sget04(
         diffnm = ZERO;
         for (i = 0; i < n; i++) {
             f32 diff = fabsf(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (diff > diffnm) {
-                diffnm = diff;
-            }
+            diffnm = (diffnm > diff) ? diffnm : diff;
         }
 
         if (xnorm <= ZERO) {
@@ -87,9 +85,7 @@ void sget04(
             }
         } else {
             f32 ratio = (diffnm / xnorm) * rcond;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 

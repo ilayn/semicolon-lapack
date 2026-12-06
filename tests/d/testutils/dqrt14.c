@@ -120,7 +120,7 @@ f64 dqrt14(const char* trans, const INT m, const INT n, const INT nrhs,
             INT iend = (m < j + 1) ? m : j + 1;  /* min(m, j+1) */
             for (i = n; i < iend; i++) {
                 f64 val = fabs(work[i + j * ldwork]);
-                if (val > err) err = val;
+                err = (err > val) ? err : val;
             }
         }
     } else {
@@ -147,7 +147,7 @@ f64 dqrt14(const char* trans, const INT m, const INT n, const INT nrhs,
         for (j = m; j < n; j++) {
             for (i = j; i < ldwork; i++) {
                 f64 val = fabs(work[i + j * ldwork]);
-                if (val > err) err = val;
+                err = (err > val) ? err : val;
             }
         }
     }

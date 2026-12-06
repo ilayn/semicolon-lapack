@@ -169,7 +169,7 @@ void chpgst(
                     cblas_caxpy(k, &ct, &BP[k1], 1, &AP[k1], 1);
                     cblas_csscal(k, bkk, &AP[k1], 1);
                 }
-                AP[kk] = CMPLXF(akk * bkk * bkk, 0.0f);
+                AP[kk] = CMPLXF(akk * (bkk * bkk), 0.0f);
             }
         } else {
 

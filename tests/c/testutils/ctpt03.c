@@ -63,21 +63,21 @@ void ctpt03(const char* uplo, const char* trans, const char* diag,
             jj = 0;
             for (j = 0; j < n; j++) {
                 f32 t = tscal * cabsf(AP[jj]) + cnorm[j];
-                if (t > tnorm) tnorm = t;
+                tnorm = (tnorm > t) ? tnorm : t;
                 jj += j + 2;
             }
         } else {
             jj = 0;
             for (j = 0; j < n; j++) {
                 f32 t = tscal * cabsf(AP[jj]) + cnorm[j];
-                if (t > tnorm) tnorm = t;
+                tnorm = (tnorm > t) ? tnorm : t;
                 jj += n - j;
             }
         }
     } else {
         for (j = 0; j < n; j++) {
             f32 t = tscal + cnorm[j];
-            if (t > tnorm) tnorm = t;
+            tnorm = (tnorm > t) ? tnorm : t;
         }
     }
 
@@ -99,7 +99,7 @@ void ctpt03(const char* uplo, const char* trans, const char* diag,
     for (j = 0; j < nrhs; j++) {
         cblas_ccopy(n, &X[j * ldx], 1, work, 1);
         ix = (INT)cblas_icamax(n, work, 1);
-        xnorm = fmaxf(ONE, cabsf(X[ix + j * ldx]));
+        xnorm = (ONE > cabsf(X[ix + j * ldx])) ? ONE : cabsf(X[ix + j * ldx]);
         xscal = (ONE / xnorm) / (f32)n;
         cblas_csscal(n, xscal, work, 1);
         cblas_ctpmv(CblasColMajor, cblas_uplo, cblas_trans, cblas_siag,
@@ -128,8 +128,6 @@ void ctpt03(const char* uplo, const char* trans, const char* diag,
                 err = ONE / eps;
             }
         }
-        if (err > *resid) {
-            *resid = err;
-        }
+        *resid = (*resid > err) ? *resid : err;
     }
 }

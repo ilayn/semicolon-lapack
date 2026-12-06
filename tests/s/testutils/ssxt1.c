@@ -54,21 +54,20 @@ f32 ssxt1(const INT ijob,
             /* Only one candidate: D2[0] */
             temp2 = fabsf(D2[0] - D1[i]);
             if (ijob == 2) {
-                f32 denom = fmaxf(unfl, abstol + ulp * fabsf(D1[i]));
+                f32 denom = (unfl > abstol + ulp * fabsf(D1[i])) ? unfl : abstol + ulp * fabsf(D1[i]);
                 temp2 = temp2 / denom;
             }
         } else {
             /* Two candidates: D2[j] and D2[j-1] */
-            temp2 = fminf(fabsf(D2[j] - D1[i]), fabsf(D1[i] - D2[j - 1]));
+            temp2 = (fabsf(D2[j] - D1[i]) < fabsf(D1[i] - D2[j - 1]))
+                    ? fabsf(D2[j] - D1[i]) : fabsf(D1[i] - D2[j - 1]);
             if (ijob == 2) {
-                f32 denom = fmaxf(unfl, abstol + ulp * fabsf(D1[i]));
+                f32 denom = (unfl > abstol + ulp * fabsf(D1[i])) ? unfl : abstol + ulp * fabsf(D1[i]);
                 temp2 = temp2 / denom;
             }
         }
 
-        if (temp2 > temp1) {
-            temp1 = temp2;
-        }
+        temp1 = (temp1 > temp2) ? temp1 : temp2;
     }
 
     return temp1;

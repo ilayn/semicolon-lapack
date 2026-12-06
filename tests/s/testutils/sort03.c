@@ -110,9 +110,7 @@ void sort03(const char* rc, const INT mu, const INT mv, const INT n,
             /* Compute max | U(i,j) - s*V(i,j) | */
             for (j = 0; j < n; j++) {
                 f32 diff = fabsf(U[i + j * ldu] - s * V[i + j * ldv]);
-                if (diff > res1) {
-                    res1 = diff;
-                }
+                res1 = (res1 > diff) ? res1 : diff;
             }
         }
         res1 = res1 / ((f32)n * ulp);
@@ -133,9 +131,7 @@ void sort03(const char* rc, const INT mu, const INT mv, const INT n,
             /* Compute max | U(j,i) - s*V(j,i) | */
             for (j = 0; j < n; j++) {
                 f32 diff = fabsf(U[j + i * ldu] - s * V[j + i * ldv]);
-                if (diff > res1) {
-                    res1 = diff;
-                }
+                res1 = (res1 > diff) ? res1 : diff;
             }
         }
         res1 = res1 / ((f32)n * ulp);

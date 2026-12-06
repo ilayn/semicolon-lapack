@@ -915,7 +915,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -924,7 +924,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -935,7 +935,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -953,7 +953,7 @@ L10:
                     aa = crealf(A[0]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -964,7 +964,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -973,7 +973,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -999,7 +999,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -1010,7 +1010,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1019,7 +1019,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1044,7 +1044,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1053,7 +1053,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1064,7 +1064,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -1088,7 +1088,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1097,7 +1097,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1119,7 +1119,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1128,7 +1128,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1155,7 +1155,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -1166,7 +1166,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1175,7 +1175,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1186,7 +1186,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -1208,7 +1208,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);
@@ -1219,7 +1219,7 @@ L10:
                         aa = crealf(A[l]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1228,7 +1228,7 @@ L10:
                         aa = crealf(A[l + 1]);
                         if (aa != ZERO) {
                             if (scale < aa) {
-                                s = ONE + s * (scale / aa) * (scale / aa);
+                                s = ONE + s * ((scale / aa) * (scale / aa));
                                 scale = aa;
                             } else {
                                 s = s + (aa / scale) * (aa / scale);
@@ -1239,7 +1239,7 @@ L10:
                     aa = crealf(A[l]);
                     if (aa != ZERO) {
                         if (scale < aa) {
-                            s = ONE + s * (scale / aa) * (scale / aa);
+                            s = ONE + s * ((scale / aa) * (scale / aa));
                             scale = aa;
                         } else {
                             s = s + (aa / scale) * (aa / scale);

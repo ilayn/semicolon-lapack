@@ -183,7 +183,7 @@ void slaqps(const INT m, const INT n, const INT offset, const INT nb,
                     temp = fabsf(A[rk + j * lda]) / vn1[j];
                     temp = (1.0f + temp) * (1.0f - temp);
                     if (temp < 0.0f) temp = 0.0f;
-                    temp2 = temp * (vn1[j] / vn2[j]) * (vn1[j] / vn2[j]);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
                         vn2[j] = (f32)lsticc;
                         lsticc = j;

@@ -695,9 +695,9 @@ gen_done:
         for (INT j = 0; j < n; j++) {
             f32 d1 = fabsf(alphr1[j] - alphr3[j]) +
                      fabsf(alphi1[j] - alphi3[j]);
-            if (d1 > temp1) temp1 = d1;
+            temp1 = (temp1 > d1) ? temp1 : d1;
             f32 d2 = fabsf(beta1[j] - beta3[j]);
-            if (d2 > temp2) temp2 = d2;
+            temp2 = (temp2 > d2) ? temp2 : d2;
         }
 
         f32 denom1 = ulp * ((temp1 > anorm) ? temp1 : anorm);

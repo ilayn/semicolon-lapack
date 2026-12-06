@@ -108,10 +108,10 @@ void dget22(const char* transa, const char* transe, const char* transw,
                 /* Complex eigenvector */
                 for (INT j = 0; j < n; j++) {
                     f64 val = fabs(E[j + jvec * lde]) + fabs(E[j + (jvec + 1) * lde]);
-                    if (val > temp1) temp1 = val;
+                    temp1 = (temp1 > val) ? temp1 : val;
                 }
-                if (temp1 < enrmin) enrmin = temp1;
-                if (temp1 > enrmax) enrmax = temp1;
+                enrmin = (enrmin < temp1) ? enrmin : temp1;
+                enrmax = (enrmax > temp1) ? enrmax : temp1;
                 ipair = 2;
             } else if (ipair == 2) {
                 ipair = 0;
@@ -119,10 +119,10 @@ void dget22(const char* transa, const char* transe, const char* transw,
                 /* Real eigenvector */
                 for (INT j = 0; j < n; j++) {
                     f64 val = fabs(E[j + jvec * lde]);
-                    if (val > temp1) temp1 = val;
+                    temp1 = (temp1 > val) ? temp1 : val;
                 }
-                if (temp1 < enrmin) enrmin = temp1;
-                if (temp1 > enrmax) enrmax = temp1;
+                enrmin = (enrmin < temp1) ? enrmin : temp1;
+                enrmax = (enrmax > temp1) ? enrmax : temp1;
                 ipair = 0;
             }
         }
@@ -140,21 +140,21 @@ void dget22(const char* transa, const char* transe, const char* transw,
 
                 if (ipair == 1) {
                     f64 val = fabs(E[j + jvec * lde]) + fabs(E[j + (jvec + 1) * lde]);
-                    if (val > work[jvec]) work[jvec] = val;
+                    work[jvec] = (work[jvec] > val) ? work[jvec] : val;
                     work[jvec + 1] = work[jvec];
                 } else if (ipair == 2) {
                     ipair = 0;
                 } else {
                     f64 val = fabs(E[j + jvec * lde]);
-                    if (val > work[jvec]) work[jvec] = val;
+                    work[jvec] = (work[jvec] > val) ? work[jvec] : val;
                     ipair = 0;
                 }
             }
         }
 
         for (INT jvec = 0; jvec < n; jvec++) {
-            if (work[jvec] < enrmin) enrmin = work[jvec];
-            if (work[jvec] > enrmax) enrmax = work[jvec];
+            enrmin = (enrmin < work[jvec]) ? enrmin : work[jvec];
+            enrmax = (enrmax > work[jvec]) ? enrmax : work[jvec];
         }
     }
 

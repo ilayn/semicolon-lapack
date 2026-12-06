@@ -114,9 +114,7 @@ void dqrt16(const char* trans, const INT m, const INT n, const INT nrhs,
         } else {
             INT maxmn = (m > n) ? m : n;
             f64 temp = ((bnorm / anorm) / xnorm) / ((f64)maxmn * eps);
-            if (temp > *resid) {
-                *resid = temp;
-            }
+            *resid = (*resid > temp) ? *resid : temp;
         }
     }
 }

@@ -134,7 +134,7 @@ f64 zlanhe(
             if (creal(A[i + i * lda]) != 0.0) {
                 absa = fabs(creal(A[i + i * lda]));
                 if (scale < absa) {
-                    sum = 1.0 + sum * (scale / absa) * (scale / absa);
+                    sum = 1.0 + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);

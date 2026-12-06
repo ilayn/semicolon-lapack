@@ -394,17 +394,17 @@ static void test_dggbal(void** state)
         for (INT i = 0; i < n; i++) {
             for (INT j = 0; j < n; j++) {
                 f64 diff = fabs(a[i + j * LDA] - ain[i + j * LDA]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
                 diff = fabs(b[i + j * LDA] - bin[i + j * LDA]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
         }
 
         for (INT i = 0; i < n; i++) {
             f64 diff = fabs(lscale[i] - c->lsclin[i]);
-            if (diff > vmax) vmax = diff;
+            vmax = (vmax > diff) ? vmax : diff;
             diff = fabs(rscale[i] - c->rsclin[i]);
-            if (diff > vmax) vmax = diff;
+            vmax = (vmax > diff) ? vmax : diff;
         }
 
         f64 maxnorm = anorm > bnorm ? anorm : bnorm;

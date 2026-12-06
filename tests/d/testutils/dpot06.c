@@ -117,7 +117,7 @@ void dpot06(const char* uplo, const INT n, const INT nrhs,
             *resid = 1.0 / eps;
         } else {
             f64 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) *resid = ratio;
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

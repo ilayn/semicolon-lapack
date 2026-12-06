@@ -53,7 +53,7 @@ void sstech(const INT n, const f32* const restrict A,
     /* Compute maximum absolute eigenvalue */
     f32 mx = fabsf(eig[0]);
     for (INT i = 1; i < n; i++) {
-        mx = fmaxf(mx, fabsf(eig[i]));
+        mx = (mx > fabsf(eig[i])) ? mx : fabsf(eig[i]);
     }
     eps = fmaxf(eps * mx, unflep);
 

@@ -94,9 +94,9 @@ void dlaqp2(const INT m, const INT n, const INT offset,
                  * NOTE: The following lines follow from the analysis in
                  * LAPACK Working Note 176.
                  */
-                f64 temp = 1.0 - pow(fabs(A[offpi + j * lda]) / vn1[j], 2);
+                f64 temp = 1.0 - ((fabs(A[offpi + j * lda]) / vn1[j]) * (fabs(A[offpi + j * lda]) / vn1[j]));
                 temp = temp > 0.0 ? temp : 0.0;
-                f64 temp2 = temp * pow(vn1[j] / vn2[j], 2);
+                f64 temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                 if (temp2 <= tol3z) {
                     if (offpi < m - 1) {
                         vn1[j] = cblas_dnrm2(m - offpi - 1,

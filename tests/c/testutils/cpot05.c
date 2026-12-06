@@ -93,7 +93,7 @@ void cpot05(
         f32 diff = ZERO;
         for (INT i = 0; i < n; i++) {
             f32 d = cabs1f(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -107,7 +107,7 @@ void cpot05(
 
         if (diff / xnorm <= ferr[j]) {
             f32 tmp = (diff / xnorm) / ferr[j];
-            if (tmp > errbnd) errbnd = tmp;
+            errbnd = (errbnd > tmp) ? errbnd : tmp;
         } else {
             errbnd = ONE / eps;
         }
@@ -142,7 +142,7 @@ void cpot05(
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
         f32 np1 = (f32)(n + 1);
@@ -151,7 +151,7 @@ void cpot05(
         if (k == 0) {
             reslts[1] = tmp2;
         } else {
-            if (tmp2 > reslts[1]) reslts[1] = tmp2;
+            reslts[1] = (reslts[1] > tmp2) ? reslts[1] : tmp2;
         }
     }
 }

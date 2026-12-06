@@ -250,7 +250,7 @@ static void run_ddrvgt_single(INT n, INT imat, INT ifact, INT itran)
             ws->X[i] = 1.0f;
             sgttrs("N", n, 1, DLF, DF, DUF, DU2, ws->IWORK, ws->X, lda, &info);
             f32 colsum = cblas_sasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         if (anormo <= 0.0f || ainvnm <= 0.0f) {
@@ -266,7 +266,7 @@ static void run_ddrvgt_single(INT n, INT imat, INT ifact, INT itran)
             ws->X[i] = 1.0f;
             sgttrs("T", n, 1, DLF, DF, DUF, DU2, ws->IWORK, ws->X, lda, &info);
             f32 colsum = cblas_sasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         if (anormi <= 0.0f || ainvnm <= 0.0f) {

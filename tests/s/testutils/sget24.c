@@ -198,7 +198,7 @@ void sget24(const INT comp, const INT jtype, const f32 thresh,
             result[1 + rsub] = (wnorm / anorm) / (n * ulp);
         } else {
             if (anorm < ONE) {
-                result[1 + rsub] = (fminf(wnorm, n * anorm) / anorm) / (n * ulp);
+                result[1 + rsub] = (((wnorm < n * anorm) ? wnorm : n * anorm) / anorm) / (n * ulp);
             } else {
                 result[1 + rsub] = fminf(wnorm / anorm, (f32)n) / (n * ulp);
             }
@@ -223,10 +223,12 @@ void sget24(const INT comp, const INT jtype, const f32 thresh,
             if (H[(i + 1) + i * lda] != ZERO) {
                 tmp = sqrtf(fabsf(H[(i + 1) + i * lda])) *
                       sqrtf(fabsf(H[i + (i + 1) * lda]));
-                result[3 + rsub] = fmaxf(result[3 + rsub],
-                    fabsf(wi[i] - tmp) / fmaxf(ulp * tmp, smlnum));
-                result[3 + rsub] = fmaxf(result[3 + rsub],
-                    fabsf(wi[i + 1] + tmp) / fmaxf(ulp * tmp, smlnum));
+                result[3 + rsub] =
+                    (result[3 + rsub] > fabsf(wi[i] - tmp) / fmaxf(ulp * tmp, smlnum))
+                    ? result[3 + rsub] : fabsf(wi[i] - tmp) / fmaxf(ulp * tmp, smlnum);
+                result[3 + rsub] =
+                    (result[3 + rsub] > fabsf(wi[i + 1] + tmp) / fmaxf(ulp * tmp, smlnum))
+                    ? result[3 + rsub] : fabsf(wi[i + 1] + tmp) / fmaxf(ulp * tmp, smlnum);
             } else if (i > 0) {
                 if (H[(i + 1) + i * lda] == ZERO && H[i + (i - 1) * lda] == ZERO &&
                     wi[i] != ZERO)

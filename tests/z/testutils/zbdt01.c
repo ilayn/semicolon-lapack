@@ -80,9 +80,7 @@ void zbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f64 colsum = cblas_dzasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else if (kd < 0) {
 
@@ -100,9 +98,7 @@ void zbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f64 colsum = cblas_dzasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
 
@@ -120,9 +116,7 @@ void zbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f64 colsum = cblas_dzasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     } else {
@@ -141,9 +135,7 @@ void zbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f64 colsum = cblas_dzasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
             for (j = 0; j < n; j++) {
@@ -159,9 +151,7 @@ void zbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f64 colsum = cblas_dzasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     }
@@ -178,7 +168,7 @@ void zbdt01(const INT m, const INT n, const INT kd,
             *resid = (*resid / anorm) / ((f64)n * eps);
         } else {
             if (anorm < ONE) {
-                f64 tmp = fmin(*resid, (f64)n * anorm);
+                f64 tmp = (*resid < (f64)n * anorm) ? *resid : (f64)n * anorm;
                 *resid = (tmp / anorm) / ((f64)n * eps);
             } else {
                 f64 tmp = fmin(*resid / anorm, (f64)n);

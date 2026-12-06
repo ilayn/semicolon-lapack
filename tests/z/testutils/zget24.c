@@ -178,7 +178,7 @@ void zget24(const INT comp, const INT jtype, const f64 thresh,
             result[1 + rsub] = (wnorm / anorm) / (n * ulp);
         } else {
             if (anorm < ONE) {
-                result[1 + rsub] = (fmin(wnorm, n * anorm) / anorm) / (n * ulp);
+                result[1 + rsub] = (((wnorm < n * anorm) ? wnorm : n * anorm) / anorm) / (n * ulp);
             } else {
                 result[1 + rsub] = fmin(wnorm / anorm, (f64)n) / (n * ulp);
             }

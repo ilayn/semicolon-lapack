@@ -58,7 +58,7 @@ static void check_larf(larf_fn fn, INT unit)
                 for (INT j = 0; j < NN; j++) {
                     for (INT i = 0; i < MM; i++) {
                         C[i + j * MM] = sin(1.0 + i + 3.0 * j);
-                        cmax = fmax(cmax, fabs(C[i + j * MM]));
+                        cmax = (cmax > fabs(C[i + j * MM])) ? cmax : fabs(C[i + j * MM]);
                     }
                 }
                 for (INT j = 0; j < NN; j++) {

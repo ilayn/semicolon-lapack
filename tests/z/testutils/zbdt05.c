@@ -49,9 +49,7 @@ void zbdt05(const INT m, const INT n, const c128* const restrict A, const INT ld
     for (i = 0; i < ns; i++) {
         work[j + i] = work[j + i] + CMPLX(S[i], ZERO);
         f64 colsum = cblas_dzasum(ns, &work[j], 1);
-        if (colsum > *resid) {
-            *resid = colsum;
-        }
+        *resid = (*resid > colsum) ? *resid : colsum;
         j += ns;
     }
 
@@ -63,7 +61,7 @@ void zbdt05(const INT m, const INT n, const c128* const restrict A, const INT ld
             *resid = (*resid / anorm) / ((f64)n * eps);
         } else {
             if (anorm < ONE) {
-                f64 tmp = fmin(*resid, (f64)n * anorm);
+                f64 tmp = (*resid < (f64)n * anorm) ? *resid : (f64)n * anorm;
                 *resid = (tmp / anorm) / ((f64)n * eps);
             } else {
                 f64 tmp = fmin(*resid / anorm, (f64)n);

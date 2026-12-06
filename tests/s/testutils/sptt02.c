@@ -70,7 +70,8 @@ void sptt02(
         if (xnorm <= ZERO) {
             *resid = ONE / eps;
         } else {
-            *resid = fmaxf(*resid, ((bnorm / anorm) / xnorm) / eps);
+            *resid = (*resid > ((bnorm / anorm) / xnorm) / eps)
+                     ? *resid : ((bnorm / anorm) / xnorm) / eps;
         }
     }
 }

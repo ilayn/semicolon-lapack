@@ -210,7 +210,7 @@ static void run_zdrvgt_single(INT n, INT imat, INT ifact, INT itran)
             ws->X[i] = CMPLXF(1.0f, 0.0f);
             cgttrs("N", n, 1, DLF, DF, DUF, DU2, ws->IWORK, ws->X, lda, &info);
             f32 colsum = cblas_scasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         if (anormo <= 0.0f || ainvnm <= 0.0f) {
@@ -225,7 +225,7 @@ static void run_zdrvgt_single(INT n, INT imat, INT ifact, INT itran)
             ws->X[i] = CMPLXF(1.0f, 0.0f);
             cgttrs("C", n, 1, DLF, DF, DUF, DU2, ws->IWORK, ws->X, lda, &info);
             f32 colsum = cblas_scasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         if (anormi <= 0.0f || ainvnm <= 0.0f) {

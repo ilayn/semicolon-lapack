@@ -116,7 +116,8 @@ void zunt03(const char* rc, const INT mu, const INT mv, const INT n,
             }
             s = sv / su;
             for (j = 0; j < n; j++) {
-                res1 = fmax(res1, cabs(U[i + j * ldu] - s * V[i + j * ldv]));
+                res1 = (res1 > cabs(U[i + j * ldu] - s * V[i + j * ldv]))
+                       ? res1 : cabs(U[i + j * ldu] - s * V[i + j * ldv]);
             }
         }
         res1 = res1 / ((f64)n * ulp);
@@ -146,7 +147,8 @@ void zunt03(const char* rc, const INT mu, const INT mv, const INT n,
             }
             s = sv / su;
             for (j = 0; j < n; j++) {
-                res1 = fmax(res1, cabs(U[j + i * ldu] - s * V[j + i * ldv]));
+                res1 = (res1 > cabs(U[j + i * ldu] - s * V[j + i * ldv]))
+                       ? res1 : cabs(U[j + i * ldu] - s * V[j + i * ldv]);
             }
         }
         res1 = res1 / ((f64)n * ulp);

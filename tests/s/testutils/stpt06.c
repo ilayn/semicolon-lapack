@@ -39,8 +39,8 @@ void stpt06(const f32 rcond, const f32 rcondc,
     f32 anorm, bignum, eps, rmax, rmin, smlnum;
 
     eps = slamch("E");
-    rmax = fmaxf(rcond, rcondc);
-    rmin = fminf(rcond, rcondc);
+    rmax = (rcond > rcondc) ? rcond : rcondc;
+    rmin = (rcond < rcondc) ? rcond : rcondc;
 
     /* Do the easy cases first */
     if (rmin < ZERO) {
@@ -62,6 +62,6 @@ void stpt06(const f32 rcond, const f32 rcondc,
         bignum = ONE / smlnum;
         anorm = slantp("M", uplo, diag, n, AP, work);
 
-        *rat = rmax * fminf(bignum / fmaxf(ONE, anorm), ONE / eps);
+        *rat = rmax * fminf(bignum / ((ONE > anorm) ? ONE : anorm), ONE / eps);
     }
 }

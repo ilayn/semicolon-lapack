@@ -76,9 +76,7 @@ void cgtt02(const char* trans, const INT n, const INT nrhs,
             *resid = ONE / eps;
         } else {
             f32 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

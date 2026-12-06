@@ -455,14 +455,14 @@ static void run_zchkhb2stg_single(zchkhb2stg_params_t* params)
             f32 ad1 = fabsf(D1[j]);
             f32 ad2 = fabsf(D2[j]);
             f32 ad3 = fabsf(D3[j]);
-            if (ad1 > temp1) temp1 = ad1;
-            if (ad2 > temp1) temp1 = ad2;
+            temp1 = (temp1 > ad1) ? temp1 : ad1;
+            temp1 = (temp1 > ad2) ? temp1 : ad2;
             f32 diff12 = fabsf(D1[j] - D2[j]);
-            if (diff12 > temp2) temp2 = diff12;
-            if (ad1 > temp3) temp3 = ad1;
-            if (ad3 > temp3) temp3 = ad3;
+            temp2 = (temp2 > diff12) ? temp2 : diff12;
+            temp3 = (temp3 > ad1) ? temp3 : ad1;
+            temp3 = (temp3 > ad3) ? temp3 : ad3;
             f32 diff13 = fabsf(D1[j] - D3[j]);
-            if (diff13 > temp4) temp4 = diff13;
+            temp4 = (temp4 > diff13) ? temp4 : diff13;
         }
 
         f32 denom5 = unfl > ulp * (temp1 > temp2 ? temp1 : temp2)

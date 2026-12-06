@@ -468,17 +468,17 @@ static void test_zggbal(void** state)
         for (INT i = 0; i < n; i++) {
             for (INT j = 0; j < n; j++) {
                 f32 diff = cabsf(a[i + j * LDA] - ain[i + j * LDA]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
                 diff = cabsf(b[i + j * LDA] - bin[i + j * LDA]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
         }
 
         for (INT i = 0; i < n; i++) {
             f32 diff = fabsf(lscale[i] - c->lsclin[i]);
-            if (diff > vmax) vmax = diff;
+            vmax = (vmax > diff) ? vmax : diff;
             diff = fabsf(rscale[i] - c->rsclin[i]);
-            if (diff > vmax) vmax = diff;
+            vmax = (vmax > diff) ? vmax : diff;
         }
 
         f32 maxnorm = anorm > bnorm ? anorm : bnorm;

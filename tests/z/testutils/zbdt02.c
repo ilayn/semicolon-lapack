@@ -60,8 +60,7 @@ void zbdt02(const INT m, const INT n,
         cblas_zgemv(CblasColMajor, CblasNoTrans, m, m, &CNEGONE, U, ldu,
                     &C[j * ldc], 1, &CONE, work, 1);
         f64 colsum = cblas_dzasum(m, work, 1);
-        if (colsum > *resid)
-            *resid = colsum;
+        *resid = (*resid > colsum) ? *resid : colsum;
     }
 
     /* Compute norm of B. */
@@ -75,7 +74,7 @@ void zbdt02(const INT m, const INT n,
             *resid = (*resid / bnorm) / (realmn * eps);
         } else {
             if (bnorm < ONE) {
-                f64 tmp = fmin(*resid, realmn * bnorm);
+                f64 tmp = (*resid < realmn * bnorm) ? *resid : realmn * bnorm;
                 *resid = (tmp / bnorm) / (realmn * eps);
             } else {
                 f64 tmp = fmin(*resid / bnorm, realmn);

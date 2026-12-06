@@ -407,12 +407,12 @@ gen_ok:
             INT ilabad = 0;
             f32 temp2;
             if (g_ws->alphai[j] == 0.0f) {
-                temp2 = (fabsf(g_ws->alphar[j] - g_ws->S[j + j * lda]) /
-                         fmaxf(safmin, fmaxf(fabsf(g_ws->alphar[j]),
-                              fabsf(g_ws->S[j + j * lda]))) +
-                         fabsf(g_ws->beta[j] - g_ws->T[j + j * lda]) /
-                         fmaxf(safmin, fmaxf(fabsf(g_ws->beta[j]),
-                              fabsf(g_ws->T[j + j * lda])))) / ulp;
+                f32 temp3 = (safmin > fabsf(g_ws->alphar[j])) ? safmin : fabsf(g_ws->alphar[j]);
+                temp3 = (temp3 > fabsf(g_ws->S[j + j * lda])) ? temp3 : fabsf(g_ws->S[j + j * lda]);
+                f32 temp4 = (safmin > fabsf(g_ws->beta[j])) ? safmin : fabsf(g_ws->beta[j]);
+                temp4 = (temp4 > fabsf(g_ws->T[j + j * lda])) ? temp4 : fabsf(g_ws->T[j + j * lda]);
+                temp2 = (fabsf(g_ws->alphar[j] - g_ws->S[j + j * lda]) / temp3 +
+                         fabsf(g_ws->beta[j] - g_ws->T[j + j * lda]) / temp4) / ulp;
 
                 if (j < n - 1) {
                     if (g_ws->S[(j + 1) + j * lda] != 0.0f) {
@@ -462,7 +462,7 @@ gen_ok:
                     temp2 = ulpinv;
                 }
             }
-            temp1 = fmaxf(temp1, temp2);
+            temp1 = (temp1 > temp2) ? temp1 : temp2;
             if (ilabad) {
                 fprintf(stderr, "S not in Schur form at eigenvalue %d, "
                               "N=%d JTYPE=%d\n", j + 1, n, jtype);

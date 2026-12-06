@@ -39,8 +39,8 @@ void dtpt06(const f64 rcond, const f64 rcondc,
     f64 anorm, bignum, eps, rmax, rmin, smlnum;
 
     eps = dlamch("E");
-    rmax = fmax(rcond, rcondc);
-    rmin = fmin(rcond, rcondc);
+    rmax = (rcond > rcondc) ? rcond : rcondc;
+    rmin = (rcond < rcondc) ? rcond : rcondc;
 
     /* Do the easy cases first */
     if (rmin < ZERO) {
@@ -62,6 +62,6 @@ void dtpt06(const f64 rcond, const f64 rcondc,
         bignum = ONE / smlnum;
         anorm = dlantp("M", uplo, diag, n, AP, work);
 
-        *rat = rmax * fmin(bignum / fmax(ONE, anorm), ONE / eps);
+        *rat = rmax * fmin(bignum / ((ONE > anorm) ? ONE : anorm), ONE / eps);
     }
 }

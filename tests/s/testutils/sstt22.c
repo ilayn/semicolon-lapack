@@ -62,9 +62,11 @@ void sstt22(const INT n, const INT m, const INT kband,
     if (n > 1) {
         anorm = fabsf(AD[0]) + fabsf(AE[0]);
         for (j = 1; j < n - 1; j++) {
-            anorm = fmaxf(anorm, fabsf(AD[j]) + fabsf(AE[j]) + fabsf(AE[j - 1]));
+            anorm = (anorm > fabsf(AD[j]) + fabsf(AE[j]) + fabsf(AE[j - 1]))
+                    ? anorm : fabsf(AD[j]) + fabsf(AE[j]) + fabsf(AE[j - 1]);
         }
-        anorm = fmaxf(anorm, fabsf(AD[n - 1]) + fabsf(AE[n - 2]));
+        anorm = (anorm > fabsf(AD[n - 1]) + fabsf(AE[n - 2]))
+                ? anorm : fabsf(AD[n - 1]) + fabsf(AE[n - 2]);
     } else {
         anorm = fabsf(AD[0]);
     }
@@ -98,7 +100,8 @@ void sstt22(const INT n, const INT m, const INT kband,
         result[0] = (wnorm / anorm) / ((f32)m * ulp);
     } else {
         if (anorm < ONE) {
-            result[0] = (fminf(wnorm, (f32)m * anorm) / anorm) / ((f32)m * ulp);
+            result[0] = (((wnorm < (f32)m * anorm)
+                          ? wnorm : (f32)m * anorm) / anorm) / ((f32)m * ulp);
         } else {
             result[0] = fminf(wnorm / anorm, (f32)m) / ((f32)m * ulp);
         }
@@ -114,6 +117,6 @@ void sstt22(const INT n, const INT m, const INT kband,
         work[j + j * m] = work[j + j * m] - ONE;
     }
 
-    result[1] = fminf((f32)m,
-                     slange("1", m, m, work, m, &work[m * ldwork])) / ((f32)m * ulp);
+    f32 tmp = slange("1", m, m, work, m, &work[m * ldwork]);
+    result[1] = (((f32)m < tmp) ? (f32)m : tmp) / ((f32)m * ulp);
 }

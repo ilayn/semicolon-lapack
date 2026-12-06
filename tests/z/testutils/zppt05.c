@@ -99,7 +99,7 @@ void zppt05(const char* uplo, const INT n, const INT nrhs,
         diff = 0.0;
         for (i = 0; i < n; i++) {
             f64 d = cabs1(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > 1.0) {
@@ -113,7 +113,7 @@ void zppt05(const char* uplo, const INT n, const INT nrhs,
 
         if (diff / xnorm <= FERR[j]) {
             f64 ratio = (diff / xnorm) / FERR[j];
-            if (ratio > errbnd) errbnd = ratio;
+            errbnd = (errbnd > ratio) ? errbnd : ratio;
         } else {
             errbnd = 1.0 / eps;
         }
@@ -152,7 +152,7 @@ void zppt05(const char* uplo, const INT n, const INT nrhs,
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
         f64 denom = (n + 1) * unfl;
@@ -161,7 +161,7 @@ void zppt05(const char* uplo, const INT n, const INT nrhs,
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            if (tmp > reslts[1]) reslts[1] = tmp;
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

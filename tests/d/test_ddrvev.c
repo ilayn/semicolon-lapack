@@ -455,12 +455,14 @@ static void run_ddrvev_single(ddrvev_params_t* params)
         wdif = 0.0;
         for (INT j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(fabs(WR[j]) + fabs(WI[j]),
-                                   fabs(WR1[k]) + fabs(WI1[k])));
-            wdif = fmax(wdif, fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]));
+            wnrm = (wnrm > fabs(WR[j]) + fabs(WI[j])) ? wnrm : fabs(WR[j]) + fabs(WI[j]);
+            wnrm = (wnrm > fabs(WR1[k]) + fabs(WI1[k])) ? wnrm : fabs(WR1[k]) + fabs(WI1[k]);
+            wdif = (wdif > fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]))
+                   ? wdif : fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]);
         }
-        ws->result[4] = fmax(ws->result[4],
-                             wdif / fmax(unfl, ulp * (f64)n * fmax(wnrm, wdif)));
+        f64 temp = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        temp = wdif / ((unfl > temp) ? unfl : temp);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
     }
 
     /* ========== Test DGEEV with right eigenvectors only ========== */
@@ -479,12 +481,14 @@ static void run_ddrvev_single(ddrvev_params_t* params)
         wdif = 0.0;
         for (INT j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(fabs(WR[j]) + fabs(WI[j]),
-                                   fabs(WR1[k]) + fabs(WI1[k])));
-            wdif = fmax(wdif, fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]));
+            wnrm = (wnrm > fabs(WR[j]) + fabs(WI[j])) ? wnrm : fabs(WR[j]) + fabs(WI[j]);
+            wnrm = (wnrm > fabs(WR1[k]) + fabs(WI1[k])) ? wnrm : fabs(WR1[k]) + fabs(WI1[k]);
+            wdif = (wdif > fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]))
+                   ? wdif : fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]);
         }
-        ws->result[4] = fmax(ws->result[4],
-                             wdif / fmax(unfl, ulp * (f64)n * fmax(wnrm, wdif)));
+        f64 temp = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        temp = wdif / ((unfl > temp) ? unfl : temp);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
 
         /* Test 6: VR(full) = VR(partial) */
         ws->result[5] = 0.0;
@@ -513,12 +517,14 @@ static void run_ddrvev_single(ddrvev_params_t* params)
         wdif = 0.0;
         for (INT j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(fabs(WR[j]) + fabs(WI[j]),
-                                   fabs(WR1[k]) + fabs(WI1[k])));
-            wdif = fmax(wdif, fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]));
+            wnrm = (wnrm > fabs(WR[j]) + fabs(WI[j])) ? wnrm : fabs(WR[j]) + fabs(WI[j]);
+            wnrm = (wnrm > fabs(WR1[k]) + fabs(WI1[k])) ? wnrm : fabs(WR1[k]) + fabs(WI1[k]);
+            wdif = (wdif > fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]))
+                   ? wdif : fabs(WR[j] - WR1[k]) + fabs(WI[j] - WI1[k]);
         }
-        ws->result[4] = fmax(ws->result[4],
-                             wdif / fmax(unfl, ulp * (f64)n * fmax(wnrm, wdif)));
+        f64 temp = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        temp = wdif / ((unfl > temp) ? unfl : temp);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
 
         /* Test 7: VL(full) = VL(partial) */
         ws->result[6] = 0.0;

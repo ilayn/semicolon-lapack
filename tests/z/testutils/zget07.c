@@ -54,26 +54,20 @@ void zget07(
             diff = ZERO;
             for (i = 0; i < n; i++) {
                 f64 d = cabs1(X[i + j * ldx] - XACT[i + j * ldxact]);
-                if (d > diff) {
-                    diff = d;
-                }
+                diff = (diff > d) ? diff : d;
             }
 
             if (xnorm > ONE) {
                 if (diff / xnorm <= ferr[j]) {
                     f64 ratio = (diff / xnorm) / ferr[j];
-                    if (ratio > errbnd) {
-                        errbnd = ratio;
-                    }
+                    errbnd = (errbnd > ratio) ? errbnd : ratio;
                 } else {
                     errbnd = ONE / eps;
                 }
             } else if (diff <= ovfl * xnorm) {
                 if (diff / xnorm <= ferr[j]) {
                     f64 ratio = (diff / xnorm) / ferr[j];
-                    if (ratio > errbnd) {
-                        errbnd = ratio;
-                    }
+                    errbnd = (errbnd > ratio) ? errbnd : ratio;
                 } else {
                     errbnd = ONE / eps;
                 }
@@ -99,9 +93,7 @@ void zget07(
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) {
-                    axbi = tmp;
-                }
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
 
@@ -111,9 +103,7 @@ void zget07(
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            if (tmp > reslts[1]) {
-                reslts[1] = tmp;
-            }
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

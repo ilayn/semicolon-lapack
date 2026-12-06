@@ -75,6 +75,13 @@ LITERAL_OVERRIDES = {
     "test_dstedc_deflate.c": [
         ("(float)result[0], (float)result[1]", "(double)result[0], (double)result[1]"),
     ],
+    "test_dstedc_merge.c": [
+        ("(float)result[j]", "(double)result[j]"),
+    ],
+    "test_dstemr_range.c": [
+        ("(float)result[j]", "(double)result[j]"),
+        ("as from the reference SSTEMR.", "as from the reference DSTEMR."),
+    ],
     "dtsqr01.c": [               # TESTING/LIN/stsqr01.f GUARD
         ("-1.0e+300f", "-1.0e+37f"),
     ],

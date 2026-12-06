@@ -158,7 +158,7 @@ static void run_case(INT M, INT N)
                 w->EIGA[i] = w->REIGA[i];
                 w->EIGA[i + M] = w->IEIGA[i];
                 f32 r = sqrtf(w->REIGA[i] * w->REIGA[i] + w->IEIGA[i] * w->IEIGA[i]);
-                if (r > tmp) tmp = r;
+                tmp = (tmp > r) ? tmp : r;
             }
             /* Scale A to have the desirable spectral radius. */
             slascl("G", 0, 0, tmp, ONE, M, M, w->A, M, &info);

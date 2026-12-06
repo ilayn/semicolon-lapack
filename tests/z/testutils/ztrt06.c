@@ -39,8 +39,8 @@ void ztrt06(const f64 rcond, const f64 rcondc,
     f64 eps, smlnum, bignum, anorm, rmax, rmin;
 
     eps = dlamch("E");
-    rmax = fmax(rcond, rcondc);
-    rmin = fmin(rcond, rcondc);
+    rmax = (rcond > rcondc) ? rcond : rcondc;
+    rmin = (rcond < rcondc) ? rcond : rcondc;
 
     /* Do the easy cases first. */
     if (rmin < ZERO) {
@@ -62,6 +62,6 @@ void ztrt06(const f64 rcond, const f64 rcondc,
         bignum = ONE / smlnum;
         anorm = zlantr("M", uplo, diag, n, n, A, lda, rwork);
 
-        *rat = rmax * fmin(bignum / fmax(ONE, anorm), ONE / eps);
+        *rat = rmax * fmin(bignum / ((ONE > anorm) ? ONE : anorm), ONE / eps);
     }
 }

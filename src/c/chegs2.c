@@ -168,7 +168,7 @@ void chegs2(
                             A, lda);
                 cblas_caxpy(k, &ct, &B[k * ldb], 1, &A[k * lda], 1);
                 cblas_csscal(k, bkk, &A[k * lda], 1);
-                A[k + k * lda] = CMPLXF(akk * bkk * bkk, 0.0f);
+                A[k + k * lda] = CMPLXF(akk * (bkk * bkk), 0.0f);
             }
         } else {
             //
@@ -193,7 +193,7 @@ void chegs2(
                 clacgv(k, &B[k], ldb);
                 cblas_csscal(k, bkk, &A[k], lda);
                 clacgv(k, &A[k], lda);
-                A[k + k * lda] = CMPLXF(akk * bkk * bkk, 0.0f);
+                A[k + k * lda] = CMPLXF(akk * (bkk * bkk), 0.0f);
             }
         }
     }

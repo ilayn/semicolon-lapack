@@ -395,12 +395,18 @@ static void test_sdrgev_case(void** state)
            next two tests (Reference-LAPACK 1f7b0760a). */
         f32 result = 0.0f;
         for (INT j = 0; j < n; j++) {
-            result = fmaxf(result, fabsf(g_ws->alphar[j] - g_ws->alphr1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->alphar[j]), fabsf(g_ws->alphr1[j])), safmin));
-            result = fmaxf(result, fabsf(g_ws->alphai[j] - g_ws->alphi1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->alphai[j]), fabsf(g_ws->alphi1[j])), safmin));
-            result = fmaxf(result, fabsf(g_ws->beta[j] - g_ws->beta1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->beta[j]), fabsf(g_ws->beta1[j])), safmin));
+            f32 temp = fabsf(g_ws->alphar[j] - g_ws->alphr1[j]) /
+                       fmaxf((fabsf(g_ws->alphar[j]) > fabsf(g_ws->alphr1[j]))
+                            ? fabsf(g_ws->alphar[j]) : fabsf(g_ws->alphr1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabsf(g_ws->alphai[j] - g_ws->alphi1[j]) /
+                   fmaxf((fabsf(g_ws->alphai[j]) > fabsf(g_ws->alphi1[j]))
+                        ? fabsf(g_ws->alphai[j]) : fabsf(g_ws->alphi1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabsf(g_ws->beta[j] - g_ws->beta1[j]) /
+                   fmaxf((fabsf(g_ws->beta[j]) > fabsf(g_ws->beta1[j]))
+                        ? fabsf(g_ws->beta[j]) : fabsf(g_ws->beta1[j]), safmin);
+            result = (result > temp) ? result : temp;
         }
         assert_residual_below(result, THRESH);
 
@@ -420,12 +426,18 @@ static void test_sdrgev_case(void** state)
         }
         f32 result = 0.0f;
         for (INT j = 0; j < n; j++) {
-            result = fmaxf(result, fabsf(g_ws->alphar[j] - g_ws->alphr1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->alphar[j]), fabsf(g_ws->alphr1[j])), safmin));
-            result = fmaxf(result, fabsf(g_ws->alphai[j] - g_ws->alphi1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->alphai[j]), fabsf(g_ws->alphi1[j])), safmin));
-            result = fmaxf(result, fabsf(g_ws->beta[j] - g_ws->beta1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->beta[j]), fabsf(g_ws->beta1[j])), safmin));
+            f32 temp = fabsf(g_ws->alphar[j] - g_ws->alphr1[j]) /
+                       fmaxf((fabsf(g_ws->alphar[j]) > fabsf(g_ws->alphr1[j]))
+                            ? fabsf(g_ws->alphar[j]) : fabsf(g_ws->alphr1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabsf(g_ws->alphai[j] - g_ws->alphi1[j]) /
+                   fmaxf((fabsf(g_ws->alphai[j]) > fabsf(g_ws->alphi1[j]))
+                        ? fabsf(g_ws->alphai[j]) : fabsf(g_ws->alphi1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabsf(g_ws->beta[j] - g_ws->beta1[j]) /
+                   fmaxf((fabsf(g_ws->beta[j]) > fabsf(g_ws->beta1[j]))
+                        ? fabsf(g_ws->beta[j]) : fabsf(g_ws->beta1[j]), safmin);
+            result = (result > temp) ? result : temp;
         }
         for (INT j = 0; j < n; j++) {
             for (INT jc = 0; jc < n; jc++) {
@@ -451,12 +463,18 @@ static void test_sdrgev_case(void** state)
         }
         f32 result = 0.0f;
         for (INT j = 0; j < n; j++) {
-            result = fmaxf(result, fabsf(g_ws->alphar[j] - g_ws->alphr1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->alphar[j]), fabsf(g_ws->alphr1[j])), safmin));
-            result = fmaxf(result, fabsf(g_ws->alphai[j] - g_ws->alphi1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->alphai[j]), fabsf(g_ws->alphi1[j])), safmin));
-            result = fmaxf(result, fabsf(g_ws->beta[j] - g_ws->beta1[j]) /
-                          fmaxf(fmaxf(fabsf(g_ws->beta[j]), fabsf(g_ws->beta1[j])), safmin));
+            f32 temp = fabsf(g_ws->alphar[j] - g_ws->alphr1[j]) /
+                       fmaxf((fabsf(g_ws->alphar[j]) > fabsf(g_ws->alphr1[j]))
+                            ? fabsf(g_ws->alphar[j]) : fabsf(g_ws->alphr1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabsf(g_ws->alphai[j] - g_ws->alphi1[j]) /
+                   fmaxf((fabsf(g_ws->alphai[j]) > fabsf(g_ws->alphi1[j]))
+                        ? fabsf(g_ws->alphai[j]) : fabsf(g_ws->alphi1[j]), safmin);
+            result = (result > temp) ? result : temp;
+            temp = fabsf(g_ws->beta[j] - g_ws->beta1[j]) /
+                   fmaxf((fabsf(g_ws->beta[j]) > fabsf(g_ws->beta1[j]))
+                        ? fabsf(g_ws->beta[j]) : fabsf(g_ws->beta1[j]), safmin);
+            result = (result > temp) ? result : temp;
         }
         for (INT j = 0; j < n; j++) {
             for (INT jc = 0; jc < n; jc++) {

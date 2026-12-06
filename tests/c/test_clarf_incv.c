@@ -58,7 +58,7 @@ static void check_larf(larf_fn fn, INT unit)
                 for (INT j = 0; j < NN; j++) {
                     for (INT i = 0; i < MM; i++) {
                         C[i + j * MM] = CMPLXF(sinf(1.0f + i + 3.0f * j), cosf(2.0f * i - j));
-                        cmax = fmaxf(cmax, cabsf(C[i + j * MM]));
+                        cmax = (cmax > cabsf(C[i + j * MM])) ? cmax : cabsf(C[i + j * MM]);
                     }
                 }
                 for (INT j = 0; j < NN; j++) {

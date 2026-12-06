@@ -75,18 +75,18 @@ void stbt03(const char* uplo, const char* trans, const char* diag,
         if (uplo[0] == 'U' || uplo[0] == 'u') {
             for (j = 0; j < n; j++) {
                 f32 t = tscal * fabsf(AB[kd + j * ldab]) + cnorm[j];
-                if (t > tnorm) tnorm = t;
+                tnorm = (tnorm > t) ? tnorm : t;
             }
         } else {
             for (j = 0; j < n; j++) {
                 f32 t = tscal * fabsf(AB[j * ldab]) + cnorm[j];
-                if (t > tnorm) tnorm = t;
+                tnorm = (tnorm > t) ? tnorm : t;
             }
         }
     } else {
         for (j = 0; j < n; j++) {
             f32 t = tscal + cnorm[j];
-            if (t > tnorm) tnorm = t;
+            tnorm = (tnorm > t) ? tnorm : t;
         }
     }
 
@@ -106,7 +106,7 @@ void stbt03(const char* uplo, const char* trans, const char* diag,
     for (j = 0; j < nrhs; j++) {
         cblas_scopy(n, &X[j * ldx], 1, work, 1);
         ix = cblas_isamax(n, work, 1);
-        xnorm = fmaxf(ONE, fabsf(X[ix + j * ldx]));
+        xnorm = (ONE > fabsf(X[ix + j * ldx])) ? ONE : fabsf(X[ix + j * ldx]);
         xscal = (ONE / xnorm) / (f32)(kd + 1);
         cblas_sscal(n, xscal, work, 1);
         cblas_stbmv(CblasColMajor, cblas_uplo, cblas_trans, cblas_siag,
@@ -134,8 +134,6 @@ void stbt03(const char* uplo, const char* trans, const char* diag,
                 err = ONE / eps;
             }
         }
-        if (err > *resid) {
-            *resid = err;
-        }
+        *resid = (*resid > err) ? *resid : err;
     }
 }

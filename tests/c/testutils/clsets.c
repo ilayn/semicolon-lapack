@@ -136,14 +136,14 @@ void clsets(
             cget02("N", m, n, 1, A, lda, X, n, CF, m, rwork, &resid);
             if (isnan(resid)) {
                 result[0] = 1.0f / slamch("E");
-            } else if (resid > result[0]) {
-                result[0] = resid;
+            } else {
+                result[0] = (result[0] > resid) ? result[0] : resid;
             }
             cget02("N", p, n, 1, B, ldb, X, n, DF, p, rwork, &resid);
             if (isnan(resid)) {
                 result[1] = 1.0f / slamch("E");
-            } else if (resid > result[1]) {
-                result[1] = resid;
+            } else {
+                result[1] = (result[1] > resid) ? result[1] : resid;
             }
         }
     }

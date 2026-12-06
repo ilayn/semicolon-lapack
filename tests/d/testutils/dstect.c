@@ -41,7 +41,8 @@ void dstect(const INT n, const f64* a, const f64* b,
 
     mx = fabs(a[0]);
     for (i = 0; i < n - 1; i++) {
-        mx = fmax(mx, fmax(fabs(a[i + 1]), fabs(b[i])));
+        mx = (mx > fabs(a[i + 1])) ? mx : fabs(a[i + 1]);
+        mx = (mx > fabs(b[i])) ? mx : fabs(b[i]);
     }
 
     /* Handle easy cases, including zero matrix */

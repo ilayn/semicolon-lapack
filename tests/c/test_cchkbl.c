@@ -327,7 +327,7 @@ static void test_zgebal(void** state)
                 if (cabs1f(ainij) > temp) temp = cabs1f(ainij);
                 if (sfmin > temp) temp = sfmin;
                 f32 diff = cabs1f(aij - ainij) / temp;
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
         }
 
@@ -338,7 +338,7 @@ static void test_zgebal(void** state)
             if (fabsf(ei) > temp) temp = fabsf(ei);
             if (sfmin > temp) temp = sfmin;
             f32 diff = fabsf(si - ei) / temp;
-            if (diff > vmax) vmax = diff;
+            vmax = (vmax > diff) ? vmax : diff;
         }
 
         if (vmax > rmax) {

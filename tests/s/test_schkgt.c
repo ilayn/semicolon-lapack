@@ -351,7 +351,7 @@ static void run_dchkgt_single(INT n, INT imat)
                 for (INT j = 0; j < n; j++) {
                     sum += fabsf(ws->X[j]);
                 }
-                if (sum > ainvnm) ainvnm = sum;
+                ainvnm = (ainvnm > sum) ? ainvnm : sum;
             }
 
             /* Compute RCONDC = 1 / (norm(A) * norm(inv(A)) */

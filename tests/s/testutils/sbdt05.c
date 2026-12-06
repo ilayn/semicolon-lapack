@@ -87,9 +87,7 @@ void sbdt05(const INT m, const INT n, const f32* const restrict A, const INT lda
         for (INT k = 0; k < ns; k++) {
             colsum += fabsf(work[j + k]);
         }
-        if (colsum > *resid) {
-            *resid = colsum;
-        }
+        *resid = (*resid > colsum) ? *resid : colsum;
         j += ns;
     }
 
@@ -103,7 +101,7 @@ void sbdt05(const INT m, const INT n, const f32* const restrict A, const INT lda
             *resid = (*resid / anorm) / ((f32)n * eps);
         } else {
             if (anorm < ONE) {
-                f32 tmp = fminf(*resid, (f32)n * anorm);
+                f32 tmp = (*resid < (f32)n * anorm) ? *resid : (f32)n * anorm;
                 *resid = (tmp / anorm) / ((f32)n * eps);
             } else {
                 f32 tmp = fminf(*resid / anorm, (f32)n);

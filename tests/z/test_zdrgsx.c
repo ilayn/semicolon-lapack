@@ -261,12 +261,12 @@ static void test_builtin(void** state)
     ws->result[5] = 0.0;
 
     for (INT j = 0; j < mplusn; j++) {
-        f64 temp2 = (abs1(ws->alpha[j] - ws->AI[j + j * lda]) /
-                     fmax(smlnum, fmax(abs1(ws->alpha[j]),
-                                       abs1(ws->AI[j + j * lda]))) +
-                     abs1(ws->beta[j] - ws->BI[j + j * lda]) /
-                     fmax(smlnum, fmax(abs1(ws->beta[j]),
-                                       abs1(ws->BI[j + j * lda])))) / ulp;
+        f64 temp3 = (smlnum > abs1(ws->alpha[j])) ? smlnum : abs1(ws->alpha[j]);
+        temp3 = (temp3 > abs1(ws->AI[j + j * lda])) ? temp3 : abs1(ws->AI[j + j * lda]);
+        f64 temp4 = (smlnum > abs1(ws->beta[j])) ? smlnum : abs1(ws->beta[j]);
+        temp4 = (temp4 > abs1(ws->BI[j + j * lda])) ? temp4 : abs1(ws->BI[j + j * lda]);
+        f64 temp2 = (abs1(ws->alpha[j] - ws->AI[j + j * lda]) / temp3 +
+                     abs1(ws->beta[j] - ws->BI[j + j * lda]) / temp4) / ulp;
 
         if (j < mplusn - 1) {
             if (ws->AI[(j + 1) + j * lda] != 0.0)
@@ -276,7 +276,7 @@ static void test_builtin(void** state)
             if (ws->AI[j + (j - 1) * lda] != 0.0)
                 ws->result[4] = ulpinv;
         }
-        if (temp2 > temp1) temp1 = temp2;
+        temp1 = (temp1 > temp2) ? temp1 : temp2;
     }
     ws->result[5] = temp1;
 
@@ -310,8 +310,8 @@ static void test_builtin(void** state)
                 ws->result[7] = ulpinv;
         } else if ((diftru_val > thrsh2 * difest[1]) ||
                    (diftru_val * thrsh2 < difest[1])) {
-            ws->result[7] = fmax(diftru_val / difest[1],
-                                 difest[1] / diftru_val);
+            ws->result[7] = (diftru_val / difest[1] > difest[1] / diftru_val)
+                            ? diftru_val / difest[1] : difest[1] / diftru_val;
         }
     }
 
@@ -415,12 +415,12 @@ static void test_precomputed(void** state)
     ws->result[5] = 0.0;
 
     for (INT j = 0; j < mplusn; j++) {
-        f64 temp2 = (abs1(ws->alpha[j] - ws->AI[j + j * lda]) /
-                     fmax(smlnum, fmax(abs1(ws->alpha[j]),
-                                       abs1(ws->AI[j + j * lda]))) +
-                     abs1(ws->beta[j] - ws->BI[j + j * lda]) /
-                     fmax(smlnum, fmax(abs1(ws->beta[j]),
-                                       abs1(ws->BI[j + j * lda])))) / ulp;
+        f64 temp3 = (smlnum > abs1(ws->alpha[j])) ? smlnum : abs1(ws->alpha[j]);
+        temp3 = (temp3 > abs1(ws->AI[j + j * lda])) ? temp3 : abs1(ws->AI[j + j * lda]);
+        f64 temp4 = (smlnum > abs1(ws->beta[j])) ? smlnum : abs1(ws->beta[j]);
+        temp4 = (temp4 > abs1(ws->BI[j + j * lda])) ? temp4 : abs1(ws->BI[j + j * lda]);
+        f64 temp2 = (abs1(ws->alpha[j] - ws->AI[j + j * lda]) / temp3 +
+                     abs1(ws->beta[j] - ws->BI[j + j * lda]) / temp4) / ulp;
 
         if (j < mplusn - 1) {
             if (ws->AI[(j + 1) + j * lda] != 0.0)
@@ -430,7 +430,7 @@ static void test_precomputed(void** state)
             if (ws->AI[j + (j - 1) * lda] != 0.0)
                 ws->result[4] = ulpinv;
         }
-        if (temp2 > temp1) temp1 = temp2;
+        temp1 = (temp1 > temp2) ? temp1 : temp2;
     }
     ws->result[5] = temp1;
 
@@ -447,8 +447,8 @@ static void test_precomputed(void** state)
             ws->result[7] = ulpinv;
     } else if ((diftru_val > thrsh2 * difest[1]) ||
                (diftru_val * thrsh2 < difest[1])) {
-        ws->result[7] = fmax(diftru_val / difest[1],
-                             difest[1] / diftru_val);
+        ws->result[7] = (diftru_val / difest[1] > difest[1] / diftru_val)
+                        ? diftru_val / difest[1] : difest[1] / diftru_val;
     }
 
     ws->result[8] = 0.0;

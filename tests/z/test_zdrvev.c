@@ -413,11 +413,13 @@ static void run_zdrvev_single(zdrvev_params_t* params)
         wdif = 0.0;
         for (INT j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(cabs(W[j]), cabs(W1[k])));
-            wdif = fmax(wdif, cabs(W[j] - W1[k]));
+            wnrm = (wnrm > cabs(W[j])) ? wnrm : cabs(W[j]);
+            wnrm = (wnrm > cabs(W1[k])) ? wnrm : cabs(W1[k]);
+            wdif = (wdif > cabs(W[j] - W1[k])) ? wdif : cabs(W[j] - W1[k]);
         }
-        ws->result[4] = fmax(ws->result[4],
-                             wdif / fmax(unfl, ulp * (f64)n * fmax(wnrm, wdif)));
+        f64 temp = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        temp = wdif / ((unfl > temp) ? unfl : temp);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
     }
 
     /* ========== Test ZGEEV with right eigenvectors only ========== */
@@ -436,11 +438,13 @@ static void run_zdrvev_single(zdrvev_params_t* params)
         wdif = 0.0;
         for (INT j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(cabs(W[j]), cabs(W1[k])));
-            wdif = fmax(wdif, cabs(W[j] - W1[k]));
+            wnrm = (wnrm > cabs(W[j])) ? wnrm : cabs(W[j]);
+            wnrm = (wnrm > cabs(W1[k])) ? wnrm : cabs(W1[k]);
+            wdif = (wdif > cabs(W[j] - W1[k])) ? wdif : cabs(W[j] - W1[k]);
         }
-        ws->result[4] = fmax(ws->result[4],
-                             wdif / fmax(unfl, ulp * (f64)n * fmax(wnrm, wdif)));
+        f64 temp = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        temp = wdif / ((unfl > temp) ? unfl : temp);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
 
         /* Test 6: VR(full) = VR(partial) */
         ws->result[5] = 0.0;
@@ -469,11 +473,13 @@ static void run_zdrvev_single(zdrvev_params_t* params)
         wdif = 0.0;
         for (INT j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(cabs(W[j]), cabs(W1[k])));
-            wdif = fmax(wdif, cabs(W[j] - W1[k]));
+            wnrm = (wnrm > cabs(W[j])) ? wnrm : cabs(W[j]);
+            wnrm = (wnrm > cabs(W1[k])) ? wnrm : cabs(W1[k]);
+            wdif = (wdif > cabs(W[j] - W1[k])) ? wdif : cabs(W[j] - W1[k]);
         }
-        ws->result[4] = fmax(ws->result[4],
-                             wdif / fmax(unfl, ulp * (f64)n * fmax(wnrm, wdif)));
+        f64 temp = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        temp = wdif / ((unfl > temp) ? unfl : temp);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
 
         /* Test 7: VL(full) = VL(partial) */
         ws->result[6] = 0.0;

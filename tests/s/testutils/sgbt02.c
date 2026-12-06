@@ -121,9 +121,7 @@ void sgbt02(const char* trans, INT m, INT n, INT kl, INT ku, INT nrhs,
             *resid = ONE / eps;
         } else {
             f32 temp = ((bnorm / anorm) / xnorm) / eps;
-            if (temp > *resid) {
-                *resid = temp;
-            }
+            *resid = (*resid > temp) ? *resid : temp;
         }
     }
 }

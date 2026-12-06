@@ -307,7 +307,7 @@ static void run_zchkgt_single(INT n, INT imat)
                 for (INT j = 0; j < n; j++) {
                     sum += fabsf(crealf(ws->X[j])) + fabsf(cimagf(ws->X[j]));
                 }
-                if (sum > ainvnm) ainvnm = sum;
+                ainvnm = (ainvnm > sum) ? ainvnm : sum;
             }
 
             if (anorm <= ZERO || ainvnm <= ZERO) {

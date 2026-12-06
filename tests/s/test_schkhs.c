@@ -524,10 +524,10 @@ static void run_dchkhs_single(dchkhs_params_t* params)
             f32 w1mag = fabsf(wr1[j]) + fabsf(wi1[j]);
             f32 w2mag = fabsf(wr2[j]) + fabsf(wi2[j]);
             f32 wmax = (w1mag > w2mag) ? w1mag : w2mag;
-            if (wmax > temp1) temp1 = wmax;
+            temp1 = (temp1 > wmax) ? temp1 : wmax;
 
             f32 wdiff = fabsf(wr1[j] - wr2[j]) + fabsf(wi1[j] - wi2[j]);
-            if (wdiff > temp2) temp2 = wdiff;
+            temp2 = (temp2 > wdiff) ? temp2 : wdiff;
         }
         f32 denom = (temp1 > temp2) ? temp1 : temp2;
         denom = ulp * denom;
@@ -694,13 +694,14 @@ static void run_dchkhs_single(dchkhs_params_t* params)
             }
             sj = sj / fmaxf(xnorm * ynorm, unfl);
             INT k = perm[j];
-            temp1 = fmaxf(temp1, fmaxf(fabsf(wr1[j]) + fabsf(wi1[j]),
-                                     fabsf(wr3[k]) + fabsf(wi3[k])));
+            temp1 = (temp1 > fabsf(wr1[j]) + fabsf(wi1[j])) ? temp1 : fabsf(wr1[j]) + fabsf(wi1[j]);
+            temp1 = (temp1 > fabsf(wr3[k]) + fabsf(wi3[k])) ? temp1 : fabsf(wr3[k]) + fabsf(wi3[k]);
             if (sj >= rtulp)
-                temp2 = fmaxf(temp2, sj * (fabsf(wr1[j] - wr3[k]) +
-                                          fabsf(wi1[j] - wi3[k])));
+                temp2 = (temp2 > sj * (fabsf(wr1[j] - wr3[k]) + fabsf(wi1[j] - wi3[k])))
+                        ? temp2 : sj * (fabsf(wr1[j] - wr3[k]) + fabsf(wi1[j] - wi3[k]));
         }
-        result[10] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2)) / fmaxf(1.0f, (f32)n);
+        result[10] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                              ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2)) / fmaxf(1.0f, (f32)n);
     }
 
     /* Compute selected left eigenvectors and confirm they agree */

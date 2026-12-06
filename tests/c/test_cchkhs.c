@@ -520,10 +520,10 @@ static void run_zchkhs_single(zchkhs_params_t* params)
             f32 w1mag = cabsf(W1[j]);
             f32 w2mag = cabsf(W2[j]);
             f32 wmax = (w1mag > w2mag) ? w1mag : w2mag;
-            if (wmax > temp1) temp1 = wmax;
+            temp1 = (temp1 > wmax) ? temp1 : wmax;
 
             f32 wdiff = cabsf(W1[j] - W2[j]);
-            if (wdiff > temp2) temp2 = wdiff;
+            temp2 = (temp2 > wdiff) ? temp2 : wdiff;
         }
         f32 denom = (temp1 > temp2) ? temp1 : temp2;
         denom = ulp * denom;
@@ -637,11 +637,13 @@ static void run_zchkhs_single(zchkhs_params_t* params)
             cblas_cdotc_sub(n, &evectl[j * ldu], 1, &evectr[j * ldu], 1, &dot);
             f32 sj = cabsf(dot) / fmaxf(xnorm * ynorm, unfl);
             INT k = perm[j];
-            temp1 = fmaxf(temp1, fmaxf(cabsf(W1[j]), cabsf(W3[k])));
+            temp1 = (temp1 > cabsf(W1[j])) ? temp1 : cabsf(W1[j]);
+            temp1 = (temp1 > cabsf(W3[k])) ? temp1 : cabsf(W3[k]);
             if (sj >= rtulp)
-                temp2 = fmaxf(temp2, sj * cabsf(W1[j] - W3[k]));
+                temp2 = (temp2 > sj * cabsf(W1[j] - W3[k])) ? temp2 : sj * cabsf(W1[j] - W3[k]);
         }
-        result[10] = temp2 / fmaxf(unfl, ulp * fmaxf(temp1, temp2)) / fmaxf(1.0f, (f32)n);
+        result[10] = temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                              ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2)) / fmaxf(1.0f, (f32)n);
     }
 
     /* Compute selected left eigenvectors and confirm they agree */

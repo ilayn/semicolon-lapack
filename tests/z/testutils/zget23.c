@@ -135,8 +135,8 @@ void zget23(const INT comp, const INT isrt, const char* balanc,
     /* Do Test (3) */
     for (j = 0; j < n; j++) {
         tnrm = cblas_dznrm2(n, &VR[j * ldvr], 1);
-        result[2] = fmax(result[2],
-                         fmin(ulpinv, fabs(tnrm - ONE) / ulp));
+        v = (ulpinv < fabs(tnrm - ONE) / ulp) ? ulpinv : fabs(tnrm - ONE) / ulp;
+        result[2] = (result[2] > v) ? result[2] : v;
         vmx = ZERO;
         vrmx = ZERO;
         for (jj = 0; jj < n; jj++) {
@@ -154,8 +154,8 @@ void zget23(const INT comp, const INT isrt, const char* balanc,
     /* Do Test (4) */
     for (j = 0; j < n; j++) {
         tnrm = cblas_dznrm2(n, &VL[j * ldvl], 1);
-        result[3] = fmax(result[3],
-                         fmin(ulpinv, fabs(tnrm - ONE) / ulp));
+        v = (ulpinv < fabs(tnrm - ONE) / ulp) ? ulpinv : fabs(tnrm - ONE) / ulp;
+        result[3] = (result[3] > v) ? result[3] : v;
         vmx = ZERO;
         vrmx = ZERO;
         for (jj = 0; jj < n; jj++) {
@@ -195,11 +195,13 @@ void zget23(const INT comp, const INT isrt, const char* balanc,
         wdif = ZERO;
         for (j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(cabs(W[j]), cabs(W1[k])));
-            wdif = fmax(wdif, cabs(W[j] - W1[k]));
+            wnrm = (wnrm > cabs(W[j])) ? wnrm : cabs(W[j]);
+            wnrm = (wnrm > cabs(W1[k])) ? wnrm : cabs(W1[k]);
+            wdif = (wdif > cabs(W[j] - W1[k])) ? wdif : cabs(W[j] - W1[k]);
         }
-        result[4] = fmax(result[4],
-                         wdif / fmax(smlnum, ulp * (f64)n * fmax(wnrm, wdif)));
+        v = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        v = wdif / ((smlnum > v) ? smlnum : v);
+        result[4] = (result[4] > v) ? result[4] : v;
 
         /* Do Test (8) */
         if (!nobal) {
@@ -240,11 +242,13 @@ void zget23(const INT comp, const INT isrt, const char* balanc,
         wdif = ZERO;
         for (j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(cabs(W[j]), cabs(W1[k])));
-            wdif = fmax(wdif, cabs(W[j] - W1[k]));
+            wnrm = (wnrm > cabs(W[j])) ? wnrm : cabs(W[j]);
+            wnrm = (wnrm > cabs(W1[k])) ? wnrm : cabs(W1[k]);
+            wdif = (wdif > cabs(W[j] - W1[k])) ? wdif : cabs(W[j] - W1[k]);
         }
-        result[4] = fmax(result[4],
-                         wdif / fmax(smlnum, ulp * (f64)n * fmax(wnrm, wdif)));
+        v = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        v = wdif / ((smlnum > v) ? smlnum : v);
+        result[4] = (result[4] > v) ? result[4] : v;
 
         /* Do Test (6) */
         for (j = 0; j < n; j++) {
@@ -294,11 +298,13 @@ void zget23(const INT comp, const INT isrt, const char* balanc,
         wdif = ZERO;
         for (j = 0; j < n; j++) {
             INT k = perm[j];
-            wnrm = fmax(wnrm, fmax(cabs(W[j]), cabs(W1[k])));
-            wdif = fmax(wdif, cabs(W[j] - W1[k]));
+            wnrm = (wnrm > cabs(W[j])) ? wnrm : cabs(W[j]);
+            wnrm = (wnrm > cabs(W1[k])) ? wnrm : cabs(W1[k]);
+            wdif = (wdif > cabs(W[j] - W1[k])) ? wdif : cabs(W[j] - W1[k]);
         }
-        result[4] = fmax(result[4],
-                         wdif / fmax(smlnum, ulp * (f64)n * fmax(wnrm, wdif)));
+        v = ulp * (f64)n * ((wnrm > wdif) ? wnrm : wdif);
+        v = wdif / ((smlnum > v) ? smlnum : v);
+        result[4] = (result[4] > v) ? result[4] : v;
 
         /* Do Test (7) */
         for (j = 0; j < n; j++) {
@@ -409,7 +415,7 @@ label_190:
             } else {
                 vmax = ONE;
             }
-            result[9] = fmax(result[9], vmax);
+            result[9] = (result[9] > vmax) ? result[9] : vmax;
         }
 
         /* Compare condition numbers for eigenvalues
@@ -439,7 +445,7 @@ label_190:
             } else {
                 vmax = ONE;
             }
-            result[10] = fmax(result[10], vmax);
+            result[10] = (result[10] > vmax) ? result[10] : vmax;
         }
 label_250:
         ;

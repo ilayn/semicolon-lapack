@@ -479,7 +479,7 @@ static void test_zggbak(void** state)
         for (INT j = 0; j < m; j++)
             for (INT i = 0; i < m; i++) {
                 f32 diff = cabs1f(e[i + j * LD] - f[i + j * LD]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
 
         f32 maxnorm = anorm > bnorm ? anorm : bnorm;
@@ -503,7 +503,7 @@ static void test_zggbak(void** state)
         for (INT j = 0; j < m; j++)
             for (INT i = 0; i < m; i++) {
                 f32 diff = cabs1f(e[i + j * LD] - f[i + j * LD]);
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
 
         vmax = vmax / (eps * maxnorm);

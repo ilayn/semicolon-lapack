@@ -43,8 +43,8 @@ void dsvdct(const INT n, const f64* s, const f64* e, const f64 shift, INT* num)
     for (INT i = 0; i < n - 1; i++) {
         f64 as = fabs(s[i + 1]);
         f64 ae = fabs(e[i]);
-        if (as > mx) mx = as;
-        if (ae > mx) mx = ae;
+        mx = (mx > as) ? mx : as;
+        mx = (mx > ae) ? mx : ae;
     }
 
     if (mx == ZERO) {

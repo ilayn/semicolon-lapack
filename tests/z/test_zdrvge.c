@@ -324,7 +324,8 @@ static void run_zdrvge_single(INT n, INT imat, INT ifact, INT itran, INT iequed)
         }
     }
     f64 rpvgrw_svx = ws->RWORK[2 * NRHS];
-    result[6] = fabs(rpvgrw - rpvgrw_svx) / fmax(rpvgrw_svx, rpvgrw) / dlamch("E");
+    result[6] = fabs(rpvgrw - rpvgrw_svx) / ((rpvgrw_svx > rpvgrw)
+                                             ? rpvgrw_svx : rpvgrw) / dlamch("E");
 
     INT k1;
     if (!prefac) {
