@@ -114,18 +114,14 @@ void sget07(
             diff = ZERO;
             for (i = 0; i < n; i++) {
                 f32 d = fabsf(X[i + j * ldx] - XACT[i + j * ldxact]);
-                if (d > diff) {
-                    diff = d;
-                }
+                diff = (diff > d) ? diff : d;
             }
 
             if (xnorm > ONE) {
                 // Normal case
                 if (diff / xnorm <= ferr[j]) {
                     f32 ratio = (diff / xnorm) / ferr[j];
-                    if (ratio > errbnd) {
-                        errbnd = ratio;
-                    }
+                    errbnd = (errbnd > ratio) ? errbnd : ratio;
                 } else {
                     errbnd = ONE / eps;
                 }
@@ -133,9 +129,7 @@ void sget07(
                 // Avoid overflow
                 if (diff / xnorm <= ferr[j]) {
                     f32 ratio = (diff / xnorm) / ferr[j];
-                    if (ratio > errbnd) {
-                        errbnd = ratio;
-                    }
+                    errbnd = (errbnd > ratio) ? errbnd : ratio;
                 } else {
                     errbnd = ONE / eps;
                 }
@@ -163,9 +157,7 @@ void sget07(
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) {
-                    axbi = tmp;
-                }
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
 
@@ -175,9 +167,7 @@ void sget07(
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            if (tmp > reslts[1]) {
-                reslts[1] = tmp;
-            }
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

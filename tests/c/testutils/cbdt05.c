@@ -49,9 +49,7 @@ void cbdt05(const INT m, const INT n, const c64* const restrict A, const INT lda
     for (i = 0; i < ns; i++) {
         work[j + i] = work[j + i] + CMPLXF(S[i], ZERO);
         f32 colsum = cblas_scasum(ns, &work[j], 1);
-        if (colsum > *resid) {
-            *resid = colsum;
-        }
+        *resid = (*resid > colsum) ? *resid : colsum;
         j += ns;
     }
 
@@ -63,7 +61,7 @@ void cbdt05(const INT m, const INT n, const c64* const restrict A, const INT lda
             *resid = (*resid / anorm) / ((f32)n * eps);
         } else {
             if (anorm < ONE) {
-                f32 tmp = fminf(*resid, (f32)n * anorm);
+                f32 tmp = (*resid < (f32)n * anorm) ? *resid : (f32)n * anorm;
                 *resid = (tmp / anorm) / ((f32)n * eps);
             } else {
                 f32 tmp = fminf(*resid / anorm, (f32)n);

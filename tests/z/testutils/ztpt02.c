@@ -91,9 +91,7 @@ void ztpt02(const char* uplo, const char* trans, const char* diag,
             *resid = ONE / eps;
         } else {
             f64 r = ((bnorm / anorm) / xnorm) / eps;
-            if (r > *resid) {
-                *resid = r;
-            }
+            *resid = (*resid > r) ? *resid : r;
         }
     }
 }

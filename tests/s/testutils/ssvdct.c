@@ -43,8 +43,8 @@ void ssvdct(const INT n, const f32* s, const f32* e, const f32 shift, INT* num)
     for (INT i = 0; i < n - 1; i++) {
         f32 as = fabsf(s[i + 1]);
         f32 ae = fabsf(e[i]);
-        if (as > mx) mx = as;
-        if (ae > mx) mx = ae;
+        mx = (mx > as) ? mx : as;
+        mx = (mx > ae) ? mx : ae;
     }
 
     if (mx == ZERO) {

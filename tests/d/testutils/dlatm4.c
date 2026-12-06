@@ -243,14 +243,16 @@ void dlatm4(const INT itype, const INT n, const INT nz1, const INT nz2,
                     /* Rotation on left */
                     cl = TWO * rng_uniform(state) - ONE;
                     sl = TWO * rng_uniform(state) - ONE;
-                    temp = ONE / fmax(safmin, sqrt(cl * cl + sl * sl));
+                    temp = ONE / ((safmin > sqrt(cl * cl + sl * sl))
+                                  ? safmin : sqrt(cl * cl + sl * sl));
                     cl = cl * temp;
                     sl = sl * temp;
 
                     /* Rotation on right */
                     cr = TWO * rng_uniform(state) - ONE;
                     sr = TWO * rng_uniform(state) - ONE;
-                    temp = ONE / fmax(safmin, sqrt(cr * cr + sr * sr));
+                    temp = ONE / ((safmin > sqrt(cr * cr + sr * sr))
+                                  ? safmin : sqrt(cr * cr + sr * sr));
                     cr = cr * temp;
                     sr = sr * temp;
 

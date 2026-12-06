@@ -37,11 +37,11 @@ void cstt21(const INT n, const INT kband,
         work[(n + 1) * j] = CMPLXF(AD[j], 0.0f);
         work[(n + 1) * j + 1] = CMPLXF(AE[j], 0.0f);
         f32 temp2 = fabsf(AE[j]);
-        anorm = fmaxf(anorm, fabsf(AD[j]) + temp1 + temp2);
+        anorm = (anorm > fabsf(AD[j]) + temp1 + temp2) ? anorm : fabsf(AD[j]) + temp1 + temp2;
         temp1 = temp2;
     }
     work[n * n - 1] = CMPLXF(AD[n - 1], 0.0f);
-    anorm = fmaxf(anorm, fabsf(AD[n - 1]) + temp1);
+    anorm = (anorm > fabsf(AD[n - 1]) + temp1) ? anorm : fabsf(AD[n - 1]) + temp1;
     anorm = fmaxf(anorm, unfl);
 
     for (INT j = 0; j < n; j++) {
@@ -64,7 +64,7 @@ void cstt21(const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f32 tmp = fminf(wnorm, (f32)n * anorm);
+            f32 tmp = (wnorm < (f32)n * anorm) ? wnorm : (f32)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f32 tmp = fminf(wnorm / anorm, (f32)n);
@@ -80,5 +80,5 @@ void cstt21(const INT n, const INT kband,
     }
 
     f32 tmp = clange("1", n, n, work, n, rwork);
-    result[1] = fminf((f32)n, tmp) / (n * ulp);
+    result[1] = (((f32)n < tmp) ? (f32)n : tmp) / (n * ulp);
 }

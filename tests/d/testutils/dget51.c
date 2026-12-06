@@ -93,7 +93,7 @@ void dget51(const INT itype, const INT n,
             *result = (wnorm / anorm) / (n * ulp);
         } else {
             if (anorm < ONE) {
-                *result = (fmin(wnorm, n * anorm) / anorm) / (n * ulp);
+                *result = (((wnorm < n * anorm) ? wnorm : n * anorm) / anorm) / (n * ulp);
             } else {
                 *result = fmin(wnorm / anorm, (f64)n) / (n * ulp);
             }

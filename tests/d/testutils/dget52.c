@@ -78,8 +78,8 @@ void dget52(const INT left, const INT n,
     f64 anorm = fmax(dlange(normab, n, n, A, lda, work), safmin);
     f64 bnorm = fmax(dlange(normab, n, n, B, ldb, work), safmin);
     f64 enorm = fmax(dlange("O", n, n, E, lde, work), ulp);
-    f64 alfmax = safmax / fmax(ONE, bnorm);
-    f64 betmax = safmax / fmax(ONE, anorm);
+    f64 alfmax = safmax / ((ONE > bnorm) ? ONE : bnorm);
+    f64 betmax = safmax / ((ONE > anorm) ? ONE : anorm);
 
     INT ilcplx = 0;
     for (INT jvec = 0; jvec < n; jvec++) {
@@ -91,15 +91,15 @@ void dget52(const INT left, const INT n,
             f64 sbeta = beta[jvec];
             if (salfi == ZERO) {
                 /* Real eigenvalue and -vector */
-                f64 abmax = fmax(fabs(salfr), fabs(sbeta));
+                f64 abmax = (fabs(salfr) > fabs(sbeta)) ? fabs(salfr) : fabs(sbeta);
                 if (fabs(salfr) > alfmax || fabs(sbeta) > betmax ||
                     abmax < ONE) {
                     f64 scale = ONE / fmax(abmax, safmin);
                     salfr = scale * salfr;
                     sbeta = scale * sbeta;
                 }
-                f64 scale = ONE / fmax(fabs(salfr) * bnorm,
-                                  fmax(fabs(sbeta) * anorm, safmin));
+                f64 scale = ONE / fmax((fabs(salfr) * bnorm > fabs(sbeta) * anorm)
+                                       ? fabs(salfr) * bnorm : fabs(sbeta) * anorm, safmin);
                 f64 acoef = scale * sbeta;
                 f64 bcoefr = scale * salfr;
                 cblas_dgemv(CblasColMajor, trans, n, n, acoef, A, lda,
@@ -115,7 +115,8 @@ void dget52(const INT left, const INT n,
                     result[0] = TEN / ulp;
                     return;
                 }
-                f64 abmax = fmax(fabs(salfr) + fabs(salfi), fabs(sbeta));
+                f64 abmax = (fabs(salfr) + fabs(salfi) > fabs(sbeta))
+                            ? fabs(salfr) + fabs(salfi) : fabs(sbeta);
                 if (fabs(salfr) + fabs(salfi) > alfmax ||
                     fabs(sbeta) > betmax || abmax < ONE) {
                     f64 scale = ONE / fmax(abmax, safmin);
@@ -123,8 +124,9 @@ void dget52(const INT left, const INT n,
                     salfi = scale * salfi;
                     sbeta = scale * sbeta;
                 }
-                f64 scale = ONE / fmax((fabs(salfr) + fabs(salfi)) * bnorm,
-                                  fmax(fabs(sbeta) * anorm, safmin));
+                f64 scale = ONE / fmax(((fabs(salfr) + fabs(salfi)) * bnorm > fabs(sbeta) * anorm)
+                                       ? (fabs(salfr) + fabs(salfi)) * bnorm
+                                       : fabs(sbeta) * anorm, safmin);
                 f64 acoef = scale * sbeta;
                 f64 bcoefr = scale * salfr;
                 f64 bcoefi = scale * salfi;
@@ -169,16 +171,16 @@ void dget52(const INT left, const INT n,
             f64 temp1 = ZERO;
             if (alphai[jvec] == ZERO) {
                 for (INT j = 0; j < n; j++) {
-                    temp1 = fmax(temp1, fabs(E[j + lde * jvec]));
+                    temp1 = (temp1 > fabs(E[j + lde * jvec])) ? temp1 : fabs(E[j + lde * jvec]);
                 }
-                enrmer = fmax(enrmer, fabs(temp1 - ONE));
+                enrmer = (enrmer > fabs(temp1 - ONE)) ? enrmer : fabs(temp1 - ONE);
             } else {
                 ilcplx = 1;
                 for (INT j = 0; j < n; j++) {
-                    temp1 = fmax(temp1, fabs(E[j + lde * jvec]) +
-                                       fabs(E[j + lde * (jvec + 1)]));
+                    temp1 = (temp1 > fabs(E[j + lde * jvec]) + fabs(E[j + lde * (jvec + 1)]))
+                            ? temp1 : fabs(E[j + lde * jvec]) + fabs(E[j + lde * (jvec + 1)]);
                 }
-                enrmer = fmax(enrmer, fabs(temp1 - ONE));
+                enrmer = (enrmer > fabs(temp1 - ONE)) ? enrmer : fabs(temp1 - ONE);
             }
         }
     }

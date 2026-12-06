@@ -347,10 +347,12 @@ static f64 eig_compare(const f64* D1, const f64* D2, INT count,
 {
     f64 temp1 = 0.0, temp2 = 0.0;
     for (INT j = 0; j < count; j++) {
-        temp1 = fmax(temp1, fmax(fabs(D1[j]), fabs(D2[j])));
-        temp2 = fmax(temp2, fabs(D1[j] - D2[j]));
+        temp1 = (temp1 > fabs(D1[j])) ? temp1 : fabs(D1[j]);
+        temp1 = (temp1 > fabs(D2[j])) ? temp1 : fabs(D2[j]);
+        temp2 = (temp2 > fabs(D1[j] - D2[j])) ? temp2 : fabs(D1[j] - D2[j]);
     }
-    return temp2 / fmax(unfl, ulp * fmax(temp1, temp2));
+    return temp2 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                    ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
 }
 
 /* ===== Main test function ===== */
@@ -734,10 +736,12 @@ static void test_zchkst2stg_case(void** state)
         temp1 = 0.0;
         temp2 = 0.0;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmax(temp1, fmax(fabs(D4[j]), fabs(D5[j])));
-            temp2 = fmax(temp2, fabs(D4[j] - D5[j]));
+            temp1 = (temp1 > fabs(D4[j])) ? temp1 : fabs(D4[j]);
+            temp1 = (temp1 > fabs(D5[j])) ? temp1 : fabs(D5[j]);
+            temp2 = (temp2 > fabs(D4[j] - D5[j])) ? temp2 : fabs(D4[j] - D5[j]);
         }
-        ws->result[15] = temp2 / fmax(unfl, 100.0 * ulp * fmax(temp1, temp2));
+        ws->result[15] = temp2 / ((unfl > 100.0 * ulp * ((temp1 > temp2) ? temp1 : temp2))
+                                  ? unfl : 100.0 * ulp * ((temp1 > temp2) ? temp1 : temp2));
     } else {
         ws->result[13] = 0.0;
         ws->result[14] = 0.0;
@@ -771,8 +775,8 @@ static void test_zchkst2stg_case(void** state)
 
         temp1 = 0.0;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmax(temp1, fabs(D4[j] - WR[n - j - 1]) /
-                    (abstol + fabs(D4[j])));
+            temp1 = (temp1 > fabs(D4[j] - WR[n - j - 1]) / (abstol + fabs(D4[j])))
+                    ? temp1 : fabs(D4[j] - WR[n - j - 1]) / (abstol + fabs(D4[j]));
         }
         ws->result[16] = temp1 / temp2;
     } else {
@@ -822,18 +826,18 @@ static void test_zchkst2stg_case(void** state)
     /* Compute VL, VU from WA1 (0-based indexing) */
     if (n > 0) {
         if (il != 0) {
-            vl = WA1[il] - fmax(0.5 * (WA1[il] - WA1[il - 1]),
-                           fmax(ulp * anorm, 2.0 * rtunfl));
+            vl = WA1[il] - fmax((0.5 * (WA1[il] - WA1[il - 1]) > ulp * anorm)
+                                ? 0.5 * (WA1[il] - WA1[il - 1]) : ulp * anorm, 2.0 * rtunfl);
         } else {
-            vl = WA1[0] - fmax(0.5 * (WA1[n - 1] - WA1[0]),
-                           fmax(ulp * anorm, 2.0 * rtunfl));
+            vl = WA1[0] - fmax((0.5 * (WA1[n - 1] - WA1[0]) > ulp * anorm)
+                               ? 0.5 * (WA1[n - 1] - WA1[0]) : ulp * anorm, 2.0 * rtunfl);
         }
         if (iu != n - 1) {
-            vu = WA1[iu] + fmax(0.5 * (WA1[iu + 1] - WA1[iu]),
-                           fmax(ulp * anorm, 2.0 * rtunfl));
+            vu = WA1[iu] + fmax((0.5 * (WA1[iu + 1] - WA1[iu]) > ulp * anorm)
+                                ? 0.5 * (WA1[iu + 1] - WA1[iu]) : ulp * anorm, 2.0 * rtunfl);
         } else {
-            vu = WA1[n - 1] + fmax(0.5 * (WA1[n - 1] - WA1[0]),
-                               fmax(ulp * anorm, 2.0 * rtunfl));
+            vu = WA1[n - 1] + fmax((0.5 * (WA1[n - 1] - WA1[0]) > ulp * anorm)
+                                   ? 0.5 * (WA1[n - 1] - WA1[0]) : ulp * anorm, 2.0 * rtunfl);
         }
     } else {
         vl = 0.0;
@@ -857,11 +861,11 @@ static void test_zchkst2stg_case(void** state)
     temp1 = dsxt1(1, WA2, m2, WA3, m3, abstol, ulp, unfl);
     temp2 = dsxt1(1, WA3, m3, WA2, m2, abstol, ulp, unfl);
     if (n > 0) {
-        temp3 = fmax(fabs(WA1[n - 1]), fabs(WA1[0]));
+        temp3 = (fabs(WA1[n - 1]) > fabs(WA1[0])) ? fabs(WA1[n - 1]) : fabs(WA1[0]);
     } else {
         temp3 = 0.0;
     }
-    ws->result[18] = (temp1 + temp2) / fmax(unfl, temp3 * ulp);
+    ws->result[18] = (temp1 + temp2) / ((unfl > temp3 * ulp) ? unfl : temp3 * ulp);
 
     /* ================================================================
      * Tests 20-21: DSTEBZ('A','B') + ZSTEIN
@@ -1036,18 +1040,18 @@ static void test_zchkst2stg_case(void** state)
 
         if (n > 0) {
             if (il != 0) {
-                vl = D2[il] - fmax(0.5 * (D2[il] - D2[il - 1]),
-                                fmax(ulp * anorm, 2.0 * rtunfl));
+                vl = D2[il] - fmax((0.5 * (D2[il] - D2[il - 1]) > ulp * anorm)
+                                   ? 0.5 * (D2[il] - D2[il - 1]) : ulp * anorm, 2.0 * rtunfl);
             } else {
-                vl = D2[0] - fmax(0.5 * (D2[n - 1] - D2[0]),
-                                fmax(ulp * anorm, 2.0 * rtunfl));
+                vl = D2[0] - fmax((0.5 * (D2[n - 1] - D2[0]) > ulp * anorm)
+                                  ? 0.5 * (D2[n - 1] - D2[0]) : ulp * anorm, 2.0 * rtunfl);
             }
             if (iu != n - 1) {
-                vu = D2[iu] + fmax(0.5 * (D2[iu + 1] - D2[iu]),
-                                fmax(ulp * anorm, 2.0 * rtunfl));
+                vu = D2[iu] + fmax((0.5 * (D2[iu + 1] - D2[iu]) > ulp * anorm)
+                                   ? 0.5 * (D2[iu + 1] - D2[iu]) : ulp * anorm, 2.0 * rtunfl);
             } else {
-                vu = D2[n - 1] + fmax(0.5 * (D2[n - 1] - D2[0]),
-                                    fmax(ulp * anorm, 2.0 * rtunfl));
+                vu = D2[n - 1] + fmax((0.5 * (D2[n - 1] - D2[0]) > ulp * anorm)
+                                      ? 0.5 * (D2[n - 1] - D2[0]) : ulp * anorm, 2.0 * rtunfl);
             }
         } else {
             vl = 0.0;

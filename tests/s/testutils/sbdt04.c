@@ -69,7 +69,7 @@ void sbdt04(const char* uplo, const INT n,
         }
         bnorm = fabsf(D[0]);
         for (i = 1; i < n; i++) {
-            bnorm = fmaxf(bnorm, fabsf(D[i]) + fabsf(E[i - 1]));
+            bnorm = (bnorm > fabsf(D[i]) + fabsf(E[i - 1])) ? bnorm : fabsf(D[i]) + fabsf(E[i - 1]);
         }
     } else {
         /* B is lower bidiagonal. */
@@ -84,7 +84,7 @@ void sbdt04(const char* uplo, const INT n,
         }
         bnorm = fabsf(D[n - 1]);
         for (i = 0; i < n - 1; i++) {
-            bnorm = fmaxf(bnorm, fabsf(D[i]) + fabsf(E[i]));
+            bnorm = (bnorm > fabsf(D[i]) + fabsf(E[i])) ? bnorm : fabsf(D[i]) + fabsf(E[i]);
         }
     }
 
@@ -96,8 +96,7 @@ void sbdt04(const char* uplo, const INT n,
     for (i = 0; i < ns; i++) {
         work[k + i] = work[k + i] + S[i];
         f32 colsum = cblas_sasum(ns, &work[k], 1);
-        if (colsum > *resid)
-            *resid = colsum;
+        *resid = (*resid > colsum) ? *resid : colsum;
         k += ns;
     }
 
@@ -109,7 +108,7 @@ void sbdt04(const char* uplo, const INT n,
             *resid = (*resid / bnorm) / ((f32)n * eps);
         } else {
             if (bnorm < ONE) {
-                f32 tmp = fminf(*resid, (f32)n * bnorm);
+                f32 tmp = (*resid < (f32)n * bnorm) ? *resid : (f32)n * bnorm;
                 *resid = (tmp / bnorm) / ((f32)n * eps);
             } else {
                 f32 tmp = fminf(*resid / bnorm, (f32)n);

@@ -49,7 +49,8 @@ void zget10(const INT m, const INT n,
         cblas_zcopy(m, &A[j * lda], 1, work, 1);
         const c128 neg_one = CMPLX(-ONE, 0.0);
         cblas_zaxpy(m, &neg_one, &B[j * ldb], 1, work, 1);
-        wnorm = fmax(wnorm, cblas_dzasum(m, work, 1));
+        f64 tmp = cblas_dzasum(m, work, 1);
+        wnorm = (wnorm > tmp) ? wnorm : tmp;
     }
 
     anorm = fmax(zlange("1", m, n, A, lda, rwork), unfl);
@@ -58,7 +59,8 @@ void zget10(const INT m, const INT n,
         *result = (wnorm / anorm) / ((f64)m * eps);
     } else {
         if (anorm < ONE) {
-            *result = (fmin(wnorm, (f64)m * anorm) / anorm) / ((f64)m * eps);
+            *result = (((wnorm < (f64)m * anorm)
+                        ? wnorm : (f64)m * anorm) / anorm) / ((f64)m * eps);
         } else {
             *result = fmin(wnorm / anorm, (f64)m) / ((f64)m * eps);
         }

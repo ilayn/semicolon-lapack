@@ -57,10 +57,10 @@ void dget53(const f64* A, const INT lda, const f64* B, const INT ldb,
     f64 safmin = dlamch("Safe minimum");
     f64 ulp = dlamch("Epsilon") * dlamch("Base");
     f64 absw = fabs(wrs) + fabs(wis);
-    f64 anorm = fmax(fabs(A[0]) + fabs(A[1]),
-                fmax(fabs(A[lda]) + fabs(A[1 + lda]), safmin));
-    f64 bnorm = fmax(fabs(B[0]),
-                fmax(fabs(B[ldb]) + fabs(B[1 + ldb]), safmin));
+    f64 anorm = fmax((fabs(A[0]) + fabs(A[1]) > fabs(A[lda]) + fabs(A[1 + lda]))
+                     ? fabs(A[0]) + fabs(A[1]) : fabs(A[lda]) + fabs(A[1 + lda]), safmin);
+    f64 bnorm = fmax((fabs(B[0]) > fabs(B[ldb]) + fabs(B[1 + ldb]))
+                     ? fabs(B[0]) : fabs(B[ldb]) + fabs(B[1 + ldb]), safmin);
 
     f64 temp = (safmin * bnorm) * absw + (safmin * anorm) * scales;
     if (temp >= ONE) {
@@ -71,8 +71,9 @@ void dget53(const f64* A, const INT lda, const f64* B, const INT ldb,
         wis = wis * temp;
         absw = fabs(wrs) + fabs(wis);
     }
-    f64 s1 = fmax(ulp * fmax(scales * anorm, absw * bnorm),
-                  safmin * fmax(scales, absw));
+    f64 s1 = ulp * ((scales * anorm > absw * bnorm) ? scales * anorm : absw * bnorm);
+    s1 = (s1 > safmin * ((scales > absw) ? scales : absw))
+         ? s1 : safmin * ((scales > absw) ? scales : absw);
 
     if (s1 < safmin) {
         *info = 2;
@@ -87,8 +88,9 @@ void dget53(const f64* A, const INT lda, const f64* B, const INT ldb,
         wrs = wrs * temp;
         wis = wis * temp;
         absw = fabs(wrs) + fabs(wis);
-        s1 = fmax(ulp * fmax(scales * anorm, absw * bnorm),
-                  safmin * fmax(scales, absw));
+        s1 = ulp * ((scales * anorm > absw * bnorm) ? scales * anorm : absw * bnorm);
+        s1 = (s1 > safmin * ((scales > absw) ? scales : absw))
+             ? s1 : safmin * ((scales > absw) ? scales : absw);
         if (s1 < safmin) {
             *info = 3;
             *result = ONE / ulp;
@@ -104,8 +106,10 @@ void dget53(const f64* A, const INT lda, const f64* B, const INT ldb,
     f64 cr22 = scales * A[1 + lda]   - wrs * B[1 + ldb];
     f64 ci22 =                        -wis * B[1 + ldb];
 
-    f64 cnorm = fmax(fabs(cr11) + fabs(ci11) + fabs(cr21),
-                fmax(fabs(cr12) + fabs(ci12) + fabs(cr22) + fabs(ci22), safmin));
+    f64 cnorm = fmax((fabs(cr11) + fabs(ci11) + fabs(cr21) >
+                      fabs(cr12) + fabs(ci12) + fabs(cr22) + fabs(ci22))
+                     ? fabs(cr11) + fabs(ci11) + fabs(cr21)
+                     : fabs(cr12) + fabs(ci12) + fabs(cr22) + fabs(ci22), safmin);
     f64 cscale = ONE / sqrt(cnorm);
     f64 detr = (cscale * cr11) * (cscale * cr22) -
                (cscale * ci11) * (cscale * ci22) -

@@ -96,7 +96,7 @@ void sppt05(const char* uplo, const INT n, const INT nrhs,
         diff = 0.0f;
         for (i = 0; i < n; i++) {
             f32 d = fabsf(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > 1.0f) {
@@ -110,7 +110,7 @@ void sppt05(const char* uplo, const INT n, const INT nrhs,
 
         if (diff / xnorm <= FERR[j]) {
             f32 ratio = (diff / xnorm) / FERR[j];
-            if (ratio > errbnd) errbnd = ratio;
+            errbnd = (errbnd > ratio) ? errbnd : ratio;
         } else {
             errbnd = 1.0f / eps;
         }
@@ -144,7 +144,7 @@ void sppt05(const char* uplo, const INT n, const INT nrhs,
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
         f32 denom = (n + 1) * unfl;
@@ -153,7 +153,7 @@ void sppt05(const char* uplo, const INT n, const INT nrhs,
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            if (tmp > reslts[1]) reslts[1] = tmp;
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

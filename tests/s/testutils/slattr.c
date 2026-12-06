@@ -270,7 +270,7 @@ void slattr(const INT imat, const char* uplo, const char* trans, char* diag,
         rng_fill_f32(state, 2, n, B);
         iy = cblas_isamax(n, B, 1);
         bnorm = fabsf(B[iy]);
-        bscal = bignum / fmaxf(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_sscal(n, bscal, B, 1);
     }
     /* IMAT = 12: Small diagonal, small off-diagonal (CNORM < 1) */
@@ -476,7 +476,7 @@ void slattr(const INT imat, const char* uplo, const char* trans, char* diag,
         rng_fill_f32(state, 2, n, B);
         iy = cblas_isamax(n, B, 1);
         bnorm = fabsf(B[iy]);
-        bscal = bignum / fmaxf(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_sscal(n, bscal, B, 1);
     }
     /* IMAT = 19: Large elements causing column norm to exceed BIGNUM */

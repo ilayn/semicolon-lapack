@@ -58,9 +58,7 @@ void cgbt01(INT m, INT n, INT kl, INT ku,
 
         if (i2_excl > i1) {
             f32 col_sum = cblas_scasum(i2_excl - i1, &A[i1 + j * lda], 1);
-            if (col_sum > anorm) {
-                anorm = col_sum;
-            }
+            anorm = (anorm > col_sum) ? anorm : col_sum;
         }
     }
 
@@ -112,9 +110,7 @@ void cgbt01(INT m, INT n, INT kl, INT ku,
 
             /* Compute the 1-norm of the column. */
             f32 col_resid = cblas_scasum(ju + jl + 1, work, 1);
-            if (col_resid > *resid) {
-                *resid = col_resid;
-            }
+            *resid = (*resid > col_resid) ? *resid : col_resid;
         }
     }
 

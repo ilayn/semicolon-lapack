@@ -80,9 +80,7 @@ void cbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f32 colsum = cblas_scasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else if (kd < 0) {
 
@@ -100,9 +98,7 @@ void cbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f32 colsum = cblas_scasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
 
@@ -120,9 +116,7 @@ void cbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f32 colsum = cblas_scasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     } else {
@@ -141,9 +135,7 @@ void cbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f32 colsum = cblas_scasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
             for (j = 0; j < n; j++) {
@@ -159,9 +151,7 @@ void cbdt01(const INT m, const INT n, const INT kd,
                             Q, ldq, &work[m], 1, &CONE, work, 1);
 
                 f32 colsum = cblas_scasum(m, work, 1);
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     }
@@ -178,7 +168,7 @@ void cbdt01(const INT m, const INT n, const INT kd,
             *resid = (*resid / anorm) / ((f32)n * eps);
         } else {
             if (anorm < ONE) {
-                f32 tmp = fminf(*resid, (f32)n * anorm);
+                f32 tmp = (*resid < (f32)n * anorm) ? *resid : (f32)n * anorm;
                 *resid = (tmp / anorm) / ((f32)n * eps);
             } else {
                 f32 tmp = fminf(*resid / anorm, (f32)n);

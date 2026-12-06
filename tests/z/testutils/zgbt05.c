@@ -83,9 +83,7 @@ void zgbt05(const char* trans, INT n, INT kl, INT ku, INT nrhs,
         f64 diff = ZERO;
         for (INT i = 0; i < n; i++) {
             f64 d = cabs1(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) {
-                diff = d;
-            }
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -99,9 +97,7 @@ void zgbt05(const char* trans, INT n, INT kl, INT ku, INT nrhs,
 
         if (diff / xnorm <= FERR[j]) {
             f64 temp = (diff / xnorm) / FERR[j];
-            if (temp > errbnd) {
-                errbnd = temp;
-            }
+            errbnd = (errbnd > temp) ? errbnd : temp;
         } else {
             errbnd = ONE / eps;
         }
@@ -131,9 +127,7 @@ void zgbt05(const char* trans, INT n, INT kl, INT ku, INT nrhs,
             if (i == 0) {
                 axbi = tmp;
             } else {
-                if (tmp < axbi) {
-                    axbi = tmp;
-                }
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
         f64 denom = nz * eps + nz * unfl / ((axbi > nz * unfl) ? axbi : nz * unfl);
@@ -141,9 +135,7 @@ void zgbt05(const char* trans, INT n, INT kl, INT ku, INT nrhs,
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            if (tmp > reslts[1]) {
-                reslts[1] = tmp;
-            }
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

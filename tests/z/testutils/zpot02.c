@@ -83,7 +83,7 @@ void zpot02(
             *resid = ONE / eps;
         } else {
             f64 tmp = ((bnorm / anorm) / xnorm) / eps;
-            if (tmp > *resid) *resid = tmp;
+            *resid = (*resid > tmp) ? *resid : tmp;
         }
     }
 }

@@ -91,9 +91,7 @@ void dppt02(const char* uplo, const INT n, const INT nrhs,
             *resid = 1.0 / eps;
         } else {
             f64 tmp = ((bnorm / anorm) / xnorm) / eps;
-            if (tmp > *resid) {
-                *resid = tmp;
-            }
+            *resid = (*resid > tmp) ? *resid : tmp;
         }
     }
 }

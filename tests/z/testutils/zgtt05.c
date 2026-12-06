@@ -91,7 +91,7 @@ void zgtt05(const char* trans, const INT n, const INT nrhs,
         diff = ZERO;
         for (i = 0; i < n; i++) {
             f64 d = cabs1(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -105,7 +105,7 @@ void zgtt05(const char* trans, const INT n, const INT nrhs,
 
         if (diff / xnorm <= FERR[j]) {
             f64 ratio = (diff / xnorm) / FERR[j];
-            if (ratio > errbnd) errbnd = ratio;
+            errbnd = (errbnd > ratio) ? errbnd : ratio;
         } else {
             errbnd = ONE / eps;
         }
@@ -129,12 +129,12 @@ void zgtt05(const char* trans, const INT n, const INT nrhs,
                           + cabs1(DL[i - 1]) * cabs1(X[(i - 1) + k * ldx])
                           + cabs1(D[i]) * cabs1(X[i + k * ldx])
                           + cabs1(DU[i]) * cabs1(X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = cabs1(B[(n - 1) + k * ldb])
                       + cabs1(DL[n - 2]) * cabs1(X[(n - 2) + k * ldx])
                       + cabs1(D[n - 1]) * cabs1(X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         } else {
             if (n == 1) {
@@ -147,20 +147,18 @@ void zgtt05(const char* trans, const INT n, const INT nrhs,
                           + cabs1(DU[i - 1]) * cabs1(X[(i - 1) + k * ldx])
                           + cabs1(D[i]) * cabs1(X[i + k * ldx])
                           + cabs1(DL[i]) * cabs1(X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = cabs1(B[(n - 1) + k * ldb])
                       + cabs1(DU[n - 2]) * cabs1(X[(n - 2) + k * ldx])
                       + cabs1(D[n - 1]) * cabs1(X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
 
         f64 denom = nz * eps + nz * unfl / (axbi > nz * unfl ? axbi : nz * unfl);
         tmp = BERR[k] / denom;
 
-        if (tmp > reslts[1]) {
-            reslts[1] = tmp;
-        }
+        reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
     }
 }

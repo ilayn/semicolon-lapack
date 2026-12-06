@@ -178,7 +178,7 @@ void cget24(const INT comp, const INT jtype, const f32 thresh,
             result[1 + rsub] = (wnorm / anorm) / (n * ulp);
         } else {
             if (anorm < ONE) {
-                result[1 + rsub] = (fminf(wnorm, n * anorm) / anorm) / (n * ulp);
+                result[1 + rsub] = (((wnorm < n * anorm) ? wnorm : n * anorm) / anorm) / (n * ulp);
             } else {
                 result[1 + rsub] = fminf(wnorm / anorm, (f32)n) / (n * ulp);
             }

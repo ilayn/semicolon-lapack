@@ -64,11 +64,11 @@ void sstt21(const INT n, const INT kband,
         work[(n + 1) * j] = AD[j];
         work[(n + 1) * j + 1] = AE[j];
         f32 temp2 = fabsf(AE[j]);
-        anorm = fmaxf(anorm, fabsf(AD[j]) + temp1 + temp2);
+        anorm = (anorm > fabsf(AD[j]) + temp1 + temp2) ? anorm : fabsf(AD[j]) + temp1 + temp2;
         temp1 = temp2;
     }
     work[n * n - 1] = AD[n - 1];
-    anorm = fmaxf(anorm, fabsf(AD[n - 1]) + temp1);
+    anorm = (anorm > fabsf(AD[n - 1]) + temp1) ? anorm : fabsf(AD[n - 1]) + temp1;
     anorm = fmaxf(anorm, unfl);
 
     /* Subtract U * diag(SD) * U' from work (lower triangle).
@@ -95,7 +95,7 @@ void sstt21(const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f32 tmp = fminf(wnorm, (f32)n * anorm);
+            f32 tmp = (wnorm < (f32)n * anorm) ? wnorm : (f32)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f32 tmp = fminf(wnorm / anorm, (f32)n);
@@ -116,5 +116,5 @@ void sstt21(const INT n, const INT kband,
     }
 
     f32 tmp = slange("1", n, n, work, n, &work[n * n]);
-    result[1] = fminf((f32)n, tmp) / (n * ulp);
+    result[1] = (((f32)n < tmp) ? (f32)n : tmp) / (n * ulp);
 }

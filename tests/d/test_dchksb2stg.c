@@ -533,14 +533,14 @@ static void run_dchksb2stg_single(dchksb2stg_params_t* params)
             f64 ad1 = fabs(D1[j]);
             f64 ad2 = fabs(D2[j]);
             f64 ad3 = fabs(D3[j]);
-            if (ad1 > temp1) temp1 = ad1;
-            if (ad2 > temp1) temp1 = ad2;
+            temp1 = (temp1 > ad1) ? temp1 : ad1;
+            temp1 = (temp1 > ad2) ? temp1 : ad2;
             f64 diff12 = fabs(D1[j] - D2[j]);
-            if (diff12 > temp2) temp2 = diff12;
-            if (ad1 > temp3) temp3 = ad1;
-            if (ad3 > temp3) temp3 = ad3;
+            temp2 = (temp2 > diff12) ? temp2 : diff12;
+            temp3 = (temp3 > ad1) ? temp3 : ad1;
+            temp3 = (temp3 > ad3) ? temp3 : ad3;
             f64 diff13 = fabs(D1[j] - D3[j]);
-            if (diff13 > temp4) temp4 = diff13;
+            temp4 = (temp4 > diff13) ? temp4 : diff13;
         }
 
         f64 denom5 = unfl > ulp * (temp1 > temp2 ? temp1 : temp2)

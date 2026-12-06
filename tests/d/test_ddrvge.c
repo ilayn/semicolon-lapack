@@ -363,7 +363,7 @@ static void run_ddrvge_single(INT n, INT imat, INT ifact, INT itran, INT iequed)
         }
     }
     f64 work0 = ws->WORK[0];
-    result[6] = fabs(rpvgrw - work0) / fmax(work0, rpvgrw) / dlamch("E");
+    result[6] = fabs(rpvgrw - work0) / ((work0 > rpvgrw) ? work0 : rpvgrw) / dlamch("E");
 
     /* TEST 1: Reconstruct matrix from factors (lines 576-586)
      * K1 determines which tests to check: 0 if test 1 ran, 1 if skipped (0-indexed) */

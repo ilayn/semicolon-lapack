@@ -42,8 +42,8 @@ void cget52(const INT left, const INT n,
     f32 anorm = fmaxf(clange(normab, n, n, A, lda, rwork), safmin);
     f32 bnorm = fmaxf(clange(normab, n, n, B, ldb, rwork), safmin);
     f32 enorm = fmaxf(clange("O", n, n, E, lde, rwork), ulp);
-    f32 alfmax = safmax / fmaxf(ONE, bnorm);
-    f32 betmax = safmax / fmaxf(ONE, anorm);
+    f32 alfmax = safmax / ((ONE > bnorm) ? ONE : bnorm);
+    f32 betmax = safmax / ((ONE > anorm) ? ONE : anorm);
 
     /*
      * Compute error matrix.
@@ -52,15 +52,15 @@ void cget52(const INT left, const INT n,
     for (INT jvec = 0; jvec < n; jvec++) {
         c64 alphai = alpha[jvec];
         c64 betai = beta[jvec];
-        f32 abmax = fmaxf(cabs1f(alphai), cabs1f(betai));
+        f32 abmax = (cabs1f(alphai) > cabs1f(betai)) ? cabs1f(alphai) : cabs1f(betai);
         if (cabs1f(alphai) > alfmax || cabs1f(betai) > betmax ||
             abmax < ONE) {
             f32 scale = ONE / fmaxf(abmax, safmin);
             alphai = scale * alphai;
             betai = scale * betai;
         }
-        f32 scale = ONE / fmaxf(cabs1f(alphai) * bnorm,
-                           fmaxf(cabs1f(betai) * anorm, safmin));
+        f32 scale = ONE / fmaxf((cabs1f(alphai) * bnorm > cabs1f(betai) * anorm)
+                               ? cabs1f(alphai) * bnorm : cabs1f(betai) * anorm, safmin);
         c64 acoeff = scale * betai;
         c64 bcoeff = scale * alphai;
         if (left) {
@@ -86,9 +86,9 @@ void cget52(const INT left, const INT n,
     for (INT jvec = 0; jvec < n; jvec++) {
         f32 temp1 = ZERO;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, cabs1f(E[j + lde * jvec]));
+            temp1 = (temp1 > cabs1f(E[j + lde * jvec])) ? temp1 : cabs1f(E[j + lde * jvec]);
         }
-        enrmer = fmaxf(enrmer, fabsf(temp1 - ONE));
+        enrmer = (enrmer > fabsf(temp1 - ONE)) ? enrmer : fabsf(temp1 - ONE);
     }
 
     /* Compute RESULT(2) : the normalization error in E. */

@@ -148,7 +148,7 @@ void zglmts(
                 *result = 1.0 / eps;
             } else if (xnorm > 0.0) {
                 t = ((dnorm / ynorm) / xnorm) / eps;
-                if (t > *result) *result = t;
+                *result = (*result > t) ? *result : t;
             }
         }
     }

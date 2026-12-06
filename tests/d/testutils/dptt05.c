@@ -79,7 +79,8 @@ void dptt05(
         f64 xnorm = fmax(fabs(X[imax + j * ldx]), unfl);
         f64 diff = ZERO;
         for (INT i = 0; i < n; i++) {
-            diff = fmax(diff, fabs(X[i + j * ldx] - XACT[i + j * ldxact]));
+            diff = (diff > fabs(X[i + j * ldx] - XACT[i + j * ldxact]))
+                   ? diff : fabs(X[i + j * ldx] - XACT[i + j * ldxact]);
         }
 
         if (xnorm > ONE) {
@@ -92,7 +93,7 @@ void dptt05(
         }
 
         if (diff / xnorm <= FERR[j]) {
-            errbnd = fmax(errbnd, (diff / xnorm) / FERR[j]);
+            errbnd = (errbnd > (diff / xnorm) / FERR[j]) ? errbnd : (diff / xnorm) / FERR[j];
         } else {
             errbnd = ONE / eps;
         }
@@ -113,18 +114,18 @@ void dptt05(
                             fabs(E[i - 1] * X[i - 1 + k * ldx]) +
                             fabs(D[i] * X[i + k * ldx]) +
                             fabs(E[i] * X[i + 1 + k * ldx]);
-                axbi = fmin(axbi, tmp);
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
             f64 tmp = fabs(B[n - 1 + k * ldb]) +
                         fabs(E[n - 2] * X[n - 2 + k * ldx]) +
                         fabs(D[n - 1] * X[n - 1 + k * ldx]);
-            axbi = fmin(axbi, tmp);
+            axbi = (axbi < tmp) ? axbi : tmp;
         }
         f64 tmp = BERR[k] / (nz * eps + nz * unfl / fmax(axbi, nz * unfl));
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            reslts[1] = fmax(reslts[1], tmp);
+            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
         }
     }
 }

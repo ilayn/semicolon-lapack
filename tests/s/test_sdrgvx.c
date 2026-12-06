@@ -217,9 +217,9 @@ static void test_ddrgvx(void** state)
             if (g_ws->S[i] > abnorm * ulp)
                 result[2] = ulpinv;
         } else {
-            f32 ratio = fmaxf(fabsf(g_ws->dtru[i] / g_ws->S[i]),
-                             fabsf(g_ws->S[i] / g_ws->dtru[i]));
-            result[2] = fmaxf(result[2], ratio);
+            f32 ratio = (fabsf(g_ws->dtru[i] / g_ws->S[i]) > fabsf(g_ws->S[i] / g_ws->dtru[i]))
+                        ? fabsf(g_ws->dtru[i] / g_ws->S[i]) : fabsf(g_ws->S[i] / g_ws->dtru[i]);
+            result[2] = (result[2] > ratio) ? result[2] : ratio;
         }
     }
 
@@ -238,11 +238,11 @@ static void test_ddrgvx(void** state)
         if (g_ws->DIF[4] > abnorm * ulp)
             result[3] = ulpinv;
     } else {
-        f32 ratio1 = fmaxf(fabsf(g_ws->diftru[0] / g_ws->DIF[0]),
-                          fabsf(g_ws->DIF[0] / g_ws->diftru[0]));
-        f32 ratio2 = fmaxf(fabsf(g_ws->diftru[4] / g_ws->DIF[4]),
-                          fabsf(g_ws->DIF[4] / g_ws->diftru[4]));
-        result[3] = fmaxf(ratio1, ratio2);
+        f32 ratio1 = (fabsf(g_ws->diftru[0] / g_ws->DIF[0]) > fabsf(g_ws->DIF[0] / g_ws->diftru[0]))
+                     ? fabsf(g_ws->diftru[0] / g_ws->DIF[0]) : fabsf(g_ws->DIF[0] / g_ws->diftru[0]);
+        f32 ratio2 = (fabsf(g_ws->diftru[4] / g_ws->DIF[4]) > fabsf(g_ws->DIF[4] / g_ws->diftru[4]))
+                     ? fabsf(g_ws->diftru[4] / g_ws->DIF[4]) : fabsf(g_ws->DIF[4] / g_ws->diftru[4]);
+        result[3] = (ratio1 > ratio2) ? ratio1 : ratio2;
     }
 
     /* Check results against thresholds */
@@ -385,9 +385,11 @@ static void test_ddrgvx_readin(void** state)
             if (g_ws->S[i] > abnorm * ulp)
                 result[2] = ulpinv;
         } else {
-            f32 ratio = fmaxf(fabsf(readin_dtru[ci][i] / g_ws->S[i]),
-                             fabsf(g_ws->S[i] / readin_dtru[ci][i]));
-            result[2] = fmaxf(result[2], ratio);
+            f32 ratio = (fabsf(readin_dtru[ci][i] / g_ws->S[i]) >
+                         fabsf(g_ws->S[i] / readin_dtru[ci][i]))
+                        ? fabsf(readin_dtru[ci][i] / g_ws->S[i])
+                        : fabsf(g_ws->S[i] / readin_dtru[ci][i]);
+            result[2] = (result[2] > ratio) ? result[2] : ratio;
         }
     }
 
@@ -406,11 +408,15 @@ static void test_ddrgvx_readin(void** state)
         if (g_ws->DIF[n - 1] > abnorm * ulp)
             result[3] = ulpinv;
     } else {
-        f32 ratio1 = fmaxf(fabsf(readin_diftru[ci][0] / g_ws->DIF[0]),
-                          fabsf(g_ws->DIF[0] / readin_diftru[ci][0]));
-        f32 ratio2 = fmaxf(fabsf(readin_diftru[ci][n - 1] / g_ws->DIF[n - 1]),
-                          fabsf(g_ws->DIF[n - 1] / readin_diftru[ci][n - 1]));
-        result[3] = fmaxf(ratio1, ratio2);
+        f32 ratio1 = (fabsf(readin_diftru[ci][0] / g_ws->DIF[0]) >
+                      fabsf(g_ws->DIF[0] / readin_diftru[ci][0]))
+                     ? fabsf(readin_diftru[ci][0] / g_ws->DIF[0])
+                     : fabsf(g_ws->DIF[0] / readin_diftru[ci][0]);
+        f32 ratio2 = (fabsf(readin_diftru[ci][n - 1] / g_ws->DIF[n - 1]) >
+                      fabsf(g_ws->DIF[n - 1] / readin_diftru[ci][n - 1]))
+                     ? fabsf(readin_diftru[ci][n - 1] / g_ws->DIF[n - 1])
+                     : fabsf(g_ws->DIF[n - 1] / readin_diftru[ci][n - 1]);
+        result[3] = (ratio1 > ratio2) ? ratio1 : ratio2;
     }
 
     /* Check all 4 results against thrsh2 (read-in uses looser threshold) */

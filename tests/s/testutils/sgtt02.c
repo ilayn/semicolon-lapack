@@ -83,9 +83,7 @@ void sgtt02(
             *resid = ONE / eps;
         } else {
             f32 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

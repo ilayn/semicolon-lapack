@@ -243,14 +243,16 @@ void slatm4(const INT itype, const INT n, const INT nz1, const INT nz2,
                     /* Rotation on left */
                     cl = TWO * rng_uniform_f32(state) - ONE;
                     sl = TWO * rng_uniform_f32(state) - ONE;
-                    temp = ONE / fmaxf(safmin, sqrtf(cl * cl + sl * sl));
+                    temp = ONE / ((safmin > sqrtf(cl * cl + sl * sl))
+                                  ? safmin : sqrtf(cl * cl + sl * sl));
                     cl = cl * temp;
                     sl = sl * temp;
 
                     /* Rotation on right */
                     cr = TWO * rng_uniform_f32(state) - ONE;
                     sr = TWO * rng_uniform_f32(state) - ONE;
-                    temp = ONE / fmaxf(safmin, sqrtf(cr * cr + sr * sr));
+                    temp = ONE / ((safmin > sqrtf(cr * cr + sr * sr))
+                                  ? safmin : sqrtf(cr * cr + sr * sr));
                     cr = cr * temp;
                     sr = sr * temp;
 

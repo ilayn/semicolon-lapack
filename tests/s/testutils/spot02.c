@@ -81,7 +81,7 @@ void spot02(
             *resid = ONE / eps;
         } else {
             f32 tmp = ((bnorm / anorm) / xnorm) / eps;
-            if (tmp > *resid) *resid = tmp;
+            *resid = (*resid > tmp) ? *resid : tmp;
         }
     }
 }

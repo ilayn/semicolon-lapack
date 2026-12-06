@@ -85,7 +85,7 @@ void chet22(const INT itype, const char* uplo, const INT n, const INT m,
         result[0] = (wnorm / anorm) / (m * ulp);
     } else {
         if (anorm < ONE) {
-            f32 tmp = fminf(wnorm, (f32)m * anorm);
+            f32 tmp = (wnorm < (f32)m * anorm) ? wnorm : (f32)m * anorm;
             result[0] = (tmp / anorm) / (m * ulp);
         } else {
             f32 tmp = fminf(wnorm / anorm, (f32)m);

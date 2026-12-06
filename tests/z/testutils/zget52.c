@@ -42,8 +42,8 @@ void zget52(const INT left, const INT n,
     f64 anorm = fmax(zlange(normab, n, n, A, lda, rwork), safmin);
     f64 bnorm = fmax(zlange(normab, n, n, B, ldb, rwork), safmin);
     f64 enorm = fmax(zlange("O", n, n, E, lde, rwork), ulp);
-    f64 alfmax = safmax / fmax(ONE, bnorm);
-    f64 betmax = safmax / fmax(ONE, anorm);
+    f64 alfmax = safmax / ((ONE > bnorm) ? ONE : bnorm);
+    f64 betmax = safmax / ((ONE > anorm) ? ONE : anorm);
 
     /*
      * Compute error matrix.
@@ -52,15 +52,15 @@ void zget52(const INT left, const INT n,
     for (INT jvec = 0; jvec < n; jvec++) {
         c128 alphai = alpha[jvec];
         c128 betai = beta[jvec];
-        f64 abmax = fmax(cabs1(alphai), cabs1(betai));
+        f64 abmax = (cabs1(alphai) > cabs1(betai)) ? cabs1(alphai) : cabs1(betai);
         if (cabs1(alphai) > alfmax || cabs1(betai) > betmax ||
             abmax < ONE) {
             f64 scale = ONE / fmax(abmax, safmin);
             alphai = scale * alphai;
             betai = scale * betai;
         }
-        f64 scale = ONE / fmax(cabs1(alphai) * bnorm,
-                           fmax(cabs1(betai) * anorm, safmin));
+        f64 scale = ONE / fmax((cabs1(alphai) * bnorm > cabs1(betai) * anorm)
+                               ? cabs1(alphai) * bnorm : cabs1(betai) * anorm, safmin);
         c128 acoeff = scale * betai;
         c128 bcoeff = scale * alphai;
         if (left) {
@@ -86,9 +86,9 @@ void zget52(const INT left, const INT n,
     for (INT jvec = 0; jvec < n; jvec++) {
         f64 temp1 = ZERO;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmax(temp1, cabs1(E[j + lde * jvec]));
+            temp1 = (temp1 > cabs1(E[j + lde * jvec])) ? temp1 : cabs1(E[j + lde * jvec]);
         }
-        enrmer = fmax(enrmer, fabs(temp1 - ONE));
+        enrmer = (enrmer > fabs(temp1 - ONE)) ? enrmer : fabs(temp1 - ONE);
     }
 
     /* Compute RESULT(2) : the normalization error in E. */

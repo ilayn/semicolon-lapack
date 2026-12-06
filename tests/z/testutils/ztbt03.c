@@ -75,18 +75,18 @@ void ztbt03(const char* uplo, const char* trans, const char* diag,
         if (uplo[0] == 'U' || uplo[0] == 'u') {
             for (j = 0; j < n; j++) {
                 f64 t = tscal * cabs(AB[kd + j * ldab]) + cnorm[j];
-                if (t > tnorm) tnorm = t;
+                tnorm = (tnorm > t) ? tnorm : t;
             }
         } else {
             for (j = 0; j < n; j++) {
                 f64 t = tscal * cabs(AB[j * ldab]) + cnorm[j];
-                if (t > tnorm) tnorm = t;
+                tnorm = (tnorm > t) ? tnorm : t;
             }
         }
     } else {
         for (j = 0; j < n; j++) {
             f64 t = tscal + cnorm[j];
-            if (t > tnorm) tnorm = t;
+            tnorm = (tnorm > t) ? tnorm : t;
         }
     }
 
@@ -108,7 +108,7 @@ void ztbt03(const char* uplo, const char* trans, const char* diag,
     for (j = 0; j < nrhs; j++) {
         cblas_zcopy(n, &X[j * ldx], 1, work, 1);
         ix = cblas_izamax(n, work, 1);
-        xnorm = fmax(ONE, cabs(X[ix + j * ldx]));
+        xnorm = (ONE > cabs(X[ix + j * ldx])) ? ONE : cabs(X[ix + j * ldx]);
         xscal = (ONE / xnorm) / (f64)(kd + 1);
         cblas_zdscal(n, xscal, work, 1);
         cblas_ztbmv(CblasColMajor, cblas_uplo, cblas_trans, cblas_diag,
@@ -137,8 +137,6 @@ void ztbt03(const char* uplo, const char* trans, const char* diag,
                 err = ONE / eps;
             }
         }
-        if (err > *resid) {
-            *resid = err;
-        }
+        *resid = (*resid > err) ? *resid : err;
     }
 }

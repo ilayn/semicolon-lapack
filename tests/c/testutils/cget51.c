@@ -97,7 +97,7 @@ void cget51(const INT itype, const INT n,
             *result = (wnorm / anorm) / (n * ulp);
         } else {
             if (anorm < ONE) {
-                *result = (fminf(wnorm, n * anorm) / anorm) / (n * ulp);
+                *result = (((wnorm < n * anorm) ? wnorm : n * anorm) / anorm) / (n * ulp);
             } else {
                 *result = fminf(wnorm / anorm, (f32)n) / (n * ulp);
             }

@@ -239,11 +239,12 @@ static void test_abstol_scaled(void** state)
 
         f32 temp1 = 0.0f, temp2 = 0.0f, temp3 = 0.0f;
         for (INT j = 0; j < n; j++) {
-            temp1 = fmaxf(temp1, fabsf(D1[j]));
-            temp2 = fmaxf(temp2, fabsf(W[j]));
-            temp3 = fmaxf(temp3, fabsf(D1[j] - W[j]));
+            temp1 = (temp1 > fabsf(D1[j])) ? temp1 : fabsf(D1[j]);
+            temp2 = (temp2 > fabsf(W[j])) ? temp2 : fabsf(W[j]);
+            temp3 = (temp3 > fabsf(D1[j] - W[j])) ? temp3 : fabsf(D1[j] - W[j]);
         }
-        f32 result = temp3 / fmaxf(unfl, ulp * fmaxf(temp1, temp2));
+        f32 result = temp3 / ((unfl > ulp * ((temp1 > temp2) ? temp1 : temp2))
+                              ? unfl : ulp * ((temp1 > temp2) ? temp1 : temp2));
         assert_residual_ok(result);
     }
     clear_test_context();

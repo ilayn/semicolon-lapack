@@ -41,7 +41,8 @@ void sstect(const INT n, const f32* a, const f32* b,
 
     mx = fabsf(a[0]);
     for (i = 0; i < n - 1; i++) {
-        mx = fmaxf(mx, fmaxf(fabsf(a[i + 1]), fabsf(b[i])));
+        mx = (mx > fabsf(a[i + 1])) ? mx : fabsf(a[i + 1]);
+        mx = (mx > fabsf(b[i])) ? mx : fabsf(b[i]);
     }
 
     /* Handle easy cases, including zero matrix */

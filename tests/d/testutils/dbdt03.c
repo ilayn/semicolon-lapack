@@ -66,13 +66,13 @@ void dbdt03(const char* uplo, const INT n, const INT kd,
                 work[j] = work[j] + D[j];
                 if (j > 0) {
                     work[j - 1] = work[j - 1] + E[j - 1];
-                    bnorm = fmax(bnorm, fabs(D[j]) + fabs(E[j - 1]));
+                    bnorm = (bnorm > fabs(D[j]) + fabs(E[j - 1]))
+                            ? bnorm : fabs(D[j]) + fabs(E[j - 1]);
                 } else {
-                    bnorm = fmax(bnorm, fabs(D[j]));
+                    bnorm = (bnorm > fabs(D[j])) ? bnorm : fabs(D[j]);
                 }
                 f64 colsum = cblas_dasum(n, work, 1);
-                if (colsum > *resid)
-                    *resid = colsum;
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
             /* B is lower bidiagonal. */
@@ -85,13 +85,12 @@ void dbdt03(const char* uplo, const INT n, const INT kd,
                 work[j] = work[j] + D[j];
                 if (j < n - 1) {
                     work[j + 1] = work[j + 1] + E[j];
-                    bnorm = fmax(bnorm, fabs(D[j]) + fabs(E[j]));
+                    bnorm = (bnorm > fabs(D[j]) + fabs(E[j])) ? bnorm : fabs(D[j]) + fabs(E[j]);
                 } else {
-                    bnorm = fmax(bnorm, fabs(D[j]));
+                    bnorm = (bnorm > fabs(D[j])) ? bnorm : fabs(D[j]);
                 }
                 f64 colsum = cblas_dasum(n, work, 1);
-                if (colsum > *resid)
-                    *resid = colsum;
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     } else {
@@ -104,8 +103,7 @@ void dbdt03(const char* uplo, const INT n, const INT kd,
                         &work[n], 1, ZERO, work, 1);
             work[j] = work[j] + D[j];
             f64 colsum = cblas_dasum(n, work, 1);
-            if (colsum > *resid)
-                *resid = colsum;
+            *resid = (*resid > colsum) ? *resid : colsum;
         }
         j = cblas_idamax(n, D, 1);
         bnorm = fabs(D[j]);
@@ -122,7 +120,7 @@ void dbdt03(const char* uplo, const INT n, const INT kd,
             *resid = (*resid / bnorm) / ((f64)n * eps);
         } else {
             if (bnorm < ONE) {
-                f64 tmp = fmin(*resid, (f64)n * bnorm);
+                f64 tmp = (*resid < (f64)n * bnorm) ? *resid : (f64)n * bnorm;
                 *resid = (tmp / bnorm) / ((f64)n * eps);
             } else {
                 f64 tmp = fmin(*resid / bnorm, (f64)n);

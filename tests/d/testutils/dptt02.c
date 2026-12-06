@@ -70,7 +70,8 @@ void dptt02(
         if (xnorm <= ZERO) {
             *resid = ONE / eps;
         } else {
-            *resid = fmax(*resid, ((bnorm / anorm) / xnorm) / eps);
+            *resid = (*resid > ((bnorm / anorm) / xnorm) / eps)
+                     ? *resid : ((bnorm / anorm) / xnorm) / eps;
         }
     }
 }

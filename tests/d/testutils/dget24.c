@@ -198,7 +198,7 @@ void dget24(const INT comp, const INT jtype, const f64 thresh,
             result[1 + rsub] = (wnorm / anorm) / (n * ulp);
         } else {
             if (anorm < ONE) {
-                result[1 + rsub] = (fmin(wnorm, n * anorm) / anorm) / (n * ulp);
+                result[1 + rsub] = (((wnorm < n * anorm) ? wnorm : n * anorm) / anorm) / (n * ulp);
             } else {
                 result[1 + rsub] = fmin(wnorm / anorm, (f64)n) / (n * ulp);
             }
@@ -223,10 +223,12 @@ void dget24(const INT comp, const INT jtype, const f64 thresh,
             if (H[(i + 1) + i * lda] != ZERO) {
                 tmp = sqrt(fabs(H[(i + 1) + i * lda])) *
                       sqrt(fabs(H[i + (i + 1) * lda]));
-                result[3 + rsub] = fmax(result[3 + rsub],
-                    fabs(wi[i] - tmp) / fmax(ulp * tmp, smlnum));
-                result[3 + rsub] = fmax(result[3 + rsub],
-                    fabs(wi[i + 1] + tmp) / fmax(ulp * tmp, smlnum));
+                result[3 + rsub] =
+                    (result[3 + rsub] > fabs(wi[i] - tmp) / fmax(ulp * tmp, smlnum))
+                    ? result[3 + rsub] : fabs(wi[i] - tmp) / fmax(ulp * tmp, smlnum);
+                result[3 + rsub] =
+                    (result[3 + rsub] > fabs(wi[i + 1] + tmp) / fmax(ulp * tmp, smlnum))
+                    ? result[3 + rsub] : fabs(wi[i + 1] + tmp) / fmax(ulp * tmp, smlnum);
             } else if (i > 0) {
                 if (H[(i + 1) + i * lda] == ZERO && H[i + (i - 1) * lda] == ZERO &&
                     wi[i] != ZERO)

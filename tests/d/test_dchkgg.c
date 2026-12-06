@@ -695,9 +695,9 @@ gen_done:
         for (INT j = 0; j < n; j++) {
             f64 d1 = fabs(alphr1[j] - alphr3[j]) +
                      fabs(alphi1[j] - alphi3[j]);
-            if (d1 > temp1) temp1 = d1;
+            temp1 = (temp1 > d1) ? temp1 : d1;
             f64 d2 = fabs(beta1[j] - beta3[j]);
-            if (d2 > temp2) temp2 = d2;
+            temp2 = (temp2 > d2) ? temp2 : d2;
         }
 
         f64 denom1 = ulp * ((temp1 > anorm) ? temp1 : anorm);

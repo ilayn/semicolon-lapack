@@ -84,22 +84,27 @@ static void test_zgeequ(void** state)
                 resid = 1.0;
             } else if (n != 0 && m != 0) {
                 f64 expected_rcond = g_ws->RPOW[m - 1];
-                resid = fmax(resid, fabs((rcond - expected_rcond) / expected_rcond));
+                resid = (resid > fabs((rcond - expected_rcond) / expected_rcond))
+                        ? resid : fabs((rcond - expected_rcond) / expected_rcond);
 
                 f64 expected_ccond = g_ws->RPOW[n - 1];
-                resid = fmax(resid, fabs((ccond - expected_ccond) / expected_ccond));
+                resid = (resid > fabs((ccond - expected_ccond) / expected_ccond))
+                        ? resid : fabs((ccond - expected_ccond) / expected_ccond);
 
                 f64 expected_norm = g_ws->POW[n + m];
-                resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+                resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                        ? resid : fabs((norm - expected_norm) / expected_norm);
 
                 for (INT i = 0; i < m; i++) {
                     f64 expected_r = g_ws->RPOW[i + 1 + n];
-                    resid = fmax(resid, fabs((g_ws->R[i] - expected_r) / expected_r));
+                    resid = (resid > fabs((g_ws->R[i] - expected_r) / expected_r))
+                            ? resid : fabs((g_ws->R[i] - expected_r) / expected_r);
                 }
 
                 for (INT j = 0; j < n; j++) {
                     f64 expected_c = g_ws->POW[n - j - 1];
-                    resid = fmax(resid, fabs((g_ws->C[j] - expected_c) / expected_c));
+                    resid = (resid > fabs((g_ws->C[j] - expected_c) / expected_c))
+                            ? resid : fabs((g_ws->C[j] - expected_c) / expected_c);
                 }
             }
         }
@@ -183,23 +188,26 @@ static void test_zgbequ(void** state)
                         f64 rcmin = g_ws->R[0];
                         f64 rcmax = g_ws->R[0];
                         for (INT i = 0; i < m; i++) {
-                            rcmin = fmin(rcmin, g_ws->R[i]);
-                            rcmax = fmax(rcmax, g_ws->R[i]);
+                            rcmin = (rcmin < g_ws->R[i]) ? rcmin : g_ws->R[i];
+                            rcmax = (rcmax > g_ws->R[i]) ? rcmax : g_ws->R[i];
                         }
                         f64 ratio = rcmin / rcmax;
-                        resid = fmax(resid, fabs((rcond - ratio) / ratio));
+                        resid = (resid > fabs((rcond - ratio) / ratio))
+                                ? resid : fabs((rcond - ratio) / ratio);
 
                         rcmin = g_ws->C[0];
                         rcmax = g_ws->C[0];
                         for (INT j = 0; j < n; j++) {
-                            rcmin = fmin(rcmin, g_ws->C[j]);
-                            rcmax = fmax(rcmax, g_ws->C[j]);
+                            rcmin = (rcmin < g_ws->C[j]) ? rcmin : g_ws->C[j];
+                            rcmax = (rcmax > g_ws->C[j]) ? rcmax : g_ws->C[j];
                         }
                         ratio = rcmin / rcmax;
-                        resid = fmax(resid, fabs((ccond - ratio) / ratio));
+                        resid = (resid > fabs((ccond - ratio) / ratio))
+                                ? resid : fabs((ccond - ratio) / ratio);
 
                         f64 expected_norm = g_ws->POW[n + m];
-                        resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+                        resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                                ? resid : fabs((norm - expected_norm) / expected_norm);
 
                         for (INT i = 0; i < m; i++) {
                             rcmax = 0.0;
@@ -208,10 +216,10 @@ static void test_zgbequ(void** state)
                                 INT j1 = j + 1;
                                 if (i1 <= j1 + kl && i1 >= j1 - ku) {
                                     ratio = fabs(g_ws->R[i] * g_ws->POW[i + j + 2] * g_ws->C[j]);
-                                    rcmax = fmax(rcmax, ratio);
+                                    rcmax = (rcmax > ratio) ? rcmax : ratio;
                                 }
                             }
-                            resid = fmax(resid, fabs(1.0 - rcmax));
+                            resid = (resid > fabs(1.0 - rcmax)) ? resid : fabs(1.0 - rcmax);
                         }
 
                         for (INT j = 0; j < n; j++) {
@@ -221,10 +229,10 @@ static void test_zgbequ(void** state)
                                 INT j1 = j + 1;
                                 if (i1 <= j1 + kl && i1 >= j1 - ku) {
                                     ratio = fabs(g_ws->R[i] * g_ws->POW[i + j + 2] * g_ws->C[j]);
-                                    rcmax = fmax(rcmax, ratio);
+                                    rcmax = (rcmax > ratio) ? rcmax : ratio;
                                 }
                             }
-                            resid = fmax(resid, fabs(1.0 - rcmax));
+                            resid = (resid > fabs(1.0 - rcmax)) ? resid : fabs(1.0 - rcmax);
                         }
                     }
                 }
@@ -262,14 +270,17 @@ static void test_zpoequ(void** state)
             resid = 1.0;
         } else if (n != 0) {
             f64 expected_scond = g_ws->RPOW[n - 1];
-            resid = fmax(resid, fabs((scond - expected_scond) / expected_scond));
+            resid = (resid > fabs((scond - expected_scond) / expected_scond))
+                    ? resid : fabs((scond - expected_scond) / expected_scond);
 
             f64 expected_norm = g_ws->POW[2 * n];
-            resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+            resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                    ? resid : fabs((norm - expected_norm) / expected_norm);
 
             for (INT i = 0; i < n; i++) {
                 f64 expected_s = g_ws->RPOW[i + 1];
-                resid = fmax(resid, fabs((g_ws->R[i] - expected_s) / expected_s));
+                resid = (resid > fabs((g_ws->R[i] - expected_s) / expected_s))
+                        ? resid : fabs((g_ws->R[i] - expected_s) / expected_s);
             }
         }
     }
@@ -311,14 +322,17 @@ static void test_zppequ(void** state)
             resid = 1.0;
         } else if (n != 0) {
             f64 expected_scond = g_ws->RPOW[n - 1];
-            resid = fmax(resid, fabs((scond - expected_scond) / expected_scond));
+            resid = (resid > fabs((scond - expected_scond) / expected_scond))
+                    ? resid : fabs((scond - expected_scond) / expected_scond);
 
             f64 expected_norm = g_ws->POW[2 * n];
-            resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+            resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                    ? resid : fabs((norm - expected_norm) / expected_norm);
 
             for (INT i = 0; i < n; i++) {
                 f64 expected_s = g_ws->RPOW[i + 1];
-                resid = fmax(resid, fabs((g_ws->R[i] - expected_s) / expected_s));
+                resid = (resid > fabs((g_ws->R[i] - expected_s) / expected_s))
+                        ? resid : fabs((g_ws->R[i] - expected_s) / expected_s);
             }
         }
 
@@ -338,14 +352,17 @@ static void test_zppequ(void** state)
             resid = 1.0;
         } else if (n != 0) {
             f64 expected_scond = g_ws->RPOW[n - 1];
-            resid = fmax(resid, fabs((scond - expected_scond) / expected_scond));
+            resid = (resid > fabs((scond - expected_scond) / expected_scond))
+                    ? resid : fabs((scond - expected_scond) / expected_scond);
 
             f64 expected_norm = g_ws->POW[2 * n];
-            resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+            resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                    ? resid : fabs((norm - expected_norm) / expected_norm);
 
             for (INT i = 0; i < n; i++) {
                 f64 expected_s = g_ws->RPOW[i + 1];
-                resid = fmax(resid, fabs((g_ws->R[i] - expected_s) / expected_s));
+                resid = (resid > fabs((g_ws->R[i] - expected_s) / expected_s))
+                        ? resid : fabs((g_ws->R[i] - expected_s) / expected_s);
             }
         }
     }
@@ -390,14 +407,17 @@ static void test_zpbequ(void** state)
                 resid = 1.0;
             } else if (n != 0) {
                 f64 expected_scond = g_ws->RPOW[n - 1];
-                resid = fmax(resid, fabs((scond - expected_scond) / expected_scond));
+                resid = (resid > fabs((scond - expected_scond) / expected_scond))
+                        ? resid : fabs((scond - expected_scond) / expected_scond);
 
                 f64 expected_norm = g_ws->POW[2 * n];
-                resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+                resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                        ? resid : fabs((norm - expected_norm) / expected_norm);
 
                 for (INT i = 0; i < n; i++) {
                     f64 expected_s = g_ws->RPOW[i + 1];
-                    resid = fmax(resid, fabs((g_ws->R[i] - expected_s) / expected_s));
+                    resid = (resid > fabs((g_ws->R[i] - expected_s) / expected_s))
+                            ? resid : fabs((g_ws->R[i] - expected_s) / expected_s);
                 }
             }
 
@@ -427,14 +447,17 @@ static void test_zpbequ(void** state)
                 resid = 1.0;
             } else if (n != 0) {
                 f64 expected_scond = g_ws->RPOW[n - 1];
-                resid = fmax(resid, fabs((scond - expected_scond) / expected_scond));
+                resid = (resid > fabs((scond - expected_scond) / expected_scond))
+                        ? resid : fabs((scond - expected_scond) / expected_scond);
 
                 f64 expected_norm = g_ws->POW[2 * n];
-                resid = fmax(resid, fabs((norm - expected_norm) / expected_norm));
+                resid = (resid > fabs((norm - expected_norm) / expected_norm))
+                        ? resid : fabs((norm - expected_norm) / expected_norm);
 
                 for (INT i = 0; i < n; i++) {
                     f64 expected_s = g_ws->RPOW[i + 1];
-                    resid = fmax(resid, fabs((g_ws->R[i] - expected_s) / expected_s));
+                    resid = (resid > fabs((g_ws->R[i] - expected_s) / expected_s))
+                            ? resid : fabs((g_ws->R[i] - expected_s) / expected_s);
                 }
             }
 

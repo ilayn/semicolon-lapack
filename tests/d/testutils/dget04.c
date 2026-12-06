@@ -76,9 +76,7 @@ void dget04(
         diffnm = ZERO;
         for (i = 0; i < n; i++) {
             f64 diff = fabs(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (diff > diffnm) {
-                diffnm = diff;
-            }
+            diffnm = (diffnm > diff) ? diffnm : diff;
         }
 
         if (xnorm <= ZERO) {
@@ -87,9 +85,7 @@ void dget04(
             }
         } else {
             f64 ratio = (diffnm / xnorm) * rcond;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 

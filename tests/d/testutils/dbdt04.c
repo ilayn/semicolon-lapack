@@ -69,7 +69,7 @@ void dbdt04(const char* uplo, const INT n,
         }
         bnorm = fabs(D[0]);
         for (i = 1; i < n; i++) {
-            bnorm = fmax(bnorm, fabs(D[i]) + fabs(E[i - 1]));
+            bnorm = (bnorm > fabs(D[i]) + fabs(E[i - 1])) ? bnorm : fabs(D[i]) + fabs(E[i - 1]);
         }
     } else {
         /* B is lower bidiagonal. */
@@ -84,7 +84,7 @@ void dbdt04(const char* uplo, const INT n,
         }
         bnorm = fabs(D[n - 1]);
         for (i = 0; i < n - 1; i++) {
-            bnorm = fmax(bnorm, fabs(D[i]) + fabs(E[i]));
+            bnorm = (bnorm > fabs(D[i]) + fabs(E[i])) ? bnorm : fabs(D[i]) + fabs(E[i]);
         }
     }
 
@@ -96,8 +96,7 @@ void dbdt04(const char* uplo, const INT n,
     for (i = 0; i < ns; i++) {
         work[k + i] = work[k + i] + S[i];
         f64 colsum = cblas_dasum(ns, &work[k], 1);
-        if (colsum > *resid)
-            *resid = colsum;
+        *resid = (*resid > colsum) ? *resid : colsum;
         k += ns;
     }
 
@@ -109,7 +108,7 @@ void dbdt04(const char* uplo, const INT n,
             *resid = (*resid / bnorm) / ((f64)n * eps);
         } else {
             if (bnorm < ONE) {
-                f64 tmp = fmin(*resid, (f64)n * bnorm);
+                f64 tmp = (*resid < (f64)n * bnorm) ? *resid : (f64)n * bnorm;
                 *resid = (tmp / bnorm) / ((f64)n * eps);
             } else {
                 f64 tmp = fmin(*resid / bnorm, (f64)n);

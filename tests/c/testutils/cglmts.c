@@ -148,7 +148,7 @@ void cglmts(
                 *result = 1.0f / eps;
             } else if (xnorm > 0.0f) {
                 t = ((dnorm / ynorm) / xnorm) / eps;
-                if (t > *result) *result = t;
+                *result = (*result > t) ? *result : t;
             }
         }
     }

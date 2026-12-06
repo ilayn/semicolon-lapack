@@ -280,12 +280,12 @@ static void test_ddrgsx(void** state)
         INT ilabad = 0;
         f64 temp2;
         if (g_ws->alphai[j] == 0.0) {
-            temp2 = (fabs(g_ws->alphar[j] - g_ws->AI[j + j * lda]) /
-                     fmax(smlnum, fmax(fabs(g_ws->alphar[j]),
-                          fabs(g_ws->AI[j + j * lda]))) +
-                     fabs(g_ws->beta[j] - g_ws->BI[j + j * lda]) /
-                     fmax(smlnum, fmax(fabs(g_ws->beta[j]),
-                          fabs(g_ws->BI[j + j * lda])))) / ulp;
+            f64 temp3 = (smlnum > fabs(g_ws->alphar[j])) ? smlnum : fabs(g_ws->alphar[j]);
+            temp3 = (temp3 > fabs(g_ws->AI[j + j * lda])) ? temp3 : fabs(g_ws->AI[j + j * lda]);
+            f64 temp4 = (smlnum > fabs(g_ws->beta[j])) ? smlnum : fabs(g_ws->beta[j]);
+            temp4 = (temp4 > fabs(g_ws->BI[j + j * lda])) ? temp4 : fabs(g_ws->BI[j + j * lda]);
+            temp2 = (fabs(g_ws->alphar[j] - g_ws->AI[j + j * lda]) / temp3 +
+                     fabs(g_ws->beta[j] - g_ws->BI[j + j * lda]) / temp4) / ulp;
             if (j < mplusn - 1) {
                 if (g_ws->AI[(j + 1) + j * lda] != 0.0) {
                     ilabad = 1;
@@ -328,7 +328,7 @@ static void test_ddrgsx(void** state)
                 temp2 = ulpinv;
             }
         }
-        temp1 = fmax(temp1, temp2);
+        temp1 = (temp1 > temp2) ? temp1 : temp2;
     }
     result[5] = temp1;
 
@@ -366,7 +366,8 @@ static void test_ddrgsx(void** state)
                 result[7] = ulpinv;
         } else if ((diftru > thrsh2 * difest[1]) ||
                    (diftru * thrsh2 < difest[1])) {
-            result[7] = fmax(diftru / difest[1], difest[1] / diftru);
+            result[7] = (diftru / difest[1] > difest[1] / diftru)
+                        ? diftru / difest[1] : difest[1] / diftru;
         }
     }
 
@@ -527,12 +528,12 @@ static void test_ddrgsx_readin(void** state)
         INT ilabad = 0;
         f64 temp2;
         if (g_ws->alphai[j] == 0.0) {
-            temp2 = (fabs(g_ws->alphar[j] - g_ws->AI[j + j * lda]) /
-                     fmax(smlnum, fmax(fabs(g_ws->alphar[j]),
-                          fabs(g_ws->AI[j + j * lda]))) +
-                     fabs(g_ws->beta[j] - g_ws->BI[j + j * lda]) /
-                     fmax(smlnum, fmax(fabs(g_ws->beta[j]),
-                          fabs(g_ws->BI[j + j * lda])))) / ulp;
+            f64 temp3 = (smlnum > fabs(g_ws->alphar[j])) ? smlnum : fabs(g_ws->alphar[j]);
+            temp3 = (temp3 > fabs(g_ws->AI[j + j * lda])) ? temp3 : fabs(g_ws->AI[j + j * lda]);
+            f64 temp4 = (smlnum > fabs(g_ws->beta[j])) ? smlnum : fabs(g_ws->beta[j]);
+            temp4 = (temp4 > fabs(g_ws->BI[j + j * lda])) ? temp4 : fabs(g_ws->BI[j + j * lda]);
+            temp2 = (fabs(g_ws->alphar[j] - g_ws->AI[j + j * lda]) / temp3 +
+                     fabs(g_ws->beta[j] - g_ws->BI[j + j * lda]) / temp4) / ulp;
             if (j < mplusn - 1) {
                 if (g_ws->AI[(j + 1) + j * lda] != 0.0) {
                     ilabad = 1;
@@ -579,7 +580,7 @@ static void test_ddrgsx_readin(void** state)
                 temp2 = ulpinv;
             }
         }
-        temp1 = fmax(temp1, temp2);
+        temp1 = (temp1 > temp2) ? temp1 : temp2;
     }
     result[5] = temp1;
 
@@ -599,7 +600,8 @@ static void test_ddrgsx_readin(void** state)
             result[7] = ulpinv;
     } else if ((diftru > thrsh2 * difest[1]) ||
                (diftru * thrsh2 < difest[1])) {
-        result[7] = fmax(diftru / difest[1], difest[1] / diftru);
+        result[7] = (diftru / difest[1] > difest[1] / diftru)
+                    ? diftru / difest[1] : difest[1] / diftru;
     }
 
     /* Test (9): reordering failure */

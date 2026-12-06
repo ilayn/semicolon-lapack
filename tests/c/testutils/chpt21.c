@@ -234,7 +234,7 @@ void chpt21(const INT itype, const char* uplo, const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f32 tmp = fminf(wnorm, (f32)n * anorm);
+            f32 tmp = (wnorm < (f32)n * anorm) ? wnorm : (f32)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f32 tmp = fminf(wnorm / anorm, (f32)n);

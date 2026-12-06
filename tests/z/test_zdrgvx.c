@@ -234,10 +234,9 @@ static void test_builtin(void** state)
                         if (ws->s[i] > abnrm * ulp)
                             result[2] = ulpinv;
                     } else {
-                        f64 ratio = fmax(fabs(ws->dtru[i] / ws->s[i]),
-                                         fabs(ws->s[i] / ws->dtru[i]));
-                        if (ratio > result[2])
-                            result[2] = ratio;
+                        f64 ratio = (fabs(ws->dtru[i] / ws->s[i]) > fabs(ws->s[i] / ws->dtru[i]))
+                                    ? fabs(ws->dtru[i] / ws->s[i]) : fabs(ws->s[i] / ws->dtru[i]);
+                        result[2] = (result[2] > ratio) ? result[2] : ratio;
                     }
                 }
 
@@ -255,12 +254,15 @@ static void test_builtin(void** state)
                     if (ws->dif[n - 1] > abnrm * ulp)
                         result[3] = ulpinv;
                 } else {
-                    f64 ratio1 = fmax(fabs(ws->diftru[0] / ws->dif[0]),
-                                      fabs(ws->dif[0] / ws->diftru[0]));
-                    f64 ratio2 = fmax(
-                        fabs(ws->diftru[n - 1] / ws->dif[n - 1]),
-                        fabs(ws->dif[n - 1] / ws->diftru[n - 1]));
-                    result[3] = fmax(ratio1, ratio2);
+                    f64 ratio1 = (fabs(ws->diftru[0] / ws->dif[0]) >
+                                  fabs(ws->dif[0] / ws->diftru[0]))
+                                 ? fabs(ws->diftru[0] / ws->dif[0])
+                                 : fabs(ws->dif[0] / ws->diftru[0]);
+                    f64 ratio2 = (fabs(ws->diftru[n - 1] / ws->dif[n - 1]) >
+                                  fabs(ws->dif[n - 1] / ws->diftru[n - 1]))
+                                 ? fabs(ws->diftru[n - 1] / ws->dif[n - 1])
+                                 : fabs(ws->dif[n - 1] / ws->diftru[n - 1]);
+                    result[3] = (ratio1 > ratio2) ? ratio1 : ratio2;
                 }
 
                 for (INT j = 0; j < 4; j++) {
@@ -368,10 +370,9 @@ static void test_precomputed(void** state)
             if (ws->s[i] > abnrm * ulp)
                 result[2] = ulpinv;
         } else {
-            f64 ratio = fmax(fabs(ws->dtru[i] / ws->s[i]),
-                             fabs(ws->s[i] / ws->dtru[i]));
-            if (ratio > result[2])
-                result[2] = ratio;
+            f64 ratio = (fabs(ws->dtru[i] / ws->s[i]) > fabs(ws->s[i] / ws->dtru[i]))
+                        ? fabs(ws->dtru[i] / ws->s[i]) : fabs(ws->s[i] / ws->dtru[i]);
+            result[2] = (result[2] > ratio) ? result[2] : ratio;
         }
     }
 
@@ -389,12 +390,13 @@ static void test_precomputed(void** state)
         if (ws->dif[n - 1] > abnrm * ulp)
             result[3] = ulpinv;
     } else {
-        f64 ratio1 = fmax(fabs(ws->diftru[0] / ws->dif[0]),
-                          fabs(ws->dif[0] / ws->diftru[0]));
-        f64 ratio2 = fmax(
-            fabs(ws->diftru[n - 1] / ws->dif[n - 1]),
-            fabs(ws->dif[n - 1] / ws->diftru[n - 1]));
-        result[3] = fmax(ratio1, ratio2);
+        f64 ratio1 = (fabs(ws->diftru[0] / ws->dif[0]) > fabs(ws->dif[0] / ws->diftru[0]))
+                     ? fabs(ws->diftru[0] / ws->dif[0]) : fabs(ws->dif[0] / ws->diftru[0]);
+        f64 ratio2 = (fabs(ws->diftru[n - 1] / ws->dif[n - 1]) >
+                      fabs(ws->dif[n - 1] / ws->diftru[n - 1]))
+                     ? fabs(ws->diftru[n - 1] / ws->dif[n - 1])
+                     : fabs(ws->dif[n - 1] / ws->diftru[n - 1]);
+        result[3] = (ratio1 > ratio2) ? ratio1 : ratio2;
     }
 
     for (INT j = 0; j < 4; j++) {

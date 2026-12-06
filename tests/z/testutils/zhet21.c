@@ -216,7 +216,7 @@ void zhet21(const INT itype, const char* uplo, const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f64 tmp = fmin(wnorm, (f64)n * anorm);
+            f64 tmp = (wnorm < (f64)n * anorm) ? wnorm : (f64)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f64 tmp = fmin(wnorm / anorm, (f64)n);
@@ -234,6 +234,6 @@ void zhet21(const INT itype, const char* uplo, const INT n, const INT kband,
         }
 
         f64 tmp = zlange("1", n, n, work, n, rwork);
-        result[1] = fmin((f64)n, tmp) / (n * ulp);
+        result[1] = ((tmp < (f64)n) ? tmp : (f64)n) / (n * ulp);
     }
 }

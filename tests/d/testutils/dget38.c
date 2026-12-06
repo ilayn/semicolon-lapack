@@ -395,7 +395,7 @@ void dget38(f64 rmax[3], INT lmax[3], INT ninfo[3], INT* knt)
 
             dhst01(n, 0, n - 1, tsav, LDT, t, LDT, q, LDT, work, LWORK,
                    result);
-            f64 vmax = fmax(result[0], result[1]);
+            f64 vmax = (result[0] > result[1]) ? result[0] : result[1];
             if (vmax > rmax[0]) {
                 rmax[0] = vmax;
                 if (ninfo[0] == 0)

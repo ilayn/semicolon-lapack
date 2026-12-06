@@ -61,13 +61,15 @@ void dptt01(
         anorm = D[0];
         residval = fabs(work[0]);
     } else {
-        anorm = fmax(D[0] + fabs(E[0]), D[n - 1] + fabs(E[n - 2]));
-        residval = fmax(fabs(work[0]) + fabs(work[n]),
-                       fabs(work[n - 1]) + fabs(work[2 * n - 2]));
+        anorm = (D[0] + fabs(E[0]) > D[n - 1] + fabs(E[n - 2]))
+                ? D[0] + fabs(E[0]) : D[n - 1] + fabs(E[n - 2]);
+        residval = (fabs(work[0]) + fabs(work[n]) > fabs(work[n - 1]) + fabs(work[2 * n - 2]))
+                   ? fabs(work[0]) + fabs(work[n]) : fabs(work[n - 1]) + fabs(work[2 * n - 2]);
         for (INT i = 1; i < n - 1; i++) {
-            anorm = fmax(anorm, D[i] + fabs(E[i]) + fabs(E[i - 1]));
-            residval = fmax(residval, fabs(work[i]) + fabs(work[n + i - 1]) +
-                                      fabs(work[n + i]));
+            anorm = (anorm > D[i] + fabs(E[i]) + fabs(E[i - 1]))
+                    ? anorm : D[i] + fabs(E[i]) + fabs(E[i - 1]);
+            residval = (residval > fabs(work[i]) + fabs(work[n + i - 1]) + fabs(work[n + i]))
+                       ? residval : fabs(work[i]) + fabs(work[n + i - 1]) + fabs(work[n + i]);
         }
     }
 

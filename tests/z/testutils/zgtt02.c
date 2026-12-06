@@ -76,9 +76,7 @@ void zgtt02(const char* trans, const INT n, const INT nrhs,
             *resid = ONE / eps;
         } else {
             f64 ratio = ((bnorm / anorm) / xnorm) / eps;
-            if (ratio > *resid) {
-                *resid = ratio;
-            }
+            *resid = (*resid > ratio) ? *resid : ratio;
         }
     }
 }

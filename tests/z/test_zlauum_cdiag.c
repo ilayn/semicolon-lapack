@@ -46,7 +46,7 @@ static void check_lauum(lauum_fn fn)
                 }
             }
             f64 tnorm = 0.0;
-            for (INT k = 0; k < n * n; k++) tnorm = fmax(tnorm, cabs(T[k]));
+            for (INT k = 0; k < n * n; k++) tnorm = (tnorm > cabs(T[k])) ? tnorm : cabs(T[k]);
 
             /* R = T * T**H (upper) or T**H * T (lower) */
             for (INT j = 0; j < n; j++) {

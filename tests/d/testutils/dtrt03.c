@@ -65,12 +65,12 @@ void dtrt03(const char* uplo, const char* trans, const char* diag,
     if (diag[0] == 'N' || diag[0] == 'n') {
         for (j = 0; j < n; j++) {
             f64 val = tscal * fabs(A[j * lda + j]) + cnorm[j];
-            if (val > tnorm) tnorm = val;
+            tnorm = (tnorm > val) ? tnorm : val;
         }
     } else {
         for (j = 0; j < n; j++) {
             f64 val = tscal + cnorm[j];
-            if (val > tnorm) tnorm = val;
+            tnorm = (tnorm > val) ? tnorm : val;
         }
     }
 
@@ -125,7 +125,6 @@ void dtrt03(const char* uplo, const char* trans, const char* diag,
                 err = ONE / eps;
         }
 
-        if (err > *resid)
-            *resid = err;
+        *resid = (*resid > err) ? *resid : err;
     }
 }

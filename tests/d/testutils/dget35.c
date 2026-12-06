@@ -171,8 +171,7 @@ void dget35(f64* rmax, INT* lmax, INT* ninfo, INT* knt)
                                         for (INT i = 0; i < m; i++) {
                                             for (INT j = 0; j < n; j++) {
                                                 c[i + j * LDA] = sin((f64)((i + 1) * (j + 1)));
-                                                if (c[i + j * LDA] > cnrm)
-                                                    cnrm = c[i + j * LDA];
+                                                cnrm = (cnrm > c[i + j * LDA]) ? cnrm : c[i + j * LDA];
                                                 cc[i + j * LDA] = c[i + j * LDA];
                                             }
                                         }

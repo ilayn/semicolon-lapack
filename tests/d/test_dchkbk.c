@@ -215,7 +215,7 @@ static void test_dgebak(void** state)
                 f64 x = fabs(e[i + j * LDE] - ein[i + j * LDE]) / eps;
                 if (fabs(e[i + j * LDE]) > safmin)
                     x = x / fabs(e[i + j * LDE]);
-                if (x > vmax) vmax = x;
+                vmax = (vmax > x) ? vmax : x;
             }
         }
 

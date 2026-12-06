@@ -234,7 +234,7 @@ void zhpt21(const INT itype, const char* uplo, const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f64 tmp = fmin(wnorm, (f64)n * anorm);
+            f64 tmp = (wnorm < (f64)n * anorm) ? wnorm : (f64)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f64 tmp = fmin(wnorm / anorm, (f64)n);

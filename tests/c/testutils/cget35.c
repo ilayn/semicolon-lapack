@@ -270,15 +270,18 @@ void cget35(f32* rmax, INT* lmax, INT* ninfo, INT* knt)
                                     for (INT i = 0; i < m; i++) {
                                         for (INT j = 0; j < m; j++) {
                                             a[i + j * LDT] = atmp[i + j * m] * vm1[imla];
-                                            tnrm = fmaxf(tnrm, cabsf(a[i + j * LDT]));
+                                            tnrm = (tnrm > cabsf(a[i + j * LDT]))
+                                                   ? tnrm : cabsf(a[i + j * LDT]);
                                         }
                                         a[i + i * LDT] = a[i + i * LDT] * vm2[imlad];
-                                        tnrm = fmaxf(tnrm, cabsf(a[i + i * LDT]));
+                                        tnrm = (tnrm > cabsf(a[i + i * LDT]))
+                                               ? tnrm : cabsf(a[i + i * LDT]);
                                     }
                                     for (INT i = 0; i < n; i++) {
                                         for (INT j = 0; j < n; j++) {
                                             b[i + j * LDT] = btmp[i + j * n] * vm1[imlb];
-                                            tnrm = fmaxf(tnrm, cabsf(b[i + j * LDT]));
+                                            tnrm = (tnrm > cabsf(b[i + j * LDT]))
+                                                   ? tnrm : cabsf(b[i + j * LDT]);
                                         }
                                     }
                                     if (tnrm == ZERO)
@@ -299,7 +302,7 @@ void cget35(f32* rmax, INT* lmax, INT* ninfo, INT* knt)
                                     rmul = CONE;
                                     if (xnrm > ONE && tnrm > ONE) {
                                         if (xnrm > bignum / tnrm) {
-                                            rmul = CMPLXF(fmaxf(xnrm, tnrm), 0.0f);
+                                            rmul = CMPLXF(((xnrm > tnrm) ? xnrm : tnrm), 0.0f);
                                             rmul = CONE / rmul;
                                         }
                                     }
@@ -322,9 +325,10 @@ void cget35(f32* rmax, INT* lmax, INT* ninfo, INT* knt)
                                                     csav, LDT);
                                     }
                                     res1 = clange("M", m, n, csav, LDT, dum);
-                                    res = res1 / fmaxf(smlnum,
-                                              fmaxf(smlnum * xnrm,
-                                                   ((cabsf(rmul) * tnrm) * eps) * xnrm));
+                                    res = (smlnum > smlnum * xnrm) ? smlnum : smlnum * xnrm;
+                                    res = (res > ((cabsf(rmul) * tnrm) * eps) * xnrm)
+                                          ? res : ((cabsf(rmul) * tnrm) * eps) * xnrm;
+                                    res = res1 / res;
                                     if (res > *rmax) {
                                         *lmax = *knt;
                                         *rmax = res;

@@ -37,11 +37,11 @@ void zstt21(const INT n, const INT kband,
         work[(n + 1) * j] = CMPLX(AD[j], 0.0);
         work[(n + 1) * j + 1] = CMPLX(AE[j], 0.0);
         f64 temp2 = fabs(AE[j]);
-        anorm = fmax(anorm, fabs(AD[j]) + temp1 + temp2);
+        anorm = (anorm > fabs(AD[j]) + temp1 + temp2) ? anorm : fabs(AD[j]) + temp1 + temp2;
         temp1 = temp2;
     }
     work[n * n - 1] = CMPLX(AD[n - 1], 0.0);
-    anorm = fmax(anorm, fabs(AD[n - 1]) + temp1);
+    anorm = (anorm > fabs(AD[n - 1]) + temp1) ? anorm : fabs(AD[n - 1]) + temp1;
     anorm = fmax(anorm, unfl);
 
     for (INT j = 0; j < n; j++) {
@@ -64,7 +64,7 @@ void zstt21(const INT n, const INT kband,
         result[0] = (wnorm / anorm) / (n * ulp);
     } else {
         if (anorm < ONE) {
-            f64 tmp = fmin(wnorm, (f64)n * anorm);
+            f64 tmp = (wnorm < (f64)n * anorm) ? wnorm : (f64)n * anorm;
             result[0] = (tmp / anorm) / (n * ulp);
         } else {
             f64 tmp = fmin(wnorm / anorm, (f64)n);
@@ -80,5 +80,5 @@ void zstt21(const INT n, const INT kband,
     }
 
     f64 tmp = zlange("1", n, n, work, n, rwork);
-    result[1] = fmin((f64)n, tmp) / (n * ulp);
+    result[1] = (((f64)n < tmp) ? (f64)n : tmp) / (n * ulp);
 }

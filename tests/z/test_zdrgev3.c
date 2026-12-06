@@ -445,10 +445,14 @@ static void run_zdrgev3_single(zdrgev3_params_t* params)
        kernels). Hence the test bound is relaxed deliberately, here and in the
        next two tests (Reference-LAPACK 1f7b0760a). */
     for (INT j = 0; j < n; j++) {
-        ws->result[4] = fmax(ws->result[4], cabs(alpha[j] - alpha1[j]) /
-                             fmax(fmax(cabs(alpha[j]), cabs(alpha1[j])), safmin));
-        ws->result[4] = fmax(ws->result[4], cabs(beta[j] - beta1[j]) /
-                             fmax(fmax(cabs(beta[j]), cabs(beta1[j])), safmin));
+        f64 temp = cabs(alpha[j] - alpha1[j]) /
+                   fmax((cabs(alpha[j]) > cabs(alpha1[j]))
+                        ? cabs(alpha[j]) : cabs(alpha1[j]), safmin);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
+        temp = cabs(beta[j] - beta1[j]) /
+               fmax((cabs(beta[j]) > cabs(beta1[j]))
+                    ? cabs(beta[j]) : cabs(beta1[j]), safmin);
+        ws->result[4] = (ws->result[4] > temp) ? ws->result[4] : temp;
     }
 
     /* Test 5: left eigenvectors only, compare eigenvalues and eigenvectors. */
@@ -464,10 +468,14 @@ static void run_zdrgev3_single(zdrgev3_params_t* params)
     }
 
     for (INT j = 0; j < n; j++) {
-        ws->result[5] = fmax(ws->result[5], cabs(alpha[j] - alpha1[j]) /
-                             fmax(fmax(cabs(alpha[j]), cabs(alpha1[j])), safmin));
-        ws->result[5] = fmax(ws->result[5], cabs(beta[j] - beta1[j]) /
-                             fmax(fmax(cabs(beta[j]), cabs(beta1[j])), safmin));
+        f64 temp = cabs(alpha[j] - alpha1[j]) /
+                   fmax((cabs(alpha[j]) > cabs(alpha1[j]))
+                        ? cabs(alpha[j]) : cabs(alpha1[j]), safmin);
+        ws->result[5] = (ws->result[5] > temp) ? ws->result[5] : temp;
+        temp = cabs(beta[j] - beta1[j]) /
+               fmax((cabs(beta[j]) > cabs(beta1[j]))
+                    ? cabs(beta[j]) : cabs(beta1[j]), safmin);
+        ws->result[5] = (ws->result[5] > temp) ? ws->result[5] : temp;
     }
 
     for (INT j = 0; j < n; j++) {
@@ -490,10 +498,14 @@ static void run_zdrgev3_single(zdrgev3_params_t* params)
     }
 
     for (INT j = 0; j < n; j++) {
-        ws->result[6] = fmax(ws->result[6], cabs(alpha[j] - alpha1[j]) /
-                             fmax(fmax(cabs(alpha[j]), cabs(alpha1[j])), safmin));
-        ws->result[6] = fmax(ws->result[6], cabs(beta[j] - beta1[j]) /
-                             fmax(fmax(cabs(beta[j]), cabs(beta1[j])), safmin));
+        f64 temp = cabs(alpha[j] - alpha1[j]) /
+                   fmax((cabs(alpha[j]) > cabs(alpha1[j]))
+                        ? cabs(alpha[j]) : cabs(alpha1[j]), safmin);
+        ws->result[6] = (ws->result[6] > temp) ? ws->result[6] : temp;
+        temp = cabs(beta[j] - beta1[j]) /
+               fmax((cabs(beta[j]) > cabs(beta1[j]))
+                    ? cabs(beta[j]) : cabs(beta1[j]), safmin);
+        ws->result[6] = (ws->result[6] > temp) ? ws->result[6] : temp;
     }
 
     for (INT j = 0; j < n; j++) {

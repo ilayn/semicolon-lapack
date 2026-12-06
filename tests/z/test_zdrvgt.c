@@ -210,7 +210,7 @@ static void run_zdrvgt_single(INT n, INT imat, INT ifact, INT itran)
             ws->X[i] = CMPLX(1.0, 0.0);
             zgttrs("N", n, 1, DLF, DF, DUF, DU2, ws->IWORK, ws->X, lda, &info);
             f64 colsum = cblas_dzasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         if (anormo <= 0.0 || ainvnm <= 0.0) {
@@ -225,7 +225,7 @@ static void run_zdrvgt_single(INT n, INT imat, INT ifact, INT itran)
             ws->X[i] = CMPLX(1.0, 0.0);
             zgttrs("C", n, 1, DLF, DF, DUF, DU2, ws->IWORK, ws->X, lda, &info);
             f64 colsum = cblas_dzasum(n, ws->X, 1);
-            if (colsum > ainvnm) ainvnm = colsum;
+            ainvnm = (ainvnm > colsum) ? ainvnm : colsum;
         }
 
         if (anormi <= 0.0 || ainvnm <= 0.0) {

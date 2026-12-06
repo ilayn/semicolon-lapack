@@ -91,7 +91,7 @@ void cgtt05(const char* trans, const INT n, const INT nrhs,
         diff = ZERO;
         for (i = 0; i < n; i++) {
             f32 d = cabs1f(X[i + j * ldx] - XACT[i + j * ldxact]);
-            if (d > diff) diff = d;
+            diff = (diff > d) ? diff : d;
         }
 
         if (xnorm > ONE) {
@@ -105,7 +105,7 @@ void cgtt05(const char* trans, const INT n, const INT nrhs,
 
         if (diff / xnorm <= FERR[j]) {
             f32 ratio = (diff / xnorm) / FERR[j];
-            if (ratio > errbnd) errbnd = ratio;
+            errbnd = (errbnd > ratio) ? errbnd : ratio;
         } else {
             errbnd = ONE / eps;
         }
@@ -129,12 +129,12 @@ void cgtt05(const char* trans, const INT n, const INT nrhs,
                           + cabs1f(DL[i - 1]) * cabs1f(X[(i - 1) + k * ldx])
                           + cabs1f(D[i]) * cabs1f(X[i + k * ldx])
                           + cabs1f(DU[i]) * cabs1f(X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = cabs1f(B[(n - 1) + k * ldb])
                       + cabs1f(DL[n - 2]) * cabs1f(X[(n - 2) + k * ldx])
                       + cabs1f(D[n - 1]) * cabs1f(X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         } else {
             if (n == 1) {
@@ -147,20 +147,18 @@ void cgtt05(const char* trans, const INT n, const INT nrhs,
                           + cabs1f(DU[i - 1]) * cabs1f(X[(i - 1) + k * ldx])
                           + cabs1f(D[i]) * cabs1f(X[i + k * ldx])
                           + cabs1f(DL[i]) * cabs1f(X[(i + 1) + k * ldx]);
-                    if (tmp < axbi) axbi = tmp;
+                    axbi = (axbi < tmp) ? axbi : tmp;
                 }
                 tmp = cabs1f(B[(n - 1) + k * ldb])
                       + cabs1f(DU[n - 2]) * cabs1f(X[(n - 2) + k * ldx])
                       + cabs1f(D[n - 1]) * cabs1f(X[(n - 1) + k * ldx]);
-                if (tmp < axbi) axbi = tmp;
+                axbi = (axbi < tmp) ? axbi : tmp;
             }
         }
 
         f32 denom = nz * eps + nz * unfl / (axbi > nz * unfl ? axbi : nz * unfl);
         tmp = BERR[k] / denom;
 
-        if (tmp > reslts[1]) {
-            reslts[1] = tmp;
-        }
+        reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
     }
 }

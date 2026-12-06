@@ -49,7 +49,8 @@ void cget10(const INT m, const INT n,
         cblas_ccopy(m, &A[j * lda], 1, work, 1);
         const c64 neg_one = CMPLXF(-ONE, 0.0f);
         cblas_caxpy(m, &neg_one, &B[j * ldb], 1, work, 1);
-        wnorm = fmaxf(wnorm, cblas_scasum(m, work, 1));
+        f32 tmp = cblas_scasum(m, work, 1);
+        wnorm = (wnorm > tmp) ? wnorm : tmp;
     }
 
     anorm = fmaxf(clange("1", m, n, A, lda, rwork), unfl);
@@ -58,7 +59,8 @@ void cget10(const INT m, const INT n,
         *result = (wnorm / anorm) / ((f32)m * eps);
     } else {
         if (anorm < ONE) {
-            *result = (fminf(wnorm, (f32)m * anorm) / anorm) / ((f32)m * eps);
+            *result = (((wnorm < (f32)m * anorm)
+                        ? wnorm : (f32)m * anorm) / anorm) / ((f32)m * eps);
         } else {
             *result = fminf(wnorm / anorm, (f32)m) / ((f32)m * eps);
         }

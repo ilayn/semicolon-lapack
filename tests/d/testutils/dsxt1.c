@@ -54,21 +54,20 @@ f64 dsxt1(const INT ijob,
             /* Only one candidate: D2[0] */
             temp2 = fabs(D2[0] - D1[i]);
             if (ijob == 2) {
-                f64 denom = fmax(unfl, abstol + ulp * fabs(D1[i]));
+                f64 denom = (unfl > abstol + ulp * fabs(D1[i])) ? unfl : abstol + ulp * fabs(D1[i]);
                 temp2 = temp2 / denom;
             }
         } else {
             /* Two candidates: D2[j] and D2[j-1] */
-            temp2 = fmin(fabs(D2[j] - D1[i]), fabs(D1[i] - D2[j - 1]));
+            temp2 = (fabs(D2[j] - D1[i]) < fabs(D1[i] - D2[j - 1]))
+                    ? fabs(D2[j] - D1[i]) : fabs(D1[i] - D2[j - 1]);
             if (ijob == 2) {
-                f64 denom = fmax(unfl, abstol + ulp * fabs(D1[i]));
+                f64 denom = (unfl > abstol + ulp * fabs(D1[i])) ? unfl : abstol + ulp * fabs(D1[i]);
                 temp2 = temp2 / denom;
             }
         }
 
-        if (temp2 > temp1) {
-            temp1 = temp2;
-        }
+        temp1 = (temp1 > temp2) ? temp1 : temp2;
     }
 
     return temp1;

@@ -287,7 +287,7 @@ void clattr(const INT imat, const char* uplo, const char* trans, char* diag,
         clarnv_rng(2, n, B, state);
         iy = cblas_icamax(n, B, 1);
         bnorm = cabsf(B[iy]);
-        bscal = bignum / fmaxf(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_csscal(n, bscal, B, 1);
     }
     /* IMAT = 12: Small diagonal, small off-diagonal (CNORM < 1) */
@@ -487,7 +487,7 @@ void clattr(const INT imat, const char* uplo, const char* trans, char* diag,
         clarnv_rng(2, n, B, state);
         iy = cblas_icamax(n, B, 1);
         bnorm = cabsf(B[iy]);
-        bscal = bignum / fmaxf(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_csscal(n, bscal, B, 1);
     }
     /* IMAT = 19: Large elements causing column norm to exceed BIGNUM */

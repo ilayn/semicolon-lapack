@@ -88,9 +88,7 @@ void sbdt01(const INT m, const INT n, const INT kd,
                 for (i = 0; i < m; i++) {
                     colsum += fabsf(work[i]);
                 }
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else if (kd < 0) {
             /* B is upper bidiagonal and m < n. */
@@ -115,9 +113,7 @@ void sbdt01(const INT m, const INT n, const INT kd,
                 for (i = 0; i < m; i++) {
                     colsum += fabsf(work[i]);
                 }
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
             /* B is lower bidiagonal. */
@@ -142,9 +138,7 @@ void sbdt01(const INT m, const INT n, const INT kd,
                 for (i = 0; i < m; i++) {
                     colsum += fabsf(work[i]);
                 }
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     } else {
@@ -170,9 +164,7 @@ void sbdt01(const INT m, const INT n, const INT kd,
                 for (i = 0; i < m; i++) {
                     colsum += fabsf(work[i]);
                 }
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         } else {
             for (j = 0; j < n; j++) {
@@ -195,9 +187,7 @@ void sbdt01(const INT m, const INT n, const INT kd,
                 for (i = 0; i < m; i++) {
                     colsum += fabsf(work[i]);
                 }
-                if (colsum > *resid) {
-                    *resid = colsum;
-                }
+                *resid = (*resid > colsum) ? *resid : colsum;
             }
         }
     }
@@ -215,7 +205,7 @@ void sbdt01(const INT m, const INT n, const INT kd,
             *resid = (*resid / anorm) / ((f32)n * eps);
         } else {
             if (anorm < ONE) {
-                f32 tmp = fminf(*resid, (f32)n * anorm);
+                f32 tmp = (*resid < (f32)n * anorm) ? *resid : (f32)n * anorm;
                 *resid = (tmp / anorm) / ((f32)n * eps);
             } else {
                 f32 tmp = fminf(*resid / anorm, (f32)n);

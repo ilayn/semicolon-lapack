@@ -460,10 +460,12 @@ static void run_zdrges3_single(zdrges3_params_t* params)
         f64 temp1 = 0.0;
 
         for (INT j = 0; j < n; j++) {
-            f64 temp2 = (abs1(alpha[j] - S[j + j * lda]) /
-                         fmax(safmin, fmax(abs1(alpha[j]), abs1(S[j + j * lda])))
-                       + abs1(beta[j] - T[j + j * lda]) /
-                         fmax(safmin, fmax(abs1(beta[j]), abs1(T[j + j * lda]))))
+            f64 temp3 = (safmin > abs1(alpha[j])) ? safmin : abs1(alpha[j]);
+            temp3 = (temp3 > abs1(S[j + j * lda])) ? temp3 : abs1(S[j + j * lda]);
+            f64 temp4 = (safmin > abs1(beta[j])) ? safmin : abs1(beta[j]);
+            temp4 = (temp4 > abs1(T[j + j * lda])) ? temp4 : abs1(T[j + j * lda]);
+            f64 temp2 = (abs1(alpha[j] - S[j + j * lda]) / temp3
+                       + abs1(beta[j] - T[j + j * lda]) / temp4)
                         / ulp;
 
             if (j < n - 1) {
@@ -476,8 +478,7 @@ static void run_zdrges3_single(zdrges3_params_t* params)
                     ws->result[4 + rsub] = ulpinv;
                 }
             }
-            if (temp2 > temp1)
-                temp1 = temp2;
+            temp1 = (temp1 > temp2) ? temp1 : temp2;
         }
         ws->result[5 + rsub] = temp1;
 

@@ -350,7 +350,7 @@ static void run_zdrvgb_single(INT n, INT kl, INT ku, INT imat,
             INT i2 = (i2_f < kl + ku + 1) ? i2_f : kl + ku + 1;
             for (INT i = i1; i < i2; i++) {
                 f32 val = cabsf(ws->A[i + j * lda]);
-                if (val > anrmpv) anrmpv = val;
+                anrmpv = (anrmpv > val) ? anrmpv : val;
             }
         }
         INT kband = (info - 1 < kl + ku) ? info - 1 : kl + ku;
@@ -371,11 +371,8 @@ static void run_zdrvgb_single(INT n, INT kl, INT ku, INT imat,
             rpvgrw = clangb("M", n, kl, ku, ws->A, lda, ws->RWORK) / rpvgrw;
         }
     }
-    f32 denom = fmaxf(rpvgrw_svx, rpvgrw);
-    if (denom > 0.0f)
-        result[6] = fabsf(rpvgrw - rpvgrw_svx) / denom / slamch("E");
-    else
-        result[6] = 0.0f;
+    f32 denom = (rpvgrw_svx > rpvgrw) ? rpvgrw_svx : rpvgrw;
+    result[6] = fabsf(rpvgrw - rpvgrw_svx) / denom / slamch("E");
 
     INT k1;
     if (!prefac) {

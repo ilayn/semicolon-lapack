@@ -335,7 +335,7 @@ static void test_dgebal(void** state)
                 if (fabsf(ainij) > temp) temp = fabsf(ainij);
                 if (sfmin > temp) temp = sfmin;
                 f32 diff = fabsf(aij - ainij) / temp;
-                if (diff > vmax) vmax = diff;
+                vmax = (vmax > diff) ? vmax : diff;
             }
         }
 
@@ -347,7 +347,7 @@ static void test_dgebal(void** state)
             if (fabsf(ei) > temp) temp = fabsf(ei);
             if (sfmin > temp) temp = sfmin;
             f32 diff = fabsf(si - ei) / temp;
-            if (diff > vmax) vmax = diff;
+            vmax = (vmax > diff) ? vmax : diff;
         }
 
         if (vmax > rmax) {

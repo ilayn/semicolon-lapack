@@ -53,7 +53,7 @@ void dstech(const INT n, const f64* const restrict A,
     /* Compute maximum absolute eigenvalue */
     f64 mx = fabs(eig[0]);
     for (INT i = 1; i < n; i++) {
-        mx = fmax(mx, fabs(eig[i]));
+        mx = (mx > fabs(eig[i])) ? mx : fabs(eig[i]);
     }
     eps = fmax(eps * mx, unflep);
 

@@ -293,7 +293,7 @@ void dlattp(const INT imat, const char* uplo, const char* trans, char* diag,
         dlarnv_rng(2, n, B, state);
         iy = cblas_idamax(n, B, 1);
         bnorm = fabs(B[iy]);
-        bscal = bignum / fmax(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_dscal(n, bscal, B, 1);
     }
     /* IMAT = 12: Make the first diagonal element in the solve small to
@@ -533,7 +533,7 @@ void dlattp(const INT imat, const char* uplo, const char* trans, char* diag,
         dlarnv_rng(2, n, B, state);
         iy = cblas_idamax(n, B, 1);
         bnorm = fabs(B[iy]);
-        bscal = bignum / fmax(ONE, bnorm);
+        bscal = bignum / ((ONE > bnorm) ? ONE : bnorm);
         cblas_dscal(n, bscal, B, 1);
     }
     /* IMAT = 19: Generate a triangular matrix with elements between

@@ -229,9 +229,7 @@ void zlatme(const INT n, const char* dist, c128* D,
         temp = cabs(D[0]);
         for (i = 1; i < n; i++) {
             f64 t = cabs(D[i]);
-            if (t > temp) {
-                temp = t;
-            }
+            temp = (temp > t) ? temp : t;
         }
 
         if (temp > ZERO) {

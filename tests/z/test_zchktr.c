@@ -396,9 +396,7 @@ static void test_latrs(void** state)
         cblas_zdscal(n, bignum, ws->X, 1);
         ztrt03(uplo, trans, &diag, n, 1, ws->A, lda, scale3[1],
                ws->CNORM, ONE, &ws->B[n], lda, ws->X, lda, ws->WORK, &res);
-        if (res > result[9]) {
-            result[9] = res;
-        }
+        result[9] = (result[9] > res) ? result[9] : res;
 
         /* Check results */
         if (result[7] >= THRESH) {
