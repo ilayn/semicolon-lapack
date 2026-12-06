@@ -488,10 +488,10 @@ void slaed4(const INT n, const INT i, const f32* restrict D,
         if (!swtch3) {
             if (orgati) {
                 c = w - delta[ip1] * dw - (D[i] - D[ip1]) *
-                    (Z[i] / delta[i]) * (Z[i] / delta[i]);
+                    ((Z[i] / delta[i]) * (Z[i] / delta[i]));
             } else {
                 c = w - delta[i] * dw - (D[ip1] - D[i]) *
-                    (Z[ip1] / delta[ip1]) * (Z[ip1] / delta[ip1]);
+                    ((Z[ip1] / delta[ip1]) * (Z[ip1] / delta[ip1]));
             }
             a = (delta[i] + delta[ip1]) * w -
                 delta[i] * delta[ip1] * dw;
@@ -625,10 +625,10 @@ void slaed4(const INT n, const INT i, const f32* restrict D,
                 if (!swtch) {
                     if (orgati) {
                         c = w - delta[ip1] * dw -
-                            (D[i] - D[ip1]) * (Z[i] / delta[i]) * (Z[i] / delta[i]);
+                            (D[i] - D[ip1]) * ((Z[i] / delta[i]) * (Z[i] / delta[i]));
                     } else {
                         c = w - delta[i] * dw - (D[ip1] - D[i]) *
-                            (Z[ip1] / delta[ip1]) * (Z[ip1] / delta[ip1]);
+                            ((Z[ip1] / delta[ip1]) * (Z[ip1] / delta[ip1]));
                     }
                 } else {
                     temp = Z[ii] / delta[ii];

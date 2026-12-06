@@ -179,10 +179,9 @@ void cunbdb1(const INT m, const INT p, const INT q,
                     &X21[i + (i + 1) * ldx21], ldx21, tauq1[i],
                     &X21[(i + 1) + (i + 1) * ldx21], ldx21, &work[ilarf]);
             clacgv(q - i - 1, &X21[i + (i + 1) * ldx21], ldx21);
-            c = sqrtf(powf(cblas_scnrm2(p - i - 1,
-                        &X11[(i + 1) + (i + 1) * ldx11], 1), 2)
-                   + powf(cblas_scnrm2(m - p - i - 1,
-                        &X21[(i + 1) + (i + 1) * ldx21], 1), 2));
+            f32 nrm1 = cblas_scnrm2(p - i - 1, &X11[(i + 1) + (i + 1) * ldx11], 1);
+            f32 nrm2 = cblas_scnrm2(m - p - i - 1, &X21[(i + 1) + (i + 1) * ldx21], 1);
+            c = sqrtf(nrm1 * nrm1 + nrm2 * nrm2);
             phi[i] = atan2f(s, c);
             cunbdb5(p - i - 1, m - p - i - 1, q - i - 2,
                     &X11[(i + 1) + (i + 1) * ldx11], 1,

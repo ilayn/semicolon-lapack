@@ -168,7 +168,7 @@ void zhegs2(
                             A, lda);
                 cblas_zaxpy(k, &ct, &B[k * ldb], 1, &A[k * lda], 1);
                 cblas_zdscal(k, bkk, &A[k * lda], 1);
-                A[k + k * lda] = CMPLX(akk * bkk * bkk, 0.0);
+                A[k + k * lda] = CMPLX(akk * (bkk * bkk), 0.0);
             }
         } else {
             //
@@ -193,7 +193,7 @@ void zhegs2(
                 zlacgv(k, &B[k], ldb);
                 cblas_zdscal(k, bkk, &A[k], lda);
                 zlacgv(k, &A[k], lda);
-                A[k + k * lda] = CMPLX(akk * bkk * bkk, 0.0);
+                A[k + k * lda] = CMPLX(akk * (bkk * bkk), 0.0);
             }
         }
     }

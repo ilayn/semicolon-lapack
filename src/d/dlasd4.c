@@ -452,9 +452,9 @@ void dlasd4(const INT n, const INT i, const f64* restrict D,
             dtipsq = work[ip1] * delta[ip1];
             dtisq = work[i] * delta[i];
             if (orgati) {
-                c = w - dtipsq * dw + delsq * (Z[i] / dtisq) * (Z[i] / dtisq);
+                c = w - dtipsq * dw + delsq * ((Z[i] / dtisq) * (Z[i] / dtisq));
             } else {
-                c = w - dtisq * dw - delsq * (Z[ip1] / dtipsq) * (Z[ip1] / dtipsq);
+                c = w - dtisq * dw - delsq * ((Z[ip1] / dtipsq) * (Z[ip1] / dtipsq));
             }
             a = (dtipsq + dtisq) * w - dtipsq * dtisq * dw;
             b = dtipsq * dtisq * w;
@@ -512,9 +512,9 @@ void dlasd4(const INT n, const INT i, const f64* restrict D,
                 dtipsq = work[ip1] * delta[ip1];
                 dtisq = work[i] * delta[i];
                 if (orgati) {
-                    c = w - dtipsq * dw + delsq * (Z[i] / dtisq) * (Z[i] / dtisq);
+                    c = w - dtipsq * dw + delsq * ((Z[i] / dtisq) * (Z[i] / dtisq));
                 } else {
-                    c = w - dtisq * dw - delsq * (Z[ip1] / dtipsq) * (Z[ip1] / dtipsq);
+                    c = w - dtisq * dw - delsq * ((Z[ip1] / dtipsq) * (Z[ip1] / dtipsq));
                 }
                 a = (dtipsq + dtisq) * w - dtipsq * dtisq * dw;
                 b = dtipsq * dtisq * w;
@@ -632,9 +632,9 @@ void dlasd4(const INT n, const INT i, const f64* restrict D,
                 dtisq = work[i] * delta[i];
                 if (!swtch) {
                     if (orgati) {
-                        c = w - dtipsq * dw + delsq * (Z[i] / dtisq) * (Z[i] / dtisq);
+                        c = w - dtipsq * dw + delsq * ((Z[i] / dtisq) * (Z[i] / dtisq));
                     } else {
-                        c = w - dtisq * dw - delsq * (Z[ip1] / dtipsq) * (Z[ip1] / dtipsq);
+                        c = w - dtisq * dw - delsq * ((Z[ip1] / dtipsq) * (Z[ip1] / dtipsq));
                     }
                 } else {
                     temp = Z[ii] / (work[ii] * delta[ii]);
@@ -712,9 +712,9 @@ void dlasd4(const INT n, const INT i, const f64* restrict D,
                     dtisq = work[i] * delta[i];
                     if (!swtch) {
                         if (orgati) {
-                            c = w - dtipsq * dw + delsq * (Z[i] / dtisq) * (Z[i] / dtisq);
+                            c = w - dtipsq * dw + delsq * ((Z[i] / dtisq) * (Z[i] / dtisq));
                         } else {
-                            c = w - dtisq * dw - delsq * (Z[ip1] / dtipsq) * (Z[ip1] / dtipsq);
+                            c = w - dtisq * dw - delsq * ((Z[ip1] / dtipsq) * (Z[ip1] / dtipsq));
                         }
                     } else {
                         temp = Z[ii] / (work[ii] * delta[ii]);

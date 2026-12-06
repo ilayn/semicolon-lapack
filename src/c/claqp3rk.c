@@ -437,7 +437,7 @@ void claqp3rk(
                     temp = cabsf(A[i + j * lda]) / vn1[j];
                     temp = (1.0f + temp) * (1.0f - temp);
                     temp = (0.0f > temp) ? 0.0f : temp;
-                    temp2 = temp * powf(vn1[j] / vn2[j], 2.0f);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
 
                         iwork[j - 1] = lsticc;

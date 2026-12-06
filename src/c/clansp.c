@@ -149,7 +149,7 @@ f32 clansp(
             if (crealf(AP[k]) != ZERO) {
                 absa = fabsf(crealf(AP[k]));
                 if (scale < absa) {
-                    sum = ONE + sum * (scale / absa) * (scale / absa);
+                    sum = ONE + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);
@@ -158,7 +158,7 @@ f32 clansp(
             if (cimagf(AP[k]) != ZERO) {
                 absa = fabsf(cimagf(AP[k]));
                 if (scale < absa) {
-                    sum = ONE + sum * (scale / absa) * (scale / absa);
+                    sum = ONE + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);

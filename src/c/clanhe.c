@@ -134,7 +134,7 @@ f32 clanhe(
             if (crealf(A[i + i * lda]) != 0.0f) {
                 absa = fabsf(crealf(A[i + i * lda]));
                 if (scale < absa) {
-                    sum = 1.0f + sum * (scale / absa) * (scale / absa);
+                    sum = 1.0f + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);

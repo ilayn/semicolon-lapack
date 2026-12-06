@@ -437,7 +437,7 @@ void zlaqp3rk(
                     temp = cabs(A[i + j * lda]) / vn1[j];
                     temp = (1.0 + temp) * (1.0 - temp);
                     temp = (0.0 > temp) ? 0.0 : temp;
-                    temp2 = temp * pow(vn1[j] / vn2[j], 2.0);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
 
                         iwork[j - 1] = lsticc;

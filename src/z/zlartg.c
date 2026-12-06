@@ -164,7 +164,7 @@ void zlartg(const c128 f, const c128 g,
                 w = v / u;
                 fs = f / v;
                 f2 = abssq(fs);
-                h2 = f2 * w * w + g2;
+                h2 = f2 * (w * w) + g2;
             } else {
 
                 w = 1.0;

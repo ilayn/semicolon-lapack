@@ -601,7 +601,7 @@ void slarre(const char* range, const INT n, f32* vl, f32* vu,
             /* call SLARRB to reduce eigenvalue error of the approximations */
             /* from SLARRD */
             for (i = ibegin; i < iend; i++) {
-                work[i] = D[i] * E[i] * E[i];
+                work[i] = D[i] * (E[i] * E[i]);
             }
             /* use bisection to find EV from INDL to INDU */
             slarrb(in, &D[ibegin], &work[ibegin],

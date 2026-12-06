@@ -145,7 +145,7 @@ void sspgst(const INT itype, const char* uplo, const INT n,
                             &BP[k1], 1, AP);
                 cblas_saxpy(k, ct, &BP[k1], 1, &AP[k1], 1);
                 cblas_sscal(k, bkk, &AP[k1], 1);
-                AP[kk] = akk * bkk * bkk;
+                AP[kk] = akk * (bkk * bkk);
             }
         } else {
 

@@ -293,9 +293,9 @@ void dlaqp2rk(
             for (j = kk + 1; j < n; j++) {
                 if (vn1[j] != 0.0) {
 
-                    temp = 1.0 - pow(fabs(A[i + j * lda]) / vn1[j], 2.0);
+                    temp = 1.0 - ((fabs(A[i + j * lda]) / vn1[j]) * (fabs(A[i + j * lda]) / vn1[j]));
                     temp = (temp > 0.0) ? temp : 0.0;
-                    temp2 = temp * pow(vn1[j] / vn2[j], 2.0);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
 
                         vn1[j] = cblas_dnrm2(m - i - 1, &A[(i + 1) + j * lda], 1);

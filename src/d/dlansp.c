@@ -148,7 +148,7 @@ f64 dlansp(
             if (AP[k] != ZERO) {
                 absa = fabs(AP[k]);
                 if (scale < absa) {
-                    sum = ONE + sum * (scale / absa) * (scale / absa);
+                    sum = ONE + sum * ((scale / absa) * (scale / absa));
                     scale = absa;
                 } else {
                     sum = sum + (absa / scale) * (absa / scale);

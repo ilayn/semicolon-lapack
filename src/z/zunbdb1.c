@@ -179,10 +179,9 @@ void zunbdb1(const INT m, const INT p, const INT q,
                     &X21[i + (i + 1) * ldx21], ldx21, tauq1[i],
                     &X21[(i + 1) + (i + 1) * ldx21], ldx21, &work[ilarf]);
             zlacgv(q - i - 1, &X21[i + (i + 1) * ldx21], ldx21);
-            c = sqrt(pow(cblas_dznrm2(p - i - 1,
-                        &X11[(i + 1) + (i + 1) * ldx11], 1), 2)
-                   + pow(cblas_dznrm2(m - p - i - 1,
-                        &X21[(i + 1) + (i + 1) * ldx21], 1), 2));
+            f64 nrm1 = cblas_dznrm2(p - i - 1, &X11[(i + 1) + (i + 1) * ldx11], 1);
+            f64 nrm2 = cblas_dznrm2(m - p - i - 1, &X21[(i + 1) + (i + 1) * ldx21], 1);
+            c = sqrt(nrm1 * nrm1 + nrm2 * nrm2);
             phi[i] = atan2(s, c);
             zunbdb5(p - i - 1, m - p - i - 1, q - i - 2,
                     &X11[(i + 1) + (i + 1) * ldx11], 1,

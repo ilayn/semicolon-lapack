@@ -197,7 +197,7 @@ void zlaqps(const INT m, const INT n, const INT offset, const INT nb,
                     temp = cabs(A[rk + j * lda]) / vn1[j];
                     temp = (1.0 + temp) * (1.0 - temp);
                     if (temp < 0.0) temp = 0.0;
-                    temp2 = temp * (vn1[j] / vn2[j]) * (vn1[j] / vn2[j]);
+                    temp2 = temp * ((vn1[j] / vn2[j]) * (vn1[j] / vn2[j]));
                     if (temp2 <= tol3z) {
                         vn2[j] = (f64)lsticc;
                         lsticc = j;
