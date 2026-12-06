@@ -117,6 +117,8 @@ lapack_tests_z = {
   'zls_nan': ['test_zls_nan.c', 'ls'],  # NaN/Inf in xGELSD, xLALSD and B (upstream PR 1382)
   'zstein_unconverged': ['test_zstein_unconverged.c', 'eigen'],
   'zstedc_deflate': ['test_zstedc_deflate.c', 'eigen'],
+  'zstedc_merge': ['test_zstedc_merge.c', 'eigen'],
+  'zstemr_range': ['test_zstemr_range.c', 'eigen'],
   'zgeqp3_fixed': ['test_zgeqp3_fixed.c', 'qr'],
   'ztgsen_lwork': ['test_ztgsen_lwork.c', 'eigen'],
   'ztgsen_difl': ['test_ztgsen_difl.c', 'eigen'],

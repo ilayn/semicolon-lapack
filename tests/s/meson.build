@@ -118,6 +118,8 @@ lapack_tests_s = {
   'sstevx_scaling': ['test_sstevx_scaling.c', 'eigen'],
   'sstein_unconverged': ['test_sstein_unconverged.c', 'eigen'],
   'sstedc_deflate': ['test_sstedc_deflate.c', 'eigen'],
+  'sstedc_merge': ['test_sstedc_merge.c', 'eigen'],
+  'sstemr_range': ['test_sstemr_range.c', 'eigen'],
   'sstebz_discard': ['test_sstebz_discard.c', 'eigen'],
   'sgeqp3_fixed': ['test_sgeqp3_fixed.c', 'qr'],
   'stgsen_lwork': ['test_stgsen_lwork.c', 'eigen'],
