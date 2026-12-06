@@ -153,7 +153,7 @@ void dppt05(const char* uplo, const INT n, const INT nrhs,
         if (k == 0) {
             reslts[1] = tmp;
         } else {
-            reslts[1] = (reslts[1] > tmp) ? reslts[1] : tmp;
+            if (!(reslts[1] > tmp)) reslts[1] = tmp;
         }
     }
 }
